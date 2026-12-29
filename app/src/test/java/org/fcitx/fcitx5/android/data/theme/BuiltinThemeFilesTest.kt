@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.data.theme
 
 import org.fcitx.fcitx5.android.scene.theme.SystemColors
+import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -25,6 +26,16 @@ class BuiltinThemeFilesTest {
         // the files but those 0.6.0 dropped, kept for the web and tests
         assertEquals(themes.filter { it.file !in retiredFiles }, loaded)
         assertEquals(BuiltinThemeFiles.FILES.map { it.first }, loaded.map { it.file }.distinct())
+    }
+
+    @Test
+    fun withoutTheLibraryTheyAreNamedAndPairedAsTheFilesAreInPixelsColours() {
+        val loaded = BuiltinThemeFiles.load(RuntimeEnvironment.getApplication().resources, SystemColors.NONE)
+        val unread = withoutLibrary { BuiltinThemeFiles.load(RuntimeEnvironment.getApplication().resources, SystemColors.NONE) }
+        fun known(t: Theme.Builtin) = listOf(t.name, t.file, t.isDark, t.followsSystem)
+        assertEquals(loaded.map(::known), unread.map(::known))
+        val pixel = loaded.filter { it.file == BuiltinThemeFiles.PIXEL }.associate { it.isDark to it.palette }
+        for (t in unread) assertEquals(t.name, pixel[t.isDark], t.palette)
     }
 
     private val retiredFiles = BuiltinThemeFiles.RETIRED.keys.mapTo(HashSet()) { it.substringBefore('#') }

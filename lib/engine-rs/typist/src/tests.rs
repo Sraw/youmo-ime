@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+use youmo_board::toolbar::Button;
 use youmo_engine::PinyinData;
 use youmo_engine::data::Level;
 use youmo_engine::pinyin::{Fuzzy, ZhuyinKeys};
@@ -35,12 +36,13 @@ mod addresses;
 mod flipped_habits;
 mod old_order;
 mod saving;
+mod word_pages;
 
 pub(crate) const ZONE: i32 = 8 * 3_600_000;
 // not zero: a child process another test starts holds a copy of every lock until it execs
 pub(crate) const NOW: Duration = Duration::from_millis(500);
 
-fn fixture() -> PathBuf {
+pub(crate) fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")
 }
 
@@ -189,6 +191,19 @@ fn the_cross_puts_predictions_away_and_keeps_what_came_before() {
     };
     assert!(pair(Typist::drop_predictions), "the two words typed one after the other");
     assert!(!pair(Typist::reset), "what a reset forgets");
+}
+
+/// The first of what may come next is not what is typed: a character swiped after a word goes in alone.
+// @Uat("KB-489")
+#[test]
+fn a_picked_character_takes_no_prediction_with_it() {
+    let mut t = Typist::open(&pack("picked-next"), None, ZONE, NOW).unwrap();
+    for name in ["picked:3", "picked:i", "picked:keypad:3"] {
+        typed(&mut t, "hao");
+        assert!(t.pick_nth(0, true).unwrap().predicting);
+        let r = t.key(Key::named(name).unwrap(), true).unwrap();
+        assert_eq!((r.commit, r.predicting), (name[name.len() - 1..].to_string(), false));
+    }
 }
 
 #[test]
@@ -402,8 +417,7 @@ fn a_learned_word_is_listed_and_forgotten_for_the_next_open() {
     // the app's word page: another open of the same directory, as the keyboard has let go
     let mut page = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(page.learned_words().unwrap(), learned, "kept across opens");
-    assert!(page.forget(&w.text, &w.pinyin).unwrap());
-    assert!(!page.forget(&w.text, &w.pinyin).unwrap(), "forgotten already");
+    page.remove_words(WordKind::Learned, &page.user_words(WordKind::Learned).unwrap()).unwrap();
     assert!(page.close(5000).unwrap());
     let t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(t.learned_words().unwrap(), Vec::<LearnedWord>::new());
@@ -459,6 +473,70 @@ fn a_close_whose_writes_outlast_it_keeps_the_lock_until_they_end() {
     assert_eq!(Typist::open(&p, Some(&dir), ZONE, NOW).err(), Some(OpenError::Busy), "kept while they run");
     ended.store(true, Ordering::SeqCst);
     assert!(Typist::open(&p, Some(&dir), ZONE, Duration::from_secs(5)).is_ok(), "let go when they end");
+}
+
+#[test]
+fn a_slow_disk_holds_up_no_key_and_another_process_sees_all_or_what_was_written_before_the_lock_went() {
+    // process-wide: back to none however the test ends
+    struct Slowed;
+    impl Drop for Slowed {
+        fn drop(&mut self) {
+            youmo_engine_ffi::slow_engine_writes(0);
+        }
+    }
+    let p = pack("slow-disk");
+    let dir = scratch("slow-disk-user").join("user");
+    let log = || std::fs::read(dir.join("learn.log")).unwrap();
+    let open = |wait| Typist::open(&p, Some(&dir), ZONE, wait);
+    // the last candidate each time, till all is in the field; what went in
+    let pick = |t: &mut Typist| {
+        let mut shown = typed(t, "ni");
+        let mut put_in = String::new();
+        while !shown.preedit.is_empty() {
+            let at = shown.candidates.len() - 1;
+            let word = shown.candidates[at].clone();
+            let t0 = Instant::now();
+            shown = t.pick(at as i32, &word, true).unwrap();
+            assert!(t0.elapsed() < Duration::from_millis(500), "{:?}", t0.elapsed());
+            put_in += &shown.commit;
+        }
+        assert!(!put_in.is_empty());
+    };
+    open(NOW).unwrap().close(5000).unwrap();
+    let _slowed = Slowed;
+    youmo_engine_ffi::slow_engine_writes(1000);
+    let mut first = open(NOW).unwrap();
+    first.set_options("LOW", &[]).unwrap();
+    let was = log();
+    pick(&mut first);
+    assert_eq!(log(), was, "not written yet");
+    assert_eq!(first.close(0), Ok(false));
+    assert_eq!(open(Duration::from_millis(50)).err(), Some(OpenError::Busy), "kept until it is");
+    let mut second = open(Duration::from_secs(20)).unwrap();
+    second.set_options("LOW", &[]).unwrap();
+    assert!(log().len() > was.len() && log().starts_with(&was));
+    // to be suspended: what is not written yet is given up, said, and nothing goes over the next one's writes
+    let was = log();
+    pick(&mut second);
+    let store = second.store();
+    assert_eq!(second.close(0), Ok(false));
+    assert!(!store.let_go(Duration::ZERO) && !store.held());
+    assert!(second.take_unkept());
+    assert_eq!(open(NOW).unwrap().close(0), Ok(true));
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(log(), was);
+}
+
+#[test]
+fn a_write_under_way_keeps_the_store_through_a_let_go() {
+    let dir = scratch("under-way-user");
+    let store = held(&dir);
+    let ended = Arc::new(AtomicBool::new(false));
+    let e = ended.clone();
+    assert!(store.abandon.set(Box::new(move || e.load(Ordering::SeqCst))).is_ok());
+    assert!(!store.let_go(Duration::ZERO) && store.held());
+    ended.store(true, Ordering::SeqCst);
+    assert!(!store.let_go(Duration::ZERO) && !store.held());
 }
 
 #[test]
@@ -668,11 +746,11 @@ fn keys_by_name() {
 fn the_model_level_is_taken_by_its_names_alone_and_typing_goes_on() {
     let mut t = Typist::open(&pack("level"), None, ZONE, NOW).unwrap();
     for level in ["LOW", "MEDIUM", "HIGH"] {
-        t.set_model_level(level).unwrap();
+        t.set_options(level, &[]).unwrap();
     }
-    assert!(t.set_model_level("high").is_err(), "the engine would read it as HIGH");
-    assert!(t.set_model_level("BOGUS").is_err());
-    t.set_model_level("LOW").unwrap();
+    assert!(t.set_options("high", &[]).is_err(), "the engine would read it as HIGH");
+    assert!(t.set_options("BOGUS", &[]).is_err());
+    t.set_options("LOW", &[]).unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
     assert!(t.mapped().unwrap().iter().any(|m| m.contains("pinyin.data")), "{:?}", t.mapped());
 }
@@ -739,6 +817,22 @@ fn every_method_types_and_a_switch_commits_what_is_typed_as_return_does() {
 }
 
 #[test]
+fn a_switch_between_pinyins_letters_and_its_nine_keys_commits_what_is_typed() {
+    let mut t = Typist::open(&pack("nine-switch"), None, ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    let r = t.set_method(im::T9, true).unwrap().unwrap();
+    assert_eq!((r.commit.as_str(), r.preedit.as_str(), r.candidates.len()), ("ni", "", 0));
+    let entered = [Key::Char(nine_key(6).unwrap()), Key::Char(nine_key(4).unwrap()), Key::Enter];
+    let entered = entered.map(|k| t.key(k, true).unwrap())[2].commit.clone();
+    for k in [6, 4] {
+        t.key(Key::Char(nine_key(k).unwrap()), true).unwrap();
+    }
+    let r = t.set_method(im::PINYIN, true).unwrap().unwrap();
+    assert_eq!((r.commit, r.preedit.as_str(), r.candidates.len()), (entered, "", 0));
+    assert_eq!(typed(&mut t, "wo").preedit, "wo");
+}
+
+#[test]
 fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
     let data = std::fs::read(fixture()).unwrap();
     let p = scratch("half").join("text.youmopack");
@@ -756,18 +850,19 @@ fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
 #[test]
 fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
     let mut t = Typist::open(&full_pack("boards", true), None, ZONE, NOW).unwrap();
-    assert_eq!(t.table_board().unwrap(), None);
-    let label =
-        |t: &Typist, c: char| t.table_board().unwrap().unwrap().labels.into_iter().find(|l| l.0 == c).map(|l| l.1);
+    assert_eq!(t.table_board(false, "Text", false).unwrap(), None);
+    let label = |t: &Typist, c: char| {
+        t.table_board(false, "Text", false).unwrap().unwrap().labels.into_iter().find(|l| l.0 == c).map(|l| l.1)
+    };
     t.set_method(im::CANGJIE, true).unwrap();
     assert_eq!(label(&t, 'a').as_deref(), Some("日"));
     let look_up = Key::Char('\u{F0104}');
-    let before = t.table_board().unwrap().unwrap();
+    let before = t.table_board(false, "Text", false).unwrap().unwrap();
     assert!(before.look_up_key && !before.looking_up && before.keys.contains('*') && before.roots.is_empty());
     t.key(look_up, true).unwrap();
-    assert!(t.table_board().unwrap().unwrap().looking_up);
+    assert!(t.table_board(false, "Text", false).unwrap().unwrap().looking_up);
     t.set_method(im::WUBI, true).unwrap();
-    assert_eq!((label(&t, 'x'), t.table_board().unwrap().unwrap().look_up_key), (None, false));
+    assert_eq!((label(&t, 'x'), t.table_board(false, "Text", false).unwrap().unwrap().look_up_key), (None, false));
     let set = |t: &Typist, version: &str, labels: &str| {
         t.set_options("HIGH", &options(&[("WubiVersion", version), ("Wubi/KeyLabels", labels)])).unwrap();
     };
@@ -775,7 +870,16 @@ fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
     assert_eq!((label(&t, 'x').as_deref(), label(&t, 'z').as_deref()), (Some("纟"), Some("")));
     set(&t, "98", "Roots");
     assert_eq!(label(&t, 'x').as_deref(), Some("幺弓\n匕母"));
-    assert_eq!(t.table_board().unwrap().unwrap().roots.iter().find(|r| r.0 == 'x').unwrap().1, "幺 弓 匕 母");
+    assert_eq!(
+        t.table_board(false, "Text", false).unwrap().unwrap().roots.iter().find(|r| r.0 == 'x').unwrap().1,
+        "幺 弓 匕 母"
+    );
+    // 紧凑: too low for two lines of roots
+    let low = t.table_board(true, "Text", false).unwrap().unwrap();
+    assert_eq!(low.labels.iter().find(|l| l.0 == 'x').unwrap().1, "幺");
+    assert_eq!(low.roots, []);
+    set(&t, "98", "Letters");
+    assert_eq!(t.table_board(true, "Text", false).unwrap().unwrap().labels, []);
 }
 
 #[test]
@@ -839,6 +943,66 @@ fn english_types_its_own_marks_and_words_and_itself_where_it_may_not_suggest() {
     assert_eq!(typed(&mut t, "th").preedit, "th");
 }
 
+// @Uat("EN-62")
+#[test]
+fn english_is_offered_but_put_in_as_typed_where_it_may_not_correct() {
+    let mut t = Typist::open(&full_pack("no-corrects", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    let goes = |t: &mut Typist, key: Key| {
+        let offered = !typed(t, "recieve").candidates.is_empty();
+        (offered, t.key(key, true).unwrap().commit)
+    };
+    assert_eq!(goes(&mut t, Key::Space), (true, "receive ".into()));
+    t.set_corrects(false);
+    assert_eq!(goes(&mut t, Key::Space), (true, "recieve ".into()));
+    assert_eq!(goes(&mut t, Key::Char(',')), (true, "recieve,".into()));
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+    // a hardware keyboard's space or mark corrects nowhere, and is the app's to type
+    for corrects in [true, false] {
+        t.set_corrects(corrects);
+        for mark in [' ', ','] {
+            assert_eq!(typed(&mut t, "recieve").preedit, "recieve");
+            let (r, taken) = t.hardware_key(mark as i32, 0, false, true).unwrap();
+            assert_eq!((r.commit.as_str(), taken), ("recieve", false), "{mark:?}, corrects: {corrects}");
+        }
+    }
+    // a code's field learns nothing either
+    t.field("", None, false, true, false).unwrap();
+    let r = "hel".chars().map(|c| t.key(Key::Char(c), false).unwrap()).last().unwrap();
+    assert!(!r.candidates.is_empty(), "offered though not learned");
+}
+
+// @Uat("TM-04", "TM-05", "TM-12")
+#[test]
+fn a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned() {
+    let mut t = Typist::open(&full_pack("terminal", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::PINYIN, true).unwrap();
+    let comma = |t: &mut Typist| t.key(Key::Char(','), true).unwrap().commit;
+    let shown = |t: &Typist| t.bar_toggles().unwrap().into_iter().find(|b| b.0 == Button::Punctuation).unwrap().1;
+    assert_eq!(comma(&mut t), "，");
+    t.set_terminal(true).unwrap();
+    assert!(!shown(&t) && t.punctuation_keys().is_empty(), "before a key");
+    assert_eq!(comma(&mut t), ",");
+    t.flip(Button::Punctuation).unwrap();
+    assert_eq!(comma(&mut t), "，");
+    t.flip(Button::Punctuation).unwrap();
+    t.set_terminal(false).unwrap();
+    assert!(shown(&t));
+    assert_eq!(comma(&mut t), "，", "every other field's stays");
+    t.set_terminal(true).unwrap();
+    assert_eq!(comma(&mut t), ",");
+    t.set_method(im::ENGLISH, true).unwrap();
+    assert_eq!(t.key(Key::Char('l'), true).unwrap().commit, "l");
+
+    // a caller that says it learns learns nothing there, and as before past it
+    let mut t = Typist::open(&pack("terminal-words"), Some(&scratch("terminal-words-user")), ZONE, NOW).unwrap();
+    for (terminal, learned) in [(true, 0), (false, 1)] {
+        t.set_terminal(terminal).unwrap();
+        make_a_word(&mut t);
+        assert_eq!(t.learned_words().unwrap().len(), learned, "terminal: {terminal}");
+    }
+}
+
 #[test]
 fn options_are_the_schemas_keys_and_reach_the_engine() {
     let mut t = Typist::open(&full_pack("options", true), None, ZONE, NOW).unwrap();
@@ -889,11 +1053,10 @@ fn fuzzy_pairs_are_taken_by_their_names_and_read_as_the_core_reads_them() {
     let plain = core_page("li");
     let with = core_page_with("li", fuzzy);
     assert_ne!(plain, with, "the fixture reads li apart from ni");
-    t.set_settings("HIGH", &["L_N".to_string()]).unwrap();
+    t.set_options("HIGH", &[("Fuzzy/L_N".into(), "True".into())]).unwrap();
     assert_eq!(typed(&mut t, "li").candidates, with);
     t.reset().unwrap();
-    assert!(t.set_settings("HIGH", &["l_n".to_string()]).is_err(), "the engine would drop it");
-    t.set_settings("HIGH", &[]).unwrap();
+    t.set_options("HIGH", &[]).unwrap();
     assert_eq!(typed(&mut t, "li").candidates, plain);
 }
 
@@ -911,11 +1074,31 @@ fn a_layouts_own_groups_type_pinyin() {
     assert!(first.candidates.contains(&core_page("ni")[0]), "{first:?}");
     t.reset().unwrap();
     // the settings sent anew keep them
-    t.set_settings("HIGH", &[]).unwrap();
+    t.set_options("HIGH", &[]).unwrap();
     assert!(typed(&mut t, &keys).candidates.contains(&core_page("ni")[0]));
     t.reset().unwrap();
     t.set_own_keys(None).unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
+}
+
+#[test]
+fn an_own_l_and_semicolon_key_lists_no_semicolon_where_the_scheme_types_none() {
+    let mut t = Typist::open(&pack("own-l"), None, ZONE, NOW).unwrap();
+    let groups = ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "hjk", "l;", "z", "xc", "v", "bn", "m"];
+    use youmo_engine::runtime::keyboard::{CUSTOM_BLOCK, SHUANGPIN_OWN};
+    for (im, scheme) in [(im::PINYIN, "Ziranma"), (im::SHUANGPIN, "Ziranma"), (im::SHUANGPIN, "Xiaohe")] {
+        t.set_options("HIGH", &[("ShuangpinProfile".into(), scheme.into())]).unwrap();
+        t.set_own_keys(Some(groups.map(String::from).to_vec())).unwrap();
+        t.set_method(im, false).unwrap();
+        let block = if im == im::PINYIN { CUSTOM_BLOCK } else { SHUANGPIN_OWN };
+        for keys in [vec![11], vec![15, 11], vec![15, 5, 11]] {
+            let keys: String = keys.into_iter().map(|at| char::from_u32((block.0 + at) as u32).unwrap()).collect();
+            let r = typed(&mut t, &keys);
+            let said = format!("{im} {scheme} {r:?}");
+            assert!(!r.candidates.is_empty() && !said.contains(';'), "{said}");
+            t.reset().unwrap();
+        }
+    }
 }
 
 #[test]
@@ -1114,8 +1297,8 @@ fn a_word_added_by_hand_reads_its_own_pinyin_is_typed_and_deleted() {
     assert!(typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
     t.reset().unwrap();
     let rows = t.user_words(WordKind::Added).unwrap();
-    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 0, "only of the kind named");
-    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap().count, 0, "only of the kind named");
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap().count, 1);
     assert!(texts_of(&t, WordKind::Added).is_empty());
     assert!(!typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
 }
@@ -1145,7 +1328,7 @@ fn words_put_and_removed_are_kept_across_opens_of_the_user_directory() {
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(texts_of(&t, WordKind::Added), vec![("亭乩".to_string(), "wo men".to_string())]);
     let rows = t.user_words(WordKind::Added).unwrap();
-    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap().count, 1);
     assert!(t.close(5000).unwrap());
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert!(texts_of(&t, WordKind::Added).is_empty());
@@ -1163,7 +1346,7 @@ fn a_blocked_word_is_not_offered_until_shown_again() {
     assert!(!typed(&mut t, "ni").candidates.contains(&first));
     t.reset().unwrap();
     let rows = t.user_words(WordKind::Blocked).unwrap();
-    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap().count, 1);
     assert_eq!(typed(&mut t, "ni").candidates[0], first);
 }
 
@@ -1178,7 +1361,7 @@ fn a_learned_word_is_listed_with_its_uses_and_removed() {
     assert!(rows[0].count > 0.0);
     assert_eq!(WordKind::named("learned"), Some(WordKind::Learned));
     assert_eq!(WordKind::named("Learned"), None);
-    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap().count, 1);
     assert!(t.user_words(WordKind::Learned).unwrap().is_empty());
 }
 
@@ -1194,6 +1377,21 @@ fn act_on(t: &mut Typist, act: RsCandidateAct) -> String {
     });
     t.reset().unwrap();
     shown[took.expect("one that takes it")].clone()
+}
+
+// 每页候选数 as the settings give it is where 往后排 puts a word
+#[test]
+fn a_word_put_back_goes_right_past_the_page_as_set() {
+    for size in [3, 5] {
+        let p = pack(&format!("page-size-{size}"));
+        let dir = scratch(&format!("page-size-user-{size}"));
+        let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+        t.set_options("HIGH", &options(&[("PageSize", &size.to_string())])).unwrap();
+        let back = act_on(&mut t, RsCandidateAct::Demote);
+        typed(&mut t, "n");
+        let words = t.candidates_read(0, 40).unwrap().words;
+        assert_eq!(words.iter().position(|w| *w == back), Some(size), "{back}: {words:?}");
+    }
 }
 
 #[test]
@@ -1225,6 +1423,7 @@ fn pins_and_words_put_back_are_listed_under_their_keys_and_taken_off() {
     assert_eq!(typed(&mut t, "n").candidates, was);
 }
 
+// @Uat("PY-94")
 #[test]
 fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
     let row = |kind: &str, keys: &str| {
@@ -1235,6 +1434,7 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
     };
     let g18 = youmo_engine::pinyin::NineKeyLetters::g18().tag();
     let g14 = youmo_engine::pinyin::NineKeyLetters::g14().tag();
+    let nine = youmo_engine::pinyin::NineKeyLetters::nine_sp();
     for (kind, form, scheme) in [
         ("qp", "full", ""),
         ("hw", "handwriting", ""),
@@ -1245,15 +1445,38 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
         ("sp:Ziranma", "shuangpin", "Ziranma"),
         (&format!("spk:Xiaohe:{g18}"), "shuangpin_keys18", "Xiaohe"),
         (&format!("spk:Xiaohe:{g14}"), "shuangpin_keys14", "Xiaohe"),
+        ("spk:Xiaohe:abcdef,ghijkl", "shuangpin_keys_own", "Xiaohe"),
         ("t9:abc", "nine_keys", ""),
         ("t9m:abc", "nine_keys", ""),
         (&format!("qk:{g18}"), "keys18", ""),
         (&format!("qk:{g14}"), "keys14", ""),
         ("qk:abcdef,ghijkl", "keys_own", ""),
+        (&format!("tb:engine-wubi98:{g18}"), "table_keys18", "五笔98"),
+        (&format!("tb:engine-wubi98:{g14}"), "table_keys14", "五笔98"),
+        ("tb:engine-cangjie:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz", "table_nine", "仓颉"),
+        ("tb:engine-erbi:abcdef,ghijkl", "table_keys_own", "二笔"),
     ] {
         let r = row(kind, "ni");
         assert_eq!((r.form.as_str(), r.scheme.as_str()), (form, scheme), "{kind}");
     }
+    let tables = [
+        ("tb:engine-wubi", Some("五笔")),
+        ("tb:engine-ziranma", Some("自然码")),
+        ("tb:own", None),
+        ("tb:strokes", None),
+        ("qp", None),
+    ];
+    for (kind, table) in tables {
+        assert_eq!(row(kind, "ni").table_name(), table, "{kind}");
+    }
+    // a layout's own groups written as 双拼's nine keys are filed: the codes tell them apart
+    let kind = format!("spk:Xiaohe:{}", nine.tag());
+    let typed =
+        |keys: &youmo_engine::pinyin::NineKeyLetters| row(&kind, &String::from_utf16(&keys.codes[4..6]).unwrap());
+    let own = youmo_engine::pinyin::NineKeyLetters::custom(&nine.tag().split(',').collect::<Vec<_>>());
+    let (nine, own) = (typed(nine), typed(&own));
+    assert_eq!((nine.form.as_str(), nine.shown.as_str()), ("shuangpin_nine", "mno pqrs"));
+    assert_eq!((own.form.as_str(), own.shown.as_str()), ("shuangpin_keys_own", "mno pqrs"));
     assert_eq!(row("tb:strokes", "hs'p").shown, "一丨'丿");
     assert_eq!(row("tb:wbx", "hs").shown, "hs");
     let tone = String::from_utf16(&[ZhuyinKeys::tone_code(3)]).unwrap();
@@ -1364,8 +1587,8 @@ fn a_word_list_is_a_batch_listed_and_dropped_and_the_users_own_comes_back_as_it_
     // with the two there, no more than the limit less two
     assert_eq!(t.import_prepared(&out, "", Some(MAX_WORDS - 1)), Ok(ImportDone::Full));
     // an id listed before a clear is another batch's after it
-    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(0));
-    assert_eq!(t.drop_import(&batches[0]), Ok(2));
+    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(None));
+    assert_eq!(t.drop_import(&batches[0]), Ok(Some(2)));
     assert_eq!(t.import_batches().unwrap(), []);
 
     let own = "# youmo-words 1\n你泥 ni'ni\n!泥你 ni'ni\n";
@@ -1451,6 +1674,193 @@ fn the_imported_words_a_keyboard_holds_bound_a_list_and_a_restore_but_not_the_us
 }
 
 #[test]
+fn a_restore_onto_a_phone_past_the_limit_takes_none_of_its_own_lists() {
+    let (p, dir) = (pack("over"), scratch("over-files"));
+    let list = dir.join("list");
+    let import = |t: &Typist, name: &str, lines: &str| {
+        std::fs::write(&list, lines).unwrap();
+        t.import_prepared(&list, name, Some(lines.lines().count())).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let copy = |name: &str, lists: &[(&str, &str)]| {
+        let t = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        t.put_word("你你", "ni ni", false).unwrap();
+        lists.iter().for_each(|(file, lines)| import(&t, file, lines));
+        let to = dir.join(format!("{name}.fxlb"));
+        t.export_words(&to).unwrap();
+        to
+    };
+    let (mine, theirs) = (("mine", "你泥 ni'ni 5\n泥你 ni'ni 5\n"), ("theirs", "泥泥 ni'ni 5\n"));
+    for (name, backup, dropped) in [
+        ("none", copy("none-from", &[]), 0),
+        ("some", copy("some-from", &[mine, theirs]), 1),
+        ("shared", copy("shared-from", &[mine]), 0),
+    ] {
+        let phone = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        import(&phone, mine.0, mine.1);
+        assert_eq!(phone.import_within(&backup, "", None, 1), Ok((ImportDone::Restored, dropped)), "{name}");
+        assert_eq!(files(&phone), ["mine"], "{name}");
+
+        // the same merged as an engine opens
+        let user = dir.join(format!("{name}-waiting"));
+        let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+        let mut phone = open();
+        import(&phone, mine.0, mine.1);
+        phone.close(5000).unwrap();
+        let stash = user.join("learn.restore/1");
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(&backup, stash.join("learning.fxlb")).unwrap();
+        let phone = open();
+        assert_eq!(phone.trim_restored(&user, 1), Ok(dropped), "{name}");
+        assert_eq!(files(&phone), ["mine"], "{name}");
+    }
+}
+
+#[test]
+fn a_restore_the_keyboard_merged_is_trimmed_later_but_no_list_imported_since() {
+    let (p, dir) = (pack("later"), scratch("later-files"));
+    let (list, user) = (dir.join("in"), dir.join("user"));
+    let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+    let import = |t: &Typist, name: &str, line: &str| {
+        std::fs::write(&list, line).unwrap();
+        t.import_prepared(&list, name, Some(1)).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let wait = |name: &str, bytes: &[u8]| {
+        let stash = user.join("learn.restore").join(name);
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::write(stash.join("learning.fxlb"), bytes).unwrap();
+    };
+    let other = Typist::open(&p, Some(&dir.join("other")), ZONE, NOW).unwrap();
+    import(&other, "theirs", "你泥 ni'ni 5\n");
+    other.export_words(&dir.join("copy")).unwrap();
+
+    open().close(5000).unwrap();
+    wait("1", &std::fs::read(dir.join("copy")).unwrap());
+    open().close(5000).unwrap();
+    let mut keyboard = open();
+    import(&keyboard, "since", "泥你 ni'ni 5\n");
+    keyboard.close(5000).unwrap();
+    let mut app = open();
+    assert_eq!(app.trim_restored(&user, 0), Ok(1));
+    assert_eq!(files(&app), ["since"]);
+    assert_eq!(app.trim_restored(&user, 0), Ok(0), "once");
+    app.close(5000).unwrap();
+
+    // one that does not read brings nothing, and the copy there is of the restore before it
+    wait("2", b"no backup");
+    let app = open();
+    assert_eq!(app.trim_restored(&user, 0), Ok(0));
+    assert_eq!(files(&app), ["since"]);
+}
+
+#[test]
+fn a_restore_trimmed_leaves_the_words_the_users_lists_have_too() {
+    let (p, dir) = (pack("trimmed-shared"), scratch("trimmed-shared-files"));
+    let (list, user) = (dir.join("in"), dir.join("user"));
+    let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+    let import = |t: &Typist, name: &str, lines: &str| {
+        std::fs::write(&list, lines).unwrap();
+        t.import_prepared(&list, name, Some(lines.lines().count())).unwrap();
+    };
+    let other = Typist::open(&p, Some(&dir.join("other")), ZONE, NOW).unwrap();
+    import(&other, "theirs", "你泥 ni'ni 5\n泥你 ni'ni 5\n泥泥 ni'ni 5\n");
+    other.export_words(&dir.join("copy")).unwrap();
+
+    // one list from before the restore, one the user brought in after it, which the restored one had first
+    let mut t = open();
+    import(&t, "before", "你泥 ni'ni 5\n");
+    t.close(5000).unwrap();
+    let stash = user.join("learn.restore/1");
+    std::fs::create_dir_all(&stash).unwrap();
+    std::fs::rename(dir.join("copy"), stash.join("learning.fxlb")).unwrap();
+    let mut t = open();
+    import(&t, "since", "泥你 ni'ni 5\n");
+    t.close(5000).unwrap();
+    let mut t = open();
+    assert_eq!(t.trim_restored(&user, 2), Ok(1), "the one no list of the user's has");
+    let left = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| (b.file, b.left)).collect::<Vec<_>>();
+    let both = ["since", "before"].map(|file| (file.to_string(), 1));
+    assert_eq!(left(&t), both);
+    t.close(5000).unwrap();
+    assert_eq!(left(&open()), both);
+}
+
+#[test]
+fn every_restore_merged_before_the_app_looks_is_trimmed_and_nothing_else() {
+    let (p, dir) = (pack("twice"), scratch("twice-files"));
+    let list = dir.join("in");
+    let import = |t: &Typist, name: &str, line: &str| {
+        std::fs::write(&list, line).unwrap();
+        t.import_prepared(&list, name, Some(1)).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let backup = |name: &str, line: &str| {
+        let t = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        import(&t, name, line);
+        t.export_words(&dir.join(format!("{name}.fxlb"))).unwrap();
+        dir.join(format!("{name}.fxlb"))
+    };
+    let (first, second) = (backup("first", "你泥 ni'ni 5\n"), backup("second", "泥泥 ni'ni 5\n"));
+    let (own, restored) = ("泥你 ni'ni 5\n", |user: &Path, name: &str, from: &Path| {
+        let stash = user.join("learn.restore").join(name);
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(from, stash.join("learning.fxlb")).unwrap();
+    });
+    let open = |user: &Path| Opener::new().open(&p, Some(user), ZONE, Duration::ZERO).unwrap().unwrap();
+
+    // merged, but not deleted: merged again once the user has imported a list
+    let user = dir.join("left");
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.close(5000).unwrap();
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    assert_eq!(t.trim_restored(&user, 0), Ok(1));
+    assert_eq!(files(&t), ["own"]);
+    t.close(5000).unwrap();
+    // and again after what it brought was taken back
+    restored(&user, "1", &first);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(1), vec!["own".to_string()]));
+
+    // two of them, the user's list between
+    let user = dir.join("two");
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.close(5000).unwrap();
+    restored(&user, "2", &second);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(2), vec!["own".to_string()]));
+
+    // left before the copy that is there was made, by a restore on the page
+    let user = dir.join("dated");
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.import_prepared(&second, "", None).unwrap();
+    t.close(5000).unwrap();
+    restored(&user, "1", &first);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(1), vec!["second".to_string(), "own".to_string()]));
+
+    // a revert, and a clear, whose ids begin anew
+    for clear in [false, true] {
+        let user = dir.join(format!("anew-{clear}"));
+        restored(&user, "1", &first);
+        let t = open(&user);
+        assert!(user.join("learn.restored").exists());
+        if clear {
+            t.clear_learned(true).map(|_| ()).unwrap()
+        } else {
+            t.revert_words().unwrap()
+        }
+        assert!(!user.join("learn.restored").exists(), "{clear}");
+    }
+}
+
+#[test]
 fn a_restore_waiting_is_merged_at_the_opening_trimmed_and_taken_back() {
     let (p, dir) = (pack("waiting"), scratch("waiting-files"));
     let (list, user) = (dir.join("in"), dir.join("user"));
@@ -1476,7 +1886,6 @@ fn a_restore_waiting_is_merged_at_the_opening_trimmed_and_taken_back() {
 
     let mut t = open();
     assert_eq!((files(&t).len(), added(&t)), (2, vec!["你你".to_string()]));
-    assert_eq!(t.trim_restored(&user, 3), Ok(0));
     assert_eq!(t.trim_restored(&user, 2), Ok(2));
     assert_eq!(files(&t), ["mine"]);
     t.close(5000).unwrap();
@@ -1612,6 +2021,10 @@ fn common_words_are_listed_checked_imported_and_typed() {
     assert_eq!((made.added, made.updated, made.full.len()), (1, 1, 0));
     assert_eq!(made.skipped, [(3, "x 尼".to_string(), "NO_PINYIN")]);
     assert_eq!(made.list.iter().map(|w| w.pinyin.as_str()).collect::<Vec<_>>(), ["ni'ni", "wo'men"]);
+    assert_eq!(
+        t.import_common_words(&[], b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").err().unwrap(),
+        youmo_engine::user::word_lists::NOT_TEXT
+    );
     // a word list picked by mistake: the first reasons alone, a line's start, and no more than so many lines
     let wrong = |lines: usize, end: &str| {
         t.import_common_words(&[], format!("x{}{end}", "y".repeat(99)).repeat(lines).as_bytes())
@@ -1768,6 +2181,32 @@ fn a_stroke_by_name() {
     let typing = typed(&mut t, "nihao");
     let drawn = t.key(Key::Stroke('p'), true).unwrap();
     assert!(drawn.commit.is_empty() && !drawn.handed_back && drawn.preedit.starts_with(&typing.preedit), "{drawn:?}");
+}
+
+#[test]
+fn a_stroke_and_a_tone_filter_what_every_method_composes_and_write_nothing() {
+    let mut t = Typist::open(&full_pack("filters", true), None, ZONE, NOW).unwrap();
+    let methods = [(im::WUBI, "a"), (im::WUBI_PINYIN, "a"), (im::CANGJIE, "c"), (im::ERBI, "n"), (im::ZIRANMA, "d")];
+    for (method, keys) in methods {
+        t.set_method(method, true).unwrap();
+        assert!(t.filters_by_strokes(), "{method}");
+        let all = typed(&mut t, keys);
+        let drawn = t.key(Key::Stroke('h'), true).unwrap();
+        assert!(drawn.commit.is_empty() && !drawn.handed_back, "{method}: {drawn:?}");
+        assert_eq!(drawn.preedit, format!("{} 一", all.preedit), "{method}");
+        assert_ne!(drawn.candidates, all.candidates, "{method}");
+        let toned = t.key(Key::Filter(FilterAct::Tone(2)), true).unwrap();
+        assert_eq!((toned.commit.as_str(), toned.preedit), ("", format!("{}ˊ", drawn.preedit)), "{method}");
+        t.key(Key::named("backspace").unwrap(), true).unwrap();
+        let back = t.key(Key::named("backspace").unwrap(), true).unwrap();
+        assert_eq!((back.preedit, back.candidates), (all.preedit, all.candidates), "{method}");
+        t.reset().unwrap();
+    }
+    t.set_method(im::STROKE, true).unwrap();
+    assert!(!t.filters_by_strokes());
+    let all = typed(&mut t, "h");
+    let toned = t.key(Key::Filter(FilterAct::Tone(2)), true).unwrap();
+    assert_eq!((toned.commit.as_str(), toned.preedit), ("", format!("{} ˊ", all.preedit)));
 }
 
 #[test]
@@ -1979,17 +2418,17 @@ fn english_words_typed_one_after_another_are_learned_so_where_the_app_shows_no_t
         ("read", false, &|t| t.read_before("vex ").unwrap()),
         ("unseen-empty", false, &|t| {
             unseen(t);
-            t.field("", false, true).unwrap();
+            t.field("", None, false, false, true).unwrap();
         }),
         ("unseen-return", false, &|t| {
             unseen(t);
             left(t, Key::Enter);
         }),
-        ("unseen-backspace", false, &|t| {
+        ("unseen-backspace", true, &|t| {
             unseen(t);
             left(t, Key::Backspace);
         }),
-        ("empty", false, &|t| t.field("", false, true).unwrap()),
+        ("empty", false, &|t| t.field("", None, false, false, true).unwrap()),
         ("reset", false, &|t| drop(t.reset().unwrap())),
     ];
     let alone = vex_learned("english-alone", &|t| drop(t.reset().unwrap()));
@@ -2072,6 +2511,52 @@ fn aux_pack(name: &str) -> (PathBuf, Vec<String>) {
     aux_pack_of(name, ["zz", "ab", "ac", "bc"])
 }
 
+// the pack's tables beside 自然码's: each types by its own codes, one the pack lacks offers nothing and fails nothing, and
+// 乱序17 takes those coded by initials
+// @Uat("PY-431")
+#[test]
+fn an_aux_code_of_the_text_packs_is_offered_where_the_pack_has_its_table() {
+    let (plain, lone) = aux_pack("aux-of-the-pack");
+    // characters the engine tells a table of initials by, as 墨奇码 and as 五笔 86 code them
+    let initials = format!("{}=qx\n林=mm\n钱=jj\n打=fd\n说=yx\n河=dk\n花=cb\n地=ty\n妈=nm\n笑=vy\n轻=ig\n", lone[1]);
+    let shapes = format!("{}=qf\n林=ss\n钱=qg\n打=rs\n说=yu\n河=is\n花=aw\n地=fb\n妈=vc\n笑=tt\n轻=lc\n", lone[1]);
+    let data = std::fs::read(fixture()).unwrap();
+    let files: [(&str, &[u8]); 4] = [
+        ("manifest.json", b"{}"),
+        ("engine/pinyin.data", &data),
+        ("engine/table/auxcode-moqi.data", initials.as_bytes()),
+        ("engine/table/auxcode-wubi86.data", shapes.as_bytes()),
+    ];
+    let p = scratch("aux-of-the-pack-tables").join("tables.youmopack");
+    std::fs::write(&p, stored_zip(&files)).unwrap();
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert_eq!(t.aux_codes_lacking(), ["Moran", "Hexing", "Huma", "Wubi98"]);
+    let mut kept = |scheme: &str| {
+        t.reset().unwrap();
+        t.set_options("HIGH", &options(&[("AuxCode", scheme)])).unwrap();
+        if !typed(&mut t, "hao").aux_code_offered {
+            return None;
+        }
+        filter(&mut t, FilterAct::Aux);
+        t.key(Key::Char('q'), true).unwrap();
+        Some(t.key(Key::Char(if scheme == "Moqi" { 'x' } else { 'f' }), true).unwrap().candidates)
+    };
+    assert_eq!(kept("Moqi"), Some(vec![lone[1].clone()]));
+    assert_eq!(kept("Wubi86"), Some(vec![lone[1].clone()]));
+    assert_eq!(kept("Moran"), None, "no table of it in the pack");
+    assert_eq!(kept("NewerThanThis"), None, "a later version's scheme is Off");
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    let mut on_luan17 = |scheme: &str| {
+        t.reset().unwrap();
+        t.set_options("HIGH", &options(&[("ShuangpinProfile", "Luan17"), ("AuxCode", scheme)])).unwrap();
+        typed(&mut t, "hb").aux_code_offered
+    };
+    assert!(on_luan17("Moqi"));
+    assert!(!on_luan17("Wubi86"));
+    let old = Typist::open(&plain, None, ZONE, NOW).unwrap();
+    assert_eq!(old.aux_codes_lacking().len(), 6, "a pack before v5");
+}
+
 // the same with [codes] for its first four
 fn aux_pack_of(name: &str, codes: [&str; 4]) -> (PathBuf, Vec<String>) {
     let mut t = Typist::open(&pack(name), None, ZONE, NOW).unwrap();
@@ -2089,6 +2574,29 @@ fn aux_pack_of(name: &str, codes: [&str; 4]) -> (PathBuf, Vec<String>) {
 
 fn filter(t: &mut Typist, act: FilterAct) -> Reply {
     t.key(Key::Filter(act), true).unwrap()
+}
+
+// @Uat("SP-133")
+#[test]
+fn shuangpins_last_keys_are_the_code_without_the_form_key_where_the_setting_says() {
+    let (p, lone) = aux_pack("aux-direct");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    for (button, direct) in [("True", "True"), ("True", "False"), ("False", "True"), ("False", "False")] {
+        t.reset().unwrap();
+        let set = [
+            ("ShuangpinProfile", "Ziranma"),
+            ("AuxCode", "Ziranma"),
+            ("AuxCodeButton", button),
+            ("AuxCodeDirect", direct),
+        ];
+        t.set_options("HIGH", &options(&set)).unwrap();
+        // hk is 自然码's hao, ab the second of its lone characters
+        let r = typed(&mut t, "hkab");
+        assert_eq!(r.aux_code_offered, button == "True", "{set:?}: {r:?}");
+        let first = (r.candidates[0].as_str(), r.preedit.as_str());
+        assert_eq!(first == (lone[1].as_str(), "hao ·ab"), direct == "True", "{set:?}: {r:?}");
+    }
 }
 
 // 辅助码 on pinyin: 形 offered while typing, letters typed into the code keep the first characters whose code fits,
@@ -2577,4 +3085,37 @@ fn a_syllable_listed_is_filtered_and_the_pick_is_its_own() {
         assert_eq!(back.preedit, "ni hao ma", "{act:?}");
     }
     assert!(kept_by >= 2, "{kept_by}");
+}
+
+/// The board's own code keys still type; what a swipe or a long press picks never does, but U.
+// @Uat("KB-489", "KB-490")
+#[test]
+fn what_a_swipe_or_a_long_press_picks_is_no_code_of_any_methods() {
+    let mut t = Typist::open(&full_pack("picks", true), None, ZONE, NOW).unwrap();
+    let past = [
+        (im::PINYIN, "ni", "3i'Z*"),
+        (im::SHUANGPIN, "ni", "3i'Z;"),
+        (im::WUBI, "a", "3zAZ"),
+        (im::WUBI_PINYIN, "a", "3z'"),
+        (im::CANGJIE, "c", "3a*"),
+        (im::ERBI, "n", "3a;,."),
+        (im::ZIRANMA, "d", "3a'"),
+        (im::STROKE, "h", "3hs'*"),
+    ];
+    for (method, keys, picks) in past {
+        t.set_method(method, true).unwrap();
+        for c in picks.chars() {
+            typed(&mut t, keys);
+            let first = t.commit_first(true).unwrap().commit;
+            typed(&mut t, keys);
+            let r = t.key(Key::Picked { c, keypad: false }, true).unwrap();
+            assert!(r.commit.starts_with(&first) && r.commit.len() > first.len(), "{method} {c}: {first} {}", r.commit);
+            assert!(r.preedit.is_empty(), "{method} {c}: {}", r.preedit);
+            let alone = t.key(Key::Picked { c, keypad: false }, true).unwrap();
+            assert!(!alone.commit.is_empty() && alone.preedit.is_empty(), "{method} {c}, nothing typed");
+            t.reset().unwrap();
+        }
+    }
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    assert!(!t.key(Key::Picked { c: 'U', keypad: false }, true).unwrap().preedit.is_empty(), "拆字");
 }

@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.LookXml
 import org.fcitx.fcitx5.android.engine.rs.RustFloating
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.NavigationBarManager
@@ -310,7 +311,7 @@ class WindowThemeTest {
 
     @Test
     fun aLookThatMadeNoThemeIsTheAppsLookOfBefore() {
-        SceneThemes.source = { _, _, _ -> "<theme/>" }
+        SceneThemes.source = { _, _, _ -> LookXml("<theme/>", emptyMap()) }
         prefs.setStyle(KeyboardStyle.FLOATING)
         prefs.set(theme.floatingHandle, FloatingHandleSide.Top)
         val t = TestThemes.PixelLight

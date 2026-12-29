@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
-import { spotKeys, STYLE_KEYS, StyleSettings, styleKey, underKey, widthKey } from '../main/ets/common/StyleSettings';
+import { BOARD_STYLES, spotKeys, STYLE_KEYS, StyleSettings, styleKey, underKey, widthKey } from '../main/ets/common/StyleSettings';
 
 function from(stored: Record<string, preferences.ValueType>): (key: string, fallback: preferences.ValueType) => preferences.ValueType {
   return (key: string, fallback: preferences.ValueType) => stored[key] ?? fallback;
@@ -11,7 +11,7 @@ export default function styleSettingsTest() {
     it('android_s_keys_each_shape_its_own', 0, () => {
       expect(`${styleKey(false)} ${underKey(true)} ${widthKey(false)} ${spotKeys(true).join()}`).assertEqual(
         'keyboard_style_portrait keyboard_style_landscape_under floating_portrait_width_dp floating_landscape_x,floating_landscape_y');
-      expect(STYLE_KEYS.length).assertEqual(14);
+      expect(STYLE_KEYS.length).assertEqual(19);
       expect(STYLE_KEYS.includes('split_dock')).assertTrue();
     });
 
@@ -19,6 +19,13 @@ export default function styleSettingsTest() {
       const s = StyleSettings.from(from({}));
       expect(`${s.text(styleKey(false))}|${s.number(widthKey(false))}|${s.side()}|${s.oldSpot().join()}`).assertEqual('|-1|Right|0.5,1');
       expect(`${s.dock()} ${s.wideSide}`).assertEqual('Right Pad');
+    });
+
+    // @Uat("LS-88")
+    it('each_boards_own_style_is_kept_as_stored_for_rust_to_read', 0, () => {
+      const own = 'landscape SPLIT nine\nportrait NORMAL my-17';
+      expect(StyleSettings.from(from({ 'board_styles': own })).text(BOARD_STYLES)).assertEqual(own);
+      expect(StyleSettings.from(from({})).text(BOARD_STYLES)).assertEqual('');
     });
 
     it('what_is_stored_is_read_and_nonsense_is_not', 0, () => {

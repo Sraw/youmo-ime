@@ -214,6 +214,34 @@ fn commit_first_in_quick_input_opened_from_english_takes_its_first() {
     assert_eq!((r.commit, r.quick_phrase), (shown, false));
 }
 
+// their keys, not the end of a word of English's
+#[test]
+fn quick_input_and_unicode_opened_from_english_keep_their_space_and_marks_where_it_may_not_correct() {
+    let data = std::fs::read(repo("app/src/main/host-assets/pkgdata/unicode/charselectdata")).unwrap();
+    let mut t = open(&pack("english-quick-code", &[(CHAR_SELECT, &data)]));
+    let mine = b"#youmo-quickphrase-v2\nyx me@example.com\n".to_vec();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    let mut seen = [true, false].map(|corrects| {
+        t.set_corrects(corrects);
+        ["yx ", "yx,", "1+2", "1+2 ", "U4f60 "].map(|keys| {
+            t.reset().unwrap();
+            let keys = match keys.strip_prefix('U') {
+                Some(code) => (t.unicode(true).unwrap(), code).1,
+                None => (t.quick_phrase(true).unwrap(), keys).1,
+            };
+            let said: Vec<Reply> =
+                keys.chars().map(|c| t.key(if c == ' ' { Key::Space } else { Key::Char(c) }, true).unwrap()).collect();
+            let commit: String = said.iter().map(|r| r.commit.as_str()).collect();
+            let last = said.last().unwrap();
+            (commit, last.preedit.clone(), last.quick_phrase)
+        })
+    });
+    assert_eq!(seen[0][0].0, "me@example.com");
+    assert_eq!(seen[0][2], (String::new(), "1+2".into(), true));
+    assert_eq!(std::mem::take(&mut seen[0]), seen[1]);
+}
+
 // @Uat("QU-302")
 #[test]
 fn a_tap_on_quick_inputs_code_row_moves_its_cursor() {

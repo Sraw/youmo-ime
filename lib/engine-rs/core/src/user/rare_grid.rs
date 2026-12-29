@@ -31,6 +31,24 @@ impl RareGrid {
         }
     }
 
+    /// [chars] of [levels], each read as those of [readings] from its place in [reading_start] to the next's.
+    pub fn of(
+        chars: Vec<i32>,
+        levels: &[Level],
+        reading_start: Vec<usize>,
+        readings: &[Reading],
+        unread: [i32; 4],
+    ) -> Self {
+        RareGrid {
+            chars,
+            levels: levels.iter().map(|l| l.ordinal() as u8).collect(),
+            reading_start,
+            syllables: readings.iter().map(|r| r.syllable).collect(),
+            tones: readings.iter().map(|r| r.tone as i8).collect(),
+            unread,
+        }
+    }
+
     pub fn size(&self) -> usize {
         self.chars.len()
     }

@@ -1,7 +1,7 @@
 //! The automatic performance level (性能档位 自动) from the CPU's facts, read here as Android's `CpuProbe` reads them; the
 //! decision is youmo-settings' (`device::Profile`), Android's `DeviceProfile`.
 use std::path::Path;
-use youmo_settings::device::{CoreFacts, CpuFacts, Level, Profile, midr};
+use youmo_settings::device::{CoreFacts, CpuFacts, Dotprod, Kernel, Level, LevelReason, Profile, midr};
 
 // auxv's keys of the two capability words
 const AT_HWCAP: u64 = 16;
@@ -41,6 +41,55 @@ pub fn auto_level(facts: &CpuFacts) -> &'static str {
         Level::Medium => "MEDIUM",
         Level::High => "HIGH",
     }
+}
+
+/// The phone's memory in bytes as `/proc/meminfo` under [root] has it; none where it does not read.
+pub fn memory(root: &Path) -> Option<u64> {
+    let text = std::fs::read_to_string(root.join("proc/meminfo")).ok()?;
+    let total = text.lines().find_map(|l| l.strip_prefix("MemTotal:"))?;
+    total.trim().strip_suffix("kB")?.trim().parse::<u64>().ok().map(|kb| kb << 10)
+}
+
+/// 本机处理器's line, as Android's `deviceSummary`: 「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL」, and why it is medium
+/// where cores were offline or unread.
+pub fn summary(p: &Profile) -> String {
+    let level = match p.auto_level {
+        Level::Low => "低",
+        Level::Medium => "中",
+        Level::High => "高",
+    };
+    let dotprod = if p.dotprod == Dotprod::None { "无 dotprod" } else { "有 dotprod" };
+    let kernel = match p.kernel {
+        Kernel::Portable => "PORTABLE",
+        Kernel::Mlal => "MLAL",
+        Kernel::Sdot => "SDOT",
+    };
+    let cores = match (p.midrs.len(), p.big_mask.count_ones()) {
+        (0, _) => " ".into(),
+        (n, 0) => format!(" · {n} 核 "),
+        (n, big) => format!(" · {n} 核（{big} 大）"),
+    };
+    let reason = match p.reason {
+        LevelReason::Offline => {
+            format!(" · 检测时 {} 核离线", p.midrs.iter().filter(|m| m.1.is_none()).count())
+        }
+        LevelReason::Unread => " · 读不到处理器信息".to_string(),
+        _ => String::new(),
+    };
+    format!("{level}档{cores}· {dotprod} · 内核 {kernel}{reason}")
+}
+
+#[cfg(target_env = "ohos")]
+#[napi_derive_ohos::napi(catch_unwind)]
+pub fn device_summary() -> String {
+    summary(&Profile::of(&facts(Path::new("/"))))
+}
+
+/// [youmo_settings::data_age::stale] of this build's data [releases].
+#[cfg(target_env = "ohos")]
+#[napi_derive_ohos::napi(catch_unwind)]
+pub fn data_stale(releases: Vec<String>, built_at: f64, now: f64) -> bool {
+    youmo_settings::data_age::stale(releases.iter().map(String::as_str), built_at as i64, now as i64)
 }
 
 #[cfg(target_env = "ohos")]
@@ -142,6 +191,42 @@ mod tests {
                 (3, None, None, Some(3000000))
             ]
         );
+    }
+
+    #[test]
+    fn the_memory_is_meminfos_total() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(memory(dir.path()), None);
+        put(dir.path(), "proc/meminfo", "MemTotal:        5876544 kB\nMemFree:          100 kB\n");
+        assert_eq!(memory(dir.path()), Some(5_876_544 << 10));
+        put(dir.path(), "proc/meminfo", "MemFree:          100 kB\n");
+        assert_eq!(memory(dir.path()), None);
+    }
+
+    // the words are Android's, each case MainActivity's DeviceSummaryTest has
+    // @Uat("ST-199")
+    #[test]
+    fn the_processors_line_reads_as_androids() {
+        let core = |id: u32, midr: Option<u64>, capacity: u64| CoreFacts {
+            id,
+            midr,
+            capacity: Some(capacity),
+            max_freq: None,
+        };
+        let (big, little) = (midr::of(0x41, 1, 0xd0d, 0), midr::of(0x41, 1, 0xd05, 0));
+        let of = |hwcap: u64, cores: Vec<CoreFacts>| {
+            summary(&Profile::of(&CpuFacts { arm64: true, hwcap, hwcap2: 0, cores }))
+        };
+        let eight = |midr: &dyn Fn(u32) -> Option<u64>| -> Vec<CoreFacts> {
+            (0..8).map(|i| core(i, midr(i), if i < 4 { 400 } else { 1024 })).collect()
+        };
+        let read = |i: u32| Some(if i < 4 { little } else { big });
+        assert_eq!(of(1 << 20, eight(&read)), "高档 · 8 核（4 大）· 有 dotprod · 内核 SDOT");
+        assert_eq!(
+            of(1 << 20, eight(&|i| read(i).filter(|_| i < 4))),
+            "中档 · 8 核（4 大）· 有 dotprod · 内核 SDOT · 检测时 4 核离线"
+        );
+        assert_eq!(of(0, Vec::new()), "中档 · 无 dotprod · 内核 MLAL · 读不到处理器信息");
     }
 
     #[test]

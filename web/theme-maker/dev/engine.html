@@ -52,7 +52,7 @@ const params = new URLSearchParams(location.search);
 let icons = {};
 let pressed = null;
 
-// a snapshot's theme as SnapshotTest's ThemeSource makes it: the file, its styles and fonts put in
+// a snapshot's theme as scene/tests/common/shots.rs makes it: the file, its styles and fonts put in
 async function themeOf(t) {
   let text = await (await fetch('/data/' + t.file)).text();
   if (t.styles || t.fonts) {

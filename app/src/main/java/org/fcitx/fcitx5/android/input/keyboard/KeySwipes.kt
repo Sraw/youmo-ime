@@ -10,7 +10,9 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.rs.RustKeySwipes
+import org.fcitx.fcitx5.android.engine.rs.SwipeThresholds
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -20,11 +22,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 /** Apart from [BaseKeyboard], which makes the keys and has the rest of their touch; the decisions are [RustKeySwipes]'. */
 internal class KeySwipes(
     private val board: View,
-    threshold: Float,
-    disabledThreshold: Float,
-    /** A character there as far as one it deletes. */
-    selectThreshold: Float,
-    lineStep: Float,
+    thresholds: SwipeThresholds,
     private val keyboard: Keyboard,
     private val typing: KeyboardTyping? = null,
 ) {
@@ -37,7 +35,7 @@ internal class KeySwipes(
         fun swipeText(def: KeyDef): BaseKeyboard.SwipeChoice
         fun onAction(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard)
         fun onPopupAction(action: PopupAction)
-        fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean
+        fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float)
         fun onPopupTrigger(key: KeyRef, cancelled: Boolean): Boolean
 
         fun lines(steps: Int): List<SpaceCursor.Line>
@@ -48,7 +46,7 @@ internal class KeySwipes(
 
     private val prefs = AppPrefs.getInstance()
 
-    private val touch = RustKeySwipes<BaseKeyboard.SwipeChoice>(threshold, disabledThreshold, selectThreshold, lineStep, KeyClock::calendar, prefs.internal.keySwipes::getValue, object : KeySwipeTouch.Port {
+    private val touch = RustKeySwipes<BaseKeyboard.SwipeChoice>(thresholds, KeyClock::calendar, prefs.internal.keySwipes::getValue, object : KeySwipeTouch.Port {
         override val inPasswordField get() = keyboard.inPasswordField
         override val slots get() = SwipeSlotsCache.current
         override val ways get() = swipeWays()
@@ -58,8 +56,8 @@ internal class KeySwipes(
         override fun endSwipeSelect() = keyboard.onAction(KeyAction.EndSwipeSelectAction)
         override fun runShortcut(shortcut: KeyShortcut) = keyboard.onAction(KeyAction.ShortcutAction(shortcut))
         override fun commandLabel(command: KeyCommand) = board.context.getString(KeyShortcutLooks.of(command).label)
-        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean) =
-            keyboard.onPopupAction(PopupAction.PreviewUpdateAction(key, content, words, shown))
+        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean, live: LiveText?) =
+            keyboard.onPopupAction(PopupAction.PreviewUpdateAction(key, content, words, shown || live != null, live))
         override fun dismiss(key: KeyRef) = keyboard.onPopupAction(PopupAction.DismissAction(key))
         override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = keyboard.onPopupChangeFocus(key, x, y)
         override fun popupTrigger(key: KeyRef, cancelled: Boolean) = keyboard.onPopupTrigger(key, cancelled)
@@ -111,7 +109,7 @@ internal class KeySwipes(
 
         override fun typeFirst(first: BaseKeyboard.SwipeChoice) {
             when (first) {
-                is BaseKeyboard.SwipeChoice.Output -> keyboard.onAction(first.fresh?.invoke() ?: first.action, KeyActionListener.Source.Popup)
+                is BaseKeyboard.SwipeChoice.Output -> keyboard.onAction(first.output, KeyActionListener.Source.Popup)
                 else -> builtIn(def)?.let { first.typed(it) }?.let { (action, source) -> keyboard.onAction(action, source) }
             }
         }
@@ -147,6 +145,7 @@ internal class KeySwipes(
         val what = action.label ?: when (val s = action.shortcut) {
             is KeyShortcut.Text -> s.text
             is KeyShortcut.Command -> ctx.getString(KeyShortcutLooks.of(s.command).label)
+            is KeyShortcut.Press -> ctx.getString(R.string.shortcut_press_said, "${s.c}")
             KeyShortcut.None -> ""
         }
         KeyboardCanvasView.Action(action.way.ordinal, ctx.getString(R.string.a11y_swipe_action, way, what)) { touch.run(action) }

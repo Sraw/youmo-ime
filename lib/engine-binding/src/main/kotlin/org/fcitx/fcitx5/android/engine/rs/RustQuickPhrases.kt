@@ -23,7 +23,7 @@ class RustQuickPhrases(private val mine: ByteArray?, private val used: String?) 
         return told.read(told.text()?.let { Write(mine, it) })
     }
 
-    private fun Packed.entry(e: QuickPhraseEntry) = text(e.key).text(e.content).text(e.note).text(e.folder)
+    private fun Packed.entry(e: QuickPhraseEntry) = text(e.key).text(e.content).text(e.note).text(e.folder).flag(e.variables)
 
     fun put(old: QuickPhraseEntry?, new: QuickPhraseEntry, now: Long): Write? = change(160, {
         flag(old != null)
@@ -32,7 +32,7 @@ class RustQuickPhrases(private val mine: ByteArray?, private val used: String?) 
     }) { it }
 
     fun remove(entry: QuickPhraseEntry): Pair<Write, QuickPhraseStore.Removed>? = change(161, { entry(entry) }) { write ->
-        write?.let { w -> number().let { at -> w to QuickPhraseStore.Removed(QuickPhraseEntry(text()!!, text()!!, text()!!, text()!!), at, text()?.toLong()) } }
+        write?.let { w -> number().let { at -> w to QuickPhraseStore.Removed(QuickPhraseEntry(text()!!, text()!!, text()!!, text()!!, flag()), at, text()?.toLong()) } }
     }
 
     fun restore(removed: QuickPhraseStore.Removed): Write? = change(162, { entry(removed.entry).number(removed.index).text(removed.usedAt?.toString()) }) { it }

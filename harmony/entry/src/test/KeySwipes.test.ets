@@ -1,8 +1,10 @@
-import { describe, expect, it } from '@ohos/hypium';
+import { beforeAll, describe, expect, it } from '@ohos/hypium';
 import type { SwipeCommandGroup, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { addedSaid, FatesOf, capRowHeight, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { commandGroupName, commandMark, nameCommands } from '../main/ets/common/CommandNames';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
+import { Settings } from '../main/ets/common/Settings';
 
 function stored(): SwipeStored {
   return { swipes: '', lists: undefined, up: true, down: true, upAt: 'TopRight', downAt: 'TopLeft', scroll: '', pet: '' };
@@ -20,16 +22,30 @@ function fates(label: string, upright: string | undefined, turned: string | unde
 }
 
 function slot(kind: string, text: string, command: string): SwipeSlotData {
-  return { kind: kind, text: text, variables: false, label: '', command: command, asText: false };
+  return { kind: kind, text: text, variables: false, label: '', command: command, asText: false, key: '' };
 }
 
 export default function keySwipesTest() {
   describe('KeySwipes', () => {
+    // the library, whose table it is, does not load here
+    beforeAll(() => {
+      nameCommands({
+        commands: [
+          { key: 'panel', name: '打开 ⋯ 面板', mark: '面板' }, { key: 'toolbar', name: '展开/收起工具栏', mark: '工具' },
+          { key: 'undo', name: '撤销', mark: '撤销' }, { key: 'select_all', name: '全选', mark: '全选' },
+          { key: 'copy', name: '复制', mark: '复制' }
+        ],
+        groups: [{ key: 'cursor', name: '光标', mark: '' }, { key: 'keyboard', name: '键盘', mark: '' }]
+      });
+    });
+
     it('names the commands\' tabs by the keys the engine gives them', 0, () => {
       expect(commandGroupName('cursor')).assertEqual('光标');
       expect(commandGroupName('keyboard')).assertEqual('键盘');
       // one a later engine adds is shown by its key, not left out
       expect(commandGroupName('later')).assertEqual('later');
+      expect(commandMark('toolbar')).assertEqual('工具');
+      expect(commandMark('later')).assertEqual('');
     });
 
     it('opens the commands on the chosen one\'s tab', 0, () => {
@@ -65,6 +81,27 @@ export default function keySwipesTest() {
       expect(swipeWrites(was, stored()).puts.length).assertEqual(0);
     });
 
+    it('says why what was typed was not added', 0, () => {
+      expect(addedSaid({ code: '', long: '', full: false }, false, 16)).assertEqual('');
+      expect(addedSaid({ code: 'U+F8C1', long: '', full: false }, false, 16)).assertEqual('U+F8C1 是键盘内部用的按键码，不能设成按键字符。');
+      expect(addedSaid({ code: '', long: 'zhangsan1990@gmail.com', full: false }, false, 16))
+        .assertEqual('每项最多 16 个字，没有加上；长的请用滑动的文字。');
+      expect(addedSaid({ code: '', long: '', full: true }, true, 24)).assertEqual('一列最多 24 项，多出的没有加上。');
+      expect(addedSaid({ code: '', long: '', full: true }, false, 16)).assertEqual('一个键最多 16 个字符，多出的没有加上。');
+    });
+
+    it('puts what its door holds back into the settings, but the sideways ways', 0, () => {
+      const now: SwipeStored = { swipes: '@1\tfirst-up', lists: '@2', up: false, down: true, upAt: 'TopLeft', downAt: 'TopRight',
+        scroll: '@1', pet: '@1;tap=copy', left: true, right: true };
+      const s = new Settings();
+      storedIn(s, now);
+      expect(JSON.stringify(swipeWrites(now, storedOf(s)))).assertEqual('{"puts":[],"removes":[]}');
+      expect(s.swipeLeft || s.swipeRight).assertFalse();
+      now.lists = undefined;
+      storedIn(s, now);
+      expect(s.keyLists).assertUndefined();
+    });
+
     it('gives 乱序17 a tab while 双拼 types on it, 笔画 while added, and each drawn layout once', 0, () => {
       const text = (path: string): string => path;
       const mine = new LayoutEntry('mine', '<layout/>', undefined);
@@ -73,7 +110,7 @@ export default function keySwipesTest() {
         '[["luan17","乱序17","scene/luan17.xml",false],["stroke","笔画","scene/stroke.xml",false],["mine","mine","<layout/>",true]]');
       expect(layoutTabsOf('Luan17', [PINYIN], [], text).length).assertEqual(0);
       expect(layoutTabsOf('Xiaohe', [SHUANGPIN], [], text).length).assertEqual(0);
-      expect(titleOf({ form: 'layout:mine', title: '我的', rows: [], leftAligned: false, edited: 0 }, 'layout:mine'))
+      expect(titleOf({ form: 'layout:mine', title: '我的', rows: [], leftAligned: false, edited: 0, letters: false }, 'layout:mine'))
         .assertEqual('我的');
       expect(titleOf(undefined, 't9')).assertEqual('九键');
     });
@@ -130,6 +167,14 @@ export default function keySwipesTest() {
       expect(fateNote([wubi], 'full/j', true)).assertEqual('字根占了位置，键上不显示（滑动照常有效）');
       expect(fateNote([wubi, fates('九键', 'set', 'set')], 'full/j', false))
         .assertEqual('全键盘：字根占了位置，键上不显示（滑动照常有效）');
+    });
+
+    it('makes a row of keys room for 共用 under them, and only where a key has it', 0, () => {
+      expect(capRowHeight([40, 40], [false, false], 12)).assertEqual(40);
+      expect(capRowHeight([40, 40], [false, true], 12)).assertEqual(52);
+      // a tall key beside a tagged one
+      expect(capRowHeight([60, 40], [false, true], 12)).assertEqual(60);
+      expect(capRowHeight([], [], 12)).assertEqual(0);
     });
   });
 }

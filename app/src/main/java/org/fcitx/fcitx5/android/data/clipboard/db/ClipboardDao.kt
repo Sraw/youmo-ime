@@ -9,6 +9,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 
+/** The first characters of an entry's [text]. */
+data class EntryStart(val id: Int, val text: String, val sensitive: Boolean)
+
 @Dao
 interface ClipboardDao {
     @Insert
@@ -68,6 +71,17 @@ interface ClipboardDao {
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
     suspend fun entries(favorite: Boolean): List<ClipboardEntry>
 
+    // sorted once: a page read by OFFSET is sorted anew, texts and all, for each part
+    @Query("SELECT id FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
+    suspend fun idsInOrder(favorite: Boolean): List<Int>
+
+    // what the panel's filter tells an entry's kinds by, some at a time: never all the texts at once
+    @Query("SELECT id, substr(text, 1, :chars) AS text, sensitive FROM ${ClipboardEntry.TABLE_NAME} WHERE id IN (:ids) AND deleted=0")
+    suspend fun starts(ids: List<Int>, chars: Int): List<EntryStart>
+
+    @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE id IN (:ids) AND deleted=0")
+    suspend fun entriesOf(ids: List<Int>): List<ClipboardEntry>
+
     // a copy of a favourite's text goes to 最近 as any copy, the favourite left as it is
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE text=:text AND sensitive=:sensitive AND pinned=0 AND deleted=0 LIMIT 1")
     suspend fun findRecent(text: String, sensitive: Boolean = false): ClipboardEntry?
@@ -92,6 +106,16 @@ interface ClipboardDao {
 
     @Query("UPDATE ${ClipboardEntry.TABLE_NAME} SET deleted=0 WHERE id in (:ids) AND deleted=1")
     suspend fun undoDelete(vararg ids: Int)
+
+    // an IN over all of them, not one look a row: an undone clear may be of thousands
+    @Query(
+        "DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE id in (:ids) AND deleted=1 AND sensitive || text IN " +
+            "(SELECT sensitive || text FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=0 AND deleted=0)"
+    )
+    suspend fun purgeCopiedAgain(vararg ids: Int)
+
+    @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE id<>:id AND text=:text AND sensitive=:sensitive AND pinned=:favorite AND deleted=0")
+    suspend fun deleteOthersOf(id: Int, text: String, sensitive: Boolean, favorite: Boolean)
 
     @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE deleted=1")
     suspend fun purgeAllMarked()

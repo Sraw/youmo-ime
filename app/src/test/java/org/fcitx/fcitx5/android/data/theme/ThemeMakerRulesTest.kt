@@ -70,7 +70,7 @@ class ThemeMakerRulesTest {
         .replace("\"cropRect\":{\"bottom\":1400,\"left\":10,\"right\":1090,\"top\":20}", "\"cropRect\":{\"left\":10,\"top\":20}")
 
     private fun migrated(from: String) =
-        Json.parseToJsonElement(Json.encodeToString(CustomThemeSerializer, Json.decodeFromString(CustomThemeSerializer, from)))
+        Json.parseToJsonElement(CustomThemeSerializer.write(CustomThemeSerializer.read(from).first))
 
 
     @Test
@@ -120,7 +120,7 @@ class ThemeMakerRulesTest {
     @Test
     fun aFullThemeAsAFile() {
         // as the app writes a theme file (version first), only indented
-        ThemeMakerTestdata.check("theme.json", json.encodeToString(CustomThemeSerializer, full) + "\n")
+        ThemeMakerTestdata.check("theme.json", json.encodeToString(JsonElement.serializer(), Json.parseToJsonElement(CustomThemeSerializer.write(full))) + "\n")
     }
 
     // real images, for the page to decode

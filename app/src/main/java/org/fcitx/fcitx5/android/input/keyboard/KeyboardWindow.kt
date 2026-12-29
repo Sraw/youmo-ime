@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.transition.Slide
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.CapabilityFlags
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
@@ -45,6 +46,7 @@ import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
 import org.fcitx.fcitx5.android.input.candidates.QuickPhraseListWindow
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
+import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.fieldIdentity
@@ -56,6 +58,7 @@ import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.input.wm.EssentialWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -104,7 +107,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         fun rowUnits(keyboard: BaseKeyboard, look: ThemeLook): Double {
             val (layout, env) = keyboard.shownAs(look, keyboard.width.coerceAtLeast(1), keyboard.height.coerceAtLeast(1))
                 ?: return KeyboardHeightCap.DEFAULT_ROWS
-            return KeyboardHeightCap.rowUnits(layout.layout, layout.fragments, env)
+            return layout.rowUnits(env)
         }
     }
 
@@ -149,6 +152,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
 
     private val service by manager.inputMethodService()
+    private val inputView by manager.inputView()
 
     private val autoCapsPref = AppPrefs.getInstance().keyboard.englishAutoCaps
 
@@ -156,8 +160,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var composing = false
 
-    // its panel is the only one with a line above a preedit (a TempPanel's auxUp), and what is typed in it is
-    // not the input method's
+    // what is typed in it is not the input method's
     private var tempMode = false
 
     // one for every keyboard: a switch of keyboards keeps what is typed
@@ -185,10 +188,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         if (entered && windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), true, !composing)) {
             windowManager.attachWindow(QuickPhraseListWindow())
         }
-        tempMode = data.auxUp.isNotEmpty()
+        tempMode = HandwritingMode.tempMode(data.auxUp.toString(), data.preedit.isEmpty(), data.quickPhrase)
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
         typingClock.typed(composing && !tempMode)
         keyboards[currentKeyboardName]?.tempMode = tempMode
+        tellKeys()
         val standIn = quickInputStandIn(currentKeyboardName)
         if (data.quickPhrase && standIn != null) {
             standingInFor = currentKeyboardName
@@ -301,6 +305,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.writesChanged = { writesChanged?.invoke() }
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
+            it.marks.live = inputView.live
             it.say = { message, undo -> service.say(message, undo) }
             it.typingTouches.clock = typingClock
             it.inPasswordField = service.inPasswordField
@@ -312,6 +317,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.tempMode = tempMode
             // the toolbar's 手写: the current input method's own handwriting's
             it.inkSink = { reading, piece -> ink { offerInk(reading, piece) } }
+            it.inkBegins = service::inkBegins
             stripOwned = it.ownsSyllables
             preedit.ui.syllables.owned = stripHidden()
             spaceKeys.attach(it) {
@@ -322,24 +328,46 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
                 it.onPunctuationUpdate(punctuation.mapping)
             }
         }
+        tellKeys()
         writesChanged?.invoke()
+    }
+
+    private fun tellKeys() {
+        bar.handwriting.letters = currentKeyboard?.writtenOn == true
+        bar.handwriting.tempMode = tempMode
     }
 
     private var stripOwned = false
 
     private fun stripHidden() = syllablesOwned(stripOwned, KawaiiBarComponent.showsStrip(spaceKeys.current?.uniqueName))
 
-    val lettersShown get() = KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name
+    /** One a split leaves where it is, in halves or whole: the 26 keys, and the user's not at a side by its on-split. */
+    val lettersShown get() = splitInPlace.getOrPut(currentKeyboardName) {
+        currentKeyboardName.isNotEmpty() && NumberPad.shownBy(currentKeyboardName) == null && KeyboardStyles.inPlace(boardOf(currentKeyboardName))
+    }
 
-    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the wide screen's side area goes beside it. */
+    private val splitInPlace = mutableMapOf<String, Boolean>()
+
+    /** The letter keyboard shown or under a panel or the number pad, whose own style all of them go by ([boardOf]). */
+    val styleBoard get() = boardOf(currentKeyboardName.takeIf { it.isNotEmpty() && NumberPad.shownBy(it) == null } ?: lettersLayout.letters)
+
+    /** 数字键盘 opened over the letters. */
+    val numberShown get() = currentKeyboard is NumberKeyboard
+
+    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the side area goes beside it. */
     val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
 
-    /** A wide screen's side area: its keys type as this window's keyboards do. */
+    private var side: BaseKeyboard? = null
+
+    /** The side area: its keys type as this window's keyboards do. */
     fun attachSide(keyboard: BaseKeyboard) {
+        side = keyboard
         keyboard.keyActionListener = keyActionListener
         keyboard.popupActionListener = popupActionListener
+        keyboard.marks.live = inputView.live
         keyboard.say = { message, undo -> service.say(message, undo) }
         keyboard.typingTouches.clock = typingClock
+        keyboard.onPunctuationUpdate(punctuation.mapping)
     }
 
     var onLayoutShown: (() -> Unit)? = null
@@ -355,7 +383,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         keyboardView.post {
             if (told.getValue()) return@post
             told.setValue(true)
-            service.say(R.string.zhuyin_traditional_hint)
+            service.say(service.getString(R.string.zhuyin_traditional_hint), ms = EngineNotices.ONCE_MS)
         }
     }
 
@@ -407,11 +435,13 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     fun inputFinished(): Boolean {
         keyboards.values.forEach { it.forgetStroke() }
         typingClock.reset()
-        return keyboards[currentKeyboardName]?.columns?.dismissMenu() == true
+        // both: a menu may be up on either
+        return listOfNotNull(keyboards[currentKeyboardName], side).count { it.columns.dismissMenu() } > 0
     }
 
-    /** A touch going down where a scroll column's menu is up or just went: it only closes the menu. */
-    fun menuTakes(downTime: Long): Boolean = keyboards[currentKeyboardName]?.columns?.takes(downTime) == true
+    /** A scroll column's menu. */
+    override fun menuTakes(downTime: Long): Boolean =
+        listOfNotNull(keyboards[currentKeyboardName], side).any { it.columns.takes(downTime) }
 
     fun switchLayout(to: String, remember: Boolean = true) {
         val lastSymbol = lastSymbolType
@@ -456,6 +486,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     // A start the window never sees (a hardware keyboard's) leaves it to the next inputStarting, which resets it first.
     private var restartedSame: Boolean? = null
 
+    val inkDrawn: Boolean get() = ::keyboardView.isInitialized && currentKeyboard?.ink?.drawn == true
+
     /**
      * The service starting input, before it tells the engine ([restarting]: it focuses out and in). The same field's
      * restart keeps the ink: the piece written goes on under a new number, the engine to take back what it read of it.
@@ -489,11 +521,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         fieldCapabilities = capFlags.toLong()
         currentKeyboard?.inPasswordField = service.inPasswordField
         (currentKeyboard as? T9Keyboard)?.fieldCapabilities = fieldCapabilities
-        currentKeyboard?.catchUpMinute()
+        currentKeyboard?.catchUpMoment()
         val traits = info.toEditorTraits()
         service.stickyInfo = info
         // those kept for later too: a number keyboard shown next must not open where another field's was left
-        if (!sameField) keyboards.values.forEach { it.columns.toStart() }
+        if (!sameField) (keyboards.values + listOfNotNull(side)).forEach { it.columns.toStart() }
         val was = sticky.mode
         val kept = sticky.fieldStarted(traits.isPlainText, traits.number, info.fieldIdentity(), identical, service.restartingInput)
         if (kept) Timber.d("number keyboard kept: %s", was) else if (sticky.mode != was) Timber.d("number keyboard let go: %s", was)
@@ -560,7 +592,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     // again at each field too: a 双拼 scheme changed since
     private fun keepStart() {
-        if (standIn == null) fcitx.runImmediately { StartInputMethod.keep(inputMethodEntryCached, enabledImeCached) }
+        if (standIn == null) fcitx.cached { StartInputMethod.keep(inputMethodEntryCached, enabledImeCached) }
     }
 
     override fun onImeUpdate(ime: InputMethodEntry) {
@@ -588,6 +620,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     override fun onPunctuationUpdate(mapping: Map<String, String>) {
         currentKeyboard?.onPunctuationUpdate(mapping)
+        side?.onPunctuationUpdate(mapping)
     }
 
     override fun onReturnKeyDrawableUpdate(appearance: ReturnKeyAppearance) {
@@ -600,6 +633,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.popupActionListener = popupActionListener
             it.onAttach()
         }
+        // back from a panel: the letters came back with no case
+        updateAutoCaps()
         notifyBarLayoutChanged()
     }
 
@@ -643,24 +678,27 @@ private class Frame(context: Context) : FrameLayout(context) {
 internal fun syllablesOwned(owns: Boolean, showsStrip: Boolean): Boolean = owns || !showsStrip
 
 internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map<String, (String?) -> BaseKeyboard> {
-    fun nineKeys(english: Boolean, custom: String?): T9Keyboard {
+    fun nineKeys(english: Boolean, custom: String?, forTable: Boolean = false): T9Keyboard {
         val keyboard = AppPrefs.getInstance().keyboard
-        return T9Keyboard(contextOf(), themeOf(), NineKeyLetters.parse(keyboard.t9Letters.getValue()), english = english, semicolon = false, custom = custom)
+        return T9Keyboard(contextOf(), themeOf(), NineKeyLetters.parse(keyboard.t9Letters.getValue()), english = english, semicolon = false, forTable = forTable, custom = custom)
     }
+    fun grouped(kind: ImKeyboards.Layout, semicolon: Boolean = false) =
+        { c: String? -> GroupedKeyboard(contextOf(), themeOf(), kind, semicolon, c) }
     return mapOf(
         TextKeyboard.Name to { c: String? -> TextKeyboard(contextOf(), themeOf(), c) },
         TextKeyboard.NameLuan17 to { c: String? -> TextKeyboard(contextOf(), themeOf(), c, board = TextKeyboard.LUAN17) },
         T9Keyboard.Name to { c: String? -> nineKeys(english = false, c) },
         T9Keyboard.EnglishName to { c: String? -> nineKeys(english = true, c) },
-        GroupedKeyboard.Name14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), ownGroups = true, custom = c) },
-        GroupedKeyboard.Name18 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G18, custom = c) },
-        GroupedKeyboard.Name18Plain to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G18, semicolon = false, custom = c) },
-        GroupedKeyboard.NamePinyin18 to { c: String? ->
-            GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false, ownGroups = true, custom = c)
-        },
-        GroupedKeyboard.NameShuangpin14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G14, Keyboard::shuangpin14Key, custom = c) },
+        GroupedKeyboard.Name14 to grouped(ImKeyboards.Layout.PINYIN14),
+        GroupedKeyboard.Name18 to grouped(ImKeyboards.Layout.SHUANGPIN18, semicolon = true),
+        GroupedKeyboard.Name18Plain to grouped(ImKeyboards.Layout.SHUANGPIN18),
+        GroupedKeyboard.NamePinyin18 to grouped(ImKeyboards.Layout.PINYIN18),
+        GroupedKeyboard.NameShuangpin14 to grouped(ImKeyboards.Layout.SHUANGPIN14),
         T9Keyboard.ShuangpinName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = true, custom = c) },
         T9Keyboard.ShuangpinPlainName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = false, custom = c) },
+        T9Keyboard.TableName to { c: String? -> nineKeys(english = false, c, forTable = true) },
+        GroupedKeyboard.NameTable14 to grouped(ImKeyboards.Layout.TABLE14),
+        GroupedKeyboard.NameTable18 to grouped(ImKeyboards.Layout.TABLE18),
         ZhuyinKeyboard.NameNine to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true, custom = c) },
         ZhuyinKeyboard.NameFull to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false, custom = c) },
         StrokeKeyboard.Name to { _: String? -> StrokeKeyboard(contextOf(), themeOf()) },
@@ -675,6 +713,20 @@ internal fun lettersOf(
     password: Boolean = false,
 ): String = RustImKeyboards.shown(ime, chosen, scheme, password).let { KeyboardNames.of(nameOf(it.layout, scheme), it.custom) }
 
+private fun customOf(name: String): String? = KeyboardNames.custom(name)?.substringBeforeLast('@')
+
+/** The layout id of a letter keyboard by its name, the user's its own. */
+internal fun boardOf(name: String): String = customOf(name) ?: when (KeyboardNames.base(name)) {
+    T9Keyboard.Name, T9Keyboard.EnglishName, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, T9Keyboard.TableName -> T9Keyboard.LAYOUT
+    GroupedKeyboard.Name14, GroupedKeyboard.NameShuangpin14, GroupedKeyboard.NameTable14 -> "k14"
+    GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NamePinyin18, GroupedKeyboard.NameTable18 -> "k18"
+    TextKeyboard.NameLuan17 -> TextKeyboard.LUAN17
+    ZhuyinKeyboard.NameNine -> "zhuyin-nine"
+    ZhuyinKeyboard.NameFull -> "zhuyin"
+    StrokeKeyboard.Name -> "stroke"
+    else -> KeyNames.QWERTY
+}
+
 internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = ShuangpinScheme.XIAOHE): String = when (layout) {
     ImKeyboards.Layout.TEXT -> TextKeyboard.Name
     ImKeyboards.Layout.PINYIN14 -> GroupedKeyboard.Name14
@@ -688,6 +740,9 @@ internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = Shuang
     ImKeyboards.Layout.ZHUYIN_FULL -> ZhuyinKeyboard.NameFull
     ImKeyboards.Layout.ENGLISH_NINE -> T9Keyboard.EnglishName
     ImKeyboards.Layout.STROKE -> StrokeKeyboard.Name
+    ImKeyboards.Layout.TABLE18 -> GroupedKeyboard.NameTable18
+    ImKeyboards.Layout.TABLE14 -> GroupedKeyboard.NameTable14
+    ImKeyboards.Layout.TABLE_NINE -> T9Keyboard.TableName
 }
 
 /**

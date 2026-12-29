@@ -1,0 +1,96 @@
+platform	plain	12582912
+file	file
+in	info.ini	5436c5ff3ef050d6
+in	p.png	06d38ecf68d62c29
+in	font.ttf	dd0ef6790c22b410
+in	1080/res/bg.png	e20090e17abcf06f
+in	1080/res/key.png	c95b4e3de9c00c32
+in	1080/res/press.png	fe22cf353302e192
+in	1080/res/fn.png	54e47a175a51f857
+in	1080/res/del.png	a44a5b9490162a9f
+in	1080/image.ini	c0cf969500660fd0
+in	1080/style.ini	9d294eee9f3ffc1c
+===
+name	Tea
+note	NO_DARK
+image	board.png	1080	1024	16777216	true	f85a0243e1d8be85
+image	preview.png	300	200	512000	true	87b3df3b89a4a9fd
+bytes	skin-font.ttf	4	dd0ef6790c22b410
+image	l-key-n.png	78	132	2097152	false	24ce9ab9d0024dc5
+image	l-key-p.png	78	132	2097152	false	030207f034521205
+image	l-key-function-n.png	141	148	2097152	false	b35402d6ce3637bd
+image	icon-backspace.png	72	72	131072	true	95e4ebcb6110e4c5
+xml	4638
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Tea" variants="light" version="4.0">
+  <meta author="Ef" version="1" min-app="0.6.3" preview="preview.png"/>
+  <colors>
+    <color name="background" value="#ddccbb"/>
+    <color name="bar" value="#ddccbb"/>
+    <color name="keyboard" value="#ddccbb"/>
+    <color name="key" value="#ffffff"/>
+    <color name="keyText" value="#6a3427"/>
+    <color name="candidateText" value="#6a3427"/>
+    <color name="candidateLabel" value="alpha(#6a3427, 70%)"/>
+    <color name="candidateComment" value="alpha(#6a3427, 70%)"/>
+    <color name="altKey" value="#ddccaa"/>
+    <color name="altKeyText" value="#6a3427"/>
+    <color name="accentKey" value="#ddccaa"/>
+    <color name="accentKeyText" value="#6a3427"/>
+    <color name="keyPressHighlight" value="#1f000000"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#ffffff"/>
+    <color name="popupText" value="#6a3427"/>
+    <color name="spaceBar" value="#ffffff"/>
+    <color name="divider" value="alpha(#6a3427, 12%)"/>
+    <color name="clipboardEntry" value="#ffffff"/>
+    <color name="genericActiveBackground" value="#522014"/>
+    <color name="genericActiveForeground" value="#ffffff"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#6a3427, 60%)"/>
+    <color name="toolbarIcon" value="#6a3427"/>
+    <color name="first" value="#522014"/>
+  </colors>
+  <picture src="board.png">
+    <cut orientation="portrait" file="board.png"/>
+  </picture>
+  <font name="skin" src="skin-font.ttf"/>
+  <style select="keyboard" fill="picture"/>
+  <style select="bar" fill="picture"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="image(l-key-n.png, 24 24 24 24, 3x)" color="#6a3427"/>
+  <style select="key:pressed" fill="image(l-key-p.png, 0 0 0 0, 3x)" overlay="transparent"/>
+  <style select="key.function" fill="image(l-key-function-n.png, 34 34 34 34, 3x)" color="#6a3427" icon-color="#6a3427"/>
+  <style select="key.function:pressed" fill="image(l-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ffffff" icon-color="#ffffff"/>
+  <style select="key.space" fill="image(l-key-n.png, 24 24 24 24, 3x)" color="#6a3427" icon-color="#6a3427"/>
+  <style select="key.space:pressed" fill="image(l-key-n.png, 24 24 24 24, 3x)" overlay="@keyPressHighlight" color="#ffffff" icon-color="#ffffff"/>
+  <style select="key.enter" fill="image(l-key-function-n.png, 34 34 34 34, 3x)" color="#6a3427" icon-color="#6a3427"/>
+  <style select="key.enter:pressed" fill="image(l-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ffffff" icon-color="#ffffff"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="@keyText" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="key" font="skin"/>
+  <style select="key[role=backspace]" icon-color="#6a3427"/>
+  <style select="key[role=backspace]:pressed" icon-color="#6a3427"/>
+  <icon name="backspace" src="icon-backspace.png" tint="true"/>
+</theme>
+

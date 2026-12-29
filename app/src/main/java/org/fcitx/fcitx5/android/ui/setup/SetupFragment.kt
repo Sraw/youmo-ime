@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.databinding.FragmentSetupBinding
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.settings.LearningRestore
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.serializable
@@ -30,12 +31,18 @@ class SetupFragment : Fragment() {
 
     // a name of this page's own: the page made anew connects before the old one goes and disconnects
     private val clientName = HostDaemon.clientName(this)
-    private val restore = LearningRestore(this, { fcitx ?: HostDaemon.connect(clientName).also { fcitx = it } })
+    private val dialogs = PageDialogs(this)
+    private val restore = LearningRestore(this, dialogs, { fcitx ?: HostDaemon.connect(clientName).also { fcitx = it } })
     private lateinit var pickBackup: ActivityResultLauncher<Array<String>>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pickBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(restore::from) }
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     override fun onDestroy() {

@@ -6,6 +6,7 @@
 //! least size, then are cut with [ELLIPSIS]; one line. Sizes are the scene's `SYMBOL_DP`, `WORDS_DP`, `MIN_WORDS_DP`.
 
 use youmo_scene::kt::{is_whitespace, len16, trim};
+use youmo_scene::wire::PopupAsk;
 
 use crate::pieces::cluster_bounds;
 
@@ -25,6 +26,23 @@ pub struct Fit {
 pub fn is_words(label: &str) -> bool {
     let (body, cut) = one_line(label);
     cut || ends(&body).len() > 1
+}
+
+/// How the bubble of a swipe's or a long press's [text] over a key [key_width] px wide is asked for: words fitted
+/// ([fit] in [room]), a character large.
+pub fn ask(text: String, key_width: f64) -> PopupAsk {
+    if !is_words(&text) {
+        return PopupAsk::Preview { text, key_width, size: None };
+    }
+    PopupAsk::Words {
+        text,
+        key_width,
+        fit: |text, size, least, key_width, padding, measure| {
+            let room = room(key_width as f32, size as f32, padding as f32);
+            let fitted = fit(text, size as f32, least as f32, room, |t, px| measure(t, f64::from(px)) as f32);
+            (fitted.text, f64::from(fitted.size))
+        },
+    }
 }
 
 /// Padding left out: [MAX_EMS] of `size`, or the key's face where wider.
@@ -89,4 +107,38 @@ fn one_line(text: &str) -> (String, bool) {
         }
     }
     (trim(&body).into(), !rest.chars().all(is_whitespace))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use youmo_scene::built_in;
+    use youmo_scene::engine::env::Env;
+    use youmo_scene::engine::measure::{FixedMeasurer, Material};
+    use youmo_scene::engine::scene_builder::SceneBuilder;
+    use youmo_scene::theme::reader::theme_plain;
+
+    fn bubble(text: &str, key_width: f64) -> f64 {
+        let theme = theme_plain(built_in::theme("pixel").unwrap()).or_null().unwrap();
+        let env = Env::new(1170.0, 780.0, 3.0);
+        let b = SceneBuilder::new(std::rc::Rc::new(theme.variant(false)), &env, &FixedMeasurer, &Material, None);
+        let made = match ask(text.into(), key_width) {
+            PopupAsk::Words { text, key_width, fit } => b.preview_words(&text, key_width, fit, &|| 0),
+            PopupAsk::Preview { text, key_width, size } => b.preview(&text, key_width, size),
+            _ => panic!("a bubble"),
+        };
+        made.or_null().unwrap().width
+    }
+
+    #[test]
+    fn a_long_words_bubble_is_no_wider_than_five_characters_or_the_key() {
+        let long = "谢谢大家的支持与厚爱".repeat(3);
+        let (size, padding) = (48.0, 18.0);
+        for key in [114.0, 600.0] {
+            let most = f64::from(room(key as f32, size, padding) + 2.0 * padding) + 1.0;
+            let wide = bubble(&long, key);
+            assert!(wide <= most, "{wide} over a key of {key}");
+        }
+        assert_eq!(bubble("，", 60.0), bubble("。", 60.0), "a character large");
+    }
 }

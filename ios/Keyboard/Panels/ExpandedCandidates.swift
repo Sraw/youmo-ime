@@ -10,8 +10,10 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var moved: () -> Void = {}
     var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private(set) var open = false
+    /// What keeps candidates of variables current, and what the [index]th of the list says now.
+    var live: (variables: LiveVariables, now: (_ index: Int) -> String?)?
 
-    /// The page split (`expandedSplit`): a line drawn on its left part past 笔画筛选灵敏度's [lift] (its name) filters,
+    /// The page split (`expandedSplit`): a line drawn on its left part past 筛选灵敏度's [lift] (its name) filters,
     /// given to [drawn] as the bar's key of its filter (`stroke-p`, `tone-4`); [tones] the page's 筛选方式 as shown.
     struct Zones {
         let lift: String
@@ -96,7 +98,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
 
     /// The candidates' size and readings and the rows' height as [bar] has them.
     func looks(like bar: CandidateBar) {
-        let now = CandidateFace.Look(size: CGFloat(bar.style.textSp), reading: bar.style.reading)
+        let now = bar.wordLook()
         guard now != face || bar.lineHeight != layout.row else { return }
         face = now
         layout.row = bar.lineHeight
@@ -131,13 +133,14 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         layout.spans = []
         list.reloadData()
         list.removeFromSuperview()
+        tellLive()
     }
 
     func place(_ frame: CGRect, _ look: PanelLook, landscape: Bool) -> UIView {
         let columns = Int(expandedColumns(landscape: landscape))
         guard list.frame != frame || self.look != look || columns != layout.columns else { return list }
         self.look = look
-        list.backgroundColor = look.color("bar", .secondarySystemBackground)
+        list.backgroundColor = look.theme.bar?.panel.map { UIColor(argb: $0) } ?? look.color("bar", .secondarySystemBackground)
         nothing.textColor = look.color("text", .secondaryLabel)
         list.frame = frame
         layout.columns = columns
@@ -160,7 +163,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let rows = max(1, (list.bounds.height / row).rounded(.down))
         let y = list.contentOffset.y + (down ? rows : -rows) * row
         let end = max(0, list.contentSize.height - list.bounds.height)
-        list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / row).rounded() * row), end)), animated: true)
+        list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / row).rounded() * row), end)), animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
     // where the left part ends, in the page's (the list's superview's) points
@@ -224,14 +227,33 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         ems += items[ems.count...].map { c in
             let width = c.readings.isEmpty ? (c.text as NSString).size(withAttributes: [.font: font]).width
                 : CandidateWords(c.text, readings: c.readings, look: face).width
-            return Float(width / Self.standard)
+            return Float((width + ExpandedCell.beside(c.hint)) / Self.standard)
         }
         layout.spans = expandedSpans(columns: UInt32(layout.columns), ems: ems).map(Int.init)
         list.reloadData()
+        guard items.contains(where: { $0.live != nil }) else { return }
+        // its cells are made at the next layout
+        DispatchQueue.main.async { [weak self] in
+            self?.list.layoutIfNeeded()
+            self?.tellLive()
+        }
+    }
+
+    // the cells in sight said as they are now, each in its place
+    private func tellLive() {
+        guard let live else { return }
+        let clock = LiveVariables.clock()
+        let cells = open ? list.indexPathsForVisibleItems.sorted().filter { items.indices.contains($0.item) && items[$0.item].live != nil } : []
+        for at in cells {
+            guard let cell = list.cellForItem(at: at) as? ExpandedCell, let text = live.now(from + at.item) else { continue }
+            cell.turn(text)
+        }
+        live.variables.show("expanded", cells.compactMap { items[$0.item].live?.template }, clock: clock) { [weak self] in self?.tellLive() }
     }
 
     private func checkEnds() {
         guard open else { return }
+        tellLive()
         let bottom = list.contentOffset.y + list.bounds.height >= layout.collectionViewContentSize.height - 1
         let now = (top: list.contentOffset.y <= 0, bottom: bottom && done)
         guard now != ends else { return }
@@ -251,10 +273,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let cell = v.dequeueReusableCell(withReuseIdentifier: "cell", for: at)
         guard let c = cell as? ExpandedCell else { return cell }
         let text = items[at.item].text, index = from + at.item
-        var face = face
-        face.color = look.color("candidateText", .label)
-        face.readingColor = look.color("candidateComment", .secondaryLabel)
-        c.show(CandidateFace(text, readings: items[at.item].readings, look: face), look)
+        c.show(CandidateFace(text, readings: items[at.item].readings, look: face), hint: items[at.item].hint, look)
         c.accessibilityIdentifier = "expanded-\(at.item)"
         c.accessibilityCustomActions = [UIAccessibilityCustomAction(name: CandidateMenu.action) { [weak self] _ in
             self?.held(index, text)
@@ -452,11 +471,15 @@ private final class ZonesMask: UIView {
 
 private final class ExpandedCell: UICollectionViewCell {
     private var face: CandidateFace?
+    // the keys still to press, beside the word as in the bar
+    private let hint = UILabel()
+    private static let gap: CGFloat = 4, hintFont = UIFont.systemFont(ofSize: 13)
     private let right = UIView(), under = UIView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        [right, under].forEach(contentView.addSubview)
+        hint.font = Self.hintFont
+        [hint, right, under].forEach(contentView.addSubview)
         selectedBackgroundView = UIView()
         isAccessibilityElement = true
         accessibilityTraits = .button
@@ -464,7 +487,13 @@ private final class ExpandedCell: UICollectionViewCell {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
-    func show(_ face: CandidateFace, _ look: PanelLook) {
+    /// What a [hint] takes past its word.
+    static func beside(_ hint: String) -> CGFloat {
+        hint.isEmpty ? 0 : gap + (hint as NSString).size(withAttributes: [.font: hintFont]).width.rounded(.up)
+    }
+
+    func show(_ face: CandidateFace, hint: String, _ look: PanelLook) {
+        (self.hint.text, self.hint.textColor) = (hint, face.look.readingColor)
         self.face?.removeFromSuperview()
         self.face = face
         // the cell's, the tap and what VoiceOver reads
@@ -472,9 +501,17 @@ private final class ExpandedCell: UICollectionViewCell {
         face.isAccessibilityElement = false
         contentView.insertSubview(face, at: 0)
         setNeedsLayout()
-        for v in [right, under] { v.backgroundColor = look.color("divider", .separator) }
+        for v in [right, under] { v.backgroundColor = look.divider }
         selectedBackgroundView?.backgroundColor = look.color("keyPressHighlight", .systemFill)
         accessibilityLabel = face.accessibilityLabel
+        accessibilityValue = hint.isEmpty ? nil : hint
+    }
+
+    /// Its text now, in the room it was listed with.
+    func turn(_ text: String) {
+        guard let face, text != face.accessibilityLabel else { return }
+        face.turn(CandidateWords(text, readings: [], look: face.look), said: text)
+        accessibilityLabel = text
     }
 
     override func layoutSubviews() {
@@ -482,11 +519,14 @@ private final class ExpandedCell: UICollectionViewCell {
         let b = contentView.bounds
         if let face {
             // one longer than a row is drawn smaller, whole
-            let width = face.intrinsicContentSize.width, fit = min(1, (b.width - 4) / max(1, width))
-            face.transform = .identity
-            face.bounds = CGRect(x: 0, y: 0, width: width, height: b.height)
-            face.center = CGPoint(x: b.midX, y: b.midY)
-            face.transform = CGAffineTransform(scaleX: fit, y: fit)
+            let width = face.intrinsicContentSize.width, beside = Self.beside(hint.text ?? "")
+            let fit = min(1, (b.width - 4) / max(1, width + beside)), left = b.midX - (width + beside) * fit / 2
+            for (v, x, w) in [(face, 0, width), (hint, width + Self.gap, max(0, beside - Self.gap))] as [(UIView, CGFloat, CGFloat)] {
+                v.transform = .identity
+                v.bounds = CGRect(x: 0, y: 0, width: w, height: b.height)
+                v.center = CGPoint(x: left + (x + w / 2) * fit, y: b.midY)
+                v.transform = CGAffineTransform(scaleX: fit, y: fit)
+            }
         }
         right.frame = CGRect(x: b.maxX - 0.5, y: 0, width: 0.5, height: b.height)
         under.frame = CGRect(x: 0, y: b.maxY - 0.5, width: b.width, height: 0.5)

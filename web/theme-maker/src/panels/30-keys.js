@@ -119,7 +119,7 @@
     },
     /** The theme's key images (files named `key-…`, what addKeyImage makes, and any an image() fill names; not an effect's). */
     keyImages: (d) => {
-      const named = new Set([...F.uncommented(d.xml).matchAll(/(?<![\w-])image\(\s*["']?([^,)\s"']+)/g)].map((m) => m[1]));
+      const named = F.imagesIn(d.xml, 'image');
       return Object.keys(d.files).filter((n) => /^key-/.test(n) || named.has(n)).sort();
     },
     /**

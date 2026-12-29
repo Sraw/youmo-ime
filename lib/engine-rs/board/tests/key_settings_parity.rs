@@ -8,11 +8,11 @@ use youmo_board::key_lists_migration::{migrate, upgrade};
 use youmo_board::mark_text;
 use youmo_board::renamed_keys::{self, KeyCopy};
 use youmo_board::scroll_list_store::ScrollListStore;
-use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, typed};
+use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, press_key, typed};
 use youmo_board::swipe_slots::{
     Layer, Migrated, SwipeLayers, SwipeOrientation, SwipeSlot, SwipeSlots, Way, label_of, types_a_char,
 };
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, Rate};
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::{DefaultList, Form, KeyId, KeyboardVariant, key_defaults};
 use youmo_scene::rules::key_marks::At;
@@ -26,12 +26,13 @@ fn said_slot(slot: &SwipeSlot) -> String {
             let (label, stroke) = (or_null(label.as_ref()), or_null(c.stroke()));
             format!("command {as_text} {label} {} {:?} {stroke} {}", c.key(), c.group(), c.reads_field())
         }
+        SwipeSlot::Press(c) => press_key(*c),
     }
 }
 
 #[test]
 fn commands_in_their_order() {
-    for (i, (command, key, _)) in KeyCommand::ALL.into_iter().enumerate() {
+    for (i, (command, key, ..)) in KeyCommand::ALL.into_iter().enumerate() {
         assert_eq!((command as usize, KeyCommand::of_key(key)), (i, Some(command)));
     }
 }
@@ -80,7 +81,7 @@ fn swipe_slots_as_kotlin() {
         let key = op[op.len() - 1];
         said![
             SwipeSlots::is_later(f[0]),
-            s.fills_in(),
+            s.rate() != Rate::Still,
             s.keys().join(" "),
             s.serialize(),
             changed.serialize(),
@@ -228,6 +229,7 @@ fn said_items(items: &[ScrollItem]) -> String {
     let said = |i: &ScrollItem| match i {
         ScrollItem::Text { text, as_is } => format!("{as_is}:{text}"),
         ScrollItem::Command(key) => key.clone(),
+        ScrollItem::Variables(text) => format!("variables:{text}"),
     };
     items.iter().map(said).collect::<Vec<_>>().join(" ")
 }

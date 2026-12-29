@@ -11,7 +11,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import androidx.preference.TwoStatePreference
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -19,6 +18,7 @@ import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.until
@@ -126,7 +126,7 @@ class DeveloperUatTest {
     fun clearingTheClipboardDatabaseTakesTheFavouritesToo() {
         ClipboardManager.resetDuplicateCheck()
         appContext.clipboardManager.setPrimaryClip(ClipData.newPlainText(null, "公园"))
-        runBlocking {
+        onClipboard {
             ClipboardManager.coroutineContext.job.children.forEach { it.join() }
             ClipboardManager.favorite(ClipboardManager.lastEntry!!.id)
         }
@@ -134,14 +134,27 @@ class DeveloperUatTest {
         SettingsHarness().use { st ->
             st.activity
             st.open(SettingsRoute.Developer)
-            st.pref(R.string.clear_clb_db).performClick()
-            st.idle()
-            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-            assertEquals(st.s(R.string.clear_clp_db_confirm), dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+            fun asked(): AlertDialog {
+                val before = ShadowDialog.getLatestDialog()
+                st.pref(R.string.clear_clb_db).performClick()
+                until("asked") {
+                    st.idle()
+                    ShadowDialog.getLatestDialog() !== before
+                }
+                return ShadowDialog.getLatestDialog() as AlertDialog
+            }
+            fun AlertDialog.question() = findViewById<TextView>(android.R.id.message)!!.text.toString()
+            asked().run {
+                assertEquals(st.s(R.string.clear_clp_db_confirm), question())
+                dismiss()
+            }
+            onClipboard { ClipboardManager.newFolder("工作") }
+            val dialog = asked()
+            assertEquals("the folders go too", st.s(R.string.clear_clp_db_confirm_folders), dialog.question())
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             until("cleared", { ClipboardManager.recentCount to ClipboardManager.favoriteCount }) {
                 st.idle()
-                ClipboardManager.recentCount == 0 && ClipboardManager.favoriteCount == 0
+                ClipboardManager.recentCount == 0 && ClipboardManager.favoriteCount == 0 && onClipboard { ClipboardManager.shelf().folders.isEmpty() }
             }
         }
     }

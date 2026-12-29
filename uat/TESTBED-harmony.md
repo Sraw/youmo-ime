@@ -82,6 +82,12 @@ ArkUI 回车只结束编辑、不挪焦点，`ime_next`、`ime_previous` 像应�
 `terminal`：一块 Text，点一下用 `inputMethod.getController().attach(true, …)` 叫出键盘（attach 之后才注册回调：之前 `on()` 会抛「client detached」），`insertText`、`deleteLeft`、
 `sendFunctionKey`（回车）由应用自己收；没有 composing、读不到周围文字。`terminal_detach` 收起。
 
+### `quiet` 不叫键盘的框
+
+`quiet`：`enableKeyboardOnFocus(false)`，`quiet_focus` 按钮给它焦点时不叫键盘（输入法只收到 inputStart，没有 keyboardShow），手指点它照常出来。
+`quiet_attach`：`attach(false, …)`；`quiet_detach` 收起。`own_keys`：`customKeyboard`，应用自己的键盘。
+网页的 `w_script` 按钮在 6 秒后由 JS 给 `w_text` 焦点。
+
 ## 没做的
 
 - 真机签名；横屏全屏视频弹幕框（安卓 `VideoActivity`）；共用 id 的框；文字状态读取（鸿蒙读 layout 就有框的文字，选区和 composing 看事件记录）。

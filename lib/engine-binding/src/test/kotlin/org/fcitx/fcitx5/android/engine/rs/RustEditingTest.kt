@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
@@ -112,16 +111,16 @@ class RustEditingTest {
             31 -> r.policy.inputMethodChanged("im${b / 3}")
             32 -> r.policy.pairs(a > 0, b == 0, b == 1)
             33 -> when (random.nextInt(3)) {
-                0 -> r.memory.deleted(a)
-                1 -> r.memory.backspace(a, b)
-                else -> if (a == 0) r.memory.cut() else Unit
+                0 -> r.written.deleted(a)
+                1 -> r.written.backspace(a, b)
+                else -> if (a == 0) r.written.cut() else Unit
             }
-            34, 35 -> r.memory.committed(text(random).repeat(1 + 20 * (a / 4)), b, w.now)
+            34, 35 -> r.written.committed(text(random).repeat(1 + 20 * (a / 4)), b)
             in 36..38 -> {
-                if (a == 0) w.now += ContextMemory.FRESH_MILLIS
+                if (a == 0) w.now += HALF_HOUR
                 val before = listOf(null, "", "", "ni", "😀".repeat(40)).random(random)
                 val after = listOf(null, "", "", "x").random(random)
-                r.policy.told(w.now, { r.beforeCode(before) }, { r.afterCode(after) }, a > 2, b > 2)
+                r.policy.told({ r.beforeCode(before) }, { r.afterCode(after) }, a > 2, b > 2)
             }
             else -> { r.replaceAround(a.coerceAtLeast(0), 0, "x", -1); r.beforeCode("abni") }
         }
@@ -442,11 +441,11 @@ class RustEditingTest {
     fun a_sensitive_field_and_none_are_not_read() {
         val r = RustEditing(FakeEditor("ab"))
         val unread: () -> CharSequence? = { error("read") }
-        assertEquals(null, r.policy.told(0, unread, unread))
+        assertEquals(null, r.policy.told(unread, unread))
         r.policy.focusAnother("f", password = false, sensitive = true)
-        assertEquals(Action.Context(before = "", host = true), r.policy.told(0, unread, unread))
+        assertEquals(Action.Context(before = "", host = true), r.policy.told(unread, unread))
         r.policy.finish()
-        assertEquals(null, r.policy.told(0, unread, unread))
+        assertEquals(null, r.policy.told(unread, unread))
     }
 
     @Test
@@ -454,7 +453,7 @@ class RustEditingTest {
         val r = RustEditing(FakeEditor("ab"), {}) { throw UnsatisfiedLinkError("none") }
         assertEquals(true, r.policy.focusAnother("f", password = true, sensitive = false))
         assertEquals(listOf(true, true), listOf(r.policy.password, r.policy.sensitive))
-        assertEquals(null, r.policy.told(0, { error("read") }, { error("read") }))
+        assertEquals(null, r.policy.told({ error("read") }, { error("read") }))
     }
 
     // field.rs' newline_commits through the door: the traits packed in the order board_door.rs reads them
@@ -516,6 +515,7 @@ class RustEditingTest {
         const val SCRIPTS = 600
         const val STEPS = 60
         const val TOLD = 5_000
+        const val HALF_HOUR = 30 * 60 * 1000L
         // a timing in them
         val TIMED = listOf("composing ", "current: ", "unable to consume ", "long commit: ")
         val PLACING = listOf(0, 6, 7, 8, 17, 26, 27, 28, 29)

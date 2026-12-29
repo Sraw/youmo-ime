@@ -6,7 +6,7 @@
 use super::{Strokes, TextTo};
 use crate::learn::Commit;
 use crate::reading::WordReading;
-use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offer, Offers, Pager, Session, Snapshot, Why};
+use crate::session::{Action, BlockScope, Choice, Context, Offer, Offers, Pager, Session, Snapshot, Why};
 use crate::text::{Text, u16s};
 use std::collections::HashSet;
 
@@ -163,11 +163,7 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
             Action::Pick(i) => self.pick(*i),
             Action::NextPage => self.turn(self.pager.page() + 1),
             Action::PreviousPage => self.turn(self.pager.page() - 1),
-            Action::CommitRaw => {
-                let mut raw = vec![self.key];
-                raw.extend_from_slice(&self.input);
-                self.leave(raw, true)
-            }
+            Action::CommitRaw => self.leave(self.raw(), true),
             Action::Reset | Action::Context(_) => {
                 self.end(Text::new(), true);
                 self.pinyin_apply(action)
@@ -203,12 +199,12 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
         if self.pinyin_key(c) {
             return self.back_to_pinyin(c);
         }
-        let first = self.found.at(0, &*self.blocked).unwrap_or_else(|| {
-            let mut raw = vec![self.key];
-            raw.extend_from_slice(&self.input);
-            raw
-        });
+        let first = self.found.at(0, &*self.blocked).unwrap_or_else(|| self.raw());
         self.leave(first, false)
+    }
+
+    fn raw(&self) -> Text {
+        [&[self.key], &self.input[..]].concat()
     }
 
     /// `toPinyin`: a letter ends the lookup, its keys and the letter typed into pinyin anew.
@@ -248,11 +244,15 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
             return self.leave(vec![self.key], false);
         }
         let at = self.pager.at(index);
-        if at >= 0 { self.pick(at) } else { self.snapshot() }
+        // a key with nothing listed leaves the code; only `pick` lets it go in as typed
+        if at >= 0 && self.found.has(at, &*self.blocked) { self.pick(at) } else { self.snapshot() }
     }
 
     fn pick(&mut self, index: i32) -> Snapshot {
-        let Some(text) = self.found.at(index, &*self.blocked) else { return self.snapshot() };
+        let Some(text) = self.found.at(index, &*self.blocked) else {
+            // the first asked for with none listed: what is typed goes in before what follows it (`commit_first`)
+            return if index == 0 { self.leave(self.raw(), true) } else { self.snapshot() };
+        };
         let after = (self.follow)(&mut self.pinyin, &text);
         self.idle = after.preedit.is_empty();
         self.end(text, true)
@@ -327,13 +327,30 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         self.pinyin_apply(action)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        let s = self.pinyin.aux_by_key(on)?;
+        (!self.looking).then_some(s)
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        if self.looking { Vec::new() } else { self.pinyin.codes_over(text, hint) }
+    }
+
     fn reads(&self, c: u16) -> bool {
         if self.looking { self.pinyin_key(c) } else { c == self.key && self.idle || self.pinyin.reads(c) }
+    }
+
+    fn starts(&self, c: u16) -> bool {
+        if self.looking { self.reads(c) } else { c == self.key && self.idle || self.pinyin.starts(c) }
     }
 
     // pinyin's own answer while it has the keys
     fn ends_input(&self, c: u16) -> bool {
         if self.looking { !self.reads(c) } else { !(c == self.key && self.idle) && self.pinyin.ends_input(c) }
+    }
+
+    fn has_room(&self, keys: usize) -> bool {
+        self.pinyin.has_room(keys)
     }
 
     fn learning(&self) -> bool {
@@ -373,6 +390,10 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         } else {
             self.pinyin.looked_up(index)
         }
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        if self.looking { None } else { self.pinyin.template(index) }
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
@@ -419,17 +440,11 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         self.pinyin.typed(text);
     }
 
-    // a lookup's keys as typed; else pinyin's, after which the key starts a lookup again
-    fn hand_back(&mut self) -> HandedBack {
-        if self.looking {
-            let was = self.learning();
-            self.set_learning(false);
-            let keys = self.apply(&Action::CommitRaw).commit;
-            self.set_learning(was);
-            return HandedBack { picked: Text::new(), record: None, keys };
-        }
-        let h = self.pinyin.hand_back();
-        self.idle = true;
-        h
+    fn before_cursor(&self) -> Text {
+        self.pinyin.before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.pinyin.rank_after(before);
     }
 }

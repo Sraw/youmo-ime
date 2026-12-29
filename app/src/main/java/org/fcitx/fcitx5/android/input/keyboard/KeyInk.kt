@@ -30,6 +30,8 @@ class KeyInk(
     widthDp: Float,
     private val pause: () -> Long,
     private val deliver: (InkReading, piece: Int) -> Unit,
+    /** A character's first stroke. */
+    private val begins: () -> Unit = {},
     // asked for once written on: a keyboard of one who never writes makes no recognizer (its thread)
     recognition: () -> HandwritingRecognition = { HandwritingRecognition.shared },
 ) : InkKeys.Pad, GlideInputTouch.Ink {
@@ -104,6 +106,7 @@ class KeyInk(
         finishOff()
         pad.finishMillis = pause()
         writtenOn = true
+        if (!drawn) begins()
         pad.down(x, y)
     }
 

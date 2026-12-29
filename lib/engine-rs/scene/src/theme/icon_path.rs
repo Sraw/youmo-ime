@@ -1,4 +1,4 @@
-//! Kotlin `IconPath`: a theme icon's `d=` made absolute M, L, Q, C and Z once, for every platform's painter; an arc is up
+//! A theme icon's `d=` made absolute M, L, Q, C and Z once, for every platform's painter; an arc is up
 //! to four cubics (SVG 1.1 appendix F.6).
 use crate::theme::shape_path::{self, SPACES, Segment};
 use std::f64::consts::PI;
@@ -37,7 +37,7 @@ pub fn parse(d: &str, budget: i32) -> Read {
     .read()
 }
 
-/// Kotlin `Double.toString()`: shortest digits, in E notation below 1e-3 and from 1e7.
+/// Shortest digits, in E notation below 1e-3 and from 1e7.
 pub fn java_double(v: f64) -> String {
     if v.is_nan() {
         return "NaN".into();

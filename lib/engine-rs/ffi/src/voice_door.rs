@@ -309,6 +309,7 @@ pub enum RsVoiceEvent {
     UserStop {
         now: i64,
     },
+    GoesOn,
     UserTypeShown {
         now: i64,
     },
@@ -533,6 +534,20 @@ fn run_config(c: RsRunConfig) -> RunConfig {
     }
 }
 
+/// [youmo_voice::fun::timing::CalibrationState::streams]; null: nothing learnt yet.
+#[cfg_attr(feature = "binding", uniffi::export)]
+pub fn voice_streams(tick_ms0: f64, tick_ms_per_s: f64, samples: i32) -> Option<bool> {
+    use youmo_voice::fun::timing::CalibrationState;
+    CalibrationState { tick_ms0, tick_ms_per_s, whole_ms_per_s: 0.0, samples }.streams()
+}
+
+/// What of a talk's `text` still goes in after `shown`, which the app took; `left`: it stands in the field as text
+/// ([youmo_voice::taken::rest_after]).
+#[cfg_attr(feature = "binding", uniffi::export)]
+pub fn voice_rest_after(text: Utf16, shown: Utf16, left: bool) -> Utf16 {
+    youmo_voice::taken::rest_after(&text.lossy(), &shown.lossy(), left).as_str().into()
+}
+
 /// silero's threshold for the base voice's detector, which the platform makes.
 #[cfg_attr(feature = "binding", uniffi::export)]
 pub fn voice_vad_threshold(s: RsSensitivity) -> f32 {
@@ -649,6 +664,7 @@ fn voice_event(e: RsVoiceEvent) -> VoiceEvent {
         }
         RsVoiceEvent::Tick { now } => VoiceEvent::Tick { now },
         RsVoiceEvent::UserStop { now } => VoiceEvent::UserStop { now },
+        RsVoiceEvent::GoesOn => VoiceEvent::GoesOn,
         RsVoiceEvent::UserTypeShown { now } => VoiceEvent::UserTypeShown { now },
         RsVoiceEvent::UserCancel => VoiceEvent::UserCancel,
         RsVoiceEvent::Interrupted { now } => VoiceEvent::Interrupted { now },

@@ -32,7 +32,7 @@ fn key_policies_as_kotlin() {
         match f[0] {
             "resolve" => vec![format!("{:?}", resolve(f[1], b(2), b(3)))],
             "as-is" => said![types_as_is(f[1], b(2), |_| b(3))],
-            "separator" => said![shift_separates(f[1], f[2], b(3)), letter_keys::SEPARATOR],
+            "separator" => said![shift_separates(f[1], f[2], b(3), ""), letter_keys::SEPARATOR],
             "semicolon" => said![semicolon_key(f[1], f[2])],
             "address" => {
                 vec![constant(AddressKeys::of(&EditorTraits { is_uri: b(1), is_email: b(2), ..Default::default() }))]
@@ -151,7 +151,7 @@ fn nine_typing_as_kotlin() {
                 clock += op[3].parse::<i64>().unwrap();
                 let l = letter(taps.press(key(), &letters(), clock));
                 if taps.marks.is_empty() {
-                    taps.marks = vec![(op[1].into(), op[2].into())];
+                    taps.marks = vec![op[2].into()];
                 }
                 taps.typed += l.as_deref().unwrap_or(op[1]);
                 answer = or_null(l);
@@ -167,7 +167,7 @@ fn nine_typing_as_kotlin() {
             "typed" => answer = shift.typed().to_string(),
             _ => shift.reset(),
         }
-        let marks: Vec<&str> = taps.marks.iter().map(|(_, m)| m.as_str()).collect();
+        let marks: Vec<&str> = taps.marks.iter().map(String::as_str).collect();
         said![answer, taps.typed, marks.join(", "), constant(shift.caps()), shift.upper()]
     });
 }
@@ -221,11 +221,11 @@ fn im_keyboards_as_kotlin() {
         let shown = im_keyboards::shown(im, &chosen, scheme, password);
         let typed = im_keyboards::typed_with(im, &chosen, scheme);
         said![
-            im_keyboards::slot(im),
+            if im::is_table(im) { im_keyboards::TABLE } else { im },
             constant(chosen.of(im)),
             or_null(chosen.layout_of(im)),
             im_keyboards::choices(im, scheme).iter().map(constant).collect::<Vec<_>>().join(", "),
-            ids(im_keyboards::customs(im, scheme, &all)),
+            ids(all.iter().filter(|c| im_keyboards::usable(im, c, scheme)).collect()),
             im_keyboards::offers(im, scheme, &all),
             kept(im_keyboards::grouped_as(&look)),
             constant(im_keyboards::base_of(Some(&look))),

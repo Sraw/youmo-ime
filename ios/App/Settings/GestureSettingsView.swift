@@ -17,6 +17,7 @@ struct GestureSettingsView: View {
                     SettingLabel(title: "两指手势", summary: "两指放在字母键上，朝同一个方向一起滑。两个拇指打字不会误触")
                 }
                 .accessibilityIdentifier("twoFinger-on")
+                .searched(Self.key)
                 ForEach(Array(Self.ways.enumerated()), id: \.offset) { i, way in
                     let now = shown.ways[i]
                     CommandLink(title: way.1, value: Self.said(now)) {
@@ -29,6 +30,7 @@ struct GestureSettingsView: View {
                     }
                     .disabled(!shown.on)
                     .accessibilityIdentifier("twoFinger-\(way.0)")
+                    .searched("gesture/\(way.0)")
                 }
             } footer: {
                 Text("旁白开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。")
@@ -42,6 +44,7 @@ struct GestureSettingsView: View {
                     SettingLabel(title: "再显示一次候选页分区提示", summary: hintAgain ? "下次打开候选页时显示" : "展开候选页左边划筛选、右边滑动翻页，下次打开时再提示一次")
                 }
                 .accessibilityIdentifier("zonesHint-again")
+                .searched("expanded_zones_hint_again")
             }
         }
         .navigationTitle("手势")

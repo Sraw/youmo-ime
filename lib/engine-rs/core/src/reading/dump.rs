@@ -202,7 +202,8 @@ impl<'d> ReadingDump<'d> {
         if f[0] == "K" {
             let pinyin = self.readings.of(text, ReadingStyle::Pinyin, None);
             let zhuyin = self.readings.of(text, ReadingStyle::Zhuyin, None);
-            word_card_lines(&WordCard::of(text, &pinyin, &zhuyin, Some(self.info)), out);
+            let strokes = self.strokes;
+            word_card_lines(&WordCard::of(text, &pinyin, &zhuyin, Some(self.info), || strokes), out);
             return;
         }
         let first = f.get(2).map(|s| card_reading(s));

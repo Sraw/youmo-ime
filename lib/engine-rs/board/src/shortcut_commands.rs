@@ -100,7 +100,8 @@ pub fn run<T>(port: &mut dyn Port<T>, shortcut: &KeyShortcut) {
             }
         }
         KeyShortcut::Command(command) => run_command(port, *command),
-        KeyShortcut::None => {}
+        // the keyboard's own to tap
+        KeyShortcut::Press(_) | KeyShortcut::None => {}
     }
 }
 
@@ -151,6 +152,11 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         KeyCommand::Paste
         | KeyCommand::Undo
         | KeyCommand::Redo
+        | KeyCommand::RepeatCommit
+        | KeyCommand::CursorLeft
+        | KeyCommand::CursorRight
+        | KeyCommand::CursorUp
+        | KeyCommand::CursorDown
         | KeyCommand::EditMenu
         | KeyCommand::Panel
         | KeyCommand::Clipboard
@@ -171,7 +177,27 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::ChooseInputMethod
         | KeyCommand::HideKeyboard
         | KeyCommand::FilterKind
-        | KeyCommand::Toolbar => port.pass(command),
+        | KeyCommand::Toolbar
+        | KeyCommand::Candidate2
+        | KeyCommand::Candidate3
+        | KeyCommand::NewLine
+        | KeyCommand::DeleteWord
+        | KeyCommand::Kaomoji
+        | KeyCommand::ClipboardFavorites
+        | KeyCommand::SwitchLanguage
+        | KeyCommand::ImPinyin
+        | KeyCommand::ImShuangpin
+        | KeyCommand::ImWubi
+        | KeyCommand::ImCangjie
+        | KeyCommand::ImZiranma
+        | KeyCommand::ImErbi
+        | KeyCommand::ImWubiPinyin
+        | KeyCommand::ImStroke
+        | KeyCommand::ImEnglish
+        | KeyCommand::OneHanded
+        | KeyCommand::KeySound
+        | KeyCommand::KeyVibration
+        | KeyCommand::VoiceBoard => port.pass(command),
     }
 }
 

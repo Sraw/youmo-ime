@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="menu_make_first" type="id"/>
+    <item name="menu_move_left" type="id"/>
+    <item name="menu_move_right" type="id"/>
+    <item name="menu_move_up" type="id"/>
+    <item name="menu_move_down" type="id"/>
+    <item name="menu_delete" type="id"/>
+</resources>

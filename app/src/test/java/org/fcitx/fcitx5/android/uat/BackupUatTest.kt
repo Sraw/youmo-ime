@@ -11,6 +11,7 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsProvider
 import androidx.room.Room
 import kotlinx.coroutines.test.runTest
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
@@ -103,7 +104,7 @@ class BackupUatTest {
     }
 
     private fun portable(dirs: UserDataManager.Dirs, learning: ByteArray? = null) = ByteArrayOutputStream().also { out ->
-        assertTrue(PortableBackup.export({ out }, 0, learning, emptyList(), dirs, emptyList()).lacks.isEmpty())
+        assertTrue(PortableBackup.export({ out }, 0, learning, KeptFavorites(), dirs, emptyList()).lacks.isEmpty())
     }.toByteArray()
 
     /** [old]'s 备份全部 restored on a phone each: this version's, then 0.7.1's. */

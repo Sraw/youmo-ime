@@ -4,9 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.layout
 
-import org.fcitx.fcitx5.android.scene.Parsed
-import org.fcitx.fcitx5.android.scene.layout.Include
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.scene.look.KeyKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -22,14 +20,11 @@ class LayoutThumbnailTest {
     @Test
     fun aLayoutsKeysInLittleLieInTheBoxQwertysAllThere() {
         for (id in listOf("qwerty", "k18", "nine", "number", "symbols")) {
-            val layout = LayoutImport.layout(own(id))!!
-            val fragments = layout.parts.filterIsInstance<Include>()
-                .associate { it.src to (LayoutReader.fragment(boards.getValue(it.src)) as Parsed.Ok).value }
-            val cells = LayoutThumbnail.cells(layout, fragments)
+            val cells = SceneFiles.layoutCells(own(id)).orNull()!!
             assertTrue(id, cells.isNotEmpty())
             assertTrue(id, cells.all { it.left >= 0f && it.top >= 0f && it.right <= 1.001f && it.bottom <= 1.001f && it.left < it.right && it.top < it.bottom })
         }
-        val qwerty = LayoutThumbnail.cells(LayoutImport.layout(own("qwerty"))!!, emptyMap())
+        val qwerty = SceneFiles.layoutCells(own("qwerty")).orNull()!!
         assertEquals(26, qwerty.count { it.kind == KeyKind.Letter && it.top < 0.75f })
         assertEquals(1, qwerty.count { it.kind == KeyKind.Space })
         assertEquals(1, qwerty.count { it.kind == KeyKind.Enter })

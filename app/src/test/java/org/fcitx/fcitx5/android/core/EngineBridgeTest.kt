@@ -60,6 +60,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -433,6 +434,11 @@ class EngineBridgeTest {
     class Made {
 
         private val bridge = EngineBridge()
+
+        @Before
+        fun packs() {
+            TestShelves.use()
+        }
 
         // nothing made files/engine, so the learning record could not open (ENOENT) and learning died with the host
         @Test
@@ -947,7 +953,7 @@ class EngineBridgeTest {
         val done = LearningResult.Done()
         for (op in listOf(LearningOp.Undo(1), LearningOp.UseHabits(false), LearningOp.ClearLearned(true),
             LearningOp.NoPredict(0, "你"), LearningOp.OnPage(LearningOp.NoPredict(0, "你")), LearningOp.RemoveWords(emptyList()),
-            BackupOp.Restore(ByteArray(0)), BackupOp.RestoreKept("a"), BackupOp.Revert)) {
+            LearningOp.EditWord(UserWord("你", "ni", UserWord.Kind.ADDED), "泥", "ni"), BackupOp.Restore(ByteArray(0)), BackupOp.RestoreKept("a"), BackupOp.Revert)) {
             assertTrue(op.toString(), bridge.shownAnew(op, pinyin, done))
         }
         // what only reads, or the addon shows itself

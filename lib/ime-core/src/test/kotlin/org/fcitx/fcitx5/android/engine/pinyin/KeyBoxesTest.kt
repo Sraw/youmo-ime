@@ -5,9 +5,11 @@
 package org.fcitx.fcitx5.android.engine.pinyin
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertParity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlin.math.roundToLong
 
 /** What the engine is told of a tap: where it fell on its key, and the keys around. */
 class KeyBoxesTest {
@@ -62,5 +64,19 @@ class KeyBoxesTest {
         assertEquals(1f, right.near('h')!!.nx, 1e-6f)
         assertEquals(0.25f, right.dx, 1e-6f)
         assertNull(KeyBoxes.touch(keys, 4, 0f, 0f))
+    }
+
+    // iPhone and HarmonyOS tell a tap by Rust's
+    @Test
+    fun aTapIsToldAsTheOtherPlatformsTellIt() = assertParity("touch/key-boxes") { fields ->
+        val keys = fields[0].split(';').map { key ->
+            val at = key.drop(2).split(' ').map(String::toFloat)
+            key[0] to KeyBoxes.Box(at[0], at[1], at[2], at[3])
+        }
+        val (hit, x, y) = fields.drop(1)
+        fun said(vararg v: Float) = v.joinToString(" ") { "${(it.toDouble() * 10_000).roundToLong()}" }
+        KeyBoxes.touch(keys, hit.toInt(), x.toFloat(), y.toFloat())?.let { t ->
+            listOf(said(t.dx, t.dy, t.widthDp, t.heightDp)) + t.near.map { "${it.char} ${said(it.nx, it.ny, it.nw, it.nh)}" }
+        } ?: listOf("-")
     }
 }

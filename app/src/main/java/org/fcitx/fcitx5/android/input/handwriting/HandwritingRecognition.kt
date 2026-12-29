@@ -51,8 +51,12 @@ class HandwritingRecognition internal constructor(
         fun read(strokes: List<FloatArray>): InkReading?
     }
 
-    // an older read of the piece still waiting is not run
-    private val newest = ConcurrentHashMap<Int, Int>()
+    // an older read of the piece still waiting is not run: by piece and the actions held before it, for a stroke drawn
+    // after a key pressed meanwhile is not of what that key commits
+    private val newest = ConcurrentHashMap<Pair<Int, Int>, Int>()
+
+    // main thread: actions there have been
+    private var actions = 0
 
     // the numbers of one piece, its last the one it has now (its field restarted): a read still waiting of an earlier
     // one is of that, which the engine has not ended. Each number, not a range: a pad made between two restarts has
@@ -81,12 +85,13 @@ class HandwritingRecognition internal constructor(
     /** A read no longer its piece's newest when its turn comes is dropped, as is a failure. Asked on the main thread. */
     fun read(read: InkPad.Read, done: (InkReading) -> Unit) {
         if (!reader.loadable) return
-        newest[read.piece] = read.id
+        val of = read.piece to actions
+        newest[of] = read.id
         pending++
         worker.execute {
             var reading: InkReading? = null
             try {
-                reading = recognize(read)
+                reading = recognize(read, of)
             } finally {
                 // counted off whatever was thrown: else keys would wait on it for good
                 val r = reading
@@ -107,6 +112,7 @@ class HandwritingRecognition internal constructor(
     /** Asked on the main thread. */
     fun afterReads(action: () -> Unit) {
         held++
+        actions++
         worker.execute {
             main.execute {
                 try {
@@ -123,9 +129,9 @@ class HandwritingRecognition internal constructor(
         if (reader.loadable) worker.execute { reader.load() }
     }
 
-    private fun recognize(read: InkPad.Read): InkReading? {
+    private fun recognize(read: InkPad.Read, of: Pair<Int, Int>): InkReading? {
         // run, and forgotten unless a newer came meanwhile
-        if (!newest.remove(read.piece, read.id) || numbered(read.piece) <= ended()) return null
+        if (!newest.remove(of, read.id) || numbered(read.piece) <= ended()) return null
         return if (read.strokes.isEmpty()) InkReading.NONE else reader.read(read.strokes)
     }
 

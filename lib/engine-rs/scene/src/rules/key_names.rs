@@ -1,4 +1,4 @@
-//! Kotlin `KeyNames`: the names themes call keys by. Published names: never renamed.
+//! The names themes call keys by. Published names: never renamed.
 pub const ROLES: [&str; 25] = [
     "shift",
     "backspace",

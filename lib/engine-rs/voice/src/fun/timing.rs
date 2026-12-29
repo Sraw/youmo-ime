@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! How fast the phone recognizes and how the talk keeps up (`FunCalibration`, `FunInterval`, `FunRelease`,
-//! `FunHeat`, `FunCores`).
+//! How fast the phone recognizes and how the talk keeps up.
 
 use super::config::FunConfig;
 use std::collections::VecDeque;
@@ -31,6 +30,11 @@ impl CalibrationState {
     pub const GUESS: CalibrationState =
         CalibrationState { tick_ms0: 42.0, tick_ms_per_s: 66.0, whole_ms_per_s: 75.0, samples: 0 };
 
+    /// Text comes while speaking if a tick of an 8 s part, the longest, takes a second at most; none: nothing learnt yet.
+    pub fn streams(&self) -> Option<bool> {
+        (self.samples > 0).then(|| self.tick_ms(LONGEST_PART_S) <= STREAM_TICK_MS)
+    }
+
     pub fn tick_ms(&self, seconds: f64) -> f64 {
         self.tick_ms0 + self.tick_ms_per_s * seconds
     }
@@ -40,6 +44,8 @@ impl CalibrationState {
     }
 }
 
+const LONGEST_PART_S: f64 = 8.0;
+const STREAM_TICK_MS: f64 = 1000.0;
 const SLOW_IN_A_ROW: i32 = 2;
 // a target this much over the line at least gave the clocks room to go down
 const ROOM: f64 = 0.05;

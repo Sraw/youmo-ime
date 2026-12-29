@@ -9,7 +9,11 @@
 ### 需要
 
 - Android SDK Platform 36 与 Build-Tools 36.1.0；
-- Android NDK 30.0.16248370 与 CMake 3.31.6（编手写识别和语音识别的原生库：onnxruntime 的 JNI、读处理器信息和自检 SDOT 的 youmo-cpu、sherpa-onnx）。
+- Android NDK 30.0.16248370 与 CMake 3.31.6（编手写识别和语音识别的原生库：onnxruntime 的 JNI、读处理器信息和自检 SDOT 的 youmo-cpu、sherpa-onnx）；
+- Rust：装 [rustup](https://rustup.rs)，版本由 [rust-toolchain.toml](lib/engine-rs/rust-toolchain.toml) 钉住，再 `rustup target add aarch64-linux-android`（在 `lib/engine-rs` 里跑）和 `cargo install cargo-ndk`（只跑单元测试不用这两样）；
+- python3（列出 Rust 库的许可，每次编应用和跑应用的单元测试都要）。
+
+第一次构建要联网：除了 Gradle 的依赖和下面的数据，cargo 还会取整个 Rust 工作区的库，包括安卓用不到的；取过之后不用。
 
 仓库没有子模块。
 
@@ -58,14 +62,14 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 | 细节 | [harmony/README.md](harmony/README.md) | 脚本开头的说明，[specs/testing.md](specs/testing.md)，[specs/data-and-build.md](specs/data-and-build.md) |
 
 改了共用的部分，提交前用 `tools/check-platforms.sh` 看三个平台是不是都还能编译；这台机器编不了的会写明跳过。
-三个平台的正式版都把安装包和对应的符号（读崩溃记录用）放进 `releases/<平台>-<版本>-<构建号>/`，这个目录不入库，请自己存好。安卓留的是不带资源包的 APK，原生库和文字版、语音版的一样；里面的 SHA256SUMS 不是那两个下载文件的。
+三个平台的正式版都把安装包和对应的符号（读崩溃记录用）放进 `releases/<平台>-<版本>-<构建号>/`，这个目录不入库，请自己存好。安卓留的就是发布的那个 APK，不带资源包；里面的 SHA256SUMS 和发布页的 SHA256SUMS.txt 不是同一个。
 
 ### 数据
 
 构建会自动下载数据，并按 SHA-256 校验：
 
 - libime 发布的词典和码表文本源，rime-stroke 的笔画表（只用来核对字卡的笔顺），98五笔小组 98wubi-tables 的 98 五笔含词表（按提交钉住，构建时转成 fcitx 码表文本：`youmo-dict wubi98`）；
-- Unicode 的 `emoji-test.txt`、CLDR 的 `annotations/zh.xml`（表情），kfcd/chaizi 的 `chaizi-jt.txt`（拆字），rime-lua-aux-code 转存的万象 `ZRM-wanxiang.txt`（自然码辅助码，原样放进 APK）；笔画（笔画输入、笔画筛选和字卡）不下载，是仓库里的 `lexicon/stroke-order.tsv` 和 `lexicon/stroke-kinds.tsv`；
+- Unicode 的 `emoji-test.txt`、CLDR 的 `annotations/zh.xml`（表情），kfcd/chaizi 的 `chaizi-jt.txt`（拆字），rime-lua-aux-code 转存的万象 `ZRM-wanxiang.txt`（自然码辅助码，原样放进 APK），魔然的 `moran_chai.txt`、墨奇码的 `moqima_gb18030.txt`、万象的 `aux_code.csv`（文字包里的其他辅助码码表）；笔画（笔画输入、笔画筛选和字卡）不下载，是仓库里的 `lexicon/stroke-order.tsv` 和 `lexicon/stroke-kinds.tsv`；
 - 语音包的识别模型、词表和语音整理模型（`polish-tagger.ort`、`polish-tagger.json`）不下载，取自 `youmo.voiceModelDir` 指的本机目录，这个目录里的文件要和语音包当前版本的清单 `gradle/voice-pack-v<N>.sha256`（N 是 `app/packs.properties` 的 `voice.version`）一致，不一致时构建失败并说是哪个文件。语音整理模型训练用了只许非商业使用的数据（MagicData-RAMC、RealTalk-CN，见 README「许可与数据」），所以语音包单独授权、仅供非商业使用（CC BY-NC-SA 4.0）；
 - 增强语音包的两个模型（`funasr-encoder-q8_0.gguf`、`qwen3-0.6b-q4_k_m-trim20k.gguf`）同样不下载，取自 `youmo.voiceFunModelDir`，要和 `gradle/voice-fun-pack-v<N>.sha256` 一致；语音整理模型与语音包用同一份；llama.cpp 的源码包按 `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake` 的 SHA-256 下载；
 - 安装包里的 silero VAD v6.3（MIT，两种语音包共用）：silero-vad 仓库 v6.3 标签下的 `src/silero_vad/data/silero_vad.onnx`（这个版本没有发布附件），按 `VoiceDataPlugin` 里的 SHA-256 下载；两个语音包里仍各带一份 silero v4（`silero_vad.onnx`，同样按 SHA-256 下载），App 不再读它；
@@ -79,7 +83,7 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 | `english-data-*` | 英文词表和语言模型 | `engine/english.data` |
 | `handwriting-models-*` | 手写识别模型（ORT 格式）、字表和字频 | `handwriting/*` |
 
-第一次构建，文字包约下载 500 MB，语音包不下载（拼音语言模型解开后占 1 GB 磁盘）。编译拼音数据大约要 2 分钟、5 GB 内存。
+第一次构建，文字包约下载 500 MB，语音包只下载几个小文件，模型取自本机目录（拼音语言模型解开后占 1 GB 磁盘）。编译拼音数据大约要 2 分钟、4 GB 内存（连同 Gradle）。
 
 每个数据 release 里都有 `manifest.txt`，写明它从哪些数据、用什么命令生成。重新生成的方法见
 [specs/data-and-build.md](specs/data-and-build.md)：拼音语言模型用 `lib/ime-dict-tool/engine-data.sh`，英文用
@@ -104,11 +108,15 @@ signKeyPwd=...
 
 | 位置 | 内容 |
 |---|---|
-| `lib/ime-core` | 纯 JVM 模块，不依赖 Android：拼音与码表引擎、解码器、句子模型推理，以及各种决策逻辑 |
-| `lib/ime-core` 的 `host/` | 输入法框架：按 Fcitx5 的代码用 Kotlin 重写（输入上下文、按键管线、标点、全角、简繁、快速输入、Unicode） |
+| `lib/engine-rs` | Rust 写的核心，安卓、鸿蒙、iPhone 和网页制作页共用：`core`（拼音、码表引擎，解码器，句子模型推理）、`host`（输入法框架，按 Fcitx5 的代码重写）、`board`（各种决策逻辑）、`scene`（键盘怎么画）、`voice`、`themes`、`backup` 等；`ffi`、`ffi-ohos`、`ffi-ios` 是三个平台调用它的接口 |
+| `lib/engine-binding` | 安卓一侧的 Kotlin 绑定，把 `lib/engine-rs` 编成 App 里的 so |
+| `lib/ime-core` | 纯 JVM 模块：和 Rust 之间传递的值，以及只有安卓才需要的判断 |
 | `app` | Android 部分：界面、`InputMethodService`、设置，以及在一个线程上运行框架的 `KotlinHost` |
 | `lib/sherpa-onnx` | 语音识别运行库（sherpa-onnx 的源码，有本项目的改动） |
-| `lib/keyboard-scene` | 0.6.0 的键盘画法引擎（Kotlin 多平台，App 和网页主题制作页共用） |
+| `lib/funasr` | 增强语音包的识别运行库（Fun-ASR，llama.cpp） |
+| `harmony/` | 鸿蒙 App，构建方法见 [harmony/README.md](harmony/README.md) |
+| `ios/` | iPhone App 和键盘，用 `ios/tools/build.sh` 构建 |
+| `lib/keyboard-scene` | 画键盘用的数据（Kotlin 多平台）：内置布局和主题文件，安卓 App 从 `lib/engine-rs/scene` 拿到的布局、主题和画面的值；读写、检查和绘制都在 `lib/engine-rs/scene`，网页用它编成的 wasm |
 | `web/theme-maker` | 网页主题制作页；推到 `main` 且改了 `web/`、`lib/keyboard-scene/` 等时，`.github/workflows/pages.yml` 把它发布到 GitHub Pages（仓库 Pages 来源要设为 GitHub Actions） |
 | `lib/handwriting` | 手写识别的运行库（onnxruntime 和一个小 JNI）和处理器的核心、指令探测（`libyoumo-cpu`） |
 | `lib/ime-eval` | 评测：用测试集模拟打字，算首选正确率等指标 |
@@ -117,7 +125,9 @@ signKeyPwd=...
 
 | 做什么 | 命令 |
 |---|---|
-| 核心逻辑测试、API 级别检查、覆盖率门槛 | `./gradlew :lib:ime-core:check` |
+| Rust 核心的测试 | 在 `lib/engine-rs` 里 `cargo test` |
+| 核心能不能给三个平台编译 | `tools/check-platforms.sh` |
+| `lib/ime-core` 的测试、API 级别检查、覆盖率门槛 | `./gradlew :lib:ime-core:check` |
 | 应用的 JVM 测试 | `./gradlew :app:testDebugUnitTest` |
 | 静态检查 | `./gradlew detekt` |
 | 拼音准确率（README 里的表） | `lib/ime-eval/release-report.sh` |
@@ -130,7 +140,11 @@ signKeyPwd=...
 ### Requirements
 
 - Android SDK Platform 36 and Build-Tools 36.1.0;
-- Android NDK 30.0.16248370 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, youmo-cpu for the CPU's facts and SDOT self-test, sherpa-onnx).
+- Android NDK 30.0.16248370 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, youmo-cpu for the CPU's facts and SDOT self-test, sherpa-onnx);
+- Rust: [rustup](https://rustup.rs), the version pinned by [rust-toolchain.toml](lib/engine-rs/rust-toolchain.toml), then `rustup target add aarch64-linux-android` (run in `lib/engine-rs`) and `cargo install cargo-ndk` (unit tests alone need neither of the two);
+- python3 (lists the Rust libraries' licences, in every build of the app and its unit tests).
+
+The first build needs the network: besides Gradle's dependencies and the data below, cargo fetches the crates of the whole Rust workspace, those Android does not use too; once fetched, it does not.
 
 The repository has no submodules.
 
@@ -181,15 +195,15 @@ They also take some data Android's build makes: run `./gradlew :app:assembleDebu
 | More | [harmony/README.md](harmony/README.md) | the scripts' own headers, [specs/testing.md](specs/testing.md), [specs/data-and-build.md](specs/data-and-build.md) |
 
 After a change to what they share, `tools/check-platforms.sh` says whether all three still compile, and names what this machine cannot build.
-A release of any of the three puts the package and its symbols (what reads a crash report) in `releases/<platform>-<version>-<build>/`, which git ignores: keep it somewhere safe. Android's is the APK without packs: its libraries are those of the text and voice downloads, its SHA256SUMS is not of them.
+A release of any of the three puts the package and its symbols (what reads a crash report) in `releases/<platform>-<version>-<build>/`, which git ignores: keep it somewhere safe. Android's is the APK the release uploads, without packs; the SHA256SUMS in it is not the release page's SHA256SUMS.txt.
 
 ### Data
 
 The build downloads its data and checks the SHA-256 of each file:
 
 - the dictionary and code table text sources published by libime, rime-stroke's stroke table (only to check the cards' stroke orders), and the 98 Wubi group's 98 五笔含词表 from 98wubi-tables (pinned by commit, made fcitx table text at build time: `youmo-dict wubi98`);
-- Unicode's `emoji-test.txt` and CLDR's `annotations/zh.xml` (emoji), kfcd/chaizi's `chaizi-jt.txt` (拆字), 万象's `ZRM-wanxiang.txt` as rime-lua-aux-code keeps it (自然码辅助码, into the APK as it is); the strokes (stroke input, the stroke filter, the cards) are not downloaded but `lexicon/stroke-order.tsv` and `lexicon/stroke-kinds.tsv` in the repository;
-- for the voice pack, X-ASR's original model archive (for its token list) and silero VAD v4 (the packs still carry it; the app no longer reads it); the voice pack's recognizer model, its tokens and the polish tagger (`polish-tagger.ort`, `polish-tagger.json`) are not downloaded but taken from the local directory `youmo.voiceModelDir` names, whose files must be the ones the voice pack's version lists in `gradle/voice-pack-v<N>.sha256` (N: `voice.version` of `app/packs.properties`; the build fails naming the file that differs). The polish tagger is trained on data allowed for non-commercial use only (MagicData-RAMC, RealTalk-CN; README's "Licences and data"), so the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0);
+- Unicode's `emoji-test.txt` and CLDR's `annotations/zh.xml` (emoji), kfcd/chaizi's `chaizi-jt.txt` (拆字), 万象's `ZRM-wanxiang.txt` as rime-lua-aux-code keeps it (自然码辅助码, into the APK as it is), 魔然's `moran_chai.txt`, 墨奇码's `moqima_gb18030.txt` and 万象's `aux_code.csv` (the text pack's other 辅助码 tables); the strokes (stroke input, the stroke filter, the cards) are not downloaded but `lexicon/stroke-order.tsv` and `lexicon/stroke-kinds.tsv` in the repository;
+- for the voice pack, silero VAD v4 (the packs still carry it; the app no longer reads it) and this repository's new-word data for the hotwords; the voice pack's recognizer model, its tokens and the polish tagger (`polish-tagger.ort`, `polish-tagger.json`) are not downloaded but taken from the local directory `youmo.voiceModelDir` names, whose files must be the ones the voice pack's version lists in `gradle/voice-pack-v<N>.sha256` (N: `voice.version` of `app/packs.properties`; the build fails naming the file that differs). The polish tagger is trained on data allowed for non-commercial use only (MagicData-RAMC, RealTalk-CN; README's "Licences and data"), so the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0);
 - the enhanced voice pack's two models (`funasr-encoder-q8_0.gguf`, `qwen3-0.6b-q4_k_m-trim20k.gguf`) are not downloaded either but taken from `youmo.voiceFunModelDir`, matching `gradle/voice-fun-pack-v<N>.sha256`; its polish tagger and silero VAD v4 are the voice pack's; llama.cpp's source archive is downloaded, SHA-256 checked by `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake`;
 - the APK's silero VAD v6.3 (MIT, either voice pack's engine): `src/silero_vad/data/silero_vad.onnx` at silero-vad's v6.3 tag (the release has no assets), held to the SHA-256 in `VoiceDataPlugin`;
 - this repository's data releases, one of each kind, their versions pinned in `build-logic`:
@@ -202,7 +216,7 @@ The build downloads its data and checks the SHA-256 of each file:
 | `english-data-*` | English words and language model | `engine/english.data` |
 | `handwriting-models-*` | The handwriting recognizers in ORT format, their characters and frequencies | `handwriting/*` |
 
-The first build downloads about 500 MB for the text pack; the voice pack downloads nothing (the pinyin model takes 1 GB of disk unpacked). Compiling the pinyin data takes about 2 minutes and 5 GB of memory.
+The first build downloads about 500 MB for the text pack; the voice pack only a few small files, its models coming from a local directory (the pinyin model takes 1 GB of disk unpacked). Compiling the pinyin data takes about 2 minutes and 4 GB of memory, Gradle's included.
 
 Each data release has a `manifest.txt` saying what it was made from and by which command. How to make them again is in
 [specs/data-and-build.md](specs/data-and-build.md): the pinyin model by `lib/ime-dict-tool/engine-data.sh`, English by
@@ -227,11 +241,15 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 
 | Where | What |
 |---|---|
-| `lib/ime-core` | Plain JVM, no Android: the pinyin and table engines, the decoder, sentence-model inference, and the decision logic |
-| `lib/ime-core`'s `host/` | The input method framework, ported from Fcitx5's code to Kotlin (input contexts, key pipeline, punctuation, full width, simplified/traditional, quick input, Unicode) |
+| `lib/engine-rs` | The core in Rust, shared by Android, HarmonyOS, iPhone and the web makers: `core` (the pinyin and table engines, the decoder, sentence-model inference), `host` (the input method framework, ported from Fcitx5's code), `board` (the decision logic), `scene` (how a keyboard is drawn), `voice`, `themes`, `backup` and more; `ffi`, `ffi-ohos` and `ffi-ios` are the platforms' doors to it |
+| `lib/engine-binding` | Android's Kotlin binding, which builds `lib/engine-rs` into the app's library |
+| `lib/ime-core` | Plain JVM: the values that pass to and from the Rust, and what only Android decides |
 | `app` | The Android part: views, the `InputMethodService`, preferences, and `KotlinHost`, which runs the framework on one thread |
 | `lib/sherpa-onnx` | The speech recognition runtime (sherpa-onnx's source, with this project's changes) |
-| `lib/keyboard-scene` | 0.6.0's keyboard drawing engine (Kotlin Multiplatform, shared by the app and the web theme maker) |
+| `lib/funasr` | The enhanced voice pack's recognizer runtime (Fun-ASR on llama.cpp) |
+| `harmony/` | The HarmonyOS app; [harmony/README.md](harmony/README.md) says how it is built |
+| `ios/` | The iPhone app and keyboard, built by `ios/tools/build.sh` |
+| `lib/keyboard-scene` | The keyboard's drawing data (Kotlin Multiplatform): the built-in layout and theme files, and the values the Android app gets from `lib/engine-rs/scene`, which reads, checks, writes and draws them all; the web pages use it as wasm |
 | `web/theme-maker` | The web theme maker; a push to `main` touching `web/`, `lib/keyboard-scene/` and the like publishes it to GitHub Pages through `.github/workflows/pages.yml` (the repository's Pages source set to GitHub Actions) |
 | `lib/handwriting` | The handwriting recognizers' runtime (onnxruntime and a small JNI) and the CPU's cores and instructions probed (`libyoumo-cpu`) |
 | `lib/ime-eval` | Evaluation: types the test sets and measures top-1 accuracy and more |
@@ -240,7 +258,9 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 
 | To | Run |
 |---|---|
-| Test the core logic, check the API level and coverage floors | `./gradlew :lib:ime-core:check` |
+| Test the Rust core | `cargo test` in `lib/engine-rs` |
+| Check that the core compiles for the three platforms | `tools/check-platforms.sh` |
+| Test `lib/ime-core`, check the API level and coverage floors | `./gradlew :lib:ime-core:check` |
 | Run the app's JVM tests | `./gradlew :app:testDebugUnitTest` |
 | Run static analysis | `./gradlew detekt` |
 | Measure pinyin accuracy (the README's table) | `lib/ime-eval/release-report.sh` |

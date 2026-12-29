@@ -12,11 +12,11 @@
   <row>
     <key id="1" width="fill" class="initial" label="ㄅ" send="action:zhuyin" shortcut="zyfull/1"/>
     <key id="2" width="fill" class="initial" label="ㄉ" send="action:zhuyin" shortcut="zyfull/2"/>
-    <key id="3" width="fill" class="tone" label="ˇ" send="action:tone-3" shortcut="zyfull/3"/>
-    <key id="4" width="fill" class="tone" label="ˋ" send="action:tone-4" shortcut="zyfull/4"/>
+    <key id="3" width="fill" class="tone" label="ˇ" send="action:tone-3" a11y="a11y_filter_tone_3" shortcut="zyfull/3"/>
+    <key id="4" width="fill" class="tone" label="ˋ" send="action:tone-4" a11y="a11y_filter_tone_4" shortcut="zyfull/4"/>
     <key id="5" width="fill" class="initial" label="ㄓ" send="action:zhuyin" shortcut="zyfull/5"/>
-    <key id="6" width="fill" class="tone" label="ˊ" send="action:tone-2" shortcut="zyfull/6"/>
-    <key id="7" width="fill" class="tone" label="˙" send="action:tone-5" shortcut="zyfull/7"/>
+    <key id="6" width="fill" class="tone" label="ˊ" send="action:tone-2" a11y="a11y_filter_tone_2" shortcut="zyfull/6"/>
+    <key id="7" width="fill" class="tone" label="˙" send="action:tone-5" a11y="a11y_key_tone_5" shortcut="zyfull/7"/>
     <key id="8" width="fill" class="final" label="ㄚ" send="action:zhuyin" shortcut="zyfull/8"/>
     <key id="9" width="fill" class="final" label="ㄞ" send="action:zhuyin" shortcut="zyfull/9"/>
     <key id="0" width="fill" class="final" label="ㄢ" send="action:zhuyin" shortcut="zyfull/0"/>

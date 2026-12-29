@@ -18,10 +18,13 @@ import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** The engine's half of uat/ cases whose keyboard half is the app's Robolectric tests: the 14 keys' gestures and the long-press menu. */
 class KeyboardHalvesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.menuRows(text: String): List<LearningMenu.Row> {
         val menu = learn(LearningOp.Menu(candidates.indexOf(text), text))
@@ -35,16 +38,15 @@ class KeyboardHalvesUatTest {
     // a swipe sends the corner: a digit as a keypad's (GroupedKeyboard), a mark as its key
     @Test
     @Uat("PY-88")
-    fun aCornersDigitTypesItselfOrPicksThatCandidateWhileTyping() = with(EngineReplay()) {
+    fun aCornersDigitTypesItselfAfterTheFirstWhileTyping() = with(EngineReplay()) {
         key(KeySyms.KP_0 + 1)
         key(EngineReplay.symOf('@'.code))
         expectText("1@")
         focus("")
         type(g14("bn ui"))
-        val shown = page
-        assertTrue("$shown", shown.size > 1)
-        key(KeySyms.KP_0 + 2)
-        expectText(shown[1])
+        val first = candidates.first()
+        key(KeySyms.KP_0 + 2, picked = true)
+        expectText(first + "2")
     }
 
     // a letter picked from the long press while typing: what is typed resolved first (commitOverEngine), then the letter

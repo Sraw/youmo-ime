@@ -1,6 +1,6 @@
 // Builds the site's pages, each one file that needs nothing else; no page is in git, only their sources and the
 // generated files. The engine goes in only with --engine; without it the page holds NO_ENGINE in its place.
-// Usage: node web/theme-maker/tools/assemble.mjs --engine [out]   (out: build/index.html, layout/index.html beside it)
+// Usage: node web/theme-maker/tools/assemble.mjs --engine [out]   (out: build/index.html, layout/index.html and convert/index.html beside it)
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
@@ -26,6 +26,7 @@ export const BUILT = join(root, 'build', 'index.html');
 
 export const LAYOUT_SRC = join(root, 'src', 'layout');
 export const LAYOUT = join(root, 'layout', 'index.html');
+export const CONVERT_SRC = join(root, 'src', 'convert');
 
 export const LIB = join(root, 'src', 'lib.js');
 
@@ -102,7 +103,7 @@ export function assemble(src = join(root, 'src'), engine = null, fonts = join(ro
   const text = { css: read(join(src, 'style.css')), ui: read(join(src, 'ui.js')), fonts: fontFaces(fonts) };
   // the library (youmo-lib): the theme makers', and the layout maker's (a .theme opened, §12.4)
   if (seen.has('lib')) text.lib = read(lib);
-  // a page of a folder of src/ (layout/) has the maker's style.css under its own
+  // a page of a folder of src/ (layout/, convert/) has the maker's style.css under its own
   if (seen.has('base-css')) text['base-css'] = read(join(root, 'src', 'style.css'));
   // how the skill for AI agents is installed: the same steps on both pages
   if (seen.has('ai-steps')) text['ai-steps'] = read(join(root, 'src', 'ai-steps.html'));
@@ -130,7 +131,7 @@ export function assemble(src = join(root, 'src'), engine = null, fonts = join(ro
   const fill = (values) => page.replace(/\{\{([\w-]+)\}\}/g, (all, slot) => (slot in values ? values[slot] : all));
   // the CSP lets only these run: each script element's text, as the browser hashes it
   const filled = fill(text);
-  const hashes = [...filled.matchAll(/<script id="youmo-(?:ai|tabs|lib|ui|engine|maker|form|panels|layout-maker|layout-edit)">([\s\S]*?)<\/script>/g)]
+  const hashes = [...filled.matchAll(/<script id="youmo-(?:ai|tabs|lib|ui|engine|maker|form|form-dom|browser|drawn|crops|panels|layout-maker|layout-edit)">([\s\S]*?)<\/script>/g)]
     .map((m) => "'sha256-" + createHash('sha256').update(m[1]).digest('base64') + "'");
   const scripts = [...filled.matchAll(/<script(?![^>]*type="application\/json")[^>]*>/g)].length;
   if (hashes.length !== scripts) throw new Error('a script not hashed: ' + hashes.length + ' of ' + scripts);
@@ -140,13 +141,13 @@ export function assemble(src = join(root, 'src'), engine = null, fonts = join(ro
 // run as a script (through a symlink or /tmp → /private/tmp too: both sides real paths)
 const real = (p) => { try { return realpathSync(p); } catch (e) { return p; } };
 if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
-  // --engine [out]: the pages with the engine (the site's), else without it here; the layout maker beside the maker
+  // --engine [out]: the pages with the engine (the site's), else without it here; the other two beside the maker
   const at = process.argv.indexOf('--engine');
   const out = at < 0 ? join(root, 'index.html') : resolve(process.argv[at + 1] || BUILT);
   const engine = at < 0 ? null : ENGINE;
   const html = assemble(undefined, engine);
-  const layout = assemble(LAYOUT_SRC, engine);
-  for (const [file, page] of [[out, html], [join(dirname(out), 'layout', 'index.html'), layout]]) {
+  const beside = [['layout', LAYOUT_SRC], ['convert', CONVERT_SRC]].map(([name, src]) => [join(dirname(out), name, 'index.html'), assemble(src, engine)]);
+  for (const [file, page] of [[out, html], ...beside]) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, page);
     console.log(file, Buffer.byteLength(page));

@@ -131,10 +131,10 @@ C	uat-words.csv-dict	raw	lf	dict	-	S	-
 U	uat/fixtures/words.csv
 E
 C	uat-fields.html--	raw	lf	-	dict	S	-
-U	uat/fixtures/fields.html
+U	lib/engine-rs/parity/user-imports/page.html
 E
 C	uat-fields.html-dict	raw	lf	dict	-	S	-
-U	uat/fixtures/fields.html
+U	lib/engine-rs/parity/user-imports/page.html
 E
 C	progress	utf8	lf	-	-	S	-
 R	65000	你好 ni'hao {i}

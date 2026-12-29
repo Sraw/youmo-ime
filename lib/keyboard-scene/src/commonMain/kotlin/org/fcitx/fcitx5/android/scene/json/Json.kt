@@ -26,11 +26,9 @@ sealed interface JsonValue {
 }
 
 /**
- * JSON (RFC 8259) as a theme file 3.0 is written, read as [org.fcitx.fcitx5.android.scene.xml.Xml]
- * reads XML: a file comes from anywhere, so it is [MAX_CHARS] at most, [MAX_DEPTH] deep, a string
+ * JSON (RFC 8259), which ime-core reads the settings schema with: [MAX_CHARS] at most, [MAX_DEPTH] deep, a string
  * [MAX_STRING] characters, and anything else is a problem with its line, never a crash. A name given
- * twice in one object is refused (which of the two is meant?). For the web's theme maker, which has no
- * kotlinx.serialization; the app reads its themes with that.
+ * twice in one object is refused (which of the two is meant?).
  */
 object Json {
     const val MAX_CHARS = 1_000_000
@@ -39,7 +37,7 @@ object Json {
 
     /**
      * The value [source] is, or why not. A file comes from anywhere: whatever else goes wrong reading
-     * it (a bug of ours it finds) is a problem of the file too, never a crash, as ThemeReader has it.
+     * it (a bug of ours it finds) is a problem of the file too, never a crash.
      * An exception only, not any Throwable: an Error (out of memory) is not the file's. No stack
      * overflows here, the reader recursing [MAX_DEPTH] deep at most (and common Kotlin has no
      * StackOverflowError to name).

@@ -15,7 +15,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.data.theme.ThemePackFixture
-import org.fcitx.fcitx5.android.scene.skin.SkinNote
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinNote
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemePackDialogs
 import org.fcitx.fcitx5.android.uat.SkinUatSamples.zip
 import org.fcitx.fcitx5.android.utils.appContext
@@ -95,7 +95,7 @@ class SkinImportUatTest : ThemePackFixture() {
         assertTrue(letter, """weight="700"""" in letter)
         assertTrue(xml, line(xml, "key mark").any { "#00aa00" in it })
         assertTrue(xml, line(xml, "key.function:pressed").any { """icon-color="#ffff00"""" in it })
-        assertFalse(SkinNote.TEXT_SIZE in pack.notes)
+        assertFalse(RsSkinNote.TEXT_SIZE in pack.notes)
         assertFalse(pack.confirm(), pack.confirm().contains(s(R.string.theme_pack_skin_note_text_size)))
     }
 
@@ -126,7 +126,7 @@ class SkinImportUatTest : ThemePackFixture() {
     @Uat("ST-202")
     fun toolbarIconsThatMatchComeOverAndTheRestAreCounted() {
         val pack = opened(SkinUatSamples.withToolbar(), "uat-skin-toolbar.bdi")
-        assertEquals(listOf("1"), pack.notes[SkinNote.TOOLBAR_ICONS])
+        assertEquals(listOf("1"), pack.notes[RsSkinNote.TOOLBAR_ICONS])
         assertTrue(pack.confirm(), pack.confirm().contains(note(R.string.theme_pack_skin_note_toolbar_icons_count, 1)))
         val xml = pack.xml
         for (name in listOf("emoji", "clipboard", "input-method-settings")) assertTrue("$name: $xml", Regex("""<icon name="$name" src=""").containsMatchIn(xml))
@@ -184,7 +184,7 @@ class SkinImportUatTest : ThemePackFixture() {
         val pack = opened(SkinUatSamples.withLayouts(), "uat-skin-layout.bds")
         val text = pack.confirm()
         // the nine keys lacking 0: listed all the same, said once in the skin's notes
-        assertTrue(text, pack.notes.containsKey(SkinNote.LAYOUT_LACKS))
+        assertTrue(text, pack.notes.containsKey(RsSkinNote.LAYOUT_LACKS))
         val noZero = s(R.string.theme_pack_skin_note_layout_lacks, "九键", s(R.string.layout_lacks_digits, "0"))
         assertTrue(text, text.contains("· $noZero"))
         assertFalse(text, pack.staged.layoutReport.listed.any { text.contains(s(R.string.theme_pack_layouts_lacks, it)) })
@@ -211,7 +211,7 @@ class SkinImportUatTest : ThemePackFixture() {
         val pack = opened(SkinUatSamples.bda(), "uat-skin.bda")
         val text = pack.confirm()
         assertFalse(text, text.contains(s(R.string.exception_skin_unsupported, "").trim()))
-        assertTrue(text, pack.notes.containsKey(SkinNote.FRAME_ANIMATION))
+        assertTrue(text, pack.notes.containsKey(RsSkinNote.FRAME_ANIMATION))
         val xml = pack.xml
         assertTrue(xml, xml.contains("#6a1b9a"))
         // the face cut to its body, stretched between its inner rect: its corners kept, not drawn out
@@ -228,7 +228,7 @@ class SkinImportUatTest : ThemePackFixture() {
     fun aTrimeThemeOfIncludesAndPatchesImports() {
         val pack = opened(SkinUatSamples.trime(), "uat-trime-include.zip")
         assertTrue(pack.xml, pack.xml.contains("#ff0000"))
-        assertEquals(listOf("1"), pack.notes[SkinNote.INCLUDES])
+        assertEquals(listOf("1"), pack.notes[RsSkinNote.INCLUDES])
         assertTrue(pack.confirm(), pack.confirm().contains(note(R.string.theme_pack_skin_note_includes_count, 1)))
     }
 
@@ -254,7 +254,7 @@ class SkinImportUatTest : ThemePackFixture() {
     @Uat("ST-210")
     fun letterStickersReplaceTheLettersOnTwentySixKeysOnly() {
         val pack = opened(SkinUatSamples.withLetters(), "uat-skin-letters.bds")
-        assertFalse(SkinNote.LETTER_IMAGES in pack.notes)
+        assertFalse(RsSkinNote.LETTER_IMAGES in pack.notes)
         val xml = pack.xml
         val stickers = xml.lines().filter { "sticker" in it }
         assertTrue(xml, stickers.isNotEmpty())
@@ -274,8 +274,8 @@ class SkinImportUatTest : ThemePackFixture() {
         assertEquals("uat 讯飞", pack.staged.name)
         val xml = pack.xml
         assertTrue(xml, xml.contains("#ffffff"))
-        assertTrue(pack.notes.containsKey(SkinNote.NO_DARK))
-        assertTrue(pack.notes.containsKey(SkinNote.LAYOUT))
+        assertTrue(pack.notes.containsKey(RsSkinNote.NO_DARK))
+        assertTrue(pack.notes.containsKey(RsSkinNote.LAYOUT))
         // the pressed face lighter than the key's
         val faces = Regex("""image\(([^,]+\.png)""").findAll(xml).map { it.groupValues[1] }.toSet()
         fun middle(name: String) = BitmapFactory.decodeFile(File(pack.staged.from, name).path).let { it.getPixel(it.width / 2, it.height / 2) }

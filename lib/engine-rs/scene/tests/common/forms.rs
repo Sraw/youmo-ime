@@ -1,4 +1,4 @@
-//! Kotlin Forms.kt: the phone the snapshots are of (1080 × 2340 px at 2.625), and the keyboard's size on it in each
+//! The phone the snapshots are of (1080 × 2340 px at 2.625), and the keyboard's size on it in each
 //! form as the app works them out: upright 30% of the screen (compact 20%), on its side four rows of 48 dp (compact 34).
 use super::{qwerty_readings, test_data};
 use std::cell::RefCell;
@@ -48,7 +48,6 @@ pub fn texts() -> Texts {
     }
 }
 
-/// Kotlin `Forms.all`.
 pub fn all() -> Vec<(&'static str, Env)> {
     let portrait_height = ((SCREEN_LONG * 0.30) as i32) as f64;
     let mut base = Env::new(SCREEN_SHORT, portrait_height, DENSITY);
@@ -143,7 +142,7 @@ pub fn fragments() -> OMap<String, Fragment> {
     vec![("grouped-bottom".into(), reader::fragment(&test_data("grouped-bottom.xml")).or_null().expect("reads"))]
 }
 
-/// Kotlin `Forms.env`: [form] with what the app tells [board] by default, its keys' marks as built in.
+/// [form] with what the app tells [board] by default, its keys' marks as built in.
 pub fn env(board: &str, form: &Env) -> Env {
     let mut told = form.clone();
     match board {
@@ -169,7 +168,6 @@ pub fn env(board: &str, form: &Env) -> Env {
     told
 }
 
-/// Kotlin `DefaultMarks.shortcuts(Forms.layout(board), Forms.fragments, punctuation, firstUp)`.
 pub fn shortcuts(board: &str, punctuation: &OMap<String, String>, first_up: bool) -> OMap<String, MarkContent> {
     let l = layout(board);
     default_marks::shortcuts(

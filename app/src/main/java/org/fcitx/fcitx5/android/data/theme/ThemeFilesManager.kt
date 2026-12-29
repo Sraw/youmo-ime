@@ -18,20 +18,16 @@ import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.HostConfigDir
+import org.fcitx.fcitx5.android.engine.rs.SkinCodec
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkin
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsSkinNote
 import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.input.theme.SkinZip
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
 import org.fcitx.fcitx5.android.scene.look.KeyFill
 import org.fcitx.fcitx5.android.scene.look.KeyPressed
 import org.fcitx.fcitx5.android.scene.look.LegacyLook
 import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
-import org.fcitx.fcitx5.android.scene.skin.Pixels
-import org.fcitx.fcitx5.android.scene.skin.SkinConversion
-import org.fcitx.fcitx5.android.scene.skin.SkinLayoutWriter
-import org.fcitx.fcitx5.android.scene.skin.SkinNote
-import org.fcitx.fcitx5.android.scene.skin.SkinOutput
-import org.fcitx.fcitx5.android.scene.skin.SkinPlatform
 import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
@@ -51,6 +47,8 @@ import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 object ThemeFilesManager {
 
@@ -94,7 +92,7 @@ object ThemeFilesManager {
     }
 
     private fun stageJson(theme: Theme.Custom, modified: Long? = null) =
-        stage { it.write(Json.encodeToString(CustomThemeSerializer, theme.withFileNames()).encodeToByteArray()) }
+        stage { it.write(CustomThemeSerializer.write(theme.withFileNames()).encodeToByteArray()) }
             .also { temp -> modified?.let(temp::setLastModified) }
 
     // whole or not at all: a cut-short writeText (full disk, power cut) left an empty file and the theme lost
@@ -176,6 +174,7 @@ object ThemeFilesManager {
     private var packsSwept = false
 
     fun listPacks(builtins: List<Theme.Builtin> = ThemeManager.BuiltinThemes): List<Theme.Pack> {
+        if (!SceneFiles.loaded) return emptyList()
         // not while an import writes in SAVING: the first sweep can come from an import's packPlaced listing
         sweepPacksOnce()
         return ThemePackFiles.list(dir, builtins)
@@ -215,6 +214,8 @@ object ThemeFilesManager {
     /** Newest first; an older theme is resaved as 3.0 with [legacy] keys, a 3.0 theme never changed by them. */
     fun listThemes(legacy: LegacyLook? = null): MutableList<Theme.Custom> {
         rewriteFailed = false
+        // none read, so none moved, saved again or said to be broken
+        if (!SceneFiles.loaded) return mutableListOf()
         synchronized(writes) {
             if (writable && !swept && writing == 0) {
                 swept = true
@@ -227,7 +228,7 @@ object ThemeFilesManager {
             .sortedByDescending { it.lastModified() }
             .mapNotNull decode@{
                 val (theme, migrated) = runCatching {
-                    Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, it.readText())
+                    CustomThemeSerializer.read(it.readText())
                 }.getOrElse { e ->
                     // one that did not read (a later build's, cut short) is left as it is: nothing writes a theme not listed
                     EngineNotices.failedOnce(R.string.user_data_unreadable)
@@ -269,7 +270,7 @@ object ThemeFilesManager {
     // never over an existing file (no hard link: Android's sepolicy denies `link`); a same-theme copy at [named] is deleted
     private fun movedTo(file: File, theme: Theme.Custom, named: File): Boolean = synchronized(writes) {
         if (named.exists()) {
-            val same = runCatching { Json.decodeFromString(CustomThemeSerializer, named.readText()) == theme }.getOrDefault(false)
+            val same = runCatching { CustomThemeSerializer.read(named.readText()).first == theme }.getOrDefault(false)
             if (same) {
                 file.delete()
                 Timber.w("Theme file ${file.absolutePath} deleted: a copy of ${named.name}")
@@ -390,12 +391,34 @@ object ThemeFilesManager {
     sealed interface Opened {
         data class Json(val imported: Imported) : Opened
 
+        /** A 3.0 theme the user is asked about first: [name] as it would be listed, [replaces] the user's one of that name. */
+        class Unasked internal constructor(
+            private val unpacked: File,
+            val name: String,
+            val replaces: Boolean,
+            private val import: () -> Imported,
+        ) : Opened {
+            /** Off the main thread; what was unpacked is removed either way. */
+            fun commit(): Result<Imported> = runCatching {
+                try {
+                    if (!writable) notSettled()
+                    import()
+                } finally {
+                    discard()
+                }
+            }
+
+            fun discard() {
+                unpacked.deleteRecursively()
+            }
+        }
+
         class Pack internal constructor(
             val staged: ThemePackFiles.Staged,
             private val packThere: Boolean,
             internal val customs: List<Theme.Custom>,
             private val unpacked: File,
-            val notes: Map<SkinNote, List<String>> = emptyMap(),
+            val notes: Map<RsSkinNote, List<String>> = emptyMap(),
             /** Converted from a skin: its layouts are taken only where [commit] is told to, with [skinThemeXmlWithLayouts]. */
             val fromSkin: Boolean = false,
             private val skinThemeXmlWithLayouts: String? = null,
@@ -482,8 +505,11 @@ object ThemeFilesManager {
     private var unpackingSwept = false
     private const val STALE_UNPACKED_MS = 60 * 60 * 1000L
 
-    /** A zip with a top-level `theme.xml` is a 4.0 pack kept for [Opened.Pack.commit]; else a 3.0 theme imported at once. */
-    fun openTheme(src: InputStream, themes: List<Theme> = ThemeManager.getAllThemes()): Result<Opened> =
+    /**
+     * A zip with a top-level `theme.xml` is a 4.0 pack kept for [Opened.Pack.commit]; else a 3.0 theme imported at once, or
+     * with [asks] kept for [Opened.Unasked.commit].
+     */
+    fun openTheme(src: InputStream, themes: List<Theme> = ThemeManager.getAllThemes(), asks: Boolean = false): Result<Opened> =
         runCatching {
             if (!writable) notSettled()
             unpacked { temp ->
@@ -494,7 +520,15 @@ object ThemeFilesManager {
                     }
                 }
                 if (ThemePackFiles.themeXmlInFolder(names)) errorRuntime(R.string.exception_theme_xml_top)
-                if (!File(temp, ThemePackFiles.THEME_XML).isFile) Opened.Json(importJson(extracted, themes)) else pack(temp, names, themes)
+                when {
+                    File(temp, ThemePackFiles.THEME_XML).isFile -> pack(temp, names, themes)
+                    asks -> {
+                        // what is no theme is said so, not asked about
+                        val read = readJson(extracted, themes)
+                        Opened.Unasked(temp, read.theme.name, read.replaces != null) { importJson(extracted, themes) }
+                    }
+                    else -> Opened.Json(importJson(extracted, themes))
+                }
             }
         }
 
@@ -508,52 +542,35 @@ object ThemeFilesManager {
             return runInterruptible(Dispatchers.IO) { open().also { made = it } }
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             if (e !is CancellationException && currentCoroutineContext().isActive) throw e
-            (made as? Opened.Pack)?.discard()
+            when (val m: Opened? = made) {
+                is Opened.Pack -> m.discard()
+                is Opened.Unasked -> m.discard()
+                is Opened.Json, null -> Unit
+            }
             throw e as? CancellationException ?: CancellationException("import let go", e)
         }
     }
 
-    /** Baidu `.bds`/`.bdi`, Sogou `.ssf`, converted in memory to a 4.0 pack. */
+    /** Another input method's skin, converted to a 4.0 pack. */
     fun openSkin(src: InputStream, fileName: String, themes: List<Theme> = ThemeManager.getAllThemes()): Result<Opened.Pack> =
         SkinImport.backstop(runCatching {
             if (!writable) notSettled()
-            converted(SkinImport.convert(src, fileName, skinCodec), themes)
+            converted(themes) { temp -> SkinImport.convert(src, fileName, temp) { isBuiltins(it, setOf(false, true), themes) } }
         })
 
+    /** The skin [convert] writes to the folder it is given, as a pack. */
     @VisibleForTesting
-    internal fun converted(conversion: SkinConversion, themes: List<Theme>): Opened.Pack =
-        unpacked { temp ->
-            val names = ArrayList<String>()
-            fun write(name: String, bytes: ByteArray) {
-                check(isPlainFileName(name) && name !in names) { "skin file name $name" }
-                File(temp, name).writeBytes(bytes)
-                names += name
-            }
-            write(ThemePackFiles.THEME_XML, conversion.themeXml.encodeToByteArray())
-            for (out in conversion.files) {
-                when (out) {
-                    is SkinOutput.Image -> write(out.name, SkinImport.png(out, skinCodec))
-                    is SkinOutput.Bytes -> write(out.name, out.bytes)
-                }
-            }
-            // not through write(): a layout's name is a path, of one of the ids only
-            val layouts = conversion.layouts.filterKeys { it in SkinLayoutWriter.IDS }
-            if (layouts.isNotEmpty()) File(temp, ThemePackFiles.LAYOUTS).mkdir()
-            for ((id, xml) in layouts) {
-                File(temp, "${ThemePackFiles.LAYOUTS}/$id.xml").writeBytes(xml.encodeToByteArray())
-                names += "${ThemePackFiles.LAYOUTS}/$id.xml"
-            }
-            pack(temp, names, themes, conversion.notes, conversion.themeXmlWithLayouts.takeIf { layouts.isNotEmpty() })
-        }
-
-    internal interface SkinCodec : SkinPlatform {
-        fun png(pixels: Pixels): ByteArray
+    internal fun converted(themes: List<Theme>, convert: (File) -> RsSkin): Opened.Pack = unpacked { temp ->
+        val skin = convert(temp)
+        pack(temp, skin.names, themes, skin.notes.associate { it.note to it.args }, skin.themeXmlWithLayouts)
     }
 
     @VisibleForTesting
     internal var skinCodec: SkinCodec = AndroidSkinCodec
 
     private fun <T : Opened> unpacked(use: (File) -> T): T {
+        // said as that, not as a broken file
+        if (!SceneFiles.loaded) throw EngineNotLoaded()
         // also clears what a closed dialog left (an hour old): the IME process may live for days
         val stale = System.currentTimeMillis() - STALE_UNPACKED_MS
         unpacking.listFiles()?.forEach { if (!unpackingSwept || it.lastModified() < stale) it.deleteRecursively() }
@@ -562,7 +579,7 @@ object ThemeFilesManager {
         if (!temp.mkdirs()) throw IOException("Cannot create '${temp.name}'")
         var kept = false
         try {
-            return use(temp).also { kept = it is Opened.Pack }
+            return use(temp).also { kept = it !is Opened.Json }
         } finally {
             if (!kept) temp.deleteRecursively()
         }
@@ -572,10 +589,11 @@ object ThemeFilesManager {
         temp: File,
         names: List<String>,
         themes: List<Theme>,
-        notes: Map<SkinNote, List<String>>? = null,
+        notes: Map<RsSkinNote, List<String>>? = null,
         skinThemeXmlWithLayouts: String? = null,
     ): Opened.Pack {
-        val staged = ThemePackFiles.check(temp, names, packChecks)
+        fun check() = ThemePackFiles.check(temp, names, packChecks)
+        val staged = if (notes == null) check() else SkinImport.asSkin(::check)
         packClash(staged, themes)
         val packs = themes.filterIsInstance<Theme.Pack>()
         val folder = File(ThemePackFiles.folder(dir), staged.name)
@@ -619,19 +637,24 @@ object ThemeFilesManager {
 
     /** A built-in name is refused (settings name one theme by it); a user 3.0 theme of the name is replaced. */
     private fun packClash(staged: ThemePackFiles.Staged, themes: List<Theme>) {
-        val builtins = themes.filterIsInstance<Theme.Builtin>().ifEmpty { ThemeManager.BuiltinThemes }
-        if (ThemePackFiles.builtinClash(staged.name, staged.theme.variants, builtins)) errorRuntime(R.string.exception_theme_name_clash)
-        if (staged.name in ThemeManager.BuiltinPackNames) errorRuntime(R.string.exception_theme_name_clash)
+        if (isBuiltins(staged.name, staged.theme.variants, themes)) errorRuntime(R.string.exception_theme_name_clash)
     }
 
-    private fun importJson(extracted: List<File>, themes: List<Theme>): Imported {
-        // not a Mac's "._<name>" (attributes some zippers put at the top)
-        val jsonFile = extracted.find { it.isFile && it.extension == "json" && !it.name.startsWith("._") }
-            ?: errorRuntime(R.string.exception_theme_json)
-        val (read, migrated) = Json.decodeFromString(
-            CustomThemeSerializer.WithMigrationStatus,
-            jsonFile.readText()
-        )
+    private fun isBuiltins(name: String, variants: Set<Boolean>, themes: List<Theme>): Boolean {
+        val builtins = themes.filterIsInstance<Theme.Builtin>().ifEmpty { ThemeManager.BuiltinThemes }
+        return ThemePackFiles.builtinClash(name, variants, builtins) || name in ThemeManager.BuiltinPackNames
+    }
+
+    // not a Mac's "._<name>" (attributes some zippers put at the top)
+    private fun themeJson(extracted: List<File>): File =
+        extracted.find { it.isFile && it.extension == "json" && !it.name.startsWith("._") } ?: errorRuntime(R.string.exception_theme_json)
+
+    /** [theme] as it would be listed, [renamed] where its own name is taken; [replaces]: the user's one of that name. */
+    private class ReadJson(val theme: Theme.Custom, val own: String, val renamed: Boolean, val migrated: Boolean, val replaces: Theme.Custom?)
+
+    private fun readJson(extracted: List<File>, themes: List<Theme>): ReadJson {
+        val jsonFile = themeJson(extracted)
+        val (read, migrated) = CustomThemeSerializer.read(jsonFile.readText())
         ThemeAssetLimits.look(read.look)?.let(::refused)
         if (!isPlainFileName(read.name)) errorRuntime(R.string.invalid_value)
         // a taken name gets `-1`, `-2`…: neither the app nor the user can rename a theme
@@ -642,10 +665,16 @@ object ThemeFilesManager {
         val renamed = taken(read.name)
         val decoded = if (!renamed) read else generateSequence(1) { it + 1 }.map { read.copy(name = suffixed(read.name, "-$it")) }
             .first { free(it.name) }
-        val oldTheme = themes.find { it.name == decoded.name } as? Theme.Custom
+        return ReadJson(decoded, read.name, renamed, migrated, themes.find { it.name == decoded.name } as? Theme.Custom)
+    }
+
+    private fun importJson(extracted: List<File>, themes: List<Theme>): Imported {
+        val read = readJson(extracted, themes)
+        val decoded = read.theme
+        val oldTheme = read.replaces
         val newCreated = oldTheme == null
         val unlisted = if (oldTheme == null) themeFile(decoded).takeIf { it.isFile }?.let { file ->
-            runCatching { Json.decodeFromString(CustomThemeSerializer, file.readText()) }.onFailure {
+            runCatching { CustomThemeSerializer.read(file.readText()).first }.onFailure {
                 if (it is CustomThemeSerializer.UnknownVersion) errorRuntime(R.string.exception_theme_newer_kept)
             }.getOrNull()
         } else null
@@ -658,7 +687,7 @@ object ThemeFilesManager {
         writingInSaving { place(files, oldFiles, newTheme) }
         // only once the json names the new files, so a failed write leaves the replaced theme whole
         (oldFiles - files.keys - others).mapNotNull(::importedFile).forEach { it.delete() }
-        return Imported(newCreated, newTheme, migrated, read.name.takeIf { renamed })
+        return Imported(newCreated, newTheme, read.migrated, read.own.takeIf { read.renamed })
     }
 
     // cut by whole code points so the json's file name stays within 255 bytes

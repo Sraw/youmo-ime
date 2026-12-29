@@ -1,5 +1,5 @@
-// Skins made here for the web import's tests (no third party's skin is in the repository), as the engine's own
-// SkinFixtures make them: a Baidu .bds, a Sogou phone skin plain and in its container (sealed with the published key),
+// Skins made here for the web import's tests (no third party's skin is in the repository):
+// a Baidu .bds, a Sogou phone skin plain and in its container (sealed with the published key),
 // an iFlytek shop .it, a Trime theme with an __include, a ZIP from macOS's Finder, a 仓 .cskin; PNGs real ones.
 // Run: node web/theme-maker/tools/make-skin-fixtures.mjs <dir>, or import it.
 import { createCipheriv } from 'node:crypto';
@@ -192,7 +192,7 @@ export function sogouSeal(payload, stated = payload.length, zlib = deflateSync(p
 const text = enc;
 const L = (s) => Object.entries(s);
 
-/** A Baidu skin as SkinFixtures.baidu makes it: a 1080-wide panel, an atlas of key faces, letters on three rows, a sound. */
+/** A Baidu skin: a 1080-wide panel, an atlas of key faces, letters on three rows, a sound. */
 export function baidu(root = '') {
   const f = {};
   f['Info.txt'] = text('[Info]\nName=Sea Breeze\nAuthor=Ann\nVersion=1\n');
@@ -226,7 +226,7 @@ export function baidu(root = '') {
   return f;
 }
 
-/** A Sogou phone skin as SkinFixtures.sogou makes it: two periods (day, night), key classes, a letter of its own. */
+/** A Sogou phone skin with two periods (day, night), key classes, a letter of its own. */
 export function sogou() {
   const f = {};
   f['phoneTheme.ini'] = text('[General]\nskin_name=Warm Orange\nskin_author=Bo\nskin_version=1\n');
@@ -256,7 +256,7 @@ export function sogou() {
 // text as iFlytek's shop writes it: \r\n, UTF-8 with a byte-order mark
 const utf8 = (s) => cat(Uint8Array.of(0xef, 0xbb, 0xbf), enc(s.replace(/\n/g, '\r\n')));
 
-/** An iFlytek shop skin as XunfeiFixtures.store makes it: one folder, theme_info.ini, a folder per size. */
+/** An iFlytek shop skin: one folder, theme_info.ini, a folder per size. */
 export function xunfei(top = 'chunri01/') {
   const f = {};
   f[top + 'theme_info.ini'] = utf8('#测试用\n[THEME_INFO]\nPLATFORM=android\nNAME=春日\nAUTHOR=测试\nVERSION=1.0\nPREVIEW=Image_Shot\nRESOLUTION=960x480,1440x720\n');
@@ -287,7 +287,7 @@ export function xunfei(top = 'chunri01/') {
   return f;
 }
 
-// a 26-key keyboard as Trime themes write one (TrimeFixtures)
+// a 26-key keyboard as Trime themes write one
 const TRIME_KEYS = [
   ...[...'qwertyuiop'].map((c) => `{click: ${c}}`), '{width: 5}', ...[...'asdfghjkl'].map((c) => `{click: ${c}}`), '{width: 5}',
   '{click: Shift_L, width: 15}', ...[...'zxcvbnm'].map((c) => `{click: ${c}}`), '{click: BS, width: 15}', '{click: Keyboard_symbols, width: 12}',
@@ -337,7 +337,37 @@ preset_color_schemes:
     - {night/key_back_color: 0x111111}
 `;
 
-/** A Trime theme built on another by `__include` (TrimeFixtures.wave on base). */
+/** What tools do to a skin's ZIP against unpacking, by name: each leaves the files themselves plain, and [zipOf]'s all found. */
+export const SPOILS = {
+  'every file marked as encrypted': (z) => z.files((local, record) => { z.or16(local + 6, 1); z.or16(record + 8, 1); }),
+  'marked as encrypted in the directory alone': (z) => z.files((local, record) => z.or16(record + 8, 1)),
+  'marked as encrypted before the data alone': (z) => z.files((local) => z.or16(local + 6, 1)),
+  'the sizes said to follow the data, and not there': (z) => z.files((local, record) => { z.or16(local + 6, 8); z.or16(record + 8, 8); }),
+  "the directory's sizes and places not told": (z) => z.files((local, record) => { for (const at of [20, 24, 42]) z.put32(record + at, 0xffffffff); }),
+  'the end counting no files': (z) => { z.put32(z.end + 8, 0); },
+  'the end counting too many': (z) => { z.put32(z.end + 8, 0xffffffff); },
+  "the directory's length wrong": (z) => { z.put32(z.end + 12, 7); },
+  "the directory's place past the file": (z) => { z.put32(z.end + 16, 0xffffffff); },
+  'the first file left out of the directory': (z) => { z.put32(z.end + 16, z.records[1]); },
+};
+
+/** [zip], [zipOf]'s, with one of [SPOILS] or an act like them done to it. */
+export function spoiled(zip, act) {
+  const out = zip.slice();
+  const v = new DataView(out.buffer);
+  const end = out.length - 22;
+  const records = [];
+  for (let p = v.getUint32(end + 16, true); p < end; p += 46 + v.getUint16(p + 28, true)) records.push(p);
+  act({
+    end, records, bytes: out,
+    or16: (at, bits) => v.setUint16(at, v.getUint16(at, true) | bits, true),
+    put32: (at, n) => v.setUint32(at, n, true),
+    files: (each) => records.map((r) => [v.getUint32(r + 42, true), r, v.getUint32(r + 20, true), v.getUint16(r + 28, true)]).forEach((x) => each(...x)),
+  });
+  return out;
+}
+
+/** A Trime theme built on another by `__include`. */
 export const trime = () => ({ 'wave.trime.yaml': text(TRIME_WAVE), 'base.yaml': text(TRIME_BASE) });
 
 /** Every fixture's file: `{name: bytes}`. */

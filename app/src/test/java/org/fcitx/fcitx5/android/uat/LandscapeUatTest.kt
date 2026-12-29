@@ -58,6 +58,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.fcitx.fcitx5.android.utils.appContext
+import org.fcitx.fcitx5.android.core.TinyEngine
+import org.fcitx.fcitx5.android.core.keyboardOn
+import org.fcitx.fcitx5.android.core.startedHost
+import org.fcitx.fcitx5.android.host.EngineOptions
+import org.fcitx.fcitx5.android.until as waitUntil
 
 /** At redroid's screen turned: 851 × 393 dp. */
 @RunWith(RobolectricTestRunner::class)
@@ -605,5 +613,45 @@ class LandscapeUatTest {
         assertTrue(abs(h.box(h.key("l")).right - h.box(h.key("p")).right) <= 12)
         val popup = h.longPress(h.key("l"), null)
         assertTrue(popup.toString(), ";" in popup || "；" in popup)
+    }
+
+    /** L's `;` over the real host: ing after an initial, the mark with nothing typed. */
+    @Test
+    @Uat("LS-29")
+    fun splitShuangpinSpellsIngByLsLongPress() {
+        val home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
+        File(home, "config/${EngineOptions.PATH}").apply { parentFile!!.mkdirs() }.writeText("ShuangpinProfile=MS\n")
+        AppPrefs.getInstance().internal.schemeSettled.setValue(true)
+        val scheme = EngineState.shuangpinScheme
+        val host = startedHost(TinyEngine(home), firstRun = false)
+        try {
+            runBlocking {
+                host.setEnabledIme(arrayOf(InputMethodCatalog.SHUANGPIN))
+                host.activateIme(InputMethodCatalog.SHUANGPIN)
+            }
+            harness = keyboardOn(host)
+            h.start()
+            fun until(what: String, done: () -> Boolean) = waitUntil(what, { h.texts(h.inputView) }, step = {
+                h.idle()
+                h.relayout()
+            }, done = done)
+            fun shown(text: String) = h.texts(h.inputView).any { it == text }
+            assertTrue(split())
+            until("微软双拼") { EngineState.shuangpinScheme.types(';') }
+            // ying: the tests' small data has no xing
+            h.tap(h.key("y"))
+            h.longPress(h.key("l"), ";")
+            until("ying's candidates") { shown("应") }
+            h.tap(h.keys().first { it.id == "space" })
+            until("the word") { h.field.text.toString() == "应" }
+            // with nothing typed it is the mark
+            h.longPress(h.key("l"), ";")
+            until("the mark") { h.field.text.length == 2 }
+            assertTrue(h.field.text.toString(), h.field.text.last() in ";；")
+        } finally {
+            host.stop()
+            EngineState.shuangpinScheme = scheme
+            home.deleteRecursively()
+        }
     }
 }

@@ -47,6 +47,28 @@ impl LearnClock for Clock {
     }
 }
 
+// what the panic left untold would be taken back again
+#[test]
+fn commits_taken_back_before_a_failure_are_told_so() {
+    let (mut log, _) = in_memory(&Clock::new());
+    log.open();
+    let commits: Vec<Commit> = ["ni", "hao", "le"]
+        .iter()
+        .map(|k| log.record(vec![row(k, "\u{4f60}", k)], &[], &[]).expect("recorded"))
+        .collect();
+    let mut left = 1;
+    log.appended = Some(Box::new(move |_| {
+        assert!(left > 0, "the second fails");
+        left -= 1;
+    }));
+    let failures = Arc::new(AtomicUsize::new(0));
+    let told = failures.clone();
+    let on_error = Arc::new(move |_| _ = told.fetch_add(1, Ordering::SeqCst));
+    let habits = LogHabits::new(Arc::new(Mutex::new(log)), on_error);
+    assert_eq!(habits.undo_all(&commits), [true, false, false]);
+    assert_eq!(failures.load(Ordering::SeqCst), 1);
+}
+
 /// A record in memory, and what it told.
 fn in_memory(clock: &Arc<Clock>) -> (LearnLog, Arc<AtomicUsize>) {
     let told = Arc::new(AtomicUsize::new(0));
@@ -508,10 +530,9 @@ fn the_words_put_in_whole_are_in_order_after_every_change() {
         let what = random(20);
         let mut l = log.lock().unwrap();
         match what {
-            0..=7 => {
+            0..=13 => {
                 seqs.extend(l.record(vec![Row { words: Words::of(text, Text::new()), ..row("k", "", "") }], &[], &[]))
             }
-            8..=13 => l.run_typed(text, seqs.last().map(|c: &Commit| c.seq)),
             14 => l.make_mine(&text, &u16s("a a")),
             15 => l.forget(&text),
             16 => l.delete(&text),
@@ -523,13 +544,11 @@ fn the_words_put_in_whole_are_in_order_after_every_change() {
         drop(l);
         let fresh = made();
         for n in [1, 2, 3] {
-            let got = |h: &LogHabits| (h.typed_whole(n), h.typed_apart(n));
-            assert_eq!(got(&kept), got(&fresh), "step {step}, {what}, of {n}");
+            assert_eq!(kept.typed_whole(n), fresh.typed_whole(n), "step {step}, {what}, of {n}");
         }
     }
-    let listed = [2, 3].map(|n| (kept.typed_whole(n).len(), kept.typed_apart(n).len()));
-    assert_eq!(listed.iter().map(|(whole, apart)| whole + apart).sum::<usize>(), 5_000, "{listed:?}");
-    assert!(listed[0].1 > 5, "{listed:?}");
+    let listed = [2, 3].map(|n| kept.typed_whole(n).len());
+    assert_eq!(listed.iter().sum::<usize>(), 5_000, "{listed:?}");
 }
 
 #[test]

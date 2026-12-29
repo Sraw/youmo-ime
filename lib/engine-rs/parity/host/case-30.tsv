@@ -315,31 +315,33 @@ e	candidates	0	0	-1	0
 e	key	70	5	70	0	-1
 = 0
 > type vno
-e	panel	wdw1odzvzuv:0@11	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	wdw1odzvzuvn:0@12	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	wdw1odzvzuvno:0@13	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	v:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		v	LATIN SMALL LETTER V	
+c		L	LATIN CAPITAL LETTER L	
+e	panel	vn:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	vno:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > type zd
-e	panel	wdw1odzvzuvnoz:0@14	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	wdw1odzvzuvnozd:0@15	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	vnoz:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	vnozd:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > type u
-e	panel	wdw1odzvzuvnozdu:0@16	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	vnozdu:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > key 46 4
 e	key	46	4	46	0	-1
 = 0
 > type zi
-e	panel	wdw1odzvzuvnozduz:0@17	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
-e	panel	wdw1odzvzuvnozduzi:0@18	Quick Phrase: :0@-1	@-1	1	0
-e	candidates	0	0	0	0
+e	panel	vnozduz:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	vnozduzi:0@8	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
 = 1
 > quick
 e	panel	@0	Quick Phrase: :0@-1	@-1	1	0

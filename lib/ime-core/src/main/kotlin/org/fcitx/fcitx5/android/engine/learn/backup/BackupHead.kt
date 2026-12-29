@@ -17,9 +17,6 @@ data class BackupHead(
     companion object {
         const val AUTO = 0
 
-        /** Saved by the user, or into the settings zip. */
-        const val SAVED = 1
-
         const val BEFORE_RESTORE = 2
     }
 }

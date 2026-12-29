@@ -15,8 +15,9 @@ class RustExpandedZonesTest {
     @Test
     fun splitWhileStrokesOrTonesFilterWhatIsTyped() {
         assertTrue(RustExpandedZones.split(RustBar.FILTER_TONES, typing = true, strokesDrawn = true, screenReader = false))
+        assertTrue(RustExpandedZones.split(RustBar.FILTER_KINDS, typing = true, strokesDrawn = true, screenReader = false))
         assertFalse(RustExpandedZones.split(RustBar.FILTER_NONE, typing = true, strokesDrawn = true, screenReader = false))
-        assertFalse(RustExpandedZones.split(RustBar.FILTER_STROKES, typing = true, strokesDrawn = true, screenReader = true))
+        assertFalse(RustExpandedZones.split(RustBar.FILTER_KINDS, typing = true, strokesDrawn = true, screenReader = true))
         assertTrue(RustExpandedZones.draws(699f, 1000f))
         assertFalse(RustExpandedZones.draws(700f, 1000f))
         assertEquals(0.7f, RustExpandedZones.times.share)
@@ -25,7 +26,7 @@ class RustExpandedZonesTest {
 
     @Test
     fun aLineIsTheBarsKeyPastTheLift() {
-        // a 50dp row at density 2, 笔画筛选灵敏度 中: 24dp
+        // a 50dp row at density 2, 筛选灵敏度 中: 24dp
         assertEquals(48f, RustExpandedZones.linePx("Medium", 100f, 2f))
         val pie = floatArrayOf(100f, 0f, 80f, 30f, 60f, 60f, 0f, 0f)
         assertEquals("stroke-p", RustExpandedZones.drawn(tones = false, pie, 6))

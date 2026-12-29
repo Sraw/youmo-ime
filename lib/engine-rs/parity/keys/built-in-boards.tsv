@@ -1,0 +1,389 @@
+emoji	popups false	places []
+emoji	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+emoji	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji unnamed	back	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji unnamed	emoticon	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji unnamed	search	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji-search	popups true	places []
+emoji-search	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji-search unnamed	a	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	b	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	back	Held { alt: None, actions: [], popup: None, menu: [] }
+emoji-search unnamed	c	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	d	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	e	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	f	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	g	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	h	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	i	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	j	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	k	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	l	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	m	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	n	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	o	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	p	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	q	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	r	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	s	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	t	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	u	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	v	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	w	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	x	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	y	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoji-search unnamed	z	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+emoticon	popups false	places []
+emoticon	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+emoticon	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+emoticon	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+emoticon	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+emoticon	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+emoticon unnamed	back	Held { alt: None, actions: [], popup: None, menu: [] }
+emoticon unnamed	emoji	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom	popups false	places []
+expanded-bottom unnamed	clear	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	kind	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	singles	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	stroke-h	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	stroke-n	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	stroke-p	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	stroke-s	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	stroke-z	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	tone-1	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	tone-2	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	tone-3	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-bottom unnamed	tone-4	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-side	popups false	places []
+expanded-side	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-side	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+expanded-side unnamed	page-down	Held { alt: None, actions: [], popup: None, menu: [] }
+expanded-side unnamed	page-up	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	popups true	places [("g14/qw", 0), ("g14/er", 1), ("g14/ty", 2), ("g14/ui", 3), ("g14/op", 4), ("g14/as", 5), ("g14/df", 6), ("g14/gh", 7), ("g14/jk", 8), ("g14/l", 9), ("g14/zx", 10), ("g14/cv", 11), ("g14/bn", 12), ("g14/m", 13)]
+k14	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+k14	fn/separator	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/as	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/bn	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/cv	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/df	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/er	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/gh	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/jk	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/l	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/m	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/op	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/qw	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/ty	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/ui	Held { alt: None, actions: [], popup: None, menu: [] }
+k14	g14/zx	Held { alt: None, actions: [], popup: None, menu: [] }
+k14 unnamed	at	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+k14 unnamed	domain	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [(".com", None), (".cn", None), (".net", None), (".org", None)], options: [("as-is", "true")] }), menu: [] }
+k14 unnamed	dot	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+k14 unnamed	semicolon	Held { alt: None, actions: [], popup: None, menu: [] }
+k14 unnamed	slash	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+k14 unnamed	star	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	popups true	places [("g18/q", 0), ("g18/we", 1), ("g18/rt", 2), ("g18/y", 3), ("g18/u", 4), ("g18/io", 5), ("g18/p", 6), ("g18/a", 7), ("g18/sd", 8), ("g18/fg", 9), ("g18/h", 10), ("g18/jk", 11), ("g18/l", 12), ("g18/z", 13), ("g18/xc", 14), ("g18/v", 15), ("g18/bn", 16), ("g18/m", 17)]
+k18	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+k18	fn/separator	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/a	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/bn	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/fg	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/h	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/io	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/jk	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/l	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/m	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/p	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/q	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/rt	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/sd	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/u	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/v	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/we	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/xc	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/y	Held { alt: None, actions: [], popup: None, menu: [] }
+k18	g18/z	Held { alt: None, actions: [], popup: None, menu: [] }
+k18 unnamed	at	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+k18 unnamed	domain	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [(".com", None), (".cn", None), (".net", None), (".org", None)], options: [("as-is", "true")] }), menu: [] }
+k18 unnamed	dot	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+k18 unnamed	semicolon	Held { alt: None, actions: [], popup: None, menu: [] }
+k18 unnamed	slash	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+k18 unnamed	star	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	popups true	places []
+luan17	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+luan17	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/b	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/c	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/d	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [("+", None), ("D", None), ("ð", None), ("U", None)], options: [] }), menu: [] }
+luan17	luan17/f	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/g	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/h	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/j	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/l	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/m	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/n	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/q	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/s	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/t	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/w	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/x	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/y	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17	luan17/z	Held { alt: None, actions: [], popup: None, menu: [] }
+luan17 unnamed	at	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+luan17 unnamed	domain	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [(".com", None), (".cn", None), (".net", None), (".org", None)], options: [("as-is", "true")] }), menu: [] }
+luan17 unnamed	dot	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+luan17 unnamed	slash	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+nine	popups true	places []
+nine	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+nine	fn/retype	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	fn/shift	Held { alt: None, actions: [("double-tap", "caps:lock")], popup: None, menu: [] }
+nine	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	fn/zero	Held { alt: None, actions: [], popup: None, menu: [] }
+nine	t9/1	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/2	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/3	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/4	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/5	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/6	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/7	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/8	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine	t9/9	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+nine unnamed	comma	Held { alt: None, actions: [], popup: None, menu: [] }
+nine unnamed	lookup	Held { alt: None, actions: [], popup: None, menu: [] }
+nine unnamed	lookup-on	Held { alt: None, actions: [], popup: None, menu: [] }
+nine unnamed	period	Held { alt: None, actions: [], popup: None, menu: [] }
+nine unnamed	semicolon	Held { alt: None, actions: [], popup: None, menu: [] }
+number	popups false	places []
+number	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+number	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+number	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+number	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/0	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/1	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/2	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/3	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/4	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/5	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/6	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/7	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/8	Held { alt: None, actions: [], popup: None, menu: [] }
+number	num/9	Held { alt: None, actions: [], popup: None, menu: [] }
+number unnamed	.	Held { alt: None, actions: [], popup: None, menu: [] }
+number unnamed	=	Held { alt: None, actions: [], popup: None, menu: [] }
+number unnamed	back	Held { alt: None, actions: [("long-press", "panel-lock")], popup: None, menu: [] }
+number-row	popups true	places []
+number-row unnamed	0	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	1	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	2	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	3	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	4	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	5	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	6	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	7	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	8	Held { alt: None, actions: [], popup: None, menu: [] }
+number-row unnamed	9	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	popups true	places []
+qwerty	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+qwerty	fn/separator	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/shift	Held { alt: None, actions: [("double-tap", "caps:lock")], popup: None, menu: [] }
+qwerty	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/a	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/b	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/c	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/d	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/e	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/f	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/g	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/h	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/i	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/j	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/k	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/l	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/m	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/n	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/o	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/p	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/q	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/r	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/s	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/t	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/u	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/v	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/w	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/x	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/y	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty	full/z	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty unnamed	at	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+qwerty unnamed	domain	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [(".com", None), (".cn", None), (".net", None), (".org", None)], options: [("as-is", "true")] }), menu: [] }
+qwerty unnamed	dot	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+qwerty unnamed	lookup	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty unnamed	lookup-on	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty unnamed	semicolon	Held { alt: None, actions: [], popup: None, menu: [] }
+qwerty unnamed	slash	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+qwerty unnamed	star	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	popups true	places []
+stroke	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+stroke	fn/retype	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	stroke/0	Held { alt: None, actions: [], popup: None, menu: [] }
+stroke	stroke/1	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/2	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/3	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/4	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/5	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/6	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/7	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/8	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+stroke	stroke/9	Held { alt: None, actions: [], popup: Some(Popup { from: "nine", preset: None, items: [], options: [] }), menu: [] }
+symbols	popups true	places []
+symbols	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+symbols	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+symbols	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+symbols	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+symbols unnamed	back	Held { alt: None, actions: [], popup: None, menu: [] }
+symbols unnamed	lock	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns	popups false	places []
+wide-columns	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	backslash	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	colon	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	comma	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	ellipsis	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	exclam	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	period	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	question	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-columns unnamed	semicolon	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	popups false	places []
+wide-pad	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/0	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/1	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/2	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/3	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/4	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/5	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/6	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/7	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/8	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad	num/9	Held { alt: None, actions: [], popup: None, menu: [] }
+wide-pad unnamed	.	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	popups true	places []
+zhuyin	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+zhuyin	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/,	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/-	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/.	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull//	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/0	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/1	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/2	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/3	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/4	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/5	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/6	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/7	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/8	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/9	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/;	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/a	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/b	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/c	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/d	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/e	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/f	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/g	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/h	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/i	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/j	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/k	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/l	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/m	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/n	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/o	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/p	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/q	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/r	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/s	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/t	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/u	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/v	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/w	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/x	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/y	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin	zyfull/z	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin unnamed	at	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+zhuyin unnamed	domain	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [(".com", None), (".cn", None), (".net", None), (".org", None)], options: [("as-is", "true")] }), menu: [] }
+zhuyin unnamed	dot	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+zhuyin unnamed	slash	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	popups true	places []
+zhuyin-nine	fn/backspace	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	fn/comma	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	fn/lang	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	fn/numbers	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	fn/period	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	fn/return	Held { alt: None, actions: [], popup: None, menu: [MenuItem { label: "Newline", icon: Some("enter"), action: "newline" }, MenuItem { label: "Emoji", icon: Some("emoji"), action: "picker:" }] }
+zhuyin-nine	fn/space	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	fn/symbols	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	zy9/1	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/10	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/11	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/2	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/3	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/4	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/5	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/6	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/7	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/8	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/9	Held { alt: None, actions: [], popup: Some(Popup { from: "group", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine	zy9/exclam	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	zy9/question	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	zy9/tilde	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	zy9/tone-1	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [("˙", Some("action:tone-5"))], options: [] }), menu: [] }
+zhuyin-nine	zy9/tone-2	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	zy9/tone-3	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine	zy9/tone-4	Held { alt: None, actions: [], popup: None, menu: [] }
+zhuyin-nine unnamed	at	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine unnamed	domain	Held { alt: None, actions: [], popup: Some(Popup { from: "list", preset: None, items: [(".com", None), (".cn", None), (".net", None), (".org", None)], options: [("as-is", "true")] }), menu: [] }
+zhuyin-nine unnamed	dot	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }
+zhuyin-nine unnamed	slash	Held { alt: None, actions: [], popup: Some(Popup { from: "none", preset: None, items: [], options: [] }), menu: [] }

@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android
 
 import android.graphics.Rect
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,12 +26,12 @@ import org.robolectric.RobolectricTestRunner
 
 class ThemeSerializationTest {
 
-    private fun Theme.Custom.toJson() = Json.encodeToString(CustomThemeSerializer, this)
+    private fun Theme.Custom.toJson() = CustomThemeSerializer.write(this)
     private fun String.toCustomTheme() =
-        Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, this)
+        CustomThemeSerializer.read(this)
 
     /** A theme document at each known schema version: adding a version means one entry plus one test. */
-    private object Fixtures {
+    internal object Fixtures {
 
         val v1 = """
             {
@@ -244,7 +243,7 @@ class ThemeSerializationTest {
             "a base of no known type" to written.at("base") { JsonObject(it + ("type" to JsonPrimitive("video"))) },
         )
         assertRows(refused.entries, { it.key }) { (case, json) ->
-            Assert.assertThrows(case, SerializationException::class.java) { json.toString().toCustomTheme() }
+            Assert.assertThrows(case, CustomThemeSerializer.Unreadable::class.java) { json.toString().toCustomTheme() }
         }
     }
 
@@ -287,7 +286,7 @@ class ThemeSerializationTest {
         )
 
         private fun String.toCustomTheme() =
-            Json.decodeFromString(CustomThemeSerializer.WithMigrationStatus, this)
+            CustomThemeSerializer.read(this)
 
         private val Theme.Custom.crop get() = backgroundImage!!.cropRect!!
 
@@ -299,7 +298,7 @@ class ThemeSerializationTest {
         @Test
         fun theCropSurvivesARoundTrip() {
             val theme = withCrop.toCustomTheme().first
-            val again = Json.encodeToString(CustomThemeSerializer, theme).toCustomTheme().first
+            val again = CustomThemeSerializer.write(theme).toCustomTheme().first
             Assert.assertEquals(theme, again)
             Assert.assertEquals(Rect(10, 20, 300, 400), again.crop)
         }

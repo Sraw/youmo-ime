@@ -120,7 +120,7 @@ class RestoreAtStartTest {
         val backup = File(app.cacheDir, "b.youmobackup")
         PhoneBackup(dirs).backups.export(
             UserDataManager.phoneCaps(dirs).let { it.copy(platform = BackupPlatform.IOS, owns = emptyList(), restores = it.restores - BackupKind.ANDROID) },
-            BackupOwn(1, null, 1000, """{"v":1,"values":{"PageSize":9}}""", """{"v":1,"enabled":[],"offered":[]}""", emptyList(), emptyList(), emptyList()),
+            BackupOwn(1, null, 1000, """{"v":1,"values":{"PageSize":9}}""", """{"v":1,"enabled":[],"offered":[]}""", emptyList(), emptyList(), emptyList(), emptyList()),
             null, backup.path,
         )
         val conf = File(dirs.config, EngineOptions.PATH)

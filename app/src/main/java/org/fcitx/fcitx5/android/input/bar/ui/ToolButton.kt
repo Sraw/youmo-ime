@@ -27,9 +27,11 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
+import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
@@ -99,7 +101,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
     /**
      * Said as a checkable node (stateDescription is API 30's). [checkable] false where its name is the state's
-     * or the tap's (简繁, 我的输入习惯), which a checked state would contradict.
+     * or the tap's (单词提示, 我的输入习惯), which a checked state would contradict.
      */
     fun setOn(on: Boolean, checkable: Boolean = true) {
         this.on = on
@@ -147,6 +149,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
     /** Drawn once, in the state's colour. */
     fun setOn(on: Boolean, icon: BarIcons.Icon, checkable: Boolean = true) {
         shown = icon
+        refit()
         setOn(on, checkable)
         // the app's: the tint list already the state's
         if (!themed) drawIcon()
@@ -210,6 +213,35 @@ class ToolButton(context: Context) : CustomGestureView(context) {
         }
 
     fun iconAnimate(): ViewPropertyAnimator = image.animate()
+
+    // what [fitIcon] was told: a state's icon may have a size of its own
+    private var room: Triple<Int, Int, Int>? = null
+
+    /**
+     * An icon of [dp] at 100%, as large as the theme has this button's, within a slot [cellPx] wide and a row [rowPx] high.
+     * The button, its touch and its fill stay as they are.
+     */
+    fun fitIcon(
+        cellPx: Int = dp(KawaiiBarComponent.buttonWidthDp(context)), rowPx: Int = dp(KawaiiBarComponent.heightDp(context)),
+        dp: Int = KawaiiBarComponent.ICON_DP,
+    ) {
+        room = Triple(cellPx, rowPx, dp)
+        refit()
+    }
+
+    private fun refit() {
+        val (cell, row, dp) = room ?: return
+        fixIconSize(iconSide(toolbar ?: return, shown?.name, cell, row, dp))
+    }
+
+    /** The px [icon] would have here. */
+    fun iconSide(icon: BarIcons.Icon): Int {
+        val (cell, row, dp) = room ?: return iconPx
+        return iconSide(toolbar ?: return iconPx, icon.name, cell, row, dp)
+    }
+
+    private fun iconSide(look: ToolbarLook, name: String?, cell: Int, row: Int, dp: Int): Int =
+        RustBar.iconSide(dp, SceneBar.iconPercent(look.sizes, name), cell, row, resources.displayMetrics.density)
 
     /** A button made narrower keeps it. */
     fun fixIconSize(px: Int) {
@@ -317,6 +349,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
     /** Nothing till the theme's is read. */
     fun setIcon(icon: BarIcons.Icon) {
         shown = icon
+        refit()
         drawIcon()
     }
 

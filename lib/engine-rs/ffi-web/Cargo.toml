@@ -12,7 +12,13 @@ name = "youmo_engine_web"
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-youmo-scene = { path = "../scene" }
+# sealed-skins: Sogou's key, for the page's WebCrypto. No other crate depends on this one, so the feature reaches none of
+# the iPhone's or HarmonyOS's libraries, which must not hold it (export compliance)
+youmo-scene = { path = "../scene", features = ["sealed-skins"] }
+youmo-skin-zip = { path = "../skin-zip" }
+
+[dev-dependencies]
+youmo-zip = { path = "../zip" }
 
 [lints.rust]
 # wasm.rs alone: the page's bytes come in and go out by pointer

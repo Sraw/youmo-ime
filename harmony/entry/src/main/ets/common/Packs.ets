@@ -6,6 +6,14 @@ import { noFile, unlocked } from './Files';
 
 export const PACK_NAME = 'text.youmopack';
 
+export const SOURCE_URL = 'https://github.com/Sraw/youmo-ime';
+
+/** Where the browser gets a pack: its button, the page. */
+export const PACK_PAGES: Map<string, string> = new Map([
+  ['GitHub 下载', `${SOURCE_URL}/releases`],
+  ['123 云盘下载', 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#'],
+]);
+
 // LATER: it cannot be told yet (before the first unlock, or any error but "no such file")
 export enum PackFound { THERE, NONE, LATER }
 
@@ -199,7 +207,8 @@ export function packLine(look: PackLook): string {
     case 'newer':
       return `导入的 v${look.beside.version} 打不开，正在用自带的 v${s.version}（${size}），可以删掉导入的`;
     case 'spare':
-      return `${own}。以前导入的用不上了，键盘下次打开时自动删掉`;
+      return look.beside.gate === 'damaged' ? `${own}。导入的那份已损坏，要用请重新导入` :
+        `${own}。以前导入的用不上了，键盘下次打开时自动删掉`;
     case 'kept':
       return look.beside.gate === 'needsNewerApp' ? `${own}。导入的 v${look.beside.version} 是给更新版应用的，先留着` :
         `${own}。导入的那份现在读不了，先留着`;

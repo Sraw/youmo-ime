@@ -40,6 +40,9 @@ object InputMethodCatalog {
     /** 双拼 on the 14 keys; a scheme with its own `;` (微软) does not offer it. */
     const val SHUANGPIN_KEYS14 = "engine-shuangpin#keys14"
 
+    /** 双拼 on a layout's own letter groups, as [PINYIN_KEYS]. */
+    const val SHUANGPIN_KEYS_OWN = "engine-shuangpin#keysOwn"
+
     /** Pinyin's nine keys: once an input method of its own, never listed again; [PINYIN]'s session reads its codes. */
     const val T9 = "engine-t9"
 
@@ -78,8 +81,8 @@ object InputMethodCatalog {
         // never typed as they are, nor reaching the field
         PINYIN -> readsCode(PINYIN, c) || separates(c, composing)
         STROKE -> readsCode(STROKE, c) || composing && (c == StrokeKeys.WILDCARD.code || c == StrokeKeys.SEPARATOR.code)
-        // with nothing typed a table key is text: through the table 二笔's / would be 、
-        else -> composing && c <= Char.MAX_VALUE.code && c.toChar() in tableKeys()
+        // a mark: with nothing typed a table key is text: through the table 二笔's / would be 、
+        else -> readsCode(im, c) || composing && c <= Char.MAX_VALUE.code && c.toChar() in tableKeys()
     }
 
     /**
@@ -88,8 +91,10 @@ object InputMethodCatalog {
      */
     fun readsCode(im: String, c: Int): Boolean = when {
         c in Keyboard.CHAIZI_U -> im == Keyboard.chaiziIm(c)
+        Keyboard.isTable(c) -> im in TABLES
+        Keyboard.isTap(c) && KeyedKeyboards.shuangpinKeyed(c) != null -> im == SHUANGPIN
         Keyboard.isTap(c) || c in NineKeyLetters.CUSTOM_BLOCK || c in Keyboard.PINYIN_NINE || c in Keyboard.PINYIN_18 || c in Keyboard.ZHUYIN_NINE || c in Keyboard.ZHUYIN_FULL -> im == PINYIN
-        c in Keyboard.SHUANGPIN_14 -> im == SHUANGPIN
+        c in Keyboard.SHUANGPIN_14 || c in Keyboard.SHUANGPIN_OWN -> im == SHUANGPIN
         c in Keyboard.STROKE_KEYS || c == Keyboard.STROKE_ZERO -> im == STROKE
         else -> when (NineKeyLetters.ofCode(c)) {
             null -> false
@@ -99,7 +104,7 @@ object InputMethodCatalog {
     }
 
     /** A grouped keyboard's code: never text for a field. */
-    fun isCode(c: Int): Boolean = c in NineKeyLetters.CODES || c in NineKeyLetters.CUSTOM_BLOCK || Keyboard.isTap(c) || c in Keyboard.KEYED_CODES
+    fun isCode(c: Int): Boolean = c in NineKeyLetters.CODES || c in NineKeyLetters.CUSTOM_BLOCK || Keyboard.isTap(c) || Keyboard.isTable(c) || c in Keyboard.KEYED_CODES
 
     // with nothing typed ' is the app's: through the engine it would become ‘
     private fun separates(c: Int, composing: Boolean) = composing && c == '\''.code
@@ -107,8 +112,8 @@ object InputMethodCatalog {
     /** Whether [name] reads a glide (滑行输入). */
     fun glides(name: String): Boolean = name == ENGLISH || name == PINYIN || name == SHUANGPIN || name == T9 || name in TABLES
 
-    /** Whether [name] filters candidates by a drawn stroke (笔画筛选). */
-    fun filtersByStrokes(name: String): Boolean = name == PINYIN || name == SHUANGPIN || name in KeyedKeyboards.KEYED
+    /** Whether a line drawn on [name]'s keys filters its candidates (笔画/声调筛选), as Rust's `im::filters_by_strokes`. */
+    fun filtersByStrokes(name: String): Boolean = writesOnKeys(name) && name != STROKE
 
     /** Whether [name] may be written on over its keys (手写): every Chinese one. */
     fun writesOnKeys(name: String): Boolean = name.isNotEmpty() && name != ENGLISH

@@ -4,15 +4,18 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.graphics.Matrix
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.CursorAnchorInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -39,6 +42,7 @@ import org.fcitx.fcitx5.android.input.candidates.CharCardView
 import org.fcitx.fcitx5.android.input.candidates.WordCardView
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesMode
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesOrientation
+import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.T9Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
@@ -394,6 +398,24 @@ class HardwareKeyUatTest {
         }
     }
 
+    // a row all but as wide as the window ran out of it at both ends: the first one's number cut off, the page's arrow
+    // under the button
+    @Test
+    @Uat("KB-131")
+    fun aRowNearlyAsWideAsTheWindowKeepsItsNumberAndLeavesTheButton() {
+        val h = harness().start()
+        h.type("nihao")
+        for (more in 0..12) {
+            val words = (1..5).map { CandidateWord("$it", "你好" + "好".repeat(if (it == 5) more else 0), "") }
+            h.emit(HostEvent.Paged(words, 0, true, true))
+            h.relayout()
+            val list = KeyboardHarness.all(h.candidatesView).filterIsInstance<RecyclerView>().single()
+            val button = KeyboardHarness.all(h.candidatesView).first { it.contentDescription == h.service.getString(R.string.show_touch_keyboard) }
+            assertTrue("$more: ${list.left}", list.left >= h.candidatesView.paddingLeft)
+            assertTrue("$more: ${list.right} ${button.left}", list.right <= button.left)
+        }
+    }
+
     @Test
     @Uat("HK-26")
     fun theCandidatesWindowStandsUp() {
@@ -473,6 +495,37 @@ class HardwareKeyUatTest {
         check((head() as WordCardView).rows[1].performClick())
         h.idle()
         assertEquals(LinearLayout.VERTICAL, (head() as CharCardView).orientation)
+        assertTrue("back taken", h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
+        assertFalse("only the card gone by back", menu.isShowing)
+        assertTrue(h.candidatesView.isShown)
+        generateSequence(word as View) { it.parent as? View }.first { it.isLongClickable }.performLongClick()
+        h.idle()
+        val again = checkNotNull(h.candidatesView.candidateActionMenu)
+        assertTrue(again.isShowing)
+        h.service.onFinishInputView(true)
+        assertFalse("gone with the keyboard", again.isShowing)
+    }
+
+    // the window laid out anew knew no place till the field next told its cursor, which few tell unasked
+    @Test
+    @Uat("HK-26")
+    fun turnedMidTypingTheCandidatesStayInTheWindow() {
+        val h = harness().start()
+        fun show() = h.emit(HostEvent.Paged(listOf(CandidateWord("", "是", ""), CandidateWord("", "时", "")), 0, false, true))
+        h.type("shi")
+        show()
+        h.service.onUpdateCursorAnchorInfo(CursorAnchorInfo.Builder().setMatrix(Matrix()).setInsertionMarkerLocation(40f, 1900f, 1950f, 1960f, 0).build())
+        h.idle()
+        h.inLandscape {
+            show()
+            h.idle()
+            val decor = h.service.window.window!!.decorView
+            val at = h.candidatesView
+            assertTrue("shown", at.isShown)
+            assertTrue("${at.x},${at.y} ${at.height} in ${decor.width}x${decor.height}", at.y >= 0 && at.y + at.height <= decor.height && at.x + at.width <= decor.width)
+            // the bottom left, as where a field tells no cursor; not the top left over the app
+            assertTrue("${at.y} at the bottom of ${decor.height}", at.y + at.height > decor.height / 2)
+        }
     }
 
     private fun learned(op: LearningOp): LearningResult {

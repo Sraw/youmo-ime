@@ -26,12 +26,6 @@ pub fn pet_of(
     Petted::of(&theme.0, pet_above, bar_dp, density, low_memory, slop, long_ms as i64, double_ms as i64).map(ScenePet)
 }
 
-/// What a key's send plays, none: "typing", "delete", "enter", "space" (for tests and the log).
-#[napi(catch_unwind)]
-pub fn pet_trigger(send: String) -> Option<String> {
-    pet::trigger_of(&send).map(|t| format!("{t:?}").to_lowercase())
-}
-
 #[napi(catch_unwind)]
 pub fn pet_spot_in(spots: String, landscape: bool, floating: bool) -> Option<PetSpot> {
     pet::spot_in(&spots, landscape, floating)

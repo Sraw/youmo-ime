@@ -55,6 +55,7 @@ export const OWN = {
   im_pinyin_about: ['全拼、简拼，整句出字', 'Full and initial-letter pinyin, whole sentences'],
   model_auto: ['自动：按这台电脑的速度选', 'Auto: by how fast this computer is'],
   aux_code_summary: ['打完拼音按 ` 再打一两个字母，只留第一个字的辅助码对得上的候选', 'After the pinyin, press ` and type a letter or two: only candidates whose first character has that code stay'],
+  aux_direct_summary: ['打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用先按 `；「辅助码方式」只管按了 ` 的', 'After the pinyin, a letter or two more are the last character’s auxiliary code, with no ` first; how the code is matched only goes for `'],
   im_chaizi_summary: ['不会读的字按它的几个部分打：全拼直接打 u，双拼按 Shift+U，再打各部分的拼音：u niu niu niu 犇', 'A character by its parts: u in full pinyin, Shift+U in Shuangpin, then the pinyin of each part: u niu niu niu 犇'],
   im_abbreviations_summary: ['只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼也一样', 'Words by their initials: zg for 中国, wsm for 为什么. Off, only whole syllables and the last one still being typed; in Shuangpin too'],
   im_typos_summary: ['全拼认 gn 当成 ng 这类错拼；双拼认 j、q、x、y 后的 u 按成了 ü 的键', 'Full pinyin reads slips such as gn for ng; Shuangpin the u after j, q, x, y typed with ü’s key'],

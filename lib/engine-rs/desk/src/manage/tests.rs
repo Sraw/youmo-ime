@@ -365,7 +365,7 @@ fn a_phrase_is_put_changed_and_taken_away_and_typed_at_once() {
     assert!(!typist(&mut e).contains(&"长安街一号".to_owned()), "turned off");
     assert_eq!(e.ok(json!({"do": "phrases.put", "old": two}))["rows"], json!([]));
     assert_eq!(e.error(json!({"do": "phrases.put", "old": two})), "gone");
-    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": ""});
+    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": "", "variables": false});
     assert_eq!(e.ok(json!({"do": "quick.put", "new": quick}))["rows"], json!([quick]));
     assert_eq!(e.ok(json!({"do": "quick.put", "old": quick}))["rows"], json!([]));
     e.close();
@@ -384,7 +384,7 @@ fn what_does_not_read_is_refused_and_takes_nothing_away() {
         assert_eq!(e.error(json!({"do": "phrases.put", "old": new})), "asked");
     }
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([mine]));
-    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": ""});
+    let quick = json!({"key": "dh", "content": "12345", "note": "", "folder": "", "variables": false});
     e.ok(json!({"do": "quick.put", "new": quick}));
     assert_eq!(e.error(json!({"do": "quick.put", "old": quick, "new": {"key": "dh", "content": 7}})), "asked");
     assert_eq!(e.ok(json!({"do": "quick"}))["rows"], json!([quick]));
@@ -480,6 +480,7 @@ fn a_phones_luan17_shows_as_what_is_typed_with_and_stays_in_the_file() {
     fs::write(root.join("settings.json"), r#"{"ShuangpinProfile": "Luan17"}"#).unwrap();
     let mut e = Engine::open(&root);
     assert_eq!(e.is("ShuangpinProfile"), json!("Xiaohe"));
+    assert_eq!(e.error(json!({"do": "settings.set", "values": {"ShuangpinProfile": "Luan17"}})), "settings.value");
     assert_eq!(e.is("Prediction"), json!(false), "a desk's own default");
     e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
     let file = fs::read_to_string(root.join("settings.json")).unwrap();

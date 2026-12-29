@@ -210,7 +210,7 @@ class KeyCapsTest {
     @Uat("ST-354")
     fun aCapDrawsItsRightSwipeAtItsPlaceWhileOn() {
         val slots = SwipeSlots.Default.with("full/i", SwipeWay.Right, SwipeSlot.Text("右"))
-        fun cell(): SceneKeyCell = KeyCaps.key(ctx, "i", "8", marked = true, dimmed = false, shortcut = KeyCaps.Shortcut("full/i", slots)).let { f ->
+        fun cell(): SceneKeyCell = KeyCaps.key(ctx, "i", "8", marked = true, dimmed = false, shortcut = KeyCaps.Shortcut("full/i", slots, emptyMap())).let { f ->
             f.measure(View.MeasureSpec.makeMeasureSpec(SIZE, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(SIZE, View.MeasureSpec.EXACTLY))
             f.layout(0, 0, SIZE, SIZE)
             (0 until f.childCount).map(f::getChildAt).filterIsInstance<SceneKeyCell>().single()

@@ -264,40 +264,6 @@ fn each_kernel_runs_where_the_table_says() {
 }
 
 #[test]
-fn float_products_are_the_scalar_bits() {
-    let mut random = Random(4);
-    for kernel in kernels() {
-        for m in 1..=5 {
-            for (rows, columns) in SHAPES {
-                for special in [false, true] {
-                    let q: Vec<u8> = (0..rows * columns).map(|_| random.byte()).collect();
-                    let scales: Vec<f32> = (0..rows).map(|_| (random.float() - 0.5) / 16.0).collect();
-                    let x: Vec<f32> = (0..m * columns)
-                        .map(|i| match (special, i % 11) {
-                            (true, 0) => f32::NAN,
-                            (true, 3) => f32::INFINITY,
-                            (true, 5) => -0.0,
-                            (true, 7) => f32::from_bits(3),
-                            (true, 9) => 3e38,
-                            _ => random.gaussian(),
-                        })
-                        .collect();
-                    let mut expected = vec![0f32; m * rows];
-                    Scalar.times_many(&q, &scales, rows, columns, &x, m, &mut expected);
-                    let mut actual = vec![0f32; m * rows];
-                    kernel.times_many(&q, &scales, rows, columns, &x, m, &mut actual);
-                    let what = format!("{:?} float {rows} × {columns} m {m} special {special}", kernel.kind());
-                    assert_bits(&what, &expected, &actual);
-                    let mut one = vec![0f32; rows];
-                    kernel.times(&q, &scales, rows, columns, &x[..columns], &mut one);
-                    assert_bits(&what, &expected[..rows], &one);
-                }
-            }
-        }
-    }
-}
-
-#[test]
 fn a_kernel_this_cpu_lacks_is_the_next_best_it_has() {
     use Kind::{Avx2, Avx512Vnni, AvxVnni, Mlal, Portable, Sdot, Sse41};
     let orders: [&[Kind]; 2] = [&[Sdot, Mlal, Portable], &[AvxVnni, Avx512Vnni, Avx2, Sse41, Portable]];
@@ -375,22 +341,10 @@ fn the_parity_models_score_the_same_on_every_kernel() {
 #[test]
 fn sizes_past_usize_are_refused_not_read() {
     const WRAPS: usize = usize::MAX / 2 + 1;
-    type Call = fn(&Simd);
-    let rows: [(&str, Call); 2] = [
-        ("the int8 products", |k| {
-            k.dots_q8(&[0; 16], 2, &[0; 16], 1, WRAPS, &mut [0; 16]);
-        }),
-        ("the float products", |k| k.times_many(&[0; 16], &[1.0; 16], WRAPS, 2, &[0.0; 16], 1, &mut [0.0; 16])),
-    ];
-    let failed: Vec<String> = rows
-        .iter()
-        .filter_map(|(why, call)| {
-            let caught = std::panic::catch_unwind(|| call(Simd::of(Kind::Portable))).err();
-            let message = caught.and_then(|p| {
-                p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
-            });
-            (!message.as_deref().is_some_and(|m| m.contains("a matrix's size"))).then(|| format!("{why}: {message:?}"))
-        })
-        .collect();
-    assert!(failed.is_empty(), "{failed:?}");
+    let kernel = Simd::of(Kind::Portable);
+    let call = || kernel.dots_q8(&[0; 16], 2, &[0; 16], 1, WRAPS, &mut [0; 16]);
+    let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).expect_err("it is refused");
+    let message =
+        caught.downcast_ref::<String>().cloned().or_else(|| caught.downcast_ref::<&str>().map(|s| s.to_string()));
+    assert!(message.as_deref().is_some_and(|m| m.contains("a matrix's size")), "{message:?}");
 }

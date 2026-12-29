@@ -20,6 +20,7 @@ const F = globalThis.YoumoForm;
 const P = Object.fromEntries(globalThis.YoumoPanels.map((p) => [p.id, p]));
 globalThis.Path2D = class { constructor(d) { this.d = d; } };
 const E = createRequire(import.meta.url)(ENGINE).YoumoEngine;
+globalThis.YoumoPanels.iconTwin = (n) => E.iconTwin(n);
 const nord = E.themeSource('nord');
 const read = (xml) => { const r = E.readTheme(xml, null, null); assert.ok(r.ok, JSON.stringify(r.problems)); return r; };
 const ENV = { width: 1080, height: 700, density: 2.625 };
@@ -499,7 +500,7 @@ test('the 背景 panel: the dark version\'s own picture written after the light 
   assert.ok(!b.darkPictureOffered(nord), 'no light picture yet');
   assert.ok(!b.darkPictureOffered(P.colors.ops.dark(light, false).xml), 'no dark version');
   const both = b.setPicture(light, pic(5), 'dark');
-  assert.ok(both.xml.indexOf('<picture src="picture.png"') < both.xml.indexOf('<picture variant="dark" src="picture-dark.png"'), 'light first, as ThemeWriter writes them');
+  assert.ok(both.xml.indexOf('<picture src="picture.png"') < both.xml.indexOf('<picture variant="dark" src="picture-dark.png"'), 'light first, as the engine writes them');
   assert.deepEqual(F.picture(both.xml, 'dark'), { src: 'picture-dark.png', brightness: 100, blur: 0, cuts: { portrait: { file: 'picture-dark-portrait.png', rect: [0, 0, 100, 50] } } });
   assert.equal(F.picture(both.xml).src, 'picture.png');
   assert.deepEqual(Object.keys(both.files).sort(), ['picture-dark-portrait.png', 'picture-dark.png', 'picture-portrait.png', 'picture.png']);
@@ -830,8 +831,54 @@ test('从背景图取色: each version by its own picture, a light one and a bla
   assert.equal(F.colors(xml, 'light').keyText, ops.fromPicture(white, false).keyText);
   assert.equal(F.colors(xml, 'dark').keyText, ops.fromPicture(black, true).keyText);
   assert.notEqual(F.colors(xml, 'light').keyText, F.colors(xml, 'dark').keyText);
-  // a version with no picture of its own nor a light one's: its colours left alone
-  assert.deepEqual(F.colors(ops.fromPictureAll({ xml: nord, files: {}, layouts: {} }, [], null, black).xml, 'light'), {});
+  // a version with no picture of its own nor a light one's: the colours it has left alone, and a theme the app takes
+  const theme = E.themeSource('nord');
+  const dark = ops.fromPictureAll({ xml: theme, files: {}, layouts: {} }, [], null, black).xml;
+  const [had, has] = [theme, dark].map((x) => F.colors(x, 'light'));
+  for (const n of Object.keys(had)) assert.equal(has[n], had[n], n);
+  assert.equal(F.colors(dark, 'dark').keyText, ops.fromPicture(black, true).keyText);
+  read(dark);
+});
+
+test('a colour of a theme with both versions: one added in the dark one is in the light one too, one taken out of the light one leaves both', () => {
+  const { set } = P.colors.ops;
+  const of = (d) => ['light', 'dark'].map((v) => F.colors(d.xml, v).mine);
+  const added = set({ xml: nord, files: {}, layouts: {} }, 'mine', '#808080', true);
+  assert.deepEqual(of(added), ['#808080', '#808080']);
+  read(added.xml);
+  const darker = set(added, 'mine', '#111111', true);
+  assert.deepEqual(of(darker), ['#808080', '#111111'], 'the light one\'s own stays');
+  assert.deepEqual(of(set(darker, 'mine', null, true)), ['#808080', undefined]);
+  const gone = set(darker, 'mine', null, false);
+  assert.deepEqual(of(gone), [undefined, undefined]);
+  read(gone.xml);
+});
+
+test('what a shadow may be, as the problems list says it, is what the engine takes', () => {
+  const at = (blur) => E.readTheme(F.setProp(nord, 'key', 'shadow', '0dp 2dp ' + blur + 'dp #33000000'), null, null);
+  const wrong = at(99);
+  const { message } = globalThis.YoumoPanels.said.tidy(wrong.problems.map((p) => ({ level: 'error', line: 0, ...p })), F.setProp(nord, 'key', 'shadow', '0dp 2dp 99dp #33000000'))[0];
+  const most = +/模糊也不超过 (\d+)dp/.exec(message)[1];
+  assert.ok(at(most).ok && !at(most + 1).ok, message);
+});
+
+test('按键: an image whose name has spaces is one of the theme\'s; too many big ones are said before the save', () => {
+  const { keyImages } = P.keys.ops;
+  const { imageBudget } = globalThis.YoumoMaker;
+  const png = (w, h) => { const b = new Uint8Array(33); b.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
+  const fill = (xml, key, file) => F.setProp(xml, 'qwerty/' + key, 'fill', 'image(' + file + ', 1 1 1 1)');
+  const d = { xml: fill(fill(nord, 'q', 'my key.png'), 'w', 'a & b.png'), files: { 'my key.png': png(1024, 1024), 'a & b.png': png(1024, 1024), 'other.png': png(1024, 1024) }, layouts: {} };
+  read(d.xml);
+  assert.deepEqual(keyImages(d), ['a & b.png', 'my key.png']);
+  const lim = { boardImageBytes: 12 << 20 };
+  assert.deepEqual(imageBudget(d, L, lim), [], '8 MB');
+  const three = { ...d, xml: fill(fill(d.xml, 'e', 'other.png'), 'r', 'other.png') };
+  assert.deepEqual(imageBudget(three, L, lim), [], '12 MB, one used twice counted once');
+  const four = { ...three, xml: F.setProp(three.xml, 'key', 'effect', 'particles(p.png, 6, 420ms, 40dp)'), files: { ...d.files, 'p.png': png(200, 200) } };
+  const said = imageBudget(four, L, lim);
+  assert.equal(said.length, 1);
+  assert.match(said[0].message, /12\.2 MB，超过 12 MB/);
+  assert.deepEqual(globalThis.YoumoPanels.said.tidy(said, four.xml), said, 'as it is in the problems list');
 });
 
 test('a broken file of one opening repeated is read in no time, an unclosed tag ending at the next', () => {
@@ -1187,4 +1234,60 @@ test('按键音 files matched to keys by name: the key\'s name, its letter, its 
   const keys = [{ id: 'a', label: 'A' }, { id: 'l1', label: '、' }, { id: 'shift', role: 'shift' }, { id: 'return', role: 'return', label: '换行' }];
   const to = (n) => (P.sounds.ops.keyFor(n, keys) || {}).id;
   assert.deepEqual(['A.WAV', 'shift.ogg', '换行.mp3', 'c4.wav', '、.wav'].map(to), ['a', 'shift', 'return', undefined, 'l1']);
+});
+
+test('工具栏按钮 each has an icon size of its own: set on several at once, shown back, taken off, and the app reads it', () => {
+  const bar = P.bar;
+  const d0 = { xml: nord, files: {}, layouts: {} };
+  const F = globalThis.YoumoForm;
+  const of = (d) => { const l = E.looks(read(d.xml).theme, ENV); assert.ok(l.ok); return l.looks.toolbar; };
+  assert.deepEqual([of(d0).iconPercent, of(d0).iconPercents], [100, {}]);
+  const all = bar.ops.setToolSize(d0, F, [''], '', 120);
+  const two = bar.ops.setToolSize(all, F, ['emoji', 'toolbar-expand'], '', 140);
+  assert.equal(F.valueOf(two.xml, 'toolbar/emoji', 'height'), '140%');
+  assert.deepEqual([of(two).iconPercent, of(two).iconPercents], [120, { emoji: 140, 'toolbar-expand': 140, 'toolbar-collapse': 140 }]);
+  assert.deepEqual(read(two.xml).warnings.filter((w) => /toolbar|min-app/.test(w.message)), [], 'nothing to warn of, no newer app asked for');
+  const back = bar.ops.setToolSize(two, F, ['emoji', 'toolbar-expand', ''], '', null);
+  assert.deepEqual([of(back).iconPercent, of(back).iconPercents], [100, {}]);
+  assert.equal(E.looks(read(bar.ops.setToolSize(d0, F, ['emoji'], 'landscape', 80).xml).theme, Object.assign({}, ENV, { landscape: true })).looks.toolbar.iconPercents.emoji, 80);
+  const off = { ...d0, xml: d0.xml.replace('</theme>', '<style select="toolbar/key-sound-off" height="140%"/></theme>') };
+  assert.deepEqual(of(bar.ops.setToolSize(off, F, ['key-sound'], '', 90)).iconPercents, { 'key-sound': 90, 'key-sound-off': 90 }, 'one slider, both states');
+  // tapped in the preview: alone, with more, dropped; the last one stays
+  bar.takeTool('emoji', false);
+  bar.takeTool('voice', true);
+  assert.deepEqual(bar.tools(), ['emoji', 'voice']);
+  bar.takeTool('emoji', true);
+  bar.takeTool('voice', true);
+  assert.deepEqual(bar.tools(), ['voice']);
+  // 源码's and a problem's way there
+  assert.equal(bar.place('toolbar/clipboard', 'height'), 'bar');
+  assert.deepEqual(bar.tools(), ['clipboard']);
+  assert.equal(bar.place('@landscape toolbar', 'height'), 'bar');
+  assert.deepEqual(bar.tools(), ['']);
+});
+
+test('a preview button tapped keeps the scene chosen, and one the preview has not among its five is drawn', () => {
+  const bar = P.bar;
+  bar.place('@landscape toolbar', 'height');
+  bar.takeTool('emoji', false);
+  assert.equal(bar.scene(), 'landscape', 'the next size is that scene\'s');
+  const five = ['toolbar-expand', 'undo', 'clipboard', 'emoji', 'voice'];
+  assert.deepEqual(bar.drawn(five), five);
+  bar.takeTool('lock', false);
+  bar.takeTool('voice', true);
+  assert.deepEqual(bar.drawn(five), ['toolbar-expand', 'undo', 'clipboard', 'lock', 'voice']);
+  bar.place('toolbar', 'height');
+});
+
+test('a size written for a group of buttons shows for each, and one of them is set and reset without the others', () => {
+  const { setToolSize, sizeOf } = P.bar.ops;
+  const F = globalThis.YoumoForm;
+  const d = { xml: nord.replace('</theme>', '  <style select="toolbar/emoji, toolbar/voice" height="140%"/>\n  <style select="toolbar, toolbar/undo" icon-color="#ff112233" height="90%"/>\n</theme>'), files: {}, layouts: {} };
+  const of = (x) => { const l = E.looks(read(x.xml).theme, ENV).looks.toolbar; return [l.iconPercent, l.iconPercents]; };
+  assert.deepEqual(['emoji', 'voice', 'undo', '', 'redo'].map((n) => sizeOf(F, d.xml, n, '')), ['140%', '140%', '90%', '90%', null]);
+  assert.deepEqual(of(setToolSize(d, F, ['voice'], '', null)), [90, { emoji: 140, undo: 90 }]);
+  assert.deepEqual(of(setToolSize(d, F, ['voice'], '', 80)), [90, { emoji: 140, undo: 90, voice: 80 }]);
+  const all = setToolSize(d, F, [''], '', null);
+  assert.deepEqual(of(all), [100, { emoji: 140, undo: 90, voice: 140 }]);
+  assert.match(all.xml, /<style select="toolbar, toolbar\/undo" icon-color="#ff112233"\/>/, 'the colour stays the group\'s');
 });

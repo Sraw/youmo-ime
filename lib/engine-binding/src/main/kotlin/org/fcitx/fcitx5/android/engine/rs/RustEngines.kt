@@ -63,15 +63,20 @@ import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import org.fcitx.fcitx5.android.engine.learn.backup.AddressData as BackupAddresses
 
 /**
- * Loads the library and checks the binding's checksums (some 40 ms on a phone), and binds [JniDoor]'s natives: on a
- * thread of the caller's ahead of the first engine, which then starts without them.
+ * On a thread of the caller's ahead of the first engine, which then starts without them: the library with the doors'
+ * natives, which the main thread may be waiting for to read a layout or a theme, and the binding's checksums through
+ * JNA (some 40 ms on a phone).
  */
 fun preloadRustEngine() {
-    libraryReady()
+    // beside: an engine and a theme wait for the second alone. Its failure is thrown here, not on its thread
+    val jna = FutureTask { libraryReady() }
+    thread(name = "engine-preload-jna", block = jna::run)
     JniDoor.load()
+    jna.get()
 }
 
 /**
@@ -327,7 +332,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     // one queued at a time
     private var warming = false
 
-    // the input method the last context named, and those whose warm up has ended since the settings (run out, or
+    // the input method the last context named, and those whose warm up has ended since the settings, imports or learning (run out, or
     // failed: made at first need instead): no door crossed for them again at each context (a JNA call a time)
     private var warmIm: String? = null
     private val warmed = HashSet<String>()
@@ -476,6 +481,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
         thrown?.let { throw it }
         if (result == null) return if (op is LearningOp.UseHabits) LearningResult.Done() else LearningResult.Unavailable
+        // a restore or a clearing lets go of the user's words and what was made of them
+        warmed.clear()
         return learningResultOf(result)
     }
 
@@ -515,7 +522,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun tableKeyboard(im: String): TableKeyboard? {
         val k = unopened({ null }) { if (jniDoor != null) jniDoor.tableKeyboard(im) else rust.tableKeyboard(im) } ?: return null
-        val roots = if (k.hasRoots) RustTables.roots(im, settings.wubi98) else null
+        val roots = if (k.hasRoots) RustTables.roots(im.substringBefore('#'), settings.wubi98) else null
         lastKeyboard?.let { (rs, r, held) -> if (rs == k && r == roots) return held }
         val made = tableKeyboardOf(k, roots)
         // an equal one made anew keeps the one held (LastTableKeyboard's ===)
@@ -542,7 +549,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun blockWord(text: String, pinyin: String): Boolean = door { rust.blockWord(time(), text.wellFormed(), pinyin.wellFormed()) }
 
-    override fun removeWords(words: Collection<UserWord>) = door { rust.removeWords(time(), words.map(::rsUserWord)) }
+    override fun removeWords(words: Collection<UserWord>) = door { rust.removeWords(time(), words.map(::rsUserWord)) }.also { warmed.clear() }
 
     override fun pinyinOf(text: String): String? = door { rust.pinyinOf(text) }
 
@@ -629,23 +636,19 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun addEnglishWord(text: String): Boolean = door { rust.addEnglishWord(time(), text) }
 
-    override fun forgetEnglishWords(texts: Collection<String>) = door { rust.forgetEnglishWords(time(), texts.toList()) }
-
     override fun restoreEnglishCorrection(texts: Collection<String>) = door { rust.restoreEnglishCorrection(time(), texts.toList()) }
 
     // read whole, as WordImport reads them: in several calls each would be a batch of its own
     override fun importWords(lines: Sequence<String>, file: String): ImportLayer.Imported =
-        importedOf(door { rust.importWords(time(), lines.toList(), file) })
+        importedOf(door { rust.importWords(time(), lines.toList(), file) }).also { warmed.clear() }
 
     override fun importBatches(): List<ImportLayer.Batch> = door { rust.importBatches() }.map(::batchOf)
 
-    override fun dropImport(batch: Int): Int? = door { rust.dropImport(time(), batch) }?.toInt()
+    override fun dropImport(batch: Int): Int? = door { rust.dropImport(time(), batch) }?.toInt().also { warmed.clear() }
 
-    override fun restoreImport(batch: Int): Boolean = door { rust.restoreImport(time(), batch) }
+    override fun restoreImport(batch: Int): Boolean = door { rust.restoreImport(time(), batch) }.also { warmed.clear() }
 
     override fun importedWords(batch: Int?): List<ImportLayer.Word> = door { rust.importedWords(batch) }.map { ImportLayer.Word(it.text, it.pinyin, it.batch) }
-
-    override fun exportWords(): List<String> = door { rust.exportWords() }
 
     override fun reload() {
         heldOf = null

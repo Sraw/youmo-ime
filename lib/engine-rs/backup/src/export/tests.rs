@@ -1,10 +1,14 @@
 use super::{HELD_FILE, collect, settled, write_out};
-use crate::inspect::tests::{Phone, ext, fxlb, ios, launch, layout_xml, phone, saved, theme_named, token, tree};
+use crate::inspect::tests::{
+    Phone, ext, fxlb, ios, it, launch, layout_xml, phone, saved, theme_named, token, tree, written,
+};
 use crate::*;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use youmo_board::renamed_keys::KeyCopy;
+use youmo_engine::pinyin::scheme_file::SchemeKeys;
 
 const IMS: &str = r#"{"offered":["pinyin","wubi98","en"],"enabled":["en","pinyin"],"v":1}"#;
 
@@ -35,6 +39,8 @@ fn full(dictionary: &[u8]) -> Phone {
         ("files/engine/words.en.blocked", "teh\n"),
         ("files/engine/learn.log", "the engine's, in no backup"),
         ("files/engine/auxcode.txt", "啊=kk\n"),
+        ("files/engine/shuangpin/ABC.youmosp.new", "half written"),
+        ("files/engine/shuangpin/known.tsv", "000000000000000a\tABC\t智能ABC\n"),
         ("ext/data/pinyin/customphrase", "yx=1\n我的邮箱"),
         ("ext/data/pinyin/commonwords.txt", "常用"),
         ("ext/data/pinyin/rarechars.txt", ""),
@@ -49,6 +55,7 @@ fn full(dictionary: &[u8]) -> Phone {
     ] {
         put(p, f, b);
     }
+    put(p, "files/engine/shuangpin/ABC.youmosp", SchemeKeys::ready("ABC").unwrap().write("智能ABC", "ABC"));
     put(p, "ext/data/pinyin/dictionaries/大.txt", dictionary);
     put(p, "ext/theme/v4/薄荷/theme.xml", pixel_named("薄荷"));
     put(p, "ext/theme/v4/薄荷/layouts/qwerty.xml", "<layout/>");
@@ -75,7 +82,7 @@ fn chosen() -> Value {
 }
 
 fn favorite(text: &str, time: i64, sensitive: bool) -> Favorite {
-    Favorite { text: text.into(), time, sensitive }
+    Favorite { text: text.into(), time, sensitive, folder: String::new() }
 }
 
 fn exported(ph: &Phone, own: Own) -> (Vec<u8>, Summary) {
@@ -131,12 +138,17 @@ fn restored(ph: &Phone, zip: &[u8]) -> (Own, Vec<Skip>) {
     own.favorites = items.map(|f| favorite(f["text"].as_str().unwrap(), f["time"].as_i64().unwrap(), false)).collect();
     // the engine's merge
     let engine = &ph.roots.root(RootId::Engine).path;
-    for stash in disk::names(&engine.join("learn.restore")).unwrap() {
+    for stash in disk::names(&engine.join("learn.restore")).unwrap_or_default() {
         let stash = engine.join("learn.restore").join(stash);
         own.learning = fs::read(stash.join("learning.fxlb")).ok();
-        fs::rename(stash.join("words.en.blocked"), engine.join("words.en.blocked")).unwrap();
+        if stash.join("words.en.blocked").exists() {
+            fs::rename(stash.join("words.en.blocked"), engine.join("words.en.blocked")).unwrap();
+        }
     }
-    fs::remove_dir_all(engine.join("learn.restore")).unwrap();
+    // none where the backup has no learning
+    if engine.join("learn.restore").exists() {
+        fs::remove_dir_all(engine.join("learn.restore")).unwrap();
+    }
     (own, p.skip)
 }
 
@@ -229,6 +241,8 @@ fn a_backup_has_the_phones_files_and_every_setting() {
             "data/quickphrase.d/快捷.mb",
             "data/voice/writing.txt",
             "engine/auxcode.txt",
+            "engine/shuangpin/ABC.youmosp",
+            "engine/shuangpin/known.tsv",
             "input-methods.json",
             "layouts/tide-18.xml",
             "quickphrase/state.json",
@@ -392,17 +406,20 @@ fn what_a_restore_will_lack_is_told() {
             (ItemKind::Layout, Why::Name, "My Own"),
             (ItemKind::Settings, Why::BadValue, "auto_pairs"),
             (ItemKind::Settings, Why::ThemeMissing, "light_mode_theme"),
-            (ItemKind::Settings, Why::ThemeMissing, "normal_mode_theme"),
             (ItemKind::Android, Why::Name, "android/shared_prefs/a.xml"),
         ]
     );
+    let owns = opened(&zip).0.owns;
+    assert!(!owns.contains(&"customphrase".into()), "too big to back up is not emptied: {owns:?}");
+    assert!(owns.contains(&"rarechars".into()), "none here is: {owns:?}");
     let (_, files) = opened(&zip);
     assert!(files.contains_key("data/pinyin/customphrase"), "lacked, a restore would take it for emptied");
     assert!(files.contains_key("themes/later/pic.png"), "a later app's theme whole");
     assert!(!files.contains_key("data/pinyin/commonwords.txt"), "no link followed");
     let v = values(&zip);
     assert_eq!(v["dark_mode_theme"], "user:later#dark");
-    for k in ["auto_pairs", "light_mode_theme", "normal_mode_theme"] {
+    assert_eq!(v["normal_mode_theme"], "amoled-black", "its one version, as it is shown");
+    for k in ["auto_pairs", "light_mode_theme"] {
         assert!(v.get(k).is_none(), "{k}: no default over the next phone's own");
     }
 }
@@ -627,6 +644,80 @@ fn what_is_turned_off_is_off_on_the_next_phone_too() {
     }
 }
 
+/// The keys' settings a platform is handed as `zip` is restored there.
+fn keys_restored(to: Platform, zip: &[u8]) -> [String; 2] {
+    let (own, _) = restored(&on(empty(), to), zip);
+    let v: Value = serde_json::from_str(&own.settings_json).unwrap();
+    ["key_lists", "key_swipes"].map(|k| v["values"][k].as_str().unwrap_or_else(|| panic!("{to:?}: {v}")).to_string())
+}
+
+/// A backup of `from` with these texts as they are, no mark written: 0.8.0's.
+fn with_keys(from: Platform, lists: &str, swipes: &str) -> Vec<u8> {
+    let v = json!({"v": 1, "values": {"key_lists": lists, "key_swipes": swipes}}).to_string();
+    written(from.name(), &["settings"], vec![it("settings", "settings.json")], &[("settings.json", v.as_bytes())])
+}
+
+const LISTS: &str = "@2\nfull/h\tset\t*\tx\nt9/2\tset\t*\ty\nfn/zero\tset\t*\tz";
+const SWIPES: &str = "@1\tfirst-up\nfull/h.up\tcopy\nt9/2.up\tpaste\nfn/zero.up\tcut";
+
+// @Uat("ST-610")
+#[test]
+fn keys_changed_on_a_phone_that_copies_none_are_not_copied_after_a_restore() {
+    for from in [Platform::Ios, Platform::Ohos] {
+        let made = json!({"key_lists": LISTS, "key_swipes": SWIPES});
+        let (zip, _) = exported(&on(empty(), from), own(made));
+        for (zip, by) in [(with_keys(from, LISTS, SWIPES), "0.8.0"), (zip, "now")] {
+            for to in PLATFORMS {
+                let [lists, swipes] = keys_restored(to, &zip);
+                for t in [&lists, &swipes] {
+                    assert!(!t.contains("luan17/") && !t.contains("stroke/"), "{from:?} {by} {to:?}: {t}");
+                    assert!(t.contains("full/h") && t.contains("t9/2"), "{from:?} {by} {to:?}: {t}");
+                }
+                // what Android does at its next start
+                for c in KeyCopy::ALL {
+                    assert_eq!((c.lists(&lists), c.swipes(&swipes)), (None, None), "{from:?} {by} {to:?} {c:?}");
+                }
+            }
+        }
+    }
+}
+
+// @Uat("ST-610")
+#[test]
+fn keys_with_no_room_for_the_mark_in_a_backup_are_marked_on_android() {
+    use youmo_settings::schema::LONG_TEXT_MAX;
+    let line = |i: usize| format!("\nfull/key{i:05}\tset\t*\tx");
+    let mut lists = "@2\nfull/h\tset\t*\tx".to_string();
+    for i in 0.. {
+        if lists.len() + line(i).len() > LONG_TEXT_MAX {
+            break;
+        }
+        lists += &line(i);
+    }
+    assert!(KeyCopy::Luan17.lists(&lists).unwrap().len() > LONG_TEXT_MAX, "{}", lists.len());
+    let [stored, _] = keys_restored(Platform::Android, &with_keys(Platform::Ios, &lists, SWIPES));
+    assert!(stored.len() > lists.len() && !stored.contains("luan17/"));
+    assert!(KeyCopy::ALL.into_iter().all(|c| c.lists(&stored).is_none()));
+}
+
+// @Uat("ST-610")
+#[test]
+fn an_old_androids_keys_are_copied_wherever_its_backup_is_restored() {
+    let zip = with_keys(Platform::Android, LISTS, SWIPES);
+    // Android's own restore takes its preferences, which its start copies
+    for to in [Platform::Ios, Platform::Ohos] {
+        let [lists, swipes] = keys_restored(to, &zip);
+        for t in [&lists, &swipes] {
+            for name in ["luan17/h", "stroke/2", "stroke/0"] {
+                assert!(t.contains(name), "{to:?} {name}: {t}");
+            }
+        }
+        // a key reset since is not copied again
+        let reset = with_keys(Platform::Android, &lists.replace("luan17/h", "luan17/z"), &swipes);
+        assert!(!keys_restored(to, &reset)[0].contains("luan17/h"), "{to:?}");
+    }
+}
+
 // @Uat("ST-492")
 #[test]
 fn a_dictionary_turned_off_is_in_androids_backup_once() {
@@ -659,4 +750,85 @@ fn the_switches_of_the_built_in_tables_go_without_a_phrase() {
     assert_eq!(phrases(&b).into_keys().collect::<Vec<_>>(), ["latex.mb.disable", "mine.mb"]);
     // nothing of quick input's, nothing said of it
     assert!(!opened(&exported(&empty(), own(json!({}))).0).1.keys().any(|n| n.contains("quickphrase")));
+}
+
+#[test]
+fn learning_past_what_a_reader_takes_is_left_out_and_the_rest_backed_up() {
+    let mut learning = fxlb();
+    learning.resize((64 << 20) + 1, 0);
+    let (zip, s) = exported(&full(b"d"), Own { learning: Some(learning), ..own(chosen()) });
+    let what = "words/learning.fxlb".to_string();
+    assert_eq!(s.lacks, [Lacks { kind: ItemKind::Learning, why: Why::TooBig, what }]);
+    let files = opened(&zip).1;
+    assert!(!files.contains_key("words/learning.fxlb"));
+    assert_eq!(files["words/words.en.blocked"], b"teh\n");
+    assert_eq!(values(&zip)["dark_mode_theme"], "user:night");
+}
+
+// @Uat("PR-150")
+#[test]
+fn favorites_go_with_their_folders_which_080_passes_over() {
+    let ph = empty();
+    let of = |text: &str, time, folder: &str| Favorite { folder: folder.into(), ..favorite(text, time, text == "暗") };
+    let own = |favorites, folders: &[&str]| Own {
+        favorites,
+        clip_folders: folders.iter().map(|f| f.to_string()).collect(),
+        ..own(json!({}))
+    };
+    let kept = vec![of("a", 1, "工作"), of("b", 2, ""), of("暗", 3, "家")];
+    let (zip, s) = exported(&ph, own(kept, &["工作", "家"]));
+    let file = opened(&zip).1.remove("clipboard/favorites.json").unwrap();
+    let got: Value = serde_json::from_slice(&file).unwrap();
+    let items = json!([{"text": "b", "time": 2}, {"text": "a", "time": 1, "folder": "工作"}]);
+    assert_eq!(got, json!({"v": 1, "folders": ["工作", "家"], "items": items}));
+    assert_eq!(s.items[&ItemKind::Favorites], 2);
+    // as 0.8.0 reads it
+    #[derive(serde::Deserialize)]
+    struct Item {
+        text: String,
+        time: i64,
+    }
+    #[derive(serde::Deserialize)]
+    struct Restored {
+        v: u32,
+        items: Vec<Item>,
+    }
+    let Restored { v, items } = serde_json::from_slice(&file).unwrap();
+    let items: Vec<_> = items.iter().map(|i| (i.text.as_str(), i.time)).collect();
+    assert_eq!((v, items), (1, vec![("b", 2), ("a", 1)]));
+
+    // of folders alone; this phone takes the file as any other of them
+    let (zip, s) = exported(&ph, own(vec![], &["空"]));
+    let got: Value = serde_json::from_slice(&opened(&zip).1["clipboard/favorites.json"]).unwrap();
+    assert_eq!(got, json!({"v": 1, "folders": ["空"], "items": []}));
+    assert!(s.items[&ItemKind::Favorites] == 0 && s.lacks.is_empty());
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    let told = Restore { kind: ItemKind::Favorites, count: 1, how: How::Merge };
+    assert!(p.restore.contains(&told), "the folder is what it brings: {:?}", p.restore);
+    let (_, skipped) = restored(&ph, &zip);
+    assert!(skipped.is_empty(), "{skipped:?}");
+}
+
+#[test]
+fn folders_push_no_favourite_out_of_a_backup() {
+    use crate::data::favorites_json;
+    use crate::limits::SMALL_BYTES;
+    let of =
+        |i: usize, text: String| Favorite { folder: format!("f{i}"), ..favorite(&text, 1_000_000 - i as i64, false) };
+    let read = |json: &str| serde_json::from_str::<Value>(json).unwrap();
+    // past what a phone takes in, the last names are none
+    let names: Vec<String> = (0..1500).map(|i| format!("f{i}")).collect();
+    let (json, n, _) = favorites_json(&names, vec![of(3, "a".into()), of(1400, "b".into())]);
+    let got = read(&json);
+    assert_eq!((n, got["folders"].as_array().unwrap().len()), (2, 1000));
+    assert_eq!((&got["items"][0]["folder"], got["items"][1].get("folder")), (&json!("f3"), None));
+    // as many favourites as with no folder, the file as large as a reader takes
+    let long: Vec<Favorite> = (0..90_000).map(|i| of(i % 1000, format!("{i:060}"))).collect();
+    let plain = long.iter().map(|f| Favorite { folder: String::new(), ..f.clone() }).collect();
+    let ((json, n, _), (_, without, _)) = (favorites_json(&names, long), favorites_json(&[], plain));
+    assert_eq!(n, without);
+    assert!(n < 50_000 && json.len() as u64 <= SMALL_BYTES, "{n} {}", json.len());
+    let huge = vec!["字".repeat(2_000_000), "短".into()];
+    let (json, n, _) = favorites_json(&huge, vec![favorite("a", 1, false)]);
+    assert_eq!((n, &read(&json)["folders"]), (1, &json!(["短"])));
 }

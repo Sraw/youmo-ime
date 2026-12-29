@@ -86,7 +86,7 @@
       el.append(h('p', { className: 'selector' }, '这些改动写成 ', h('code', { textContent: sel })));
       if (part.note) el.append(h('p', { className: 'muted', textContent: part.note }));
       propRows(el, api, F, sel, part.props);
-      if (def.after) def.after(el, api, part);
+      if (def.after) def.after(el, api, part, chosen.scene);
       el.append(panels.ui.codes());
     }
     /** The part and scene of [select] chosen, where this tab has its [prop]: its own id then, else null. */
@@ -99,7 +99,7 @@
     };
     // what the preview shows while the tab is open: the part chosen, in its scene
     const shows = () => Object.assign({}, panels.sceneEnv(chosen.scene), (def.parts.find((x) => x.id === chosen.part) || {}).shows);
-    panels.push({ id: def.id, label: def.label, ops, render, place, shows });
+    panels.push({ id: def.id, label: def.label, ops, render, place, shows, scene: () => chosen.scene });
     return ops;
   };
 

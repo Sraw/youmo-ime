@@ -4,9 +4,7 @@
  */
 package org.fcitx.fcitx5.android.scene.keys
 
-import org.fcitx.fcitx5.android.scene.layout.LegacyNumberKeys
-
-/** Which list a `scroll` or `nine-side` slot shows: one rule for the keyboard, the settings' cards and the web pages. */
+/** Which list a `scroll` or `nine-side` slot shows: one rule for the keyboard and the settings' cards. */
 object ScrollLists {
     const val NINE_SIDE = "nine-side"
 
@@ -53,12 +51,14 @@ object ScrollLists {
     private const val ENGLISH = "english"
 
     // the 0.6.2 number pad's keys typed these as keypad keys, which no input method turns full-width
-    private val KEYPAD = LegacyNumberKeys.SENDS.mapNotNull { (text, send) -> send.removePrefix(SYM).takeIf { it != send }?.let { text to it } }.toMap()
-    private const val SYM = "sym:"
+    private val KEYPAD = mapOf(
+        "+" to "KP_Add", "-" to "KP_Subtract", "*" to "KP_Multiply", "/" to "KP_Divide", "," to "KP_Separator", "=" to "KP_Equal", "." to "KP_Decimal",
+    )
 
     /** [item] of [category] tapped under [ime]; [marks]: ASCII marks to the input method's 中文标点. */
     fun typed(category: String, item: ScrollItem, ime: String?, marks: Map<String, String> = emptyMap()): Typed = when (item) {
         is ScrollItem.Command -> Typed.Command(item.key)
+        is ScrollItem.Variables -> Typed.Commit(item.text)
         is ScrollItem.Text -> when (category) {
             in MARKED -> when {
                 ime == ENGLISH -> if (item.text.length == 1) Typed.English(item.text) else Typed.Commit(item.text)
@@ -73,6 +73,7 @@ object ScrollLists {
     /** What [item] shows; null for a command, drawn as its icon ([SlotDefaults.icon]). */
     fun label(category: String, item: ScrollItem, ime: String?, marks: Map<String, String> = emptyMap()): String? = when (item) {
         is ScrollItem.Command -> null
+        is ScrollItem.Variables -> item.text
         is ScrollItem.Text -> if (category in MARKED && ime != ENGLISH && !item.asIs) marks[item.text] ?: item.text else item.text
     }
 

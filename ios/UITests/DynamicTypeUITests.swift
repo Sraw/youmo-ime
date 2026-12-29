@@ -41,7 +41,6 @@ extension TypingUITests {
         hittable("setting-Fuzzy/L_N", "on 模糊音")
         step("dt-3-fuzzy")
         backPage()
-        backPage()
         open("settings-words")
         open("clipboardPage")
         for id in ["setting-clipboard_enable", "clipAdd"] { hittable(id, "on 剪贴板") }

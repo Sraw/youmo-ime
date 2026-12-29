@@ -1,6 +1,7 @@
 // 主题: the themes there as cards, one tapped used at once, as Android's. The app makes none: a file is imported (another
 // input method's skin converted), or the web's theme maker opened.
 import { common } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { LengthMetricsUnit, promptAction } from '@kit.ArkUI';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
@@ -9,10 +10,13 @@ import { builtInLayout, LayoutCell, readLayout, SceneLayout, SceneTheme, ThemeLa
 import { unpackBuiltIns } from '../common/BuiltInThemes';
 import { BUILT_IN_DIR, THEMES_DIR, USER } from '../common/DrawnTheme';
 import { saveCopy } from '../common/Files';
+import { THEMES_PAGE } from '../common/InputMethods';
 import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
-import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, themePuts, Writer } from '../common/Settings';
+import { OpenedFiles } from '../common/OpenedFiles';
+import { importTemp, THEME_IN } from '../common/Restores';
 import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
-import { ThemeTasks } from '../common/ThemeImports';
+import { ThemeImport, ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
@@ -25,8 +29,12 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/';
 // the hashes of the layouts themes made, so an import writes over none the user changed
+// Android's import_theme_layouts
+const NOT_ALL = '它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。';
 const MADE_LAYOUTS = 'theme-layouts.json';
 const NONE: ThemePacks = { packs: [], unread: [] };
+// the most libyoumo_ohos.so reads of a theme or a skin: a larger file is not copied for it to refuse
+const MOST_THEME_BYTES = 64 * 1024 * 1024;
 
 // over the page: an import to confirm, or a theme's information
 interface Sheet {
@@ -54,6 +62,7 @@ struct ThemesPage {
   @Local cards: ThemeCard[] = [];
   @Local unread: string = '';
   @Local busy: boolean = false;
+  private readonly imports: ThemeImport = new ThemeImport();
   @Local sheet: Sheet | undefined = undefined;
   @Local withLayouts: boolean = false;
   // the cards showing the version that is not the system's mode
@@ -69,6 +78,10 @@ struct ThemesPage {
   private readonly trialCtx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
 
+  // a theme is being drawn on it, and back was pressed meanwhile
+  private trying: boolean = false;
+  private leaving: boolean = false;
+
   aboutToAppear(): void {
     const context = this.context();
     this.store = SettingsStore.of(context, Writer.APP);
@@ -79,14 +92,27 @@ struct ThemesPage {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'themes: %{public}s', (e as Error).message);
     }
-    this.start();
+    this.start().then(() => {
+      const opened = OpenedFiles.take(THEMES_PAGE);
+      if (opened !== undefined) {
+        this.importFile(opened);
+      }
+    });
   }
 
   aboutToDisappear(): void {
     this.filesShown?.release();
+    this.imports.letGo();
+    // another file opened replaces the page: a theme it was asking about is given up
+    this.close(false);
   }
 
   onBackPress(): boolean {
+    // its canvas goes with the page, and one not shown draws nothing: the page goes once the theme is drawn
+    if (this.trying) {
+      this.leaving = true;
+      return true;
+    }
     if (this.sheet !== undefined) {
       this.close(false);
       return true;
@@ -171,11 +197,8 @@ struct ThemesPage {
 
   // the version a card shows: the one in use, else the system's mode's, or its other one once turned
   private darkOf(c: ThemeCard): boolean {
-    if (!c.paired) {
-      return c.dark;
-    }
-    const now = this.s.followDark || c.own ? this.systemDark : this.s.normalTheme.name === c.name ? this.s.normalTheme.dark : this.systemDark;
-    return this.turned.includes(c.name) ? !now : now;
+    const now = c.startDark(this.s, this.systemDark);
+    return c.paired && this.turned.includes(c.name) ? !now : now;
   }
 
   private cardOf(choice: ThemeChoice): ThemeCard | undefined {
@@ -189,7 +212,7 @@ struct ThemesPage {
     if (c === undefined) {
       return;
     }
-    const dark = !c.paired ? c.dark : c.own ? this.systemDark : choice.dark;
+    const dark = c.shownDark(this.s, this.systemDark);
     const t = this.themeOf(c, dark);
     if (t === undefined) {
       return;
@@ -235,7 +258,8 @@ struct ThemesPage {
     if (store === undefined) {
       return;
     }
-    Promise.all(puts.map((p: string[]) => store.put(p[0], p[1]))).catch((e: Error) => {
+    // in one flush: a mark without its theme would pin a version 0.8.0 chose
+    store.change(puts.flatMap((p: string[]) => themePuts(p[0], p[1])), []).catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'themes: %{public}s', e.message);
       this.toast(`没能保存：${e.message}`);
     });
@@ -292,31 +316,38 @@ struct ThemesPage {
     return out;
   }
 
-  private async importFile(): Promise<void> {
+  // [from]: opened from another app
+  private async importFile(from?: string): Promise<void> {
     if (this.busy || this.unread.length > 0) {
       return;
     }
-    const cache = this.context().cacheDir;
-    const copy = `${cache}/theme-import.in`;
+    const copy = importTemp(this.context().cacheDir, THEME_IN);
     let opened: ThemeOpened | undefined = undefined;
     this.busy = true;
     try {
       // .theme has no type of its own: every file is shown, the name decides
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
-      if (uris.length === 0) {
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      if (uris.length === 0 || this.imports.gone()) {
         return;
       }
       const name = new fileUri.FileUri(uris[0]).name;
-      const from = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       try {
-        await fileIo.copyFile(from.fd, copy);
+        if (fileIo.statSync(file.fd).size > MOST_THEME_BYTES) {
+          throw new Error('主题文件超过 64 MB');
+        }
+        await fileIo.copyFile(file.fd, copy);
       } finally {
-        fileIo.closeSync(from);
+        fileIo.closeSync(file);
       }
-      opened = await ThemeTasks.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
+      opened = await this.imports.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
     } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', (e as Error).message);
-      this.tell((e as Error).message);
+      // its sentence has the file's name; why a skin is refused the engine logs
+      hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', `${(e as BusinessError).code}`);
+      if (!this.imports.gone()) {
+        this.tell((e as Error).message);
+      }
     } finally {
       this.busy = false;
       if (fileIo.accessSync(copy)) {
@@ -350,11 +381,19 @@ struct ThemesPage {
     }
     this.busy = true;
     try {
+      this.trying = true;
       const draws = await themeDraws(this.getUIContext(), this.trialCtx, (path: string) => this.raw(path), this.icons, o.dir)
         .catch((e: Error) => {
           hilog.warn(DOMAIN, TAG, 'theme trial: %{public}s', e.message);
           return false;
         });
+      this.trying = false;
+      // a file opened from another app may have put its page over this one
+      const router = this.getUIContext().getRouter();
+      if (this.leaving && router.getState().name === 'Themes') {
+        router.back();
+      }
+      this.leaving = false;
       if (!draws) {
         throw new Error('这个主题画不出来');
       }
@@ -369,10 +408,10 @@ struct ThemesPage {
           store.dataFiles.write(MADE_LAYOUTS, JSON.stringify(layouts.made));
           await store.put(LAYOUTS_GEN, nextId(this.s.layoutsGen, Date.now()));
         }
-        this.toast(`已导入 ${o.name}`);
+        this.toast(this.withLayouts && made.length < o.boards ? NOT_ALL : `已导入 ${o.name}`);
       } catch (e) {
         hilog.warn(DOMAIN, TAG, 'theme layouts: %{public}s', (e as Error).message);
-        this.toast('它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。');
+        this.toast(NOT_ALL);
       }
       await this.load();
     } catch (e) {
@@ -560,7 +599,7 @@ struct ThemesPage {
         .height('100%')
 
         if (this.unread.length === 0) {
-          Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
+          Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加主题').enabled(!this.busy).onClick(() => {
             this.add();
           }).id('themes-add')
         }

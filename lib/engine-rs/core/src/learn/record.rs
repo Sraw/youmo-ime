@@ -155,12 +155,12 @@ pub mod kinds {
         if starts(kind, SHUANGPIN_KEYS) { kind[SHUANGPIN_KEYS.len()..].to_vec() } else { tag.to_vec() }
     }
 
-    /// For a [keys] or [shuangpin_keys] kind; None for others.
+    /// For a [keys], [shuangpin_keys] or [table_keys] kind; None for others.
     pub fn keys_tag(kind: &[u16]) -> Option<Text> {
         if starts(kind, KEYS) {
             return Some(kind[KEYS.len()..].to_vec());
         }
-        if !starts(kind, SHUANGPIN_KEYS) {
+        if !starts(kind, SHUANGPIN_KEYS) && !starts(kind, TABLE) {
             return None;
         }
         // substringAfter(':').substringAfter(':', "")
@@ -175,8 +175,19 @@ pub mod kinds {
         prefixed(TABLE, im)
     }
 
+    /// [kind], a [table]'s, typed on keys of several letters, [tag] theirs: a table's to a version that knows of none.
+    pub fn table_keys(kind: &[u16], tag: &[u16]) -> Text {
+        [kind, &[b':' as u16], tag].concat()
+    }
+
+    /// What [table] makes [kind] of: the input method, and the keys' tag where they have several letters.
     pub fn table_of(kind: &[u16]) -> Text {
         if starts(kind, TABLE) { kind[TABLE.len()..].to_vec() } else { kind.to_vec() }
+    }
+
+    /// The input method alone.
+    pub fn table_im(kind: &[u16]) -> Text {
+        table_of(kind).into_iter().take_while(|&c| c != b':' as u16).collect()
     }
 
     /// The keyboard [kind] is typed on: nine-key 连按 is the nine keys.
@@ -327,9 +338,6 @@ pub enum LearnRecord {
     // 0.7.3's table firsts, learned with no word before, made firsts anywhere under [kept]'s kinds from that code
     // length on and dropped elsewhere in [tables]; once per record, as 调频 was set then.
     FirstsMoved { minute: i32, tables: Vec<Text>, kept: Vec<(Text, i32)> },
-    // Words of characters 笔画 typed one at a time, the last of them commit [seq]: recalled by 分词 in 笔画 alone, no
-    // word of the user's.
-    RunTyped { seq: i64, minute: i32, day: i32, words: Vec<Text> },
     Head(Head),
     StatRow { code: Code, words: Words, uses: DayCounts, corrections: DayCounts, older: i32, first_seq: i64 },
     FirstRow { code: Code, prev: Text, value: First },
@@ -349,11 +357,9 @@ pub enum LearnRecord {
     Cut,
     BatchRow { id: i32, file: Text, local_day: i32, count: i32 },
     ImportedRow { batch: i32, order: i32, text: Text, reading: Text },
-    // [last], as a [RunRow]'s: the commit it was last put in whole by, 0 not known, for the order of one day's.
+    // [last]: the commit it was last put in whole by, 0 not known, for the order of one day's.
     WordUseRow { text: Text, reading: Text, uses: DayCounts, last: i64 },
     DateRow { day: i32, local_day: i32 },
-    // A [RunTyped]'s word.
-    RunRow { text: Text, uses: DayCounts, last: i64 },
     // [FirstsMoved] was done.
     FirstsMovedRow,
     // A word the user deleted: never learned again with no pick of it.
@@ -434,8 +440,7 @@ impl LearnRecord {
             | EnCorrect { minute, .. }
             | Restored { minute }
             | Absorbed { minute, .. }
-            | FirstsMoved { minute, .. }
-            | RunTyped { minute, .. } => Some(*minute),
+            | FirstsMoved { minute, .. } => Some(*minute),
             _ => None,
         }
     }

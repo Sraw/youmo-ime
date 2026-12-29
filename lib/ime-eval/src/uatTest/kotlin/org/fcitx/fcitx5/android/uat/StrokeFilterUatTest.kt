@@ -10,10 +10,13 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** 笔画筛选 (uat/06-pinyin.md, 03-t9.md, 07-shuangpin.md): strokes drawn on the keyboard after the pinyin, with the shipped data. */
 class StrokeFilterUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("T9-57")

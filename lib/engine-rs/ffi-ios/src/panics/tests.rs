@@ -1,14 +1,17 @@
 use super::*;
 use crate::addresses_door::*;
-use crate::boards_door::{BoardKey, BoardNow, letter_keys};
+use crate::boards_door::{BoardKey, BoardNow, letter_keys, nine_one};
 use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
+use crate::field_walk::{FieldWalk, WalkFound, WalkStep, swipe_lines};
 use crate::fx_door::*;
+use crate::layouts_door::layout_gestures;
 use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::offers_door::*;
 use crate::pet_door::*;
+use crate::swipe_door::{command_group_names, command_names, press_of, press_taps};
 use crate::touch_door::*;
 use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -46,18 +49,26 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "BarFold::new",
             "ChosenLayouts::new",
             "Clips::new",
+            "ColumnTouch::new",
             "EmojiBook::new",
             "EmojiQuery::new",
+            "FieldWalk::after",
+            "FieldWalk::edge",
+            "FieldWalk::lines",
+            "FieldWalk::whole",
             "InputMethods::new",
             "KeyTouches::new",
             "Opener::new",
             "PopupKeys::new",
             "PopupKeys::open",
             "PopupOpen::menu",
+            "QuickPhrases::new",
             "SceneLayout::new",
             "SceneMeasurer::new",
             "SceneTheme::new",
             "SentenceShift::new",
+            "LastCommit::new",
+            "MarkOffers::new",
             "StickyPad::new",
             "ThemeGuard::keyboard",
             "Themes::keyboard",
@@ -65,15 +76,26 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
     ),
     (
         "caught within: youmo-scene's wire answers a panic as the scene's problem",
-        &["scene_build", "scene_popup", "scene_popup_keys", "scene_preview"],
+        &[
+            "scene_build",
+            "scene_menu",
+            "scene_menu_keys",
+            "scene_popup",
+            "scene_popup_keys",
+            "scene_preview",
+            "scene_preview_words",
+        ],
     ),
     (
         "constants, or a copy of a field: nothing in it can panic, though a key asks it",
         &[
+            "ColumnChange::lists",
+            "ColumnMenu::entries",
             "InputMethods::current",
             "InputMethods::enabled",
             "Keyboard::keeps",
             "Keyboard::method",
+            "bubble_stays",
             "code_row_enlarged_size",
             "edit_menu",
             "expanded_columns",
@@ -207,12 +229,14 @@ fn live() -> TouchLive {
         nine: false,
         composing: false,
         password: false,
+        multi_line: false,
+        in_field: false,
         gestures: None,
     }
 }
 
 fn board_now() -> BoardNow {
-    BoardNow { time: 0, composing: false, marks: HashMap::new(), upper: false, spells: false }
+    BoardNow { time: 0, composing: false, marks: HashMap::new(), nine_one: Vec::new(), upper: false, spells: false }
 }
 
 fn board_key() -> BoardKey {
@@ -267,7 +291,11 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         let letters = letters.clone();
         Box::new(move || f(&letters)) as Box<dyn Fn()>
     };
-    let keys = PopupKeys::new(3, 1, 0, 0, 9, 0, frame(), frame());
+    let keys = PopupKeys::new(3, 1, 0, 0, 9, 0, frame(), frame(), false);
+    let pk = move |f: fn(&PopupKeys)| {
+        let keys = keys.clone();
+        Box::new(move || f(&keys)) as Box<dyn Fn()>
+    };
     // no book is there: read as empty
     let strip = AddressStrip::new("/nowhere/addresses".into());
     let a = move |f: fn(&AddressStrip)| {
@@ -275,7 +303,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         Box::new(move || f(&strip)) as Box<dyn Fn()>
     };
     let pet = pet();
-    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false).unwrap();
+    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false, None).unwrap();
     let shown = shown::calls(user, &keyboard, &pet);
     let with_pet = move |f: fn(&KeyboardPet)| {
         let pet = pet.clone();
@@ -295,6 +323,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
     let mut all: Vec<Door> = vec![
         ("field_start", Box::new(|| field_start(seen()))),
         ("field_pairs", Box::new(|| field_pairs(true))),
+        (
+            "layout_gestures",
+            Box::new(|| {
+                assert!(layout_gestures("/nowhere".into(), Vec::new(), String::new(), String::new()).is_none())
+            }),
+        ),
         ("field_quote_open", Box::new(|| assert!(!field_quote_open()))),
         ("field_quote_left_open", Box::new(|| assert!(!field_quote_left_open()))),
         ("field_end", Box::new(field_end)),
@@ -306,6 +340,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("field_drop", Box::new(field_drop)),
+        ("field_ran", Box::new(|| field_ran(1))),
         ("field_blind", Box::new(|| assert!(!field_blind()))),
         ("field_told", Box::new(|| assert!(matches!(field_told(seen(), FieldNews::Text), FieldTold::Moved)))),
         (
@@ -349,20 +384,34 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
                 assert!(menu.methods.is_empty() && menu.start == 0 && menu.current.is_none());
             }),
         ),
-        ("PopupKeys::columns", Box::new(move || assert_eq!(keys.columns(), 1))),
+        ("PopupKeys::columns", pk(|k| assert_eq!(k.columns(), 1))),
+        ("PopupKeys::room", pk(|k| assert_eq!(k.room(), None))),
         ("PopupOpen::left", p(|p| assert_eq!(p.left(), 0))),
         ("PopupOpen::top", p(|p| assert_eq!(p.top(), 0))),
         ("PopupOpen::rows", p(|p| assert!(p.rows().is_empty()))),
         ("PopupOpen::moved", p(|p| assert!(!p.moved(0.0, 0.0)))),
         ("PopupOpen::selected", p(|p| assert_eq!(p.selected(), -1))),
         ("PopupOpen::picked", p(|p| assert_eq!(p.picked(), -1))),
+        ("PopupOpen::said", p(|p| assert!(p.said(Vec::new()).is_empty()))),
         ("clears_start", Box::new(clears_start)),
         ("clears_deleting", Box::new(|| clears_deleting(seen()))),
         ("clears_edited", Box::new(clears_edited)),
         ("clears_moved", Box::new(clears_moved)),
+        ("clears_kept", Box::new(|| assert!(!clears_kept()))),
+        ("clears_reach", Box::new(|| assert_eq!(clears_reach("字".into()), 0))),
         (
             "clears_clear",
             Box::new(|| assert_eq!(clears_clear(seen(), false), ClearsCleared { presses: 0, kept: false })),
+        ),
+        ("clears_after", Box::new(|| assert!(!clears_after("字".into(), false)))),
+        ("selection_known", Box::new(|| assert!(!selection_known("字".into())))),
+        ("swipe_lines", Box::new(|| assert_eq!(swipe_lines("字".into(), 1, 1), 1))),
+        (
+            "FieldWalk::next",
+            Box::new(|| {
+                let found = WalkFound { column: -1, ..WalkFound::default() };
+                assert_eq!(FieldWalk::edge(seen(), 0, true).next(seen(), 0), WalkStep::Done { found });
+            }),
         ),
         ("clears_swiped", Box::new(|| assert!(!clears_swiped(seen(), 1, false)))),
         ("clears_typed", Box::new(|| assert!(!clears_typed(seen(), true)))),
@@ -371,6 +420,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("LetterKeys::picked", l(|l| assert!(l.picked("g".into(), false).is_none()))),
         ("LetterKeys::peek", l(|l| assert!(l.peek("4".into(), 0).is_none()))),
         ("LetterKeys::typing_chars", l(|l| assert_eq!(l.typing_chars(vec![board_key(), board_key()]), ["", ""]))),
+        ("LetterKeys::set_table_keys", l(|l| l.set_table_keys("abc".into()))),
+        ("LetterKeys::own_groups", l(|l| assert!(l.own_groups().is_empty()))),
         ("LetterKeys::reset", l(|l| l.reset())),
         ("double_space_twice", Box::new(|| assert!(!double_space_twice(1, false, false)))),
         ("double_space_second", Box::new(|| assert_eq!(double_space_second(false, 32), SecondSpace::Space))),
@@ -396,6 +447,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("KeyboardPet::moved", with_pet(|p| assert!(p.moved(0.0, 0.0).is_none()))),
         ("KeyboardPet::up", with_pet(|p| assert_eq!(p.up(0.0, 0.0, 0), PetUp::default()))),
         ("KeyboardPet::timeout", with_pet(|p| assert_eq!(p.timeout(0), PetUp::default()))),
+        ("KeyboardPet::other_finger", with_pet(|p| p.other_finger(true, 0))),
+        ("KeyboardPet::tap_now", with_pet(|p| assert_eq!(p.tap_now(0), PetUp::default()))),
         ("KeyboardPet::cancel", with_pet(|p| p.cancel(0))),
         ("KeyboardPet::running", with_pet(|p| p.running(true))),
         ("KeyboardPet::reader", with_pet(|p| assert!(!p.reader().shown))),
@@ -403,15 +456,22 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("KeyboardPet::step", with_pet(|p| assert_eq!(p.step("left".into()), PetStep::default()))),
         ("InputMethods::switch_next", m(|m| assert!(!m.switch_next()))),
         ("InputMethods::choose", m(|m| m.choose("engine-pinyin".into()))),
+        ("InputMethods::switch_first", m(|m| assert!(!m.switch_first()))),
         ("InputMethods::switch_quick", m(|m| assert!(!m.switch_quick(0, true)))),
+        ("InputMethods::switch_language", m(|m| assert!(!m.switch_language()))),
+        ("InputMethods::switch_named", m(|m| assert!(m.switch_named("im_wubi".into()).is_none()))),
         ("InputMethods::quick_target", m(|m| assert!(m.quick_target(0, true).is_none()))),
         ("InputMethods::previous", m(|m| assert!(m.previous().is_none()))),
+        ("Keyboard::keep_lists", k(|k| k.keep_lists("/nowhere".into()))),
         ("Keyboard::set_word_hints", k(|k| k.set_word_hints(true))),
+        ("Keyboard::set_corrects", k(|k| k.set_corrects(true))),
+        ("Keyboard::font_asks", k(|k| assert!(k.font_asks().emoji.is_empty()))),
         ("Keyboard::punctuation_keys", k(|k| assert!(k.punctuation_keys().is_empty()))),
         ("Keyboard::set_offset", k(|k| k.set_offset(0))),
         ("Keyboard::lists", k(|k| assert_eq!(k.lists(), 0))),
         ("Keyboard::take_kept_aside", k(|k| assert!(!k.take_kept_aside()))),
         ("Keyboard::take_unkept", k(|k| assert!(!k.take_unkept()))),
+        ("Keyboard::learning_saved", k(|k| assert!(k.learning_saved()))),
         ("stroke_key", Box::new(|| assert!(stroke_key("h".into()).is_none()))),
         ("is_table", Box::new(|| assert!(!is_table("wbx".into())))),
         ("method_glides", Box::new(|| assert!(!method_glides("engine-pinyin".into())))),
@@ -431,8 +491,14 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
                 assert!(!types_as_is("_".into(), "engine-pinyin".into(), String::new(), false, String::new()));
             }),
         ),
-        ("table_extra", Box::new(|| assert!(table_extra(";".into(), Vec::new(), true).is_none()))),
-        ("field_capitals", Box::new(|| assert!(field_capitals(false, Capitals::All) == Capitals::Never))),
+        ("press_of", Box::new(|| assert!(press_of("press_z".into()).is_none()))),
+        ("command_names", Box::new(|| assert!(command_names().is_empty()))),
+        ("command_group_names", Box::new(|| assert!(command_group_names().is_empty()))),
+        ("press_taps", Box::new(|| assert!(!press_taps("full".into())))),
+        ("space_held", Box::new(|| assert!(space_held("Enumerate".into()).is_none()))),
+        ("picked_as_is", Box::new(|| assert!(!picked_as_is("3".into())))),
+        ("table_extra", Box::new(|| assert!(table_extra(";".into(), String::new()).is_none()))),
+        ("field_capitals", Box::new(|| assert!(field_capitals(false, true, Capitals::All) == Capitals::Never))),
         ("caps_wanted", Box::new(|| assert!(!caps_wanted(Capitals::All, String::new())))),
         ("SentenceShift::next", Box::new(move || assert_eq!(shift.next("lock".into(), false), "lock"))),
         ("SentenceShift::changed", Box::new(move || shifted.changed())),
@@ -444,9 +510,41 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("particle_ends", Box::new(|| assert!(particle_ends(3, 1.0, 1).is_empty()))),
+        (
+            "nine_one",
+            Box::new(|| {
+                assert!(nine_one(HashMap::new(), String::new(), String::new(), false, String::new()).is_empty())
+            }),
+        ),
         ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
+        ("clip_filter_row", Box::new(|| assert!(crate::kept_door::clip_filter_row(0.0).stays))),
+        (
+            "command_picks",
+            Box::new(|| assert!(crate::kept_door::command_picks("candidate_2".into(), true, false).is_none())),
+        ),
+        ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true, false, true)))),
+        ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
+        (
+            "setting_rows",
+            Box::new(|| assert!(crate::settings_door::setting_rows(HashMap::new(), Vec::new()).is_empty())),
+        ),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
+        ("layout_tap", Box::new(|| assert!(crate::unicode_door::layout_tap("newline".into()).is_none()))),
+        ("key_menu", Box::new(|| assert!(crate::unicode_door::key_menu(vec!["newline".into()]).items.is_empty()))),
+        (
+            "key_bubbles",
+            Box::new(|| assert!(!crate::unicode_door::key_bubbles(None, "letter".into(), Some("q".into()), None))),
+        ),
+        ("method_table", Box::new(|| assert!(crate::guide_door::method_table().is_empty()))),
+        (
+            "quick_input_letters",
+            Box::new(|| assert_eq!(crate::methods_door::quick_input_letters("Stroke".into()), "Stroke")),
+        ),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
+        // nowhere to keep it: the other tests' lines are not to go to a file
+        ("journal_open", Box::new(|| crate::journal_door::journal_open("/dev/null/none".into(), true, false))),
+        ("journal_detail", Box::new(|| crate::journal_door::journal_detail("test".into(), String::new()))),
+        ("journal_note", Box::new(|| crate::journal_door::journal_note(false, "test".into(), String::new()))),
     ];
     all.extend(shown);
     all

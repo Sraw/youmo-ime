@@ -11,11 +11,11 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
 import org.fcitx.fcitx5.android.engine.rs.RustLettersLayout
@@ -85,6 +85,7 @@ class KeyboardWindowTest {
     }
 
     @Test
+    @Uat("TBL-462")
     fun eachInputMethodShowsTheKeyboardChosenForIt() {
         val sp = ShuangpinScheme.ZIRANMA
         fun py(k: ImKeyboard) = lettersOf(InputMethodCatalog.PINYIN, ImKeyboards.Chosen(pinyin = k), sp)
@@ -108,6 +109,11 @@ class KeyboardWindowTest {
         assertEquals(T9Keyboard.EnglishName, en(ImKeyboard.NINE_KEYS))
         val all = ImKeyboards.Chosen(ImKeyboard.NINE_KEYS, ImKeyboard.KEYS18, ImKeyboard.NINE_KEYS)
         assertEquals(TextKeyboard.Name, lettersOf(InputMethodCatalog.WUBI, all, sp))
+        val tables = all.copy(tables = mapOf(InputMethodCatalog.WUBI to ImKeyboard.KEYS18, InputMethodCatalog.CANGJIE to ImKeyboard.KEYS14, InputMethodCatalog.ERBI to ImKeyboard.NINE_KEYS))
+        assertEquals(
+            listOf(GroupedKeyboard.NameTable18, GroupedKeyboard.NameTable14, T9Keyboard.TableName, TextKeyboard.Name),
+            listOf(InputMethodCatalog.WUBI, InputMethodCatalog.CANGJIE, InputMethodCatalog.ERBI, InputMethodCatalog.ZIRANMA).map { lettersOf(it, tables, sp) },
+        )
         assertEquals(TextKeyboard.Name, lettersOf(InputMethodCatalog.ENGLISH, ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS), sp))
     }
 
@@ -116,7 +122,7 @@ class KeyboardWindowTest {
         assertEquals(true, T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = true).ownsSyllables)
         assertEquals(true, T9Keyboard(context, TestThemes.PixelDark, semicolon = false).ownsSyllables)
         assertEquals(false, T9Keyboard(context, TestThemes.PixelDark, english = true, semicolon = false).ownsSyllables)
-        assertEquals(false, GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18).ownsSyllables)
+        assertEquals(false, GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).ownsSyllables)
         assertEquals(false, TextKeyboard(context, TestThemes.PixelDark).ownsSyllables)
     }
 
@@ -132,7 +138,7 @@ class KeyboardWindowTest {
     // kept in step with lettersOf
     @Test
     fun theTallCodeRowGoesWithTheGroupedLetters() {
-        val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine, TextKeyboard.NameLuan17)
+        val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine, TextKeyboard.NameLuan17, GroupedKeyboard.NameTable18, GroupedKeyboard.NameTable14)
         for (layout in ImKeyboards.Layout.entries) {
             assertEquals("$layout", nameOf(layout) in grouped, RustCodeRowHeight.showsStrip(layout))
         }
@@ -140,6 +146,7 @@ class KeyboardWindowTest {
 
     // quick input is typed in letters: the zhuyin keyboards give way to the full keyboard while it lasts
     @Test
+    @Uat("QU-342")
     fun quickInputShowsTheFullKeyboardInPlaceOfOnesWithoutLetters() {
         for (k in listOf(ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull)) {
             assertEquals(k, TextKeyboard.Name, KeyboardWindow.quickInputStandIn(k))

@@ -135,7 +135,7 @@ class VoicePermissionActivityTest {
     @Test
     fun askedAgainMeanwhileNothingIsSaidOverTheSecondPage() {
         dismissed()
-        VoicePermissionActivity.start(app)
+        VoicePermissionActivity.start(app, null)
         Robolectric.buildActivity(VoicePermissionActivity::class.java).setup()
         idle(3000)
         assertEquals(emptyList<String>(), said)
@@ -146,7 +146,7 @@ class VoicePermissionActivityTest {
     fun aPageBroughtForwardIsNotTakenForBlocked() {
         val c = started()
         c.pause().stop()
-        VoicePermissionActivity.start(app)
+        VoicePermissionActivity.start(app, null)
         c.restart().start().resume()
         idle(3000)
         assertEquals(emptyList<String>(), said)
@@ -155,7 +155,7 @@ class VoicePermissionActivityTest {
     @Test
     fun blockedWithNoKeyboardLeftIsNoToastOverAnotherApp() {
         shown = false
-        VoicePermissionActivity.start(app)
+        VoicePermissionActivity.start(app, null)
         idle(3000)
         assertNull(ShadowToast.getLatestToast())
         shown = true

@@ -286,6 +286,33 @@ fn a_newer_versions_lists_are_never_written() {
     assert_eq!(ResetAllSays::ScrollLists, p.reset_all_says());
 }
 
+// @Uat("ST-97")
+#[test]
+fn a_newer_versions_swipes_are_never_written() {
+    let newer = "@2\tfirst-up\nfull/q.up\tsomething".to_string();
+    let mut p = page(Stored { swipes: newer.clone(), ..fresh() });
+    assert!(p.swipes_newer());
+    let was = p.stored().clone();
+    p.apply_preset(SwipeOrientation::FirstDown);
+    p.flip_all();
+    p.flip(&["full/q"]);
+    p.reset_key("full/q", None);
+    p.save_key("full/q", vec![(Way::Up, SwipeSlot::Empty)], None);
+    assert!(was == *p.stored(), "the ways' places too");
+    assert!(!p.can_undo());
+}
+
+// @Uat("ST-652")
+#[test]
+fn ok_with_nothing_changed_is_no_change_before_anything_was_stored() {
+    let mut p = page(Stored { swipes: String::new(), ..fresh() });
+    let up = p.slots().resolve_way("full/q", Way::Up);
+    assert!(!p.save_key("full/q", vec![(Way::Up, up)], None));
+    assert!(!p.apply_preset(SwipeSlots::default().orientation()));
+    assert!(!p.can_undo());
+    assert!(p.save_key("full/q", vec![(Way::Up, SwipeSlot::Empty)], None));
+}
+
 #[test]
 fn undo_after_reset_all_brings_the_scroll_lists_back_too() {
     let mut store = ScrollListStore::default();
@@ -358,11 +385,11 @@ fn an_emptied_scroll_list_is_not_saved_and_a_newer_one_never() {
     let mut p = page(fresh());
     let e = PopupEditor::new(&[], None, &[], MAX_ITEMS);
     assert!(!p.save_scroll(scroll_defaults::URL, &e));
-    let mut p = page(Stored { scroll: "@2\nurl\tt|x".into(), ..fresh() });
+    let mut p = page(Stored { scroll: "@3\nurl\tt|x".into(), ..fresh() });
     let e = PopupEditor::new(&strings(&["a"]), None, &[], MAX_ITEMS);
     assert!(!p.save_scroll(scroll_defaults::URL, &e));
     assert!(!p.reset_scroll(scroll_defaults::URL));
-    assert_eq!("@2\nurl\tt|x", p.stored().scroll);
+    assert_eq!("@3\nurl\tt|x", p.stored().scroll);
     assert_eq!(ResetAllSays::LongPresses, p.reset_all_says());
 }
 
@@ -429,7 +456,8 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
     let mut p = page(fresh());
     let long = SwipeSlot::Text { text: "长".repeat(crate::shortcut::MAX_TEXT), variables: false, label: None };
     let ways = || Way::ALL.into_iter().map(|w| (w, long.clone())).collect::<Vec<_>>();
-    let keys: Vec<String> = ('a'..='z').map(|c| format!("full/{c}")).collect();
+    let keys: Vec<String> =
+        ["full", "luan17", "own"].iter().flat_map(|b| ('a'..='z').map(move |c| format!("{b}/{c}"))).collect();
     let mut saved = 0;
     for key in &keys {
         let before = p.stored().clone();
@@ -445,13 +473,14 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
     assert!(p.stored().swipes.len() <= LONG_TEXT_MAX);
     // the step before the refused one is still there to take back; the flag is the last action's
     assert!(p.can_undo());
-    assert!(p.save_key("full/a", vec![(Way::Up, SwipeSlot::Empty)], None));
+    let shorter = SwipeSlot::Text { text: "长".repeat(crate::shortcut::MAX_TEXT - 1), variables: false, label: None };
+    assert!(p.save_key("full/a", vec![(Way::Up, shorter)], None));
     assert!(!p.too_long());
     assert!(!p.save_key(&keys[saved], ways(), None) && p.too_long(), "refused again");
     assert!(p.undo() && !p.too_long(), "an undo is an action too");
 }
 
-// key_lists' room is its own: 26 letters' long presses alone fill it, no swipe set
+// key_lists' room is its own: long presses alone fill it, no swipe set
 // @Uat("ST-493")
 #[test]
 fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
@@ -460,11 +489,11 @@ fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
     let save = |p: &mut SwipePage, key: &str, items: usize| {
         let mut e = editor(&start);
         for i in 0..items {
-            assert!(e.add(&format!("{key}{i:02}{}", "长".repeat(9)), None, &HashSet::new()));
+            assert!(e.add(&format!("{key}{i:02}{}", "长".repeat(8)), None, &HashSet::new()));
         }
         p.save_key(key, Vec::new(), Some(LongPress { id: KeyId::of(key), start: &start, editor: &e, default: None }))
     };
-    let keys: Vec<String> = ('a'..='z').flat_map(|c| [format!("full/{c}"), format!("t9/{c}")]).collect();
+    let keys: Vec<String> = (0..12).flat_map(|b| ('a'..='z').map(move |c| format!("own{b}/{c}"))).collect();
     let refused = keys.iter().position(|k| {
         let before = p.stored().clone();
         let saved = save(&mut p, k, crate::key_lists::MAX_ITEMS);

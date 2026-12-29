@@ -93,6 +93,32 @@ impl<K> InkKeys<K> {
         self.since = pad.piece();
     }
 
+    /// The same field's input restarting: the ink stays and goes on as another piece, what was asked of it too; the
+    /// numbers it had and has now. None with no stroke finished, which nothing ends.
+    pub fn go_on(&mut self, pad: &mut InkPad) -> Option<(i32, i32)> {
+        if pad.finished().is_empty() {
+            return None;
+        }
+        let was = pad.piece();
+        pad.renumber();
+        let now = pad.piece();
+        let renumber = |piece: &mut i32| {
+            if *piece == was {
+                *piece = now;
+            }
+        };
+        for job in &mut self.jobs {
+            match job {
+                Job::Read(read) => renumber(&mut read.piece),
+                Job::Key { pressed, .. } => pressed.piece.iter_mut().for_each(renumber),
+            }
+        }
+        self.running.iter_mut().for_each(renumber);
+        self.ran.iter_mut().for_each(|(piece, _)| renumber(piece));
+        self.commits.iter_mut().filter_map(|c| c.piece.as_mut()).for_each(renumber);
+        Some((was, now))
+    }
+
     /// What [InkPad::up] asks for.
     pub fn read(&mut self, read: Read) {
         if self.loadable {
@@ -169,7 +195,9 @@ impl<K> InkKeys<K> {
     }
 
     fn stale(&self, read: &Read) -> bool {
-        read.piece <= self.ended || self.jobs.iter().any(|j| matches!(j, Job::Read(r) if r.piece == read.piece))
+        // a stroke drawn after a key pressed meanwhile is not of what that key commits: read for the key without it
+        let mut till_key = self.jobs.iter().take_while(|j| !matches!(j, Job::Key { .. }));
+        read.piece <= self.ended || till_key.any(|j| matches!(j, Job::Read(r) if r.piece == read.piece))
     }
 
     /// Whether the pad took it, the engine then not told. Asked as a key is done, not as it is pressed: behind a held

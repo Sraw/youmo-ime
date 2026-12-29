@@ -1,11 +1,13 @@
-// 剪贴板: Android's settings of it, one clip added or edited (ClipboardEditActivity), all of it cleared. The clips are
+// 剪贴板: Android's settings of it, one clip added or edited (ClipboardEditActivity), 收藏's folders, all of it cleared. The clips are
 // read and written as the keyboard does (Clips).
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
-import { Clips } from 'libyoumo_ohos.so';
-import { CLIP_ON_AT } from '../common/ClipRead';
-import { PanelAsk, recentKeeps, TopPage } from '../common/QuickPhrases';
+import { clipFolderMenu, Clips, keptTrouble } from 'libyoumo_ohos.so';
+import { promptAction } from '@kit.ArkUI';
+import { CLIP_ON_AT, limitClips } from '../common/ClipRead';
+import { clipTrouble } from '../common/ClipTroubles';
+import { FAVORITED, FOLDER_GONE, FOLDER_LINES, FOLDER_NOT_BACK, folderDeleted, folderWrong, PanelAsk, putSaid, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
 import {
@@ -13,7 +15,7 @@ import {
   CLIPBOARD_USED_FIRST, Settings, SettingsStore, Writer
 } from '../common/Settings';
 import { askPasteboard, PasteboardAsked, pasteboardGranted } from '../common/PasteboardGrant';
-import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
+import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED, SwitchLine, TEXT } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -21,6 +23,7 @@ const TAG = 'youmo';
 @Entry
 @ComponentV2
 struct ClipboardPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   private clips: Clips | undefined = undefined;
   @Local s: Settings = new Settings();
@@ -29,8 +32,15 @@ struct ClipboardPage {
   // the clip edited; undefined for a new one
   @Local edited: number | undefined = undefined;
   @Local text: string = '';
+  // the folder's name being typed: its old name, '' for a new folder, which [keeps] goes into
+  @Local naming: string | undefined = undefined;
+  private keeps: number | null = null;
+  // undefined where they do not read
+  @Local folders: string[] | undefined = undefined;
   // what the form was filled with: left changed, it is asked about
   private filled: string = '';
+  // why the folders did not read
+  private trouble: string = '';
   @Local error: string = '';
   // READ_PASTEBOARD: the keyboard takes in every copy, else only what its paste button pastes
   @Local granted: boolean = false;
@@ -50,7 +60,16 @@ struct ClipboardPage {
       const clips = new Clips(store.dataFiles.path(CLIPBOARD_DIR));
       this.clips = clips;
       const ask = this.getUIContext().getRouter().getParams() as PanelAsk | undefined;
-      if (ask?.clip !== undefined) {
+      this.loadFolders();
+      if (ask?.add === true) {
+        this.name('', ask.clip);
+      } else if (ask?.folder !== undefined) {
+        if (this.folders?.includes(ask.folder) === true) {
+          this.name(ask.folder);
+        } else {
+          this.toast(this.folders === undefined ? this.trouble : FOLDER_GONE);
+        }
+      } else if (ask?.clip !== undefined) {
         const clip = clips.get(ask.clip);
         if (clip === null) {
           this.toast('这一条已经删除');
@@ -63,12 +82,23 @@ struct ClipboardPage {
 
   // another of these pages, or the keyboard, changed it meanwhile; a limit being typed stays
   onPageShow(): void {
-    TopPage.changed = () => this.editing && this.text !== this.filled;
+    TopPage.changed = () => (this.editing || this.naming !== undefined) && this.text !== this.filled;
     const limit = this.limit;
     const was = this.s.clipboardLimit;
     this.load();
     if (this.s.clipboardLimit === was) {
       this.limit = limit;
+    }
+    this.loadFolders();
+  }
+
+  private loadFolders(): void {
+    try {
+      this.folders = this.clips?.folders();
+    } catch (e) {
+      this.folders = undefined;
+      this.trouble = clipTrouble(keptTrouble((e as Error).message)).said;
+      hilog.error(DOMAIN, TAG, 'clipboard folders: %{public}s', (e as Error).message);
     }
   }
 
@@ -128,6 +158,93 @@ struct ClipboardPage {
     this.editing = true;
   }
 
+  private name(old: string, keeps?: number): void {
+    this.naming = old;
+    this.keeps = keeps ?? null;
+    this.text = old;
+    this.filled = old;
+    this.error = '';
+  }
+
+  // what is typed, of either form
+  private typedDone(): void {
+    this.editing = false;
+    this.naming = undefined;
+  }
+
+  private changeFolders(change: (clips: Clips) => void): void {
+    try {
+      if (this.clips !== undefined) {
+        change(this.clips);
+      }
+    } catch (e) {
+      this.failed(e as Error);
+    }
+    this.loadFolders();
+  }
+
+  private saveName(): void {
+    const old = this.naming ?? '';
+    this.changeFolders((clips: Clips) => {
+      const made = old.length === 0 ? clips.newFolder(this.text, this.keeps, Date.now()) : clips.renameFolder(old, this.text);
+      this.error = folderWrong(made);
+      if (this.error.length > 0) {
+        return;
+      }
+      this.typedDone();
+      if (made.said === 'gone') {
+        this.toast(old.length === 0 ? FAVORITED[made.said] : FOLDER_GONE);
+      } else if (made.said !== 'made' && made.said !== 'renamed') {
+        this.toast(putSaid(made.said, made.name));
+      }
+    });
+  }
+
+  // as a long press on it in the keyboard's row
+  private folderMenu(name: string): void {
+    // a plain array: the library reads no observed one
+    const does = clipFolderMenu(Array.from(this.folders ?? []), name);
+    const buttons = does.map((a: string): promptAction.Button => {
+      return { text: FOLDER_LINES[a], color: a === 'Delete' ? RED : TEXT };
+    });
+    this.getUIContext().getPromptAction().showActionMenu({ title: name, buttons: buttons as [promptAction.Button] })
+      .then((r: promptAction.ActionMenuSuccessResponse) => this.actFolder(does[r.index], name))
+      .catch(() => {});
+  }
+
+  private actFolder(does: string, name: string): void {
+    if (does === 'Rename') {
+      this.name(name);
+    } else if (does === 'Delete') {
+      this.changeFolders((clips: Clips) => {
+        const undo = clips.deleteFolder(name);
+        if (undo === null) {
+          this.toast(FOLDER_GONE);
+          return;
+        }
+        this.getUIContext().showAlertDialog({
+          message: folderDeleted(name),
+          primaryButton: {
+            value: '撤销',
+            action: () => this.changeFolders((clips: Clips) => {
+              if (!clips.undoFolder(undo)) {
+                this.toast(FOLDER_NOT_BACK);
+              }
+            })
+          },
+          secondaryButton: { value: '好', action: () => {} }
+        });
+      });
+    } else {
+      this.changeFolders((clips: Clips) => {
+        // at the end already it only stays
+        if (!clips.moveFolder(name, does === 'Left' ? -1 : 1) && !clips.folders().includes(name)) {
+          this.toast(FOLDER_GONE);
+        }
+      });
+    }
+  }
+
   private save(): void {
     const clips = this.clips;
     if (clips === undefined) {
@@ -141,7 +258,7 @@ struct ClipboardPage {
       return;
     }
     try {
-      const kept = this.edited === undefined ? clips.add(this.text, Date.now(), limit ?? 0) : clips.setText(this.edited, this.text);
+      const kept = this.edited === undefined ? clips.add(this.text, Date.now(), limit ?? 0) !== null : clips.setText(this.edited, this.text);
       if (kept) {
         this.editing = false;
       } else {
@@ -162,12 +279,11 @@ struct ClipboardPage {
       this.toast('没能设定：剪贴板还没读出');
       return;
     }
+    const store = this.store;
     const set = (): void => {
-      try {
-        clips.trim(limit);
-        this.put(CLIPBOARD_LIMIT, limit);
-      } catch (e) {
-        this.failed(e as Error);
+      if (store !== undefined) {
+        limitClips(() => store.put(CLIPBOARD_LIMIT, limit), () => clips.trim(limit)).catch((e: Error) => this.failed(e))
+          .finally(() => this.load());
       }
     };
     let over = 0;
@@ -190,7 +306,7 @@ struct ClipboardPage {
 
   private askClear(): void {
     this.getUIContext().showAlertDialog({
-      message: '删除剪贴板的全部内容，收藏也在内？删了不能恢复。',
+      message: '删除剪贴板的全部内容，收藏和分类也在内？删了不能恢复。',
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: { value: '全部清空', action: () => {
         const clips = this.clips;
@@ -200,6 +316,7 @@ struct ClipboardPage {
         }
         try {
           clips.clear(Date.now());
+          this.loadFolders();
           this.toast('已清空');
           new Restores(this.getUIContext().getHostContext() as common.Context).dropUndo()
             .catch((e: Error) => hilog.error(0x5970, 'youmo', 'undo not dropped: %{public}s', e.message));
@@ -211,7 +328,7 @@ struct ClipboardPage {
   }
 
   onBackPress(): boolean {
-    if (this.editing) {
+    if (this.editing || this.naming !== undefined) {
       this.leave();
       return true;
     }
@@ -220,15 +337,13 @@ struct ClipboardPage {
 
   private leave(): void {
     if (this.text === this.filled) {
-      this.editing = false;
+      this.typedDone();
       return;
     }
     this.getUIContext().showAlertDialog({
       message: '放弃这次的修改？',
       primaryButton: { value: '继续编辑', action: () => {} },
-      secondaryButton: { value: '放弃', action: () => {
-        this.editing = false;
-      } }
+      secondaryButton: { value: '放弃', action: () => this.typedDone() }
     });
   }
 
@@ -283,12 +398,48 @@ struct ClipboardPage {
     .width('100%')
   }
 
+  @Builder
+  nameForm() {
+    Column({ space: 12 }) {
+      Text(this.naming === '' ? '新建分类' : '改名').fontSize(20).fontWeight(FontWeight.Medium)
+      TextInput({ text: this.text, placeholder: '分类名' }).onChange((s: string) => {
+        this.text = s;
+      }).onSubmit(() => this.saveName()).id('clip-folder-name')
+      if (this.error.length > 0) {
+        Text(this.error).fontSize(13).fontColor(RED).id('clip-folder-error')
+      }
+      Row({ space: 12 }) {
+        Blank()
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leave()).id('clip-folder-cancel')
+        Button('确定').onClick(() => this.saveName()).id('clip-folder-ok')
+      }
+      .width('100%')
+    }
+    .alignItems(HorizontalAlign.Start)
+    .padding(24)
+    .width('100%')
+  }
+
+  @Builder
+  folderChip(label: string, id: string, act: () => void) {
+    Text(label)
+      .fontSize(14)
+      .fontColor(BLUE)
+      .border({ width: 1, color: BLUE, radius: 16 })
+      .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+      .margin({ right: 8, top: 8 })
+      .onClick(act)
+      .id(id)
+  }
+
   build() {
     Column() {
-      PageBar({ title: '剪贴板', onBack: () => this.onBackPress() })
-      Scroll() {
+      PageBar({ title: '剪贴板', onBack: () => this.onBackPress(), scroller: this.scroller })
+      Scroll(this.scroller) {
         if (this.editing) {
           this.form()
+        } else if (this.naming !== undefined) {
+          this.nameForm()
         } else {
           Column() {
             if (this.store !== undefined && !this.store.shared) {
@@ -330,7 +481,7 @@ struct ClipboardPage {
             .padding({ top: 10, bottom: 10 })
             .enabled(this.s.clipboardOn)
             .opacity(this.s.clipboardOn ? 1 : 0.4)
-            this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按记下的先后排。',
+            this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按记下的先后排。',
               CLIPBOARD_USED_FIRST, () => this.s.clipboardUsedFirst)
             this.switchRow('显示剪贴板提示', '刚复制的内容在候选栏上显示 30 秒，点一下上屏，长按切词', CLIPBOARD_SUGGESTION,
               () => this.s.clipboardSuggestion, () => this.s.clipboardOn)
@@ -347,6 +498,20 @@ struct ClipboardPage {
             .opacity(recentKeeps(this.s) !== undefined ? 1 : 0.4)
             .onClick(() => this.edit(undefined, ''))
             .id('clipboard-add')
+            if (this.folders !== undefined) {
+              Column() {
+                Text('收藏的分类').fontSize(16)
+                Flex({ wrap: FlexWrap.Wrap }) {
+                  ForEach(this.folders, (f: string, i: number) => {
+                    this.folderChip(f, `clip-folder-${i}`, () => this.folderMenu(f))
+                  }, (f: string, i: number) => `${i}:${f}`)
+                  this.folderChip('＋ 新建分类', 'clip-folder-new', () => this.name(''))
+                }
+              }
+              .alignItems(HorizontalAlign.Start)
+              .width('100%')
+              .padding({ top: 10, bottom: 10 })
+            }
             Row() {
               this.titled('全部清空', () => '最近和收藏都删掉')
             }

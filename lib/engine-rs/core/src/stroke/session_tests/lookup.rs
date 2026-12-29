@@ -139,13 +139,6 @@ fn a_key_the_app_took_ends_the_lookup() {
 }
 
 #[test]
-fn a_lookup_handed_back_is_its_keys() {
-    let mut l = Looking::new('u');
-    l.keys("uh");
-    assert_eq!(lossy(&l.lookup.hand_back().keys), "uh");
-}
-
-#[test]
 fn a_lookup_is_not_pinyins_to_reread() {
     let mut l = Looking::new('u');
     assert!(l.lookup.rereads() && l.lookup.reread().is_some());

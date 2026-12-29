@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
 import org.fcitx.fcitx5.android.engine.rs.RustPopupKeys
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.scene.engine.PopupKeys
 import kotlin.math.min
 
@@ -22,7 +23,6 @@ class PopupKeyboardUi(
     theme: Theme,
     outerBounds: Rect,
     triggerBounds: Rect,
-    onDismissSelf: PopupContainerUi.() -> Unit = {},
     minKeyWidth: Int,
     keyHeight: Int,
     lift: Int,
@@ -33,13 +33,16 @@ class PopupKeyboardUi(
     inRow: Int = -1,
     private val actions: List<KeyAction>? = null,
     opensOn: Int = -1,
+    private val pencil: KeyAction? = null,
+    centred: Boolean = false,
     private val onFocusMoved: (View) -> Unit = {},
     private val scenes: PopupScenes,
-) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
+    private val live: List<LiveText?> = emptyList(),
+) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds) {
 
     private val builder = scenes.builder()
 
-    private val layout = RustPopupKeys(outerBounds.box, triggerBounds.box, keyHeight, lift, keys.size, split, inRow)
+    private val layout = RustPopupKeys(outerBounds.box, triggerBounds.box, keyHeight, lift, keys.size, split, inRow, pencil != null, centred)
 
     private val sceneKeys: PopupKeys? =
         scenes.made("keys' size", builder?.popupKeys(labels.toList(), layout.columns, layout.room?.toDouble(), minKeyWidth.toDouble(), keyHeight.toDouble()))
@@ -74,12 +77,24 @@ class PopupKeyboardUi(
         return true
     }
 
-    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {
-        focusedIndex = it
-        onFocusMoved(root)
+    /** Of the variables shown. */
+    val templates: List<String> get() = live.mapNotNull { it?.template }
+
+    /** Each item of variables as it is now, in the key it has. */
+    fun current() {
+        var other = false
+        live.forEachIndexed { i, text ->
+            val now = text?.now() ?: return@forEachIndexed
+            other = other || labels[i] != now
+            labels[i] = now
+        }
+        if (other) drawScene(focusedIndex)
     }
 
+    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene, { focusedIndex = it }, onFocusMoved)
+
     override fun onTrigger(): KeyAction? {
+        if (focusedIndex == PopupFocus.PENCIL) return pencil
         actions?.let { return it.getOrNull(focusedIndex) }
         val key = keys.getOrNull(focusedIndex) ?: return null
         return if (asIs) KeyAction.CommitAction(key) else keyAction(key)

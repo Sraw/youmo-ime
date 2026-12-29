@@ -264,7 +264,7 @@ body.codes .color .expr { display: inline-block; }
     <div id="examples" class="cards"></div>
     <h3>从内置主题改</h3>
     <div id="builtins" class="cards"></div>
-    <p>或者 <button type="button" id="from-file">打开文件…</button>（.theme：4.0、3.0、2.1；别的输入法的皮肤：百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）</p>
+    <p>或者 <button type="button" id="from-file">打开文件…</button>（.theme：4.0、3.0、2.1；别的输入法的皮肤：百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）。只把皮肤转成主题：<a href="convert/">皮肤转换</a></p>
     <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>
@@ -282,7 +282,7 @@ body.codes .color .expr { display: inline-block; }
     <p id="saved-notes" class="muted" hidden></p>
     <ul id="saved-ways" class="ways">
       <li data-on="computer"><b>在电脑上</b>文件在电脑的「下载」文件夹里。先传到手机：用微信、QQ 发给自己，隔空投送，或数据线拷过去。</li>
-      <li data-on="android"><b>安卓</b>文件一般在「下载」里。打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」，再点它的卡片用上。</li>
+      <li data-on="android"><b>安卓</b>文件一般在「下载」里。打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」，再点它的卡片用上。0.8.1 起也可以直接点下载好的文件（浏览器的下载、文件管理器、QQ、微信里都行），选用幽默输入法打开，看过确认框点「导入」。没有列出幽默输入法时，用上面的办法。</li>
       <li data-on="harmony"><b>鸿蒙</b>文件一般在「下载」里。打开幽默输入法 → 设置 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」。</li>
       <li data-on="iphone"><b>iPhone</b>浏览器问要不要下载时点下载，文件存在「文件」App 的「下载」里。再打开幽默输入法 → 外观 → 导入主题文件，选它。</li>
     </ul>
@@ -310,7 +310,7 @@ body.codes .color .expr { display: inline-block; }
       <li>上面是预览，预览上方那一排换键盘，最后一个「打开 .layout…」看主题画在自己的布局文件上的样子；点一个键就改它，按住 Shift 点或先点「加选」可以选几个；「换手机看」换手机、横竖屏。手机上点「26 键」换键盘，点「收起预览」把预览收成一条。</li>
       <li>「颜色」「背景」「按键」三页改得最多；字和图标、候选栏、弹出、面板和窗口、尺寸、动效、按键音、宠物、名字和作者在「更多」里；「更多 › 源码」是 theme.xml 全文。</li>
       <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条就到改它的地方。App 说导入不了？在这里打开这个文件，看「问题」里写的原因。</li>
-      <li>点「保存」（电脑上也可以按 Ctrl+S），再在手机上：打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件（iPhone 上是 外观 → 导入主题文件）。</li>
+      <li>点「保存」（电脑上也可以按 Ctrl+S），再在手机上：打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件（iPhone 上是 外观 → 导入主题文件）；安卓上也可以直接点这个文件，选用幽默输入法打开（0.8.1 起）。</li>
     </ol>
     <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复；点最上面的「做键盘」去排键位，再点「做主题」回来，直接接着做。什么都不会上传。</p>
     <p>主题文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-format.md" target="_blank" rel="noopener">主题格式参考（docs/theme-format.md）</a>；
@@ -357,6 +357,18 @@ body.codes .color .expr { display: inline-block; }
 </script>
 <script id="youmo-maker">
 {{maker}}
+</script>
+<script id="youmo-browser">
+{{browser}}
+</script>
+<script id="youmo-drawn">
+{{drawn}}
+</script>
+<script id="youmo-form-dom">
+{{form-dom}}
+</script>
+<script id="youmo-crops">
+{{crops}}
 </script>
 <script id="youmo-panels">
 {{panels}}

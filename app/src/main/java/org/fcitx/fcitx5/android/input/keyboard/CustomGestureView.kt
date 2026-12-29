@@ -42,12 +42,10 @@ open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
     var swipeThresholdX by keyGesture::swipeThresholdX
     var swipeThresholdY by keyGesture::swipeThresholdY
 
-    var axisLock by keyGesture::axisLock
     var doubleTapEnabled by keyGesture::doubleTapEnabled
     var soundEffect by keyGesture::soundEffect
     var systemSound by keyGesture::systemSound
 
-    var onDoubleTapListener: ((View) -> Unit)? = null
     var onRepeatListener: ((View) -> Unit)? = null
     var onGestureListener: OnGestureListener? = null
 
@@ -86,9 +84,7 @@ open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
     final override fun hotspot(x: Float, y: Float) = drawableHotspotChanged(x, y)
     final override fun click() = performClick()
     final override fun longClick() = performLongClick()
-    final override fun doubleTap() {
-        onDoubleTapListener?.invoke(this)
-    }
+    final override fun doubleTap() = Unit
 
     final override fun repeat() {
         onRepeatListener?.invoke(this)

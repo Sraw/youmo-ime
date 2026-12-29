@@ -10,7 +10,6 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -20,6 +19,7 @@ import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.onClipboard
 import org.fcitx.fcitx5.android.input.voice.VoiceSession
 import org.fcitx.fcitx5.android.input.voice.VoiceStyle
 import org.fcitx.fcitx5.android.uat.FakeRecognizer
@@ -83,7 +83,7 @@ class LowLandscapeScreenshotTest {
         return KeyboardHarness(keyboards = keyboards).use { h ->
             h.start(inputType)
             // a clip another test stored after its harness emptied the database once showed here
-            runBlocking {
+            onClipboard {
                 ClipboardManager.coroutineContext.job.children.forEach { it.join() }
                 ClipboardManager.nukeTable()
             }

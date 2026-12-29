@@ -5,9 +5,11 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
+import org.fcitx.fcitx5.android.input.motion.Motion
 import org.fcitx.fcitx5.android.input.popup.PopupFocus
 import org.fcitx.fcitx5.android.input.popup.PreviewLabel
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
+import org.fcitx.fcitx5.android.scene.engine.PopupMotion
 
 // A key's popups by the board crate's `popup_layout`, `popup_focus` and `preview_label` through popup_door.rs.
 // Where the library did not load no popup is drawn either.
@@ -37,9 +39,10 @@ class RustPlaced internal constructor(private val kept: KeyPolicyDoor.Kept, coun
     fun moveTo(x: Float, y: Float): Int = kept.told(0, floats(x, y), 0, PopupFocus.CANCELLED.toLong()).toInt()
 }
 
+/** [pencil]: with the one that edits the list, where there is room for it. [centred]: the same left to right on every screen. */
 @Suppress("LongParameterList")
-class RustPopupKeys(outer: Box, trigger: Box, keyHeight: Int, lift: Int, private val count: Int, split: Int, inRow: Int) {
-    private val keys: Packed.() -> Unit = { box(outer).box(trigger).number(keyHeight).number(lift).number(count).number(split).number(inRow) }
+class RustPopupKeys(outer: Box, trigger: Box, keyHeight: Int, lift: Int, private val count: Int, split: Int, inRow: Int, pencil: Boolean = false, centred: Boolean = false) {
+    private val keys: Packed.() -> Unit = { box(outer).box(trigger).number(keyHeight).number(lift).number(count).number(split).number(inRow).flag(pencil).flag(centred) }
 
     val columns: Int
 
@@ -83,6 +86,39 @@ object RustPopupItems {
     fun typesAsKey(item: String): Boolean = KeyPolicyDoor.ask(84) { text(item) }?.flag() == true
 }
 
+/** How a popup comes and goes (the board crate's `popup_motion`); asked of a theme that moves it, and of a long press's keys and menus. */
+object RustPopupMotion {
+    /** Coming: faded in, from [scale] of its size and [riseDp] below its place; going: faded out alone. [curve]: a cubic Bézier's two points. */
+    class Move(val ms: Long, val scale: Float, val riseDp: Float, val curve: FloatArray)
+
+    /** Null: at once. */
+    class Moves(val coming: Move?, val going: Move?)
+
+    /** [widget]: the theme's name of it, `preview` one [since] ms after the last; [motion]: the theme's, null where nothing of a theme's moves now. */
+    fun shown(widget: String, motion: PopupMotion?, since: Long, settings: Motion.Settings): Moves {
+        val told = KeyPolicyDoor.ask(OP) {
+            text(widget)
+            val (appear, going) = motion?.appear to motion?.going
+            text(appear?.kind)
+            if (appear != null) number(appear.ms)
+            text(going?.easing)
+            if (going != null) number(going.ms)
+            number(since).number(settings.systemScale).flag(settings.disabled)
+        } ?: return Moves(null, null)
+        return Moves(told.move(), told.move())
+    }
+
+    private fun Packed.Reader.move(): Move? {
+        if (!flag()) return null
+        val ms = number().toLong()
+        val f = FloatArray(FIGURES) { text()!!.toFloat() }
+        return Move(ms, f[0], f[1], f.copyOfRange(2, FIGURES))
+    }
+
+    private const val OP = 91
+    private const val FIGURES = 6
+}
+
 /** The preview bubble: its place and times in numbers alone, asked at every key. */
 object RustPreview {
     /** As [left] and [top] read it. */
@@ -96,8 +132,6 @@ object RustPreview {
 
     /** 0: gone now. */
     fun stays(since: Long): Long = if (TouchLibrary.loaded) rest(since) else 0L
-
-    fun moves(since: Long, appearMs: Int?, goingMs: Int?): Boolean = TouchLibrary.loaded && moving(since, appearMs ?: -1, goingMs ?: -1)
 
     // a swipe's words are asked of at every move
     private var asked: Pair<String, Boolean>? = null
@@ -129,5 +163,4 @@ object RustPreview {
 
     @JvmStatic private external fun place(keyLeft: Int, keyRight: Int, keyBottom: Int, width: Int, height: Int, gap: Int, keyboard: Int): Long
     @JvmStatic private external fun rest(since: Long): Long
-    @JvmStatic private external fun moving(since: Long, appearMs: Int, goingMs: Int): Boolean
 }

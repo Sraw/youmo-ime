@@ -4,7 +4,7 @@
 // The keyboard's 键盘样式 and floating place go the same way, so a backup carries them as Android's does.
 // No engine's library, so unit tests load it.
 import { preferences } from '@kit.ArkData';
-import { ENGLISH_KEYBOARD, ENGLISH_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT } from './Layouts';
+import { ENGLISH_KEYBOARD, ENGLISH_LAYOUT, LAYOUTS_OFFERED, PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, TABLE_KEYS, TABLE_LAYOUT } from './Layouts';
 import { STYLE_KEYS } from './StyleSettings';
 import { PET_SPOTS } from './FxSettings';
 
@@ -12,13 +12,18 @@ type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueTy
 type Put = [string, preferences.ValueType];
 
 // the bar's 单词提示, ⋯'s 不用我的输入习惯 and the 候选词注音 command's are written the same way (InputMethods' storedAs, Settings' USE_HABITS)
-export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits', 'engine/CandidateReading'];
+export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits', 'engine/CandidateReading',
+  'sound_on_keypress', 'haptic_on_keypress'];
 // a scroll column's long press menu writes its list the same way (Settings' SCROLL_LISTS)
 export const COLUMN_KEYS: string[] = ['scroll_lists'];
 // a toolbar button's long press arranges the bar the same way (Settings' TOOLBAR_BUTTONS)
 export const TOOLBAR_KEYS: string[] = ['toolbar_buttons'];
+// the symbol panel's lock, and where the lone hardware keyboard button was dragged
+export const SYMBOLS_LOCKED = 'symbol_panel_locked';
+export const BUTTON_X = 'keyboard_button_x';
+export const BUTTON_Y = 'keyboard_button_y';
 export const KEYBOARD_KEYS: string[] = [PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, ENGLISH_KEYBOARD,
-  ENGLISH_LAYOUT, PET_SPOTS].concat(BAR_KEYS, COLUMN_KEYS, TOOLBAR_KEYS, STYLE_KEYS);
+  ENGLISH_LAYOUT, TABLE_LAYOUT, LAYOUTS_OFFERED, PET_SPOTS, SYMBOLS_LOCKED, BUTTON_X, BUTTON_Y].concat(TABLE_KEYS, BAR_KEYS, COLUMN_KEYS, TOOLBAR_KEYS, STYLE_KEYS);
 // the app's, moved on as it writes any of them
 export const KEYBOARDS_GEN = 'keyboards_gen';
 // the keyboard's: the app's generation as it picked

@@ -184,6 +184,13 @@ fn made_on_an_executor_it_is_none_till_run_and_a_later_ask_drops_it() {
     q.run();
     assert!(indexing.get(3, same, Some(&*q), || unreachable!(), &on_error).is_none(), "failed");
     assert_eq!(*errors.borrow(), ["coding the merged dictionaries for a table: full"], "told once, on this thread");
+    // a session made anew asks again, once the disk has room
+    indexing.retry();
+    assert!(indexing.get(3, same, Some(&*q), || make(true), &on_error).is_none());
+    q.run();
+    assert!(indexing.get(3, same, Some(&*q), || unreachable!(), &on_error).is_some());
+    indexing.retry();
+    assert!(indexing.get(3, same, Some(&*q), || unreachable!("made"), &on_error).is_some());
     // stopped as the engines close: what runs after writes nothing
     let ran = Arc::new(AtomicBool::new(false));
     let r = ran.clone();

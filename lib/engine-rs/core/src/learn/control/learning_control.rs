@@ -10,9 +10,12 @@
 use super::log_rewrites;
 use crate::learn::LearnLog;
 use crate::learn::clock::{self, LearnClock, MINUTE};
+use crate::learn::log::SETTLE;
 use crate::learn::record::LearnRecord;
 use crate::learn::records::{FORMAT, SnapshotWriter};
+use crate::learn::state::{Gone, LearnState};
 use crate::platform::{LogFile, UserFiles};
+use crate::text::Text;
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -49,6 +52,8 @@ pub enum TakenBack {
     /// The rewrite without the act failed (disk failed or full, or writes stopped), or the file did not read:
     /// nothing taken back, [on_error] told.
     Failed,
+    /// An import whose words would pass the most asked for. Nothing changed.
+    Full,
 }
 
 impl TakenBack {
@@ -57,6 +62,7 @@ impl TakenBack {
             TakenBack::Done => "DONE",
             TakenBack::Gone => "GONE",
             TakenBack::Failed => "FAILED",
+            TakenBack::Full => "FULL",
         }
     }
 }
@@ -65,11 +71,10 @@ pub type SharedLog = Arc<Mutex<LearnLog>>;
 pub type Files = Vec<Arc<dyn LogFile>>;
 type Inverse = Box<dyn FnOnce() + Send>;
 
-// an act that may still be taken back: its records (each with whether the file took it), the log's rewrites then,
-// and its outside undo
+// an act that may still be taken back: its records, the log's rewrites then, and its outside undo
 struct Act {
     token: i64,
-    records: Vec<(LearnRecord, bool)>,
+    records: Vec<LearnRecord>,
     rewrites: i64,
     inverse: Inverse,
 }
@@ -78,7 +83,7 @@ struct Act {
 struct Acts {
     last: Option<Act>,
     // what the running act wrote; None: none runs, and any record written cancels the last act's undo
-    recording: Option<Vec<(LearnRecord, bool)>>,
+    recording: Option<Vec<LearnRecord>>,
 }
 
 pub struct LearningControl {
@@ -102,6 +107,18 @@ impl Drop for Recording<'_> {
     fn drop(&mut self) {
         locked(self.0).recording = None;
     }
+}
+
+// the words [records] deleted that are deleted still
+fn deleted(s: &LearnState, records: &[LearnRecord]) -> HashSet<Text> {
+    let there = |t: &Text| {
+        s.mine.contains_key(t) || !s.imports.places_of(t).is_empty() || s.table_words.keys().any(|k| &k.2 == t)
+    };
+    let gone = records.iter().filter_map(|r| match r {
+        LearnRecord::Forget { text, buries: true, .. } => Some(text),
+        _ => None,
+    });
+    gone.filter(|t| s.buried.contains(*t) && !there(t)).cloned().collect()
 }
 
 impl LearningControl {
@@ -135,10 +152,10 @@ impl LearningControl {
     pub fn attach(&self, log: &mut LearnLog) {
         locked(&self.acts).last = None;
         let acts = self.acts.clone();
-        log.appended = Some(Box::new(move |r, kept| {
+        log.appended = Some(Box::new(move |r| {
             let mut a = locked(&acts);
             match a.recording.as_mut() {
-                Some(written) => written.push((r.clone(), kept)),
+                Some(written) => written.push(r.clone()),
                 None => a.last = None,
             }
         }));
@@ -148,7 +165,13 @@ impl LearningControl {
     /// [inverse] for effects elsewhere; only the last act, while nothing was written after it. [act] must not hold
     /// the log locked past its own writes.
     pub fn undoable(&mut self, inverse: impl FnOnce() + Send + 'static, act: impl FnOnce()) -> i64 {
-        let rewrites = locked(&(self.log)()).rewrites();
+        let rewrites = {
+            let shared = (self.log)();
+            let mut log = locked(&shared);
+            // else its undo would have to, which ends the undo of what came before
+            log.catch_up();
+            log.rewrites()
+        };
         {
             let mut a = locked(&self.acts);
             a.recording = Some(Vec::new());
@@ -167,16 +190,12 @@ impl LearningControl {
     }
 
     /// Takes back the act [token] names, if still the last: by writing opposites where they exist (pin, prediction
-    /// off) and the file took any of its records, else by rewriting the log without it, or, if the file took none, by
-    /// resetting the state to the file. Not after a rewrite (restore, clear): its records may be gone.
+    /// off), else by rewriting the log without it. Not after a rewrite (restore, clear): its records may be gone.
     pub fn undo(&mut self, token: i64) -> bool {
         self.take_back(token) == TakenBack::Done
     }
 
-    /// [undo](Self::undo), telling an act no longer undoable apart from one whose rewrite failed. An act the file
-    /// took no record of lives in the state alone and is dropped there ([LearnLog::drop_unwritten]), but only
-    /// while its records are all that is unwritten ([LearnLog::unwritten]); otherwise it is [TakenBack::Gone] and
-    /// nothing is dropped.
+    /// [undo](Self::undo), telling an act no longer undoable apart from one whose rewrite failed.
     pub fn take_back(&mut self, token: i64) -> TakenBack {
         let act = {
             let mut a = locked(&self.acts);
@@ -192,31 +211,14 @@ impl LearningControl {
         }
         if !act.records.is_empty() {
             // latest first: a pin that took another's place is off before that one is back
-            let opposites: Option<Vec<LearnRecord>> = act.records.iter().rev().map(|(r, _)| opposite(r)).collect();
-            // an act the disk took nothing of is dropped, no opposite left unwritten to keep the next one from being so
-            let unwritten = act.records.iter().all(|(_, kept)| !kept) && log.unwritten() == act.records.len();
-            // nor of one taken in part: refused too, they would leave that part in the file unsaid
-            let in_part = act.records.iter().any(|(_, kept)| *kept) && act.records.iter().any(|(_, kept)| !kept);
-            if let Some(mut opposites) = opposites.filter(|_| !(log.on_disk() && unwritten || in_part)) {
+            let opposites: Option<Vec<LearnRecord>> = act.records.iter().rev().map(opposite).collect();
+            if let Some(mut opposites) = opposites {
                 log.events(|minute, day| {
                     opposites.iter_mut().for_each(|r| stamp(r, minute, day));
                     opposites
                 });
             } else {
-                // what the file holds of the act; with no file open, all of it
-                let on_disk = log.on_disk();
-                let written: Vec<LearnRecord> =
-                    act.records.iter().filter(|(_, kept)| *kept || !on_disk).map(|(r, _)| r.clone()).collect();
-                // resetting the state to the file must not drop more than the act's own records
-                if written.len() < act.records.len() && log.unwritten() != act.records.len() - written.len() {
-                    return TakenBack::Gone;
-                }
-                let rewritten = if written.is_empty() {
-                    log.drop_unwritten()
-                } else {
-                    log.rewrite(&mut |bytes, out| log_rewrites::drop_last(bytes, &written, out))
-                };
-                match rewritten {
+                match log.rewrite(&mut |bytes, out| log_rewrites::drop_last(bytes, &act.records, out)) {
                     Err(e) => {
                         drop(log);
                         (self.on_error)(e);
@@ -230,6 +232,75 @@ impl LearningControl {
         drop(log);
         (act.inverse)();
         TakenBack::Done
+    }
+
+    /// What the act [token] names, still the last, wrote: for [take_out](Self::take_out) by another control.
+    pub fn written(&self, token: i64) -> Option<Vec<LearnRecord>> {
+        let acts = locked(&self.acts);
+        let act = acts.last.as_ref().filter(|a| a.token == token)?;
+        Some(act.records.clone())
+    }
+
+    /// The act [token] names, still the last, no longer to be taken back.
+    pub fn forget(&mut self, token: i64) {
+        locked(&self.acts).last.take_if(|a| a.token == token);
+    }
+
+    /// Takes the act that wrote [records] back, made by this control or one of another process, what was learned since
+    /// kept. Where a fold took them in, the words still deleted get what [rows_of](Self::rows_of) gave before the act.
+    /// [TakenBack::Gone] once cleared, and where each word is there again.
+    pub fn take_out(&mut self, records: &[LearnRecord], rows: &[LearnRecord]) -> TakenBack {
+        if records.is_empty() {
+            return TakenBack::Done;
+        }
+        let shared = (self.log)();
+        let mut log = locked(&shared);
+        let words = deleted(log.state(), records);
+        let rewritten = log.rewrite(&mut |bytes, out| {
+            log_rewrites::without_run(bytes, records, out) || log_rewrites::with_rows(bytes, &words, rows, out)
+        });
+        drop(log);
+        match rewritten {
+            Err(e) => {
+                (self.on_error)(e);
+                TakenBack::Failed
+            }
+            Ok(false) => TakenBack::Gone,
+            Ok(true) => {
+                locked(&self.acts).last = None;
+                TakenBack::Done
+            }
+        }
+    }
+
+    /// The snapshot rows that go with [texts] deleted.
+    pub fn rows_of(&self, texts: HashSet<Text>) -> Vec<LearnRecord> {
+        let mut out = Vec::new();
+        if !texts.is_empty() {
+            let gone = Gone::new(texts);
+            locked(&(self.log)()).state().each_row(0, &mut |r| {
+                if gone.takes(&r) {
+                    out.push(r)
+                }
+            });
+        }
+        out
+    }
+
+    /// The snapshot rows that go with the English [words] forgotten.
+    pub fn english_rows_of(&self, words: &HashSet<Text>) -> Vec<LearnRecord> {
+        let mut out = Vec::new();
+        locked(&(self.log)()).state().each_row(0, &mut |r| {
+            let goes = match &r {
+                LearnRecord::EnWordRow { word, .. } | LearnRecord::PinRow { text: word, .. } => words.contains(word),
+                LearnRecord::EnPairRow { prev, word, .. } => words.contains(prev) || words.contains(word),
+                _ => false,
+            };
+            if goes {
+                out.push(r)
+            }
+        });
+        out
     }
 
     /// 清掉最近: forgets what was typed in [span], never before the last restore nor inside the snapshot, and
@@ -252,14 +323,15 @@ impl LearningControl {
         };
         // one still to come was written with the clock ahead: what is typed since it was put right is before it
         let passed = |m: i32| if m <= minute { m } else { i32::MIN };
-        let cut = from.max(passed(log.state().cut)).max(passed(log.state().restored_minute));
+        log.settle(SETTLE);
+        let cut = from.max(passed(log.cut())).max(passed(log.state().restored_minute));
         // a rewrite sure to fail must not delete backups first
         log.check_rewrites()?;
         locked(&self.acts).last = None;
         log.clear_beside(false)?;
         invalidate(cut);
-        // nothing to take out still clears a session's kept span and what the disk refused
-        if !log.rewrite(&mut |bytes, out| log_rewrites::clear_since(bytes, cut, out))? && !log.drop_unwritten()? {
+        // nothing to take out still clears a session's kept span
+        if !log.rewrite_forgetting(&mut |bytes, out| log_rewrites::clear_since(bytes, cut, out))? {
             log.rewritten();
         }
         drop(log);

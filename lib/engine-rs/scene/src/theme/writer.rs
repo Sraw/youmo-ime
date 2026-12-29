@@ -1,4 +1,4 @@
-//! Kotlin `ThemeWriter`: a theme back into theme XML that reads back to the same theme.
+//! A theme back into theme XML that reads back to the same theme.
 use crate::parsed::Parsed;
 use crate::scene_text::cmp16;
 use crate::theme::Theme;
@@ -13,7 +13,7 @@ const CUTS: [&str; 2] = ["portrait", "landscape"];
 const NAME_ESCAPED: &str = ",.:[* \\";
 const MAX_PX_PER_DP: i32 = 8;
 
-/// Kotlin `ThemeWriter.write`; Err where Kotlin throws, for a value no theme XML can say.
+/// Err for a value no theme XML can say.
 pub fn write(theme: &Theme) -> Result<String, String> {
     match crate::parsed::safely("the theme could not be written", 0, || match written(theme) {
         Ok(s) => Parsed::ok(s),
@@ -157,7 +157,6 @@ fn element(o: &mut String, indent: &str, name: &str, attributes: &[(&str, Option
     *o += "/>\n";
 }
 
-/// Kotlin `ThemeWriter.selector`.
 pub fn selector(s: &Selector) -> String {
     let mut o = String::new();
     let mut scenes: Vec<&String> = s.scenes.iter().collect();
@@ -206,7 +205,6 @@ fn escape_name(name: &str) -> String {
     o
 }
 
-/// Kotlin `ThemeWriter.value`.
 pub fn value(property: &str, v: &Value) -> Result<String, String> {
     Ok(match v {
         Value::OfFill(f) => fill(f)?,
@@ -349,7 +347,6 @@ fn inset(i: &Inset) -> String {
     }
 }
 
-/// Kotlin `ThemeWriter.color`.
 pub fn color(c: &ColorExpr) -> String {
     match c {
         ColorExpr::Literal(a) => argb(*a),
@@ -370,7 +367,7 @@ fn length(dp: f64) -> String {
     if dp == 0.0 { "0".into() } else { format!("{}dp", number(dp)) }
 }
 
-/// Kotlin `ThemeWriter.number`: a double as Kotlin writes it, never in E notation and with no ".0".
+/// A double as Kotlin writes it, never in E notation and with no ".0".
 pub fn number(d: f64) -> String {
     if d.is_infinite() {
         return if d > 0.0 { "Infinity".into() } else { "-Infinity".into() };

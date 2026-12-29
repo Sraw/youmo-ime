@@ -10,10 +10,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/10-tables.md: a table's key tapped off-centre, with the app's 仓颉. */
 class TableSlipUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // e tapped at its right edge, toward r (QWERTY: w left, r right)
     private val eTowardR = Touch(0.45f, 0f, 36f, 50f, listOf(Near('w', -1f, 0f), Near('r', 1f, 0f)))

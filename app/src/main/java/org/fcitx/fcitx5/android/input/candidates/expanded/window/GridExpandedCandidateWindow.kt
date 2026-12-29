@@ -6,9 +6,6 @@
 package org.fcitx.fcitx5.android.input.candidates.expanded.window
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ShapeDrawable
-import android.graphics.drawable.shapes.RectShape
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
@@ -40,6 +37,7 @@ import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
 import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
+import org.fcitx.fcitx5.android.input.candidates.LiveCandidates
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.expanded.CandidatesPagingSource
 import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
@@ -99,15 +97,7 @@ class GridExpandedCandidateWindow :
 
     private val barLook by lazy { SceneBar.of(context, theme) }
 
-    private val dividerDrawable by lazy {
-        ShapeDrawable(RectShape()).apply {
-            val intrinsicSize = max(1, context.dp(1))
-            intrinsicWidth = intrinsicSize
-            intrinsicHeight = intrinsicSize
-            // none drawn: its room kept
-            paint.color = barLook.divider?.value ?: Color.TRANSPARENT
-        }
-    }
+    private val dividerDrawable by lazy { SceneBar.divider(context, barLook) }
 
     private fun newDivider() = GridDecoration(dividerDrawable)
 
@@ -127,7 +117,7 @@ class GridExpandedCandidateWindow :
 
     override fun onCreateView(): View {
         adapter.bar = barLook
-        val filters = RustBar.filterBar(fcitx.runImmediately { inputMethodEntryCached }.uniqueName)
+        val filters = RustBar.filterBar(fcitx.cached { inputMethodEntryCached }.uniqueName)
         val textSp = ThemeManager.prefs.candidateTextSize.getValue()
         val row = context.dp(RustBar.heightDp(textSp, ReadingStyle.OFF, barLook.heightPercent))
         candidateLayout = ExpandedCandidateLayout(context, theme, barLook, filters, RustBar.filterBarHeight(row)).apply {
@@ -141,6 +131,7 @@ class GridExpandedCandidateWindow :
                         embeddedKeyboard.showPages(up = firstFullyVisible() > 0, down = lastFullyVisible() < count - 1)
                     }
                 })
+                LiveCandidates(this, inputView.live, fcitx, imeScope)
             }
             filterBar?.tapped = ::filterTapped
             zones = zonesOf(filters, row)
@@ -157,7 +148,7 @@ class GridExpandedCandidateWindow :
         val drawn = prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter
         if (!RustExpandedZones.split(filters, EngineState.filter.value.typing, drawn, reader)) return null
         val line = RustExpandedZones.linePx(prefs.keyboard.strokeLift.getValue().name, row.toFloat(), context.resources.displayMetrics.density)
-        return ExpandedCandidateLayout.Zones(line, { filters == RustBar.FILTER_TONES && tonesShown }, ::filterTapped)
+        return ExpandedCandidateLayout.Zones(line, { filters == RustBar.FILTER_TONES || tonesShown }, ::filterTapped)
     }
 
     // the first time the page opens split: its two parts named, once more where touched away at once
@@ -246,7 +237,8 @@ class GridExpandedCandidateWindow :
                 CandidatesPagingSource(
                     fcitx,
                     total = horizontalCandidate.adapter.total,
-                    offset = adapter.offset
+                    offset = adapter.offset,
+                    marks = inputView.service.markOffers.words,
                 )
             }
         )
@@ -300,7 +292,7 @@ class GridExpandedCandidateWindow :
 
     fun bindCandidateUiViewHolder(holder: CandidateViewHolder) {
         holder.itemView.setOnClickListener {
-            fcitx.launchOnReady(holder.pick())
+            if (!inputView.service.markOffers.pick(holder.idx)) fcitx.launchOnReady(holder.pick())
         }
         holder.itemView.setOnLongClickListener {
             candidateLayout.heldForMenu()

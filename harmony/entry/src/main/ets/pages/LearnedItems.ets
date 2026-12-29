@@ -4,6 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { LearnedItemsParams } from '../common/InputMethods';
+import { schemeCalled } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   ITEM_LISTS, itemDetail, itemRemoval, ItemRow, ListsRead, listStatus, opsMissed, opsOf, PINS, queued, WORD_OPS, WORDS_ASKED
@@ -66,7 +67,7 @@ struct LearnedItemsPage {
     }
     this.getUIContext().showAlertDialog({
       title: i.text,
-      message: itemDetail(i, this.list),
+      message: itemDetail(i, this.list, (id: string) => schemeCalled(this.store, id)),
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: {
         value: itemRemoval(this.list), action: () => {
@@ -83,7 +84,7 @@ struct LearnedItemsPage {
     Column() {
       PageBar({ title: this.title() ?? '' })
       Column() {
-        Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone))
+        Text(listStatus(this.read.of(this.s.words).at, opsOf(this.s.wordOps), this.s.wordsDone))
           .fontSize(13)
           .fontColor(GREY)
           .margin({ top: 4, bottom: 8 })
@@ -117,7 +118,7 @@ struct LearnedItemsPage {
             ListItem() {
               Column({ space: 2 }) {
                 Text(i.text).fontSize(18)
-                Text(itemDetail(i, this.list)).fontSize(13).fontColor(GREY)
+                Text(itemDetail(i, this.list, (id: string) => schemeCalled(this.store, id))).fontSize(13).fontColor(GREY)
               }
               .alignItems(HorizontalAlign.Start)
               .width('100%')

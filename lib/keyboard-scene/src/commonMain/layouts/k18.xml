@@ -3,6 +3,7 @@
   18 键（GroupedKeyboard：GroupedPinyin18、Grouped18、Grouped18Plain，rules C §3），板 k18（拼音 18 和双拼 18 共用）。
   第 1 行 7 组、第 2 行 6 组各占满（fill 平分），第 3 行 分词 15 + 五组各 14 + ⌫ 15。角标 1–0 ( ) - ~ ! @ ? :（KeyDefaults.CORNERS18）。
   第 2 行最后一组在双拼方案打 ; 时是 L;（Grouped18），否则 L（拼音 18、Grouped18Plain），用 variant 写（读「L ;, -」）。
+  码表的额外码键（二笔的 ;、仓颉的 *）在 L 右边。旧布局的 分词 由 KeyData 照这里换成 拼。
   M 的首个 : 上滑发 :（过输入法，同现在的 HostKeyAction(":")）。其余同 14 键，两字母键点按按落点加权（060-render-v2 §15）：
   拼音 18 键发带落点的码（Keyboard.pinyin18Tap，061-neighbour-18key；原来各组键写 lean="off"）；双拼 18 键照旧只发组码。
 -->
@@ -26,10 +27,17 @@
     <key id="r2c6" width="fill" label="{group:l}" letters="l;" shortcut="g18/l">
       <variant when="ime=shuangpin scheme-types=semicolon" label="{group:l;}"/>
     </key>
+    <key id="semicolon" role="semicolon" width="fill" label=";" send=";" mark="false" when="table-extra=semicolon"/>
+    <key id="star" role="star" width="fill" label="*" send="*" mark="false" when="table-extra=star"/>
   </row>
   <row>
     <key id="apostrophe" role="apostrophe" kind="function" width="15" label="分词" text-size="16" a11y="a11y_key_separator"
-         send="'" shortcut="separator"/>
+         send="'" shortcut="separator">
+      <!-- 码表有拼音反查时，分词 的位置是 拼；五笔、五笔拼音打开整句连打后，打编码时是 分词 -->
+      <variant when="table table-lookup looking-up" label="拼" a11y="拼" role="lookup-on" kind="enter" face="keep"
+               text-size="18" text-style="bold" send="code:U+F0104"/>
+      <variant when="table table-lookup !composing, table table-lookup !table-extra=apostrophe" label="拼" a11y="拼" role="lookup" text-size="18" text-style="bold" send="code:U+F0104"/>
+    </key>
     <key id="r3c1" width="14" label="{group:z}" letters="z" shortcut="g18/z"/>
     <key id="r3c2" width="14" label="{group:xc}" letters="xc" shortcut="g18/xc"/>
     <key id="r3c3" width="14" label="{group:v}" letters="v" shortcut="g18/v"/>

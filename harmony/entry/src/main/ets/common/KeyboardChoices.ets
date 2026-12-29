@@ -1,34 +1,38 @@
-// An input method's keyboards as the settings page and the keyboard's 选键盘 list them: the app's, then the user's
-// layouts turned on for it; each its value (a layout's id after CUSTOM) and name.
-import { boardChoices } from 'libyoumo_ohos.so';
-import { ENGLISH, optionIn, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME } from './InputMethods';
-import { CUSTOM, drawnSaid, FULL, LayoutEntry, layoutOf, listedFor, OWN_KEYBOARD } from './Layouts';
-import { KEYBOARDS, Settings } from './Settings';
+// An input method's 键盘 as the settings page and the keyboard's 选键盘 show it: which there are, the one set and what a
+// choice stores are the engine's library's (LayoutPage), as iOS's.
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { KeyboardChoice, KeyboardChoices, LayoutPage, LayoutPut } from 'libyoumo_ohos.so';
+import { ENGLISH, PINYIN, SHUANGPIN } from './InputMethods';
+import { keyboardPuts, LayoutChoice, layoutSettings, LayoutWrite, TABLES } from './Layouts';
+import { SettingsStore } from './Settings';
 
-const LUAN17_NAME = '乱序17';
-
-// the input method's slot among the layouts' (SLOTS); undefined for one with no choice here
+// the input method's slot among the layouts' (SLOTS), a 码表 its own; undefined for one with no choice here
 export function slotOf(im: string): string | undefined {
-  return im === PINYIN ? 'pinyin' : im === SHUANGPIN ? 'shuangpin' : im === ENGLISH ? 'english' : undefined;
+  return im === PINYIN ? 'pinyin' : im === SHUANGPIN ? 'shuangpin' : im === ENGLISH ? 'english' : TABLES.has(im) ? im : undefined;
 }
 
-// 双拼 under 乱序17: no keyboard of the app's to choose but its own
-function own17(s: Settings, slot: string): boolean {
-  return slot === 'shuangpin' && optionIn(s.options, SHUANGPIN_SCHEME) === OWN_KEYBOARD;
+/** The 布局 page over the data directory [home] and the settings [s]; throws where the layouts cannot be listed. */
+export function layoutPageOf(home: string, s: LayoutChoice): LayoutPage {
+  return new LayoutPage(home, layoutSettings(s), s.scheme);
 }
 
-export function keyboardsOf(s: Settings, slot: string, layouts: LayoutEntry[]): string[][] {
-  const of = boardChoices(slot === 'pinyin' ? PINYIN : slot === 'shuangpin' ? SHUANGPIN : ENGLISH, optionIn(s.options, SHUANGPIN_SCHEME));
-  const own = listedFor(s, slot, layouts).map((e: LayoutEntry) => [`${CUSTOM} ${e.id}`, e.name + drawnSaid(s, [slot], e)]);
-  // 乱序17's own listed only beside a user's made from it
-  const app = own17(s, slot) ? (own.length > 0 ? [[FULL, LUAN17_NAME]] : []) : KEYBOARDS.filter((k: string[]) => of.includes(k[0]));
-  return app.concat(own);
+/** What the guide stores for [keyboard], one of the app's, picked for pinyin; where the layouts cannot be listed the pick alone,
+ *  as nothing else picked there is to wait for them. */
+export function pinyinPuts(store: SettingsStore, keyboard: string): LayoutWrite[] {
+  try {
+    return layoutPageOf(store.dataFiles.home(), store.read()).choose(PINYIN, keyboard).map((w: LayoutPut): LayoutWrite => [w.key, w.value]);
+  } catch (e) {
+    hilog.warn(0x5970, 'youmo', 'layouts: %{public}s', (e as Error).message);
+    return keyboardPuts('pinyin', keyboard, '');
+  }
 }
 
-export function keyboardOf(s: Settings, slot: string, layouts: LayoutEntry[]): string[] {
-  const id = layoutOf(s, slot);
-  const value = id.length > 0 ? `${CUSTOM} ${id}` : slot === 'pinyin' ? s.pinyinKeyboard :
-    slot === 'shuangpin' ? s.shuangpinKeyboard : s.englishKeyboard;
-  // a layout whose file is gone
-  return keyboardsOf(s, slot, layouts).find((k: string[]) => k[0] === value) ?? [FULL, own17(s, slot) ? LUAN17_NAME : '全键盘'];
+/** The keyboard in use and the others to change to; empty where there is no other. */
+export function keyboardLine(k: KeyboardChoices | null): string {
+  const used = k?.choices.find((c: KeyboardChoice) => c.value === k.now);
+  if (k === null || used === undefined || k.choices.length < 2) {
+    return '';
+  }
+  const others = k.choices.filter((c: KeyboardChoice) => c.value !== k.now).map((c: KeyboardChoice) => c.name).join('、');
+  return `${used.name}，可换${/^[ -~]/.test(others) ? ' ' : ''}${others}`;
 }

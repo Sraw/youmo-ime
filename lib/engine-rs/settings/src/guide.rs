@@ -1,6 +1,8 @@
 //! What opening the app shows (Kotlin: ime-core `guide.GuidePolicy`, `GuideState`, `GuideOpening`, `GuidePage`,
 //! `Intro`): the full guide, the version intros, the system's two steps, or nothing.
 
+pub mod intros;
+
 /// `GuideState`: [intro_seen] the newest intro shown, "" none, None not judged yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GuideState {

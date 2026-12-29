@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::tests::{Files, start};
+use crate::{RsAdditions, RsStart};
 use std::path::PathBuf;
 use youmo_engine::runtime::assets::files;
 
@@ -239,10 +240,13 @@ fn reloaded_module_files_are_the_ones_typed_through_and_an_open_list_is_redrawn(
     for background in [false, true] {
         let engine = RustEngine::open(Arc::new(Files::default()), start(None));
         let mut m = modules(background);
-        let mine =
-            RsQuickPhraseEntry {
-                key: "wz".into(), content: "幽默".into(), note: String::new(), folder: String::new()
-            };
+        let mine = RsQuickPhraseEntry {
+            key: "wz".into(),
+            content: "幽默".into(),
+            note: String::new(),
+            folder: String::new(),
+            variables: false,
+        };
         m.files = module_files(vec![mine]);
         let host = open_with(&engine, m);
         host.trigger_quick_phrase(time(2)).unwrap();
@@ -334,8 +338,13 @@ fn an_input_method_whose_data_does_not_open_says_why_in_every_keys_answer() {
 fn quick_inputs_entry_at_an_index_and_the_users_own_hidden_with_the_habits_off() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
     let mut m = modules(false);
-    let mine =
-        RsQuickPhraseEntry { key: "wz".into(), content: "幽默".into(), note: "n".into(), folder: String::new() };
+    let mine = RsQuickPhraseEntry {
+        key: "wz".into(),
+        content: "幽默".into(),
+        note: "n".into(),
+        folder: String::new(),
+        variables: false,
+    };
     m.files = module_files(vec![mine]);
     let host = open_with(&engine, m);
     host.trigger_quick_phrase(time(2)).unwrap();
@@ -366,6 +375,7 @@ fn quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in() {
         content: content.into(),
         note: String::new(),
         folder: folder.into(),
+        variables: false,
     };
     m.files = module_files(vec![
         entry("dz", "地址", "工作"),
@@ -402,6 +412,7 @@ fn quick_inputs_list_in_one_folder_has_none_to_view_it_by() {
         content: key.into(),
         note: String::new(),
         folder: folder.into(),
+        variables: false,
     };
     m.files = module_files(vec![entry("a", "工作"), entry("b", "工作")]);
     let host = open_with(&engine, m);
@@ -626,8 +637,122 @@ fn uniffis_cloned_handle_for_a_host_is_the_arcs_pointer_with_a_count_of_its_own(
 fn forms_the_engine_cannot_be_asked_about_are_withheld() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
     engine.close_engine().unwrap();
-    let mut i = inputs(modules(false), &engine, &Arc::new(AtomicI64::new(0)));
+    let mut i = inputs(modules(false), &engine, &Arc::default());
     let form: Text = "買".encode_utf16().collect();
     assert!((i.withheld)(&form));
     assert_eq!(vec![true, true], (i.withheld_of.as_mut().expect("asked at once"))(&[form.clone(), form]));
+}
+
+// phrases of variables first of their code, as the app hands custom phrases over
+fn phrased(phrases: &str) -> RsStart {
+    let additions = RsAdditions {
+        phrases: phrases.into(),
+        dictionaries: String::new(),
+        common_words: String::new(),
+        rare_chars: String::new(),
+        dictionary: None,
+        indexes: None,
+        dictionary_stale: false,
+        unread: false,
+        indexes_made: false,
+    };
+    RsStart { additions: Some(additions), ..start(None) }
+}
+
+fn committed(out: &RsHostOut) -> Vec<String> {
+    let commit = |e: &RsHostEvent| match e {
+        RsHostEvent::Commit { text, .. } => Some(String::from_utf16_lossy(&text.0)),
+        _ => None,
+    };
+    out.events.iter().filter_map(commit).collect()
+}
+
+// @Uat("QU-340")
+#[test]
+fn a_candidate_of_variables_says_and_types_the_moments_value_however_it_is_picked() {
+    // 05:46:40 at 0
+    type Pick = fn(&RustHost, Time, &str) -> RsHostOut;
+    let ways: [(&str, Pick); 4] = [
+        ("tapped", |h, t, text| h.select(t, 0, text.into()).unwrap()),
+        ("space", |h, t, _| h.send_key(t, ' ' as i32, 0, false, false, -1, None).unwrap()),
+        ("a digit", |h, t, _| h.send_key(t, '1' as i32, 0, false, false, -1, None).unwrap()),
+        ("the first taken", |h, t, _| h.commit_first(t).unwrap()),
+    ];
+    for (why, pick) in ways {
+        let engine = RustEngine::open(Arc::new(Files::default()), phrased("nihao,1=#$fullhour:$minute:$second"));
+        let host = open(&engine, false);
+        typed(&host, 0, "nihao");
+        let first = host.candidates(time(0), 0, 1).unwrap().remove(0);
+        let text = String::from_utf16_lossy(&first.text.0);
+        assert_eq!("05:46:40", text, "{why}");
+        let now = first.now.expect("of variables");
+        assert_eq!(("05:46:40", "$fullhour:$minute:$second"), (now.text.lossy().as_str(), now.template.as_str()));
+        let later = host.candidate_now(time(2_000), 0).unwrap().map(|t| t.lossy());
+        assert_eq!(Some("05:46:42".into()), later, "{why}");
+        assert_eq!(vec!["05:46:45"], committed(&pick(&host, time(5_000), &text)), "{why}");
+        host.close_host().unwrap();
+    }
+}
+
+// an iPhone's bar pages: a place on its page is not one in the whole list
+#[test]
+fn a_page_down_the_whole_lists_first_is_still_told_apart_from_the_pages() {
+    let phrases: Vec<_> = (1..=9).map(|i| format!("nihao,{i}={}", if i == 1 { "#$second" } else { "词" })).collect();
+    let engine = RustEngine::open(Arc::new(Files::default()), phrased(&phrases.join("\n")));
+    let host = open(&engine, false);
+    host.set_candidate_paging_mode(time(0), 1).unwrap();
+    typed(&host, 0, "nihao");
+    let now = |of_all: bool| {
+        let word = if of_all { host.candidate_of_all_now(time(0), 0) } else { host.candidate_now(time(0), 0) };
+        word.unwrap().map(|t| t.lossy())
+    };
+    assert_eq!([Some("40".to_string()), Some("40".into())], [now(false), now(true)]);
+    host.offset_candidate_page(time(0), 1).unwrap();
+    assert_eq!([None, Some("40".to_string())], [now(false), now(true)]);
+    host.close_host().unwrap();
+}
+
+#[test]
+fn a_candidate_of_no_variable_has_nothing_to_keep_current() {
+    let engine = RustEngine::open(Arc::new(Files::default()), phrased("nihao,1=$fullhour\nnihao,2=#$$5"));
+    let host = open(&engine, false);
+    typed(&host, 0, "nihao");
+    let all = host.candidates(time(0), 0, 4).unwrap();
+    assert_eq!("$fullhour", all[0].text.lossy());
+    assert!(all.iter().all(|c| c.now.is_none()), "{all:?}");
+    assert_eq!(None, host.candidate_now(time(0), 0).unwrap());
+    host.close_host().unwrap();
+}
+
+// @Uat("QU-341")
+#[test]
+fn quick_inputs_entry_of_variables_is_listed_and_typed_as_now_and_one_without_the_tick_as_it_is() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let mut m = modules(false);
+    let mine = |variables, content: &str| RsQuickPhraseEntry {
+        key: "wz".into(),
+        content: content.into(),
+        note: String::new(),
+        folder: String::new(),
+        variables,
+    };
+    m.files = module_files(vec![mine(true, "到 $minute:$second"), mine(false, "$minute")]);
+    let host = open_with(&engine, m);
+    host.trigger_quick_phrase(time(0)).unwrap();
+    typed(&host, 0, "wz");
+    let all = host.candidates(time(1_000), 0, 8).unwrap();
+    let at = |text: &str| all.iter().position(|c| c.text.lossy() == text).expect("listed") as i32;
+    let (timed, plain) = (at("到 46:40"), at("$minute"));
+    assert_eq!(None, all[plain as usize].now);
+    let found = host.quick_phrase_at(timed).unwrap().expect("an entry");
+    assert_eq!(("到 $minute:$second", true), (found.content.as_str(), found.variables));
+    let now = host.candidate_now(time(3_000), timed).unwrap().map(|t| t.lossy());
+    assert_eq!(Some("到 46:43".into()), now);
+    let out = host.select(time(9_000), timed, "到 46:40".into()).unwrap();
+    assert_eq!(vec!["到 46:49"], committed(&out));
+    host.trigger_quick_phrase(time(10_000)).unwrap();
+    typed(&host, 10_000, "wz");
+    let plain = shown(&host, 10_000).iter().position(|t| t == "$minute").expect("listed") as i32;
+    assert_eq!(vec!["$minute"], committed(&host.select(time(11_000), plain, "$minute".into()).unwrap()));
+    host.close_host().unwrap();
 }

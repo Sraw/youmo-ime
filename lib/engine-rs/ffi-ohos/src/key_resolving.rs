@@ -8,9 +8,9 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
-use youmo_board::key_slots::{self, NAMES};
-use youmo_board::scroll_list_store::ScrollListStore;
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
+use youmo_board::key_slots;
+use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::swipe_slots::{SwipeSlots, Way};
 use youmo_engine::phrase::TextVariables;
@@ -46,6 +46,10 @@ pub struct KeysState {
     /// As `up_at`; none: `Left`, `Right`.
     pub left_at: Option<String>,
     pub right_at: Option<String>,
+    /// The nine keys' column, which 1 goes by: `scroll_lists` as stored, English's, the field (`url`, `email` or another).
+    pub scroll_lists: Option<String>,
+    pub english: Option<bool>,
+    pub field: Option<String>,
 }
 
 /// One key's resolver over a layout, its state the last one told.
@@ -57,17 +61,19 @@ pub struct Keys {
 }
 
 impl Keys {
-    /// None for a layout not read. `lists`: `key_lists` as stored (none: unset); `semicolon`: 双拼's scheme types `;`;
+    /// None for a layout not read. `lists`: `key_lists` as stored (none: unset); `semicolon`: 双拼's scheme types `;`; `split`: the board
+    /// is in halves;
     /// a swipe running a command not in `done` does nothing and draws nothing, as the keyboard's touches have it.
     pub fn new(
         layout: &LayoutText,
         lists: Option<&str>,
         swipes: &str,
         semicolon: bool,
+        split: bool,
         done: &[KeyCommand],
     ) -> Option<Self> {
         let (variant, nodes) = layout_nodes(layout)?;
-        let variant = youmo_scene::keys::KeyboardVariant { semicolon, ..variant };
+        let variant = youmo_scene::keys::KeyboardVariant { semicolon, split_semicolon: semicolon && split, ..variant };
         let lists = lists.and_then(|l| KeyLists::parse(l, true)).unwrap_or_default();
         let mut slots = SwipeSlots::parse(swipes);
         let names: Vec<String> = nodes.iter().map(|(name, _)| name.clone()).collect();
@@ -111,13 +117,17 @@ impl Keys {
                 symbol: at_of(&s.up_at, At::SYMBOL_DEFAULT),
                 shortcut: at_of(&s.down_at, At::SHORTCUT_DEFAULT),
             },
-            // lists filling in variables are made anew each minute; with none, one state for good
-            minute: if self.keys.fills_in() { clock / 100 } else { 0 },
+            moment: self.keys.rate().moment(clock),
             // made once: the same Arc compares equal at once, as every redraw asks
             command_texts: if self.state.command_texts.is_empty() {
-                Arc::new(NAMES.map(|(c, name)| (c, name.to_string())).into())
+                Arc::new(KeyCommand::marks())
             } else {
                 self.state.command_texts.clone()
+            },
+            beside_one: BesideOne {
+                lists: s.scroll_lists.unwrap_or_default().into(),
+                english: s.english.unwrap_or(false),
+                field: s.field,
             },
         };
         // the same state kept, so the resolver's are kept with it
@@ -131,7 +141,7 @@ impl Keys {
         let mut out = Vec::new();
         for name in self.names.clone() {
             let r = self.keys.resolve(&KeyId::of(&name), &self.state);
-            let Some(KeyPopup::Items { items, in_row, focus, templates, .. }) = &r.popup else {
+            let Some(KeyPopup::Items { items, in_row, focus, templates, centred, .. }) = &r.popup else {
                 if let Some(first) = &r.first {
                     // a first and no list (a function key's): swiped only
                     out.push(KeyList {
@@ -142,6 +152,7 @@ impl Keys {
                         first: 0,
                         focus: 0,
                         templates: r.first_template.as_ref().map(|t| vec![t.clone()]),
+                        centred: None,
                     });
                 }
                 continue;
@@ -156,19 +167,25 @@ impl Keys {
                 focus: *focus as i32,
                 templates: (!templates.is_empty())
                     .then(|| templates.iter().map(|t| t.clone().unwrap_or_default()).collect()),
+                centred: centred.then_some(true),
             });
         }
         out
     }
 
-    /// The user's lists or slots fill in variables: what they show is the minute's.
-    pub fn fills_in(&self) -> bool {
-        self.keys.fills_in()
+    /// The variables texts of the marks drawn.
+    pub fn drawn_templates(&mut self) -> Vec<String> {
+        self.keys.drawn_templates(&self.state)
     }
 
     /// The env's `marks`.
     pub fn marks(&mut self) -> String {
         marks_json(&self.keys.marks(&self.state))
+    }
+
+    /// The characters its keys are set to press, for `tableExtra` and 微软's `;`.
+    pub fn pressed(&mut self) -> String {
+        self.keys.pressed(&self.state)
     }
 
     /// The env's `alts`: what a swipe or a long press types first, by key name.
@@ -190,9 +207,9 @@ fn at_name(at: At) -> &'static str {
 fn marks_json(m: &MarkSettings) -> String {
     let shortcuts = default_marks::json(&m.shortcuts);
     let shortcuts = shortcuts.trim_end().strip_suffix('}').unwrap_or("{");
-    let user: Vec<String> = m.user.iter().map(|u| default_marks::quote(u)).collect();
+    let quoted = |texts: &[String]| texts.iter().map(|t| default_marks::quote(t)).collect::<Vec<_>>().join(", ");
     format!(
-        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}]}}",
+        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}], \"nineOne\": [{}]}}",
         at_name(m.up_at),
         at_name(m.down_at),
         at_name(m.left_at),
@@ -203,7 +220,8 @@ fn marks_json(m: &MarkSettings) -> String {
         m.left_on,
         m.right_on,
         m.first_up,
-        user.join(", ")
+        quoted(&m.user),
+        quoted(&m.nine_one)
     )
 }
 
@@ -218,6 +236,8 @@ pub struct ScrollCell {
     /// The list it is in, and where in it: its menu's place, a command left out here (a password field's) counted.
     pub list: String,
     pub index: u32,
+    /// The variables text `label` and `text` were filled in from, or empty: what a tap types is filled in then.
+    pub template: String,
 }
 
 /// What a column of `kind` (`scroll`, `nine-side`) for the layout's `list` shows: None for the syllables, which are the
@@ -233,6 +253,7 @@ pub fn scroll_cells(
     composing: bool,
     punctuation: &HashMap<String, String>,
     password: bool,
+    clock: i64,
 ) -> Option<Vec<ScrollCell>> {
     let list = list.map(|l| if scroll_defaults::MERGED.contains(&l) { scroll_defaults::NUMBER } else { l });
     let id = match scroll_lists::shown(kind, list, Some(field), Some(ime), composing) {
@@ -242,17 +263,20 @@ pub fn scroll_cells(
     // the rule reads the input method by name; only English types differently here
     let english = (ime == "english").then_some("english");
     let marks: OMap<String, String> = punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
-    let cells = ScrollListStore::parse(store).get(&id).into_iter().enumerate().filter_map(|(index, item)| {
+    let items = ScrollListStore::parse(store).get(&id);
+    let filled = scroll_list_store::filled(&items, &key_slots::now_of(clock));
+    let cells = filled.into_iter().enumerate().filter_map(|(index, item)| {
         let label = match &item {
-            ScrollItem::Command(key) => {
-                let c = KeyCommand::of_key(key)?;
-                NAMES.iter().find(|(n, _)| *n == c).map_or(key.clone(), |(_, name)| name.to_string())
-            }
+            ScrollItem::Command(key) => KeyCommand::of_key(key)?.mark().into(),
             _ => scroll_lists::label(&id, &item, english, &marks).unwrap_or_default(),
         };
         let plain = match &item {
-            ScrollItem::Text { text, .. } => text.clone(),
+            ScrollItem::Text { text, .. } | ScrollItem::Variables(text) => text.clone(),
             ScrollItem::Command(key) => key.clone(),
+        };
+        let template = match &items[index] {
+            ScrollItem::Variables(t) => t.clone(),
+            _ => String::new(),
         };
         let (text, how) = match scroll_lists::typed(&id, &item, english, &marks) {
             Typed::Command(key) => {
@@ -265,7 +289,7 @@ pub fn scroll_cells(
             Typed::Commit { punctuation: true, .. } => (plain, "key"),
             Typed::Commit { text, .. } => (text, "as-is"),
         };
-        Some(ScrollCell { label, text, how: how.into(), list: id.clone(), index: index as u32 })
+        Some(ScrollCell { label, text, how: how.into(), list: id.clone(), index: index as u32, template })
     });
     Some(cells.collect())
 }
@@ -275,6 +299,8 @@ mod tests {
     use super::*;
     use youmo_board::key_lists::{First, ItemMark, UserList};
     use youmo_scene::built_in;
+
+    const CLOCK: i64 = 20_261_225_140_559;
 
     fn layout(id: &str) -> LayoutText {
         LayoutText::new(built_in::layout(id).unwrap().into(), HashMap::new())
@@ -298,7 +324,7 @@ mod tests {
     #[test]
     fn the_users_list_is_the_long_press_and_its_first_the_swipe() {
         let own = own(&["7", "8", "9"], First::Literal("8".into()), false);
-        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, false, &crate::scene::DONE).unwrap();
         keys.set_state(state());
         let lists = keys.lists();
         let q = list(&lists, "full/q");
@@ -310,8 +336,24 @@ mod tests {
     }
 
     #[test]
+    fn a_key_set_to_press_another_draws_it_and_is_told() {
+        let mut keys = Keys::new(
+            &layout("qwerty"),
+            None,
+            "@1\tfirst-up\nfull/m.up\tpress_u003b",
+            false,
+            false,
+            &crate::scene::DONE,
+        )
+        .unwrap();
+        keys.set_state(state());
+        assert_eq!(keys.pressed(), ";");
+        assert!(keys.marks().contains(r#""full/m:up": {"symbol": ";"}"#), "{}", keys.marks());
+    }
+
+    #[test]
     fn positions_and_ways_go_to_the_scene() {
-        let mut keys = Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), None, "", false, false, &crate::scene::DONE).unwrap();
         keys.set_state(KeysState { up_at: "Bottom".into(), down: false, ..state() });
         let marks = keys.marks();
         assert!(marks.contains(r#""upAt": "bottom", "downAt": "top-left""#), "{marks}");
@@ -330,7 +372,7 @@ mod tests {
     #[test]
     fn a_swipe_of_a_command_not_done_draws_nothing() {
         let own = "@1\tfirst-up\nfull/d.down\tundo\nfull/f.down\tcopy\nfull/g.left\tredo";
-        let mut keys = Keys::new(&layout("qwerty"), None, own, false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), None, own, false, false, &crate::scene::DONE).unwrap();
         keys.set_state(KeysState { left: Some(true), ..state() });
         let marks = keys.marks();
         assert!(marks.contains(r#""full/d:down": {}"#), "{marks}");
@@ -343,7 +385,7 @@ mod tests {
 
     #[test]
     fn a_tables_roots_put_the_letter_in_the_corner() {
-        let mut keys = Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap();
+        let mut keys = Keys::new(&layout("qwerty"), None, "", false, false, &crate::scene::DONE).unwrap();
         let roots = HashMap::from([("q".to_string(), "金".to_string())]);
         keys.set_state(KeysState { roots: Some(roots), letter_corners: true, ..state() });
         let marks = keys.marks();
@@ -354,11 +396,11 @@ mod tests {
     #[test]
     fn a_list_of_variables_is_filled_in_when_typed() {
         let own = own(&["$day"], First::Default, true);
-        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, &crate::scene::DONE).unwrap();
-        // the keyboard redraws such keys in a new minute
-        assert!(keys.fills_in());
-        assert!(!Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap().fills_in());
+        let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, false, &crate::scene::DONE).unwrap();
         keys.set_state(KeysState { clock: 20261209101500.0, ..state() });
+        assert_eq!(keys.drawn_templates(), ["$day"]);
+        let mut plain = Keys::new(&layout("qwerty"), None, "", false, false, &crate::scene::DONE).unwrap();
+        assert_eq!(plain.drawn_templates(), Vec::<String>::new());
         let lists = keys.lists();
         let q = list(&lists, "full/q");
         let template = q.templates.as_ref().map(|t| t[0].clone()).unwrap_or_default();
@@ -370,7 +412,7 @@ mod tests {
     fn scroll_columns_read_the_users_lists() {
         let none = HashMap::new();
         let cells = |store: &str, kind, list, field, ime, composing| {
-            scroll_cells(store, kind, list, field, ime, composing, &none, false)
+            scroll_cells(store, kind, list, field, ime, composing, &none, false, CLOCK)
         };
         let number = cells("", "scroll", Some("phone"), "text", "pinyin", false).unwrap();
         assert_eq!((number[0].text.as_str(), number[0].how.as_str()), ("+", "keypad"));
@@ -382,7 +424,7 @@ mod tests {
         let nine = cells(own, "nine-side", None, "text", "pinyin", false).unwrap();
         let shown: Vec<_> = nine.iter().map(|c| (c.label.as_str(), c.how.as_str())).collect();
         assert_eq!(shown, [(";", "key"), ("#", "key"), ("复制", "command")]);
-        let password = scroll_cells(own, "nine-side", None, "text", "pinyin", false, &none, true).unwrap();
+        let password = scroll_cells(own, "nine-side", None, "text", "pinyin", false, &none, true, CLOCK).unwrap();
         assert_eq!(password.len(), 2);
     }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { ClipMarks, ClipRead, copiedAt, Copied } from '../main/ets/common/ClipRead';
+import { ClipMarks, ClipRead, copiedAt, Copied, limitClips } from '../main/ets/common/ClipRead';
 
 // a pasteboard that counts its copies, the switch and the grant, and what was kept and hinted at
 class Board {
@@ -48,6 +48,21 @@ class Board {
 
 export default function clipReadTest() {
   describe('clipRead', () => {
+    it('the_clips_over_the_limit_go_only_once_it_is_kept', 0, async () => {
+      const did: string[] = [];
+      await limitClips(async () => {
+        await Promise.resolve();
+        did.push('kept');
+      }, () => did.push('trimmed'));
+      expect(did.join()).assertEqual('kept,trimmed');
+      let said = '';
+      await limitClips(() => Promise.reject(new Error('disk full')), () => did.push('trimmed')).catch((e: Error) => {
+        said = e.message;
+      });
+      expect(said).assertEqual('disk full');
+      expect(did.join()).assertEqual('kept,trimmed');
+    });
+
     it('aCopyWhileShownIsKeptAndHinted', 0, async () => {
       const b = new Board();
       await b.read.look(true);
@@ -96,6 +111,32 @@ export default function clipReadTest() {
       b.copied = { text: 'after', at: 960, stamp: 4 };
       await b.read.look(true);
       expect(b.said()).assertEqual('keep after|hint after 7');
+    });
+
+    it('aCopyThatCouldNotBeReadIsReadAtTheNextLook', 0, async () => {
+      const b = new Board();
+      const copied = b.copied;
+      b.copied = {};
+      await b.read.look(true);
+      expect(b.said()).assertEqual('');
+      b.copied = copied;
+      await b.read.look(true);
+      expect(b.said()).assertEqual('keep abc|hint abc 7');
+      await b.read.look(true);
+      expect(b.reads).assertEqual(2);
+    });
+
+    it('oneNotReadAsTheSwitchComesOnIsStillNotTakenInAfter', 0, async () => {
+      const b = new Board();
+      b.allowed = false;
+      await b.read.look(false);
+      b.allowed = true;
+      b.copied = {};
+      await b.read.look(false);
+      b.copied = { text: 'password', stamp: 3 };
+      await b.read.look(false);
+      expect(b.reads).assertEqual(2);
+      expect(b.said()).assertEqual('');
     });
 
     // a restore or the system's settings turned it on, and the app's page never told when

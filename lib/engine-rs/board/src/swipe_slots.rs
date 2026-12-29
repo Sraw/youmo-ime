@@ -6,15 +6,16 @@
 
 use std::collections::{HashMap, HashSet};
 
-use youmo_engine::phrase::TextVariables;
+use youmo_engine::phrase::{Rate, TextVariables};
 use youmo_scene::keys::FUNCTION;
 use youmo_scene::kt::{OBuild, OMap, is_whitespace, oget, oput};
+use youmo_scene::layout::check::NAME_PREFIXES;
 use youmo_scene::rules::key_marks::{At, settled};
 use youmo_scene::skin::text::lines;
 
 use crate::shortcut::{
     KeyCommand, KeyShortcut, KeyShortcuts, MAX_TEXT, NONE, TEXT, UP, before_dot, clip, escape, form_of, preset,
-    text_of, unescape,
+    press_key, press_of, text_of, unescape,
 };
 
 /// What one way of a key's swipe reaches: every key has an up and a down slot.
@@ -26,6 +27,8 @@ pub enum SwipeSlot {
     Text { text: String, variables: bool, label: Option<String> },
     /// `as_text`: drawn as text, the user's `label` if any, else the command's short name, not its icon.
     Command { command: KeyCommand, as_text: bool, label: Option<String> },
+    /// 按键: the key of this character tapped.
+    Press(char),
     /// A character key's swipe this way is its tap; a function key's does nothing.
     Empty,
 }
@@ -42,7 +45,7 @@ impl SwipeSlot {
     pub fn label(&self) -> Option<&str> {
         match self {
             Self::Text { label, .. } | Self::Command { label, .. } => label.as_deref(),
-            Self::First | Self::Empty => None,
+            Self::First | Self::Press(_) | Self::Empty => None,
         }
     }
 
@@ -50,6 +53,7 @@ impl SwipeSlot {
         match self {
             Self::Text { text, variables, .. } => KeyShortcut::Text { text: text.clone(), variables: *variables },
             Self::Command { command, .. } => KeyShortcut::Command(*command),
+            Self::Press(c) => KeyShortcut::Press(*c),
             Self::First | Self::Empty => KeyShortcut::None,
         }
     }
@@ -60,6 +64,7 @@ impl From<KeyShortcut> for SwipeSlot {
         match shortcut {
             KeyShortcut::Text { text, variables } => Self::Text { text, variables, label: None },
             KeyShortcut::Command(command) => Self::Command { command, as_text: false, label: None },
+            KeyShortcut::Press(c) => Self::Press(c),
             KeyShortcut::None => Self::Empty,
         }
     }
@@ -168,7 +173,7 @@ pub fn types_a_char(key: &str) -> bool {
     (!is_function(key) && key != "stroke/0") || key == "fn/comma" || key == "fn/period"
 }
 
-fn way_name(key: &str, way: Way) -> String {
+pub(crate) fn way_name(key: &str, way: Way) -> String {
     format!("{key}.{}", way.key())
 }
 
@@ -236,6 +241,11 @@ impl SwipeSlots {
         self.orientation
     }
 
+    /// No slot of the user's, a later version's among them.
+    pub fn is_empty(&self) -> bool {
+        self.table.is_empty() && self.later.is_empty()
+    }
+
     pub fn is_copied(&self, mark: &str) -> bool {
         self.copied.contains(mark)
     }
@@ -266,9 +276,26 @@ impl SwipeSlots {
         Way::ALL.into_iter().any(|way| oget(&self.later, way_name(key, way).as_str()).is_some())
     }
 
-    /// Then its marks are drawn anew each minute.
-    pub fn fills_in(&self) -> bool {
-        self.table.iter().any(|(_, slot)| matches!(slot, SwipeSlot::Text { variables: true, .. }))
+    /// Of the quickest variable a slot types or shows: how often its marks may be others.
+    pub fn rate(&self) -> Rate {
+        let of = |slot: &SwipeSlot| match slot {
+            SwipeSlot::Text { variables: true, text, label } => {
+                TextVariables::rate(text).max(label.as_deref().map_or(Rate::Still, TextVariables::rate))
+            }
+            _ => Rate::Still,
+        };
+        self.table.iter().map(|(_, slot)| of(slot)).max().unwrap_or_default()
+    }
+
+    /// `<key>.<way>` of each way set, and the keys a later version's command is kept on, for one who asks of many keys.
+    pub fn taken(&self) -> (HashSet<String>, HashSet<String>) {
+        let set = self.table.iter().map(|(name, _)| name.clone()).collect();
+        (set, self.later.iter().map(|(name, _)| before_dot(name).to_string()).collect())
+    }
+
+    /// Ways set that are not yet ([SwipeSlots::taken]'s names), which the caller looked up: no scan for each.
+    pub fn add_new(&mut self, ways: Vec<(String, SwipeSlot)>) {
+        self.table.extend(ways);
     }
 
     /// Those set, each once.
@@ -312,7 +339,7 @@ impl SwipeSlots {
         self.later.retain(|(name, _)| !names.contains(name));
     }
 
-    /// `up` None all four, as ime-core's `withAll`: 设为长按首选、设为空.
+    /// `up` None all four: 设为长按首选、设为空.
     pub fn set_all(&mut self, keys: &[&str], up: Option<bool>, slot: &SwipeSlot) {
         self.set_all_ways(keys, up.map(Way::of_up), slot);
     }
@@ -488,7 +515,9 @@ impl SwipeSlots {
         // a line at its preset (a backup edited by hand) is no setting, nor a function key's left or right: it has none
         table.retain(|(name, slot)| {
             Way::of_name(name).is_some_and(|way| {
-                *slot != preset_of(before_dot(name), way, orientation)
+                // 空 on a key of a layout's own name is kept as the user's, though it is the default there
+                let own = *slot == SwipeSlot::Empty && way.vertical() && !NAME_PREFIXES.contains(&form_of(name));
+                (own || *slot != preset_of(before_dot(name), way, orientation))
                     && (way.vertical() || !is_function(before_dot(name)))
             })
         });
@@ -504,6 +533,7 @@ fn value_of(slot: &SwipeSlot) -> String {
             format!("{}{}", if *variables { VARIABLES_TEXT } else { TEXT }, escape(text))
         }
         SwipeSlot::Command { command, .. } => command.key().into(),
+        SwipeSlot::Press(c) => press_key(*c),
     }
 }
 
@@ -522,6 +552,8 @@ fn parse_value(value: &str) -> Option<SwipeSlot> {
         text(stored, false)
     } else if let Some(stored) = value.strip_prefix(VARIABLES_TEXT) {
         text(stored, true)
+    } else if let Some(c) = press_of(value) {
+        Some(SwipeSlot::Press(c))
     } else {
         Some(KeyShortcut::Command(KeyCommand::of_key(value)?).into())
     }
@@ -622,7 +654,7 @@ mod tests {
     // @Uat("KB-393")
     #[test]
     fn every_command_is_read_back_as_stored() {
-        for (command, key, _) in KeyCommand::ALL {
+        for (command, key, ..) in KeyCommand::ALL {
             let stored = format!("@1\tfirst-up\nfull/q.up\t{key}\nfull/q.up.look\ttext\nfull/w.down\t{key}");
             let slots = SwipeSlots::parse(&stored);
             assert_eq!(slots.resolve("full/q", true), SwipeSlot::Command { command, as_text: true, label: None });

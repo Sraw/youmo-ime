@@ -15,7 +15,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import kotlinx.coroutines.launch
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackDownloads
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.pack.ImportResult
@@ -26,6 +28,7 @@ import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
+import org.fcitx.fcitx5.android.utils.openUrl
 import org.fcitx.fcitx5.android.utils.setup
 import org.fcitx.fcitx5.android.utils.toast
 
@@ -41,7 +44,8 @@ class PacksFragment : PaddingPreferenceFragment() {
         super.onCreate(savedInstanceState)
         picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isEmpty()) return@registerForActivityResult
-            if (!PackImports.start(requireContext(), uris)) requireContext().toast(R.string.pack_import_busy)
+            PackImports.busy()?.let { return@registerForActivityResult requireContext().toast(it) }
+            PackImports.start(requireContext(), uris)
         }
     }
 
@@ -61,8 +65,9 @@ class PacksFragment : PaddingPreferenceFragment() {
         importRow = Preference(ctx).apply {
             key = IMPORT_KEY
             setup(ctx.getString(R.string.pack_import), ctx.getString(R.string.pack_import_summary)) {
-                if (PackImports.running.value != null) {
-                    ctx.toast(R.string.pack_import_busy)
+                val busy = PackImports.busy()
+                if (busy != null) {
+                    ctx.toast(busy)
                 } else {
                     // a .youmopack has no MIME type: any file, refused by content if no pack
                     picker.launch(arrayOf("*/*"))
@@ -70,6 +75,12 @@ class PacksFragment : PaddingPreferenceFragment() {
             }
         }
         screen.addPreference(importRow)
+        if (!BuildConfig.PLAY) for (from in PackDownloads.entries) {
+            screen.addPreference(Preference(ctx).apply {
+                key = downloadKey(from)
+                setup(ctx.getString(from.label), ctx.getString(R.string.pack_download_summary)) { ctx.openUrl(from.url) }
+            })
+        }
         screen.addPreference(Preference(ctx).apply {
             isSelectable = false
             isIconSpaceReserved = false
@@ -179,8 +190,13 @@ class PacksFragment : PaddingPreferenceFragment() {
 
         private fun rowKey(kind: PackKind) = "pack_${kind.id}"
 
+        private fun downloadKey(from: PackDownloads) = "pack_download_${from.name}"
+
         override fun searchEntries(context: Context) = PackKind.entries.map {
             PageEntry(PackImports.name(context, it), SearchHighlight.PREF + rowKey(it))
-        } + PageEntry(context.getString(R.string.pack_import), SearchHighlight.PREF + IMPORT_KEY, summary = context.getString(R.string.pack_import_summary))
+        } + PageEntry(context.getString(R.string.pack_import), SearchHighlight.PREF + IMPORT_KEY, summary = context.getString(R.string.pack_import_summary)) +
+            if (BuildConfig.PLAY) emptyList() else PackDownloads.entries.map {
+                PageEntry(context.getString(it.label), SearchHighlight.PREF + downloadKey(it), summary = context.getString(R.string.pack_download_summary))
+            }
     }
 }

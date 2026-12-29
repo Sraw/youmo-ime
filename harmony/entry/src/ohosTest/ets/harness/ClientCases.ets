@@ -7,9 +7,10 @@ export const EDIT_TELLS = 1;
 
 /**
  * Another field focused, or the keyboard shown again in the same one (Back hid it: nothing is told of that): the events
- * in order, selectionChange twice with the same cursor. No inputStop comes between two fields.
+ * in order, selectionChange twice with the same cursor. No inputStop comes between two fields. A field an app only gives
+ * the focus tells no keyboardShow; a tap in the field it is in, editorAttributeChanged and keyboardShow alone.
  */
-export const FIELD_START: string[] = ['editorAttributeChanged', 'inputStart', 'selectionChange', 'selectionChange'];
+export const FIELD_START: string[] = ['editorAttributeChanged', 'inputStart', 'selectionChange', 'keyboardShow', 'selectionChange'];
 
 /** The keyboard hidden by Back: nothing told. */
 export const HIDE: string[] = [];

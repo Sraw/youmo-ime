@@ -1,7 +1,7 @@
-//! `SkinIcons.kt`: a skin's icons as the app's: their names, whether they are one colour, how their pressed one differs.
+//! A skin's icons as the app's: their names, whether they are one colour, how their pressed one differs.
 
 use super::look::SkinIcon;
-use super::pixels::{Pixels, alpha, argb_of};
+use super::pixels::{Pixels, PxBox, alpha, argb_of};
 use crate::kt::round_int;
 
 /// Baidu's key codes ([SkinLook::icons]' names); a code's states (`F39_S<n>`, `STAT_STYLE`) are the reader's.
@@ -140,3 +140,35 @@ pub const MONO_SPREAD: i32 = 24;
 const MONO_SHARE_PARTS: i64 = 95;
 const MONO_DIVISOR: i64 = 100;
 const SHAPE_SPREAD: i32 = 8;
+
+/// The app's box for a key's icon.
+pub const BOX_DP: i32 = 24;
+
+/// An icon, drawn by the skin in the middle of a picture as large as its key, in one that the app's box for an icon
+/// ([side] of the skin's pixels) draws at the skin's own size: the app fits the whole picture into that box.
+pub fn close(n: &Pixels, p: Option<&Pixels>, side: i32) -> SkinIcon {
+    let Some(b) = n.opaque_bounds() else { return SkinIcon { normal: n.clone(), pressed: p.cloned() } };
+    let held = p.and_then(Pixels::opaque_bounds);
+    // the two of one size stay in line
+    let both = p.zip(held).filter(|(p, _)| p.width == n.width && p.height == n.height).map(|(_, h)| PxBox {
+        left: b.left.min(h.left),
+        top: b.top.min(h.top),
+        right: b.right.max(h.right),
+        bottom: b.bottom.max(h.bottom),
+    });
+    SkinIcon {
+        normal: closed(n, both.unwrap_or(b), side),
+        pressed: p.map(|p| both.or(held).map_or_else(|| p.clone(), |b| closed(p, b, side))),
+    }
+}
+
+fn closed(p: &Pixels, b: PxBox, side: i32) -> Pixels {
+    let (w, h) = (b.right - b.left, b.bottom - b.top);
+    let s = side.max(w).max(h);
+    if s >= p.width.max(p.height) {
+        return p.clone();
+    }
+    let mut out = Pixels::filled(s, s, 0);
+    out.paste(&p.crop(b.left, b.top, w, h).expect("inside it"), (s - w) / 2, (s - h) / 2);
+    out
+}

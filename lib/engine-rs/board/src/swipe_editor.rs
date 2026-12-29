@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The editing model of the swipe and long-press settings page (Android's `PopupOverridesFragment` and its
-//! `ScrollListsCard`), for the pages iOS and HarmonyOS draw themselves. The page reads its settings into [Stored], opens
+//! The editing model of the swipe and long-press settings page, for the pages the platforms draw themselves (Android's,
+//! `PopupOverridesFragment`, asks for its keys' actions, `RustKeyPage`). The page reads its settings into [Stored], opens
 //! a [SwipePage] on them, and after each action writes back what [SwipePage::stored] now holds. One action is one undo
 //! [Step]; the step outlives the page (the user leaves to try the keys and comes back to undo), so the platform keeps
 //! [SwipePage::undo_step] and hands it to the next [SwipePage::open].
@@ -20,7 +20,7 @@ use crate::scroll_list_store::{self, ScrollListStore};
 use crate::shortcut_pages::FUNCTION_KEYS;
 use crate::swipe_slots::{self, SwipeOrientation, SwipeSlot, SwipeSlots, Way};
 
-/// The settings the page edits, as stored (Android's `Snapshot`): `swipes` is `key_swipes` (empty for none), `lists`
+/// The settings the page edits, as stored: `swipes` is `key_swipes` (empty for none), `lists`
 /// `key_lists` (None where not stored), `up`/`down` the two ways' switches, `up_at`/`down_at` where their marks go,
 /// `scroll` `scroll_lists`, `pet` `pet_actions`.
 #[derive(Clone, Debug, PartialEq)]
@@ -54,6 +54,11 @@ pub struct Step {
 }
 
 impl Step {
+    /// One a platform keeps as its settings `before` and `after`; `cards`: it reset the keyless cards too.
+    pub fn of(before: Stored, after: Stored, cards: bool) -> Self {
+        Self { before, after, cards }
+    }
+
     /// Whether `now` is still what the step left: changed since elsewhere, undoing would silently undo that too.
     pub fn holds(&self, now: &Stored) -> bool {
         self.after.same(now, self.cards)
@@ -81,6 +86,34 @@ pub struct LongPress<'a> {
     pub start: &'a KeyEdit,
     pub editor: &'a PopupEditor,
     pub default: Option<&'a DefaultList>,
+}
+
+impl LongPress<'_> {
+    /// `lists` with this one as it is edited; none where it is as it started.
+    pub fn lists(&self, mut lists: KeyLists) -> Option<KeyLists> {
+        let LongPress { id, start, editor, default } = self;
+        let start_marks: Vec<(String, _)> = start
+            .user
+            .as_ref()
+            .map(|u| u.marks.iter().filter(|(t, _)| start.items.contains(t)).cloned().collect())
+            .unwrap_or_default();
+        let mut marks = editor.marks();
+        let mut kept = start_marks;
+        marks.sort_by(|a, b| a.0.cmp(&b.0));
+        kept.sort_by(|a, b| a.0.cmp(&b.0));
+        if editor.items() == start.items.as_slice() && editor.first() == start.first.as_deref() && marks == kept {
+            return None;
+        }
+        let items = editor.items().to_vec();
+        let list = UserList {
+            off: false,
+            first: First::to_store(editor.first(), &items),
+            items,
+            marks: editor.marks().into_iter().collect(),
+        };
+        lists.set(id.clone(), Some(&list), *default);
+        Some(lists)
+    }
 }
 
 /// What 全部重置 says it puts back.
@@ -130,7 +163,12 @@ impl SwipePage {
 
     /// A later version's `key_lists`: read as none, never written over; the long presses are read-only.
     pub fn lists_newer(&self) -> bool {
-        self.now.lists.as_deref().is_some_and(|t| KeyLists::parse(t, true).is_none() && !KeyLists::needs_migration(t))
+        self.now.lists.as_deref().is_some_and(KeyLists::newer)
+    }
+
+    /// A later version's `key_swipes`: read as the preset, never written over.
+    pub fn swipes_newer(&self) -> bool {
+        SwipeSlots::is_later(&self.now.swipes)
     }
 
     /// The user's long presses; none where not stored or a later version's.
@@ -165,8 +203,8 @@ impl SwipePage {
             let mut slots = p.slots();
             let was = slots.orientation();
             slots.apply(orientation);
-            p.now.swipes = slots.serialize();
-            if orientation != was {
+            p.write_slots(&slots);
+            if orientation != was && !p.swipes_newer() {
                 p.swap_places();
             }
         })
@@ -174,11 +212,14 @@ impl SwipePage {
 
     /// 全部上下对调: the ways' switches and places swap too, so marks stay put.
     pub fn flip_all(&mut self) -> bool {
+        if self.swipes_newer() {
+            return false;
+        }
         self.change(false, |p| {
             let mut slots = p.slots();
             let functions: Vec<String> = FUNCTION_KEYS.iter().map(|k| function_key(k)).collect();
             slots.flip_all(&functions.iter().map(String::as_str).collect::<Vec<_>>());
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
             p.swap_places();
             std::mem::swap(&mut p.now.up, &mut p.now.down);
         })
@@ -215,7 +256,7 @@ impl SwipePage {
             }
             let mut slots = p.slots();
             slots.reset(&[slot_key]);
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
         })
     }
 
@@ -233,7 +274,7 @@ impl SwipePage {
                     slots.set_way(slot_key, way, slot);
                 }
             }
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
         })
     }
 
@@ -270,6 +311,11 @@ impl SwipePage {
                 p.now.pet = PetActions::default().serialize();
             }
         })
+    }
+
+    /// The scroll lists as `stored` now, before one is edited over them: a keyboard may have moved an item meanwhile.
+    pub fn take_scroll(&mut self, stored: &str) {
+        self.now.scroll = stored.into();
     }
 
     /// A scroll list's editor, opened on `scroll_list_store::editing(&self.scroll_lists().get(id))` with
@@ -325,6 +371,15 @@ impl SwipePage {
         self.lists_newer()
     }
 
+    fn write_slots(&mut self, slots: &SwipeSlots) {
+        let text = slots.serialize();
+        // never stored: as the preset, no change
+        let same = self.now.swipes.is_empty() && text == SwipeSlots::default().serialize();
+        if !self.swipes_newer() && !same {
+            self.now.swipes = text;
+        }
+    }
+
     fn write_lists(&mut self, lists: &KeyLists) {
         if !self.lists_read_only() {
             self.now.lists = Some(lists.serialize());
@@ -332,29 +387,9 @@ impl SwipePage {
     }
 
     fn save_list(&mut self, lp: &LongPress) {
-        let LongPress { id, start, editor, default } = lp;
-        let start_marks: Vec<(String, _)> = start
-            .user
-            .as_ref()
-            .map(|u| u.marks.iter().filter(|(t, _)| start.items.contains(t)).cloned().collect())
-            .unwrap_or_default();
-        let mut marks = editor.marks();
-        let mut kept = start_marks.clone();
-        marks.sort_by(|a, b| a.0.cmp(&b.0));
-        kept.sort_by(|a, b| a.0.cmp(&b.0));
-        if editor.items() == start.items.as_slice() && editor.first() == start.first.as_deref() && marks == kept {
-            return;
+        if let Some(lists) = lp.lists(self.lists()) {
+            self.write_lists(&lists);
         }
-        let items = editor.items().to_vec();
-        let list = UserList {
-            off: false,
-            first: First::to_store(editor.first(), &items),
-            items,
-            marks: editor.marks().into_iter().collect(),
-        };
-        let mut lists = self.lists();
-        lists.set(id.clone(), Some(&list), *default);
-        self.write_lists(&lists);
     }
 
     fn swap_places(&mut self) {
@@ -365,7 +400,7 @@ impl SwipePage {
         self.change(false, |p| {
             let mut slots = p.slots();
             edit(&mut slots);
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
         })
     }
 

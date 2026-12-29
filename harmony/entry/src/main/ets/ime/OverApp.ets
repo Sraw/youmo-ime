@@ -5,12 +5,13 @@ import {
 } from 'libyoumo_ohos.so';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
-import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
-import { nearestEdge } from './CodeEdges';
+import { BarIcon, barIconVp, CANDIDATES, CandidateState } from './CandidateBar';
+import { startThatFits } from './CodeEdges';
+import { CODE_PADDING, CodeLine, CodeRow, inSight } from './CodeRow';
 import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
-import { PAST_END, ReadPlace, readPlaces } from './ReadPlaces';
+import { ReadPlace, readPlaces } from './ReadPlaces';
 import { IconData, css } from './scene/ScenePainter';
 import { TouchGuide } from './Speech';
 import { Shown, Typing } from './Typing';
@@ -21,7 +22,6 @@ const STRIP_ALPHA = 230;
 const NOTICE_PAD = 6;
 const NOTICE_FONT = 14;
 const NOTICE_MARGIN = 16;
-const CODE_PADDING = 8;
 const MARK_OPACITY = 0.4;
 const MAGNIFIER_FONT = 26;
 const MAGNIFIER_PADDING = 12;
@@ -62,8 +62,8 @@ export struct OverApp {
   @Local stripWide: number = 0;
   // the notice as it lies in the band, vp: x, y, width, height
   @Local noticeAt: number[] | undefined = undefined;
-  // the code row grown for editing, by a tap or a hold on it, and a finger held there moving the cursor
-  @Local grown: boolean = false;
+  // the code row, grown for editing by a tap or a hold on it, and a finger held there moving the cursor
+  @Local row: CodeRow = new CodeRow();
   @Local magnified: string[] | undefined = undefined;
   @Local magnifierAt: number[] = [0, 0];
   private touched: boolean = false;
@@ -72,7 +72,6 @@ export struct OverApp {
   private heldX: number = 0;
   private downX: number = 0;
   private holdTimer: number = -1;
-  private codeWidth: number = 0;
   // lineHigh's, for the font's scale and the density it was measured at: asked for several times a build
   private lineOf: number[] = [0, 0, 0];
   private readonly syllableScroller: Scroller = new Scroller();
@@ -80,7 +79,7 @@ export struct OverApp {
 
   @Monitor('shown.code', 'shown.preedit')
   codeChanged(): void {
-    this.grown = codeRowEnlarged(this.grown, this.touched || this.holding, this.shown.preedit.length === 0, this.shown.codeCursor);
+    this.row.grown = codeRowEnlarged(this.row.grown, this.touched || this.holding, this.shown.preedit.length === 0, this.shown.codeCursor);
     this.touched = false;
     if (this.shown.preedit.length === 0) {
       this.lift();
@@ -102,12 +101,12 @@ export struct OverApp {
   private rowHeight(): number {
     const strip = this.shown.preedit.length > 0 ? syllablesHigh(this.shown.letters) : 0;
     const normal = this.room.code > 0 ? this.room.code / this.room.density : Math.max(STRIP, strip);
-    return this.grown ? Math.max(normal, this.grownSize[0]) : normal;
+    return this.row.grown ? Math.max(normal, this.grownSize[0]) : normal;
   }
 
   private fontSize(): number {
     const normal = this.room.code > 0 ? Math.min(15, this.room.code / this.room.density * 0.6) : 15;
-    return this.grown ? normal * this.grownSize[1] : normal;
+    return this.row.grown ? normal * this.grownSize[1] : normal;
   }
 
   // English's word is the field's: there is no cursor of its own to move
@@ -116,61 +115,46 @@ export struct OverApp {
   }
 
   private codeWide(text: string): number {
+    if (text.length === 0) {
+      return 0; // measured, nothing is not 0 wide
+    }
     const measure = this.getUIContext().getMeasureUtils();
     return this.getUIContext().px2vp(measure.measureText({ textContent: text, fontSize: `${this.fontSize()}vp` }));
   }
 
-  // past the row's width the start is cut off
-  private cutOff(all: number): number {
-    return Math.max(0, all - (this.codeWidth - CODE_PADDING - this.endPadding()));
+  private line(): CodeLine {
+    return { text: this.code(), wide: (text: string): number => this.codeWide(text), beside: this.syllables().length > 0 };
   }
 
-  // grown, room past the end to tap the whole input back: a long code would leave none. None before syllables beside it,
-  // which it would push away
-  private endPadding(): number {
-    return this.grown && this.syllables().length === 0 ? PAST_END : CODE_PADDING;
+  private fits(): boolean {
+    return this.row.cutOff(this.codeWide(this.code()), this.syllables().length > 0) === 0;
   }
 
   private codePoints(): number {
     return Array.from(this.shown.preedit).length;
   }
 
-  // the character edge nearest x (vp in the row) of what the row shows
-  private edgeAt(x: number): number {
-    const text = this.code();
-    const width = (t: string): number => this.codeWide(t);
-    const all = width(text);
-    const x0 = x - CODE_PADDING + this.cutOff(all);
-    return nearestEdge(text, x0, (start: string): number => start.length === text.length ? all : width(start));
-  }
-
-  // the code point under x
-  private codeAt(x: number): number | undefined {
-    if (!this.editable()) {
-      return undefined;
-    }
-    const best = this.edgeAt(x);
+  // the code point at a character edge of what the row shows
+  private codeAt(edge: number): number {
     const aux = keptHead(this.shown).length + this.shown.aux.length;
-    return codeTapAt(best, this.shown.codeCursor < 0 ? -1 : aux + this.shown.codeCursor, aux, this.shown.preedit);
+    return codeTapAt(edge, this.shown.codeCursor < 0 ? -1 : aux + this.shown.codeCursor, aux, this.shown.preedit);
   }
 
   private tap(x: number): void {
     // that part of the row alone: the code beside it is a tap for its cursor
-    if (this.shown.kept.length > 0 && this.shown.status.length === 0 && this.edgeAt(x) <= this.shown.kept.length) {
+    if (this.shown.kept.length > 0 && this.shown.status.length === 0 && this.row.edgeAt(this.line(), x) <= this.shown.kept.length) {
       Typing.writeKept();
       return;
     }
-    const at = this.codeAt(x);
-    if (at === undefined) {
+    if (!this.editable()) {
       return;
     }
+    const tapped = this.row.touch(this.line(), x);
+    const at = this.codeAt(tapped.edge);
     this.touched = true;
-    this.grown = true;
     const was = this.shown.code;
-    const all = this.codeWide(this.code());
-    const past = x - CODE_PADDING + this.cutOff(all) > all;
     // with no room past the end, the last letter's right half is the end
-    if (past || this.syllables().length > 0 && at === this.codePoints()) {
+    if (tapped.past || this.syllables().length > 0 && at === this.codePoints()) {
       Typing.codeCursorTo(this.codePoints());
     } else {
       Typing.tapCode(at);
@@ -187,15 +171,14 @@ export struct OverApp {
     }
     this.holding = true;
     this.heldAt = -1;
-    this.grown = true;
-    this.held(x);
+    this.heldTo(x, this.row.touch(this.line(), x).edge);
   }
 
   // the cursor to the edge under the finger, each step felt; the magnifier follows
-  private held(x: number): void {
+  private heldTo(x: number, edge: number): void {
     this.heldX = x;
-    const at = this.codeAt(x);
-    if (at !== undefined && at !== this.heldAt) {
+    const at = this.codeAt(edge);
+    if (this.editable() && at !== this.heldAt) {
       if (this.heldAt >= 0) {
         KeyFeedback.tick();
       }
@@ -263,51 +246,85 @@ export struct OverApp {
 
   @Builder
   codeText(fills: boolean) {
-    Text(this.code())
-      .id('preedit')
-      .fontSize(`${this.fontSize()}vp`)
-      .maxFontScale(fills ? 1 : undefined)
-      .fontColor(css(this.bar.look?.preedit ?? 0))
-      .maxLines(1)
-      .textOverflow({ overflow: TextOverflow.Ellipsis })
-      .ellipsisMode(EllipsisMode.START)
-      .padding({ left: CODE_PADDING, right: this.endPadding() })
-      .height('100%')
-      .layoutWeight(fills ? 1 : undefined)
-      .flexShrink(1)
-      .onAreaChange((_old: Area, now: Area) => {
-        this.codeWidth = now.width as number;
-      })
-      .background(this.syllableMark(), { align: Alignment.TopStart })
-      .overlay(this.syllablesRead(), { align: Alignment.TopStart })
-      .onTouch((e: TouchEvent) => this.touch(e))
+    Stack({ alignContent: Alignment.TopStart }) {
+      this.syllableMark()
+      Text(this.code()) {
+        ForEach(this.pieces(fills), (p: CodePiece) => {
+          Span(p.text).fontColor(css(this.pieceColor(p.kind)))
+        }, (p: CodePiece, i: number) => `${i}:${p.kind}:${p.text}:${this.pieceColor(p.kind)}`)
+      }
+        .id('preedit')
+        .fontSize(`${this.fontSize()}vp`)
+        .maxFontScale(fills ? 1 : undefined)
+        .fontColor(css(this.bar.look?.preedit ?? 0))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .ellipsisMode(EllipsisMode.START)
+        // the cut line ends where its room does: what is left of a letter's width is before it
+        .textAlign(fills && this.fits() ? TextAlign.Start : TextAlign.End)
+        .padding({ left: CODE_PADDING, right: this.row.endPadding(this.syllables().length > 0) })
+        .width(fills ? '100%' : undefined)
+        .height('100%')
+        .onAreaChange((_old: Area, now: Area) => {
+          const x = this.row.laid(now.width as number);
+          if (x !== undefined && this.holding) {
+            this.heldTo(x, this.row.edgeAt(this.line(), x));
+          }
+        })
+        .overlay(this.syllablesRead(), { align: Alignment.TopStart })
+        .onTouch((e: TouchEvent) => this.touch(e))
+    }
+    .height('100%')
+    .layoutWeight(fills ? 1 : undefined)
+    .flexShrink(1)
+  }
+
+  private pieceColor(kind: string): number {
+    const plain = this.bar.look?.preedit ?? 0;
+    return kind === 'corrected' ? this.bar.look?.plain.commentColor ?? plain : kind === 'cursor' ? this.bar.shell?.cursor ?? plain : plain;
+  }
+
+  // none: the code is of one colour, or its room is not laid out yet; ArkUI cuts a plain text's start itself, not one of spans
+  private pieces(fills: boolean): CodePiece[] {
+    if (this.shown.status.length > 0 || this.shown.code.length === 0 ||
+      this.shown.corrected.length === 0 && (this.shown.codeCursor < 0 || this.bar.shell?.cursor === undefined)) {
+      return [];
+    }
+    const text = this.code();
+    // the strip grows with the code, to the bar's width where no syllable stands beside it
+    const beside = this.syllables().length > 0;
+    const room = this.row.lineRoom(beside, !fills && !beside ? this.bar.wide / this.room.density : this.row.width);
+    let from = 0;
+    if (this.codeWide(text) > room) {
+      if (!fills && beside || room <= 0) {
+        return [];
+      }
+      from = startThatFits(text, room, (rest: string) => this.codeWide(rest));
+    }
+    return codePieces(this.shown, text, from);
   }
 
   // a syllable's places in code, past the aux text and the cursor drawn
   private drawnAt(i: number): number[] {
-    const aux = keptHead(this.shown).length + this.shown.aux.length;
-    const cursor = this.shown.codeCursor;
-    return [0, 1].map((k: number) => {
-      const place = this.shown.codeSyllables[2 * i + k];
-      return aux + place + (cursor >= 0 && cursor <= place ? 1 : 0);
-    });
+    return [0, 1].map((k: number) => drawnPlace(this.shown, this.shown.codeSyllables[2 * i + k]));
   }
 
-  // behind the text, not a span of it: the code's cut at its start is a plain text's
+  // behind the text, not a span of it: the code's cut at its start is a plain text's; nor the text's background, a builder
+  // there being drawn as a picture that stays, stretched, once it has nothing to draw
   @Builder
   syllableMark() {
-    if (this.shown.syllableListed >= 0 && 2 * this.shown.syllableListed + 1 < this.shown.codeSyllables.length) {
-      Stack() {
-        ForEach([this.readBox(this.shown.syllableListed, this.cutNow())], (box: number[]) => {
-          Text('')
-            .position({ x: box[0], y: 0 })
-            .width(box[1])
-            .height('100%')
-            .backgroundColor(css(this.colors['genericActiveBackground'] ?? 0))
-            .opacity(MARK_OPACITY)
-            .id('code-syllable-mark')
-        }, (box: number[]) => box.join())
-      }.width('100%').height('100%').hitTestBehavior(HitTestMode.None).accessibilityLevel('no-hide-descendants')
+    if (this.row.settled() && this.shown.syllableListed >= 0 && 2 * this.shown.syllableListed + 1 < this.shown.codeSyllables.length) {
+      ForEach([this.readBox(this.shown.syllableListed)].filter(inSight), (box: number[]) => {
+        Text('')
+          .position({ x: box[0], y: 0 })
+          .width(box[1])
+          .height('100%')
+          .backgroundColor(css(this.colors['genericActiveBackground'] ?? 0))
+          .opacity(MARK_OPACITY)
+          .hitTestBehavior(HitTestMode.None)
+          .accessibilityLevel('no')
+          .id('code-syllable-mark')
+      }, (box: number[]) => box.join())
     }
   }
 
@@ -339,17 +356,17 @@ export struct OverApp {
   private readPlaces(): ReadPlace[] {
     const text = this.code();
     const all = this.codeWide(text);
-    const cut = this.cutOff(all);
+    const cut = this.row.cutOff(all, this.syllables().length > 0);
     const lastMiddle = this.syllables().length === 0 ? undefined :
       CODE_PADDING + (this.codeWide(Array.from(text).slice(0, -1).join('')) + all) / 2 - cut;
     const at = this.shown.codeSyllables;
     const boxes: number[][] = [];
     const said: string[] = [];
     for (let i = 0; 2 * i + 1 < at.length; i++) {
-      boxes.push(this.readBox(i, cut));
+      boxes.push(this.readBox(i));
       said.push(this.shown.preedit.substring(at[2 * i], at[2 * i + 1] + 1));
     }
-    return readPlaces(boxes, said, this.codeWidth, this.grown, lastMiddle);
+    return readPlaces(boxes, said, this.row.width, this.row.grown, lastMiddle);
   }
 
   private toEnd(): void {
@@ -357,22 +374,15 @@ export struct OverApp {
     Typing.codeCursorTo(this.codePoints());
   }
 
-  private cutNow(): number {
-    return this.cutOff(this.codeWide(this.code()));
-  }
-
-  // vp: where a syllable is drawn in the row, and how wide; [cut]: what is cut off the code's start
-  private readBox(i: number, cut: number): number[] {
-    const text = this.code();
+  // vp: where a syllable is drawn in the row, and how wide
+  private readBox(i: number): number[] {
     const at = this.drawnAt(i);
-    const left = Math.max(0, CODE_PADDING + this.codeWide(text.substring(0, at[0])) - cut);
-    const right = CODE_PADDING + this.codeWide(text.substring(0, at[1] + 1)) - cut;
-    return [left, Math.max(1, right - left)];
+    return this.row.box(this.line(), at[0], at[1] + 1);
   }
 
   private tapSyllable(i: number): void {
     this.touched = true;
-    this.grown = true;
+    this.row.grown = true;
     Typing.tapCode(Array.from(this.shown.preedit.substring(0, this.shown.codeSyllables[2 * i + 1] + 1)).length);
   }
 
@@ -473,7 +483,7 @@ export struct OverApp {
     const top = this.stripTop();
     const n = this.noticeAt;
     // the embedded row grown reaches over the app: its touches are the keyboard's
-    const grown = this.grown && this.room.code > 0 ?
+    const grown = this.row.grown && this.room.code > 0 ?
       [stripRegion(px, this.inset, Math.round(this.rowTop() * px), this.bar.wide / px, this.rowHeight(), this.bar.wide)] : [];
     const all = top === undefined ? grown : [stripRegion(px, this.inset, top, this.stripWide, this.rowHeight(), this.bar.wide)];
     this.room.touchable(n === undefined ? all : all.concat(noticeRegion(px, this.inset, n[0], n[1], n[2], n[3])));
@@ -497,7 +507,9 @@ export struct OverApp {
       }, HOLD_MS);
     } else if (e.type === TouchType.Move) {
       if (this.holding) {
-        this.held(x);
+        if (this.row.moved(x)) {
+          this.heldTo(x, this.row.edgeAt(this.line(), x));
+        }
       } else if (this.holdTimer >= 0 && Math.abs(x - this.downX) > SLOP) {
         clearTimeout(this.holdTimer);
         this.holdTimer = -1;
@@ -530,11 +542,11 @@ export struct OverApp {
     Row() {
       // the button's edge: a tap on it is the button's
       Column().width(1).height(20).backgroundColor(css(this.colors['divider'] ?? 0)).margin({ right: 12 })
-      Text(this.shown.act).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
+      Text(this.shown.act).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['noticeAction'] ?? 0))
         .maxLines(1).textAlign(TextAlign.Center)
     }
     .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 49, minHeight: `${this.noticeRoom().least}px` })
-    .padding({ right: 16 }).flexShrink(0)
+    .padding({ right: 16 }).flexShrink(0).alignSelf(ItemAlign.Stretch)
     .accessibilityGroup(true).accessibilityText(this.shown.act).onClick(() => Typing.undoAct()).id('undo-act')
   }
 
@@ -575,12 +587,14 @@ export struct OverApp {
       this.magnifier()
       if (this.told()) {
         Row() {
-          Row() {
+          // a Row as wide as what is in it does not shrink its words, and the button went off the screen
+          Flex({ alignItems: ItemAlign.Center }) {
             this.words()
             if (this.shown.undoable) {
               this.choice()
             }
           }
+          .width('auto')
           // a long notice wraps or ends in … within the screen, its button kept whole on it
           .constraintSize({ minHeight: `${this.noticeRoom().least}px`, maxWidth: '100%' })
           .borderRadius(18)
@@ -624,7 +638,7 @@ export struct TitleRow {
   build() {
     Row() {
       Stack() {
-        BarIcon({ icon: BACK, color: css(this.bar.look?.icon ?? 0) })
+        BarIcon({ icon: BACK, color: css(this.bar.look?.icon ?? 0), side: barIconVp(this.bar.look, '', Math.max(this.room.bar, 40 * this.room.density)) })
       }
       .width(`${Math.max(this.room.bar, 40 * this.room.density)}px`)
       .height('100%')
@@ -667,4 +681,33 @@ export function keptHead(shown: Shown): string {
 export function codeLine(shown: Shown): string {
   return shown.status.length > 0 ? shown.status :
     keptHead(shown) + (shown.im === ENGLISH && !shown.quick && shown.aux.length === 0 ? '' : shown.aux + shown.code);
+}
+
+// a place of preedit's in the code line, past the aux text and the cursor drawn
+function drawnPlace(shown: Shown, place: number): number {
+  const cursor = shown.codeCursor;
+  return keptHead(shown).length + shown.aux.length + place + (cursor >= 0 && cursor <= place ? 1 : 0);
+}
+
+export interface CodePiece {
+  text: string;
+  // corrected: read other than as typed; cursor; plain
+  kind: string;
+}
+
+/** The code [line] by its colours, from its place [from] where the start is cut off. */
+export function codePieces(shown: Shown, line: string, from: number): CodePiece[] {
+  const cursor = shown.codeCursor < 0 ? -1 : keptHead(shown).length + shown.aux.length + shown.codeCursor;
+  const at = shown.corrected.map((place: number) => drawnPlace(shown, place));
+  const out: CodePiece[] = from > 0 ? [{ text: '…', kind: 'plain' }] : [];
+  for (let i = from; i < line.length; i++) {
+    const kind = i === cursor ? 'cursor' : at.some((first: number, k: number) => k % 2 === 0 && i >= first && i <= at[k + 1]) ? 'corrected' : 'plain';
+    const last = out[out.length - 1];
+    if (last?.kind === kind) {
+      last.text += line[i];
+    } else {
+      out.push({ text: line[i], kind: kind });
+    }
+  }
+  return out;
 }

@@ -12,12 +12,12 @@ use crate::learn::DayCounts;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::LearningControl;
 use crate::learn::control::learning_control::{self, CLEARED, Files, SharedLog};
-use crate::learn::log::{self, LearnLog, LogOptions};
+use crate::learn::log::{self, LearnLog, LogOptions, Opened};
 use crate::learn::record::{LearnRecord, Mine, kinds};
-use crate::learn::state::OldOrder;
+use crate::learn::state::{LearnState, OldOrder};
 use crate::learn::{Changes, Habits, LogHabits, Off};
 use crate::platform::{self, LogFile, UserFiles};
-use crate::store::{Executor, delete_replaced, is_aside, replace_file};
+use crate::store::{Executor, Writer, delete_replaced, is_aside, replace_file};
 use crate::stroke::lookup::BLOCK_TABLE;
 use crate::text::{Text, u16s};
 use crate::user::{Entry, UserModel};
@@ -53,6 +53,9 @@ pub struct Learner {
     english: Option<Rc<EnglishUser>>,
     /// Where compactions run (`compactions`); in place without.
     pub background: Option<Arc<dyn Executor>>,
+    /// Where the record writes what typing learns ([LogOptions::writer]).
+    pub writer: Option<Arc<dyn Writer>>,
+    pub(super) opened: Arc<Opened>,
     /// libime's own learning files, an older build's: deleted with what the clears clear (`legacyFiles`).
     pub legacy_files: Files,
     /// Told the record as it opens.
@@ -88,6 +91,10 @@ pub fn old_order(s: &EngineSettings) -> Option<OldSettings> {
     Some(OldSettings { firsts, off: groups.filter(|(_, g)| was_off(g)).map(|(im, _)| im).collect() })
 }
 
+fn used_in(state: &LearnState, im: &str) -> bool {
+    state.learned_under(&kinds::table(&u16s(if im == im::STROKE { BLOCK_TABLE } else { im })))
+}
+
 fn kind_of(m: &TableMethod) -> Text {
     kinds::table(&u16s(m.im))
 }
@@ -110,6 +117,8 @@ impl Learner {
             committed: Arc::default(),
             english: None,
             background: None,
+            writer: None,
+            opened: Arc::default(),
             legacy_files: Vec::new(),
             on_open: None,
             unkept: None,
@@ -138,28 +147,60 @@ impl Learner {
         if log.state().firsts_moved {
             return;
         }
-        let used = |im: &&&str| {
-            let name = if **im == im::STROKE { BLOCK_TABLE } else { im };
-            log.state().learned_under(&kinds::table(&u16s(name)))
-        };
-        let due: Vec<&str> = order.off.iter().filter(used).copied().collect();
-        let mut untold = None;
-        if let Some(f) = self.files.as_ref().filter(|_| !due.is_empty()).map(|d| d.file(ORDER_NOTICE)) {
-            let written = replace_file(&*f, &*f.beside(".new"), |t| platform::write(t, due.join("\n").as_bytes()));
-            if let Err(e) = written {
-                (self.on_error)(e);
-                // told in this run, then
-                untold = Some(due.iter().map(|im| im.to_string()).collect());
-            }
-        }
+        let due = order.off.iter().filter(|im| used_in(log.state(), im)).map(|im| im.to_string()).collect();
+        let untold = self.write_notice(due);
         log.move_firsts(&order.firsts);
         if untold.is_some() {
             self.order_notice = untold;
         }
     }
 
+    // [due] back where it is not written: told in this run, then
+    fn write_notice(&self, due: Vec<String>) -> Option<Vec<String>> {
+        let f = self.files.as_ref().filter(|_| !due.is_empty())?.file(ORDER_NOTICE);
+        let e = replace_file(&*f, &*f.beside(".new"), |t| platform::write(t, due.join("\n").as_bytes())).err()?;
+        (self.on_error)(e);
+        Some(due)
+    }
+
+    /// The input methods [theirs], a record 0.7.3 backed up, was used with and 调频 off, but this phone never was: its
+    /// user knows the order otherwise. With those still untold; none where it adds none.
+    pub fn order_changed_by(&mut self, theirs: &LearnState) -> Vec<String> {
+        let log = self.log();
+        let mut due = self.untold().to_vec();
+        let here = locked(&log);
+        let off = self.old_order.iter().flat_map(|o| &o.off);
+        let new = off.filter(|im| used_in(theirs, im) && !used_in(here.state(), im) && !due.iter().any(|d| d == *im));
+        let new: Vec<String> = new.map(|im| im.to_string()).collect();
+        if new.is_empty() {
+            return new;
+        }
+        due.extend(new);
+        due
+    }
+
+    /// The users of [ims] alone are to be told, as after an upgrade; whose it was before.
+    pub fn order_changed(&mut self, ims: Vec<String>) -> Vec<String> {
+        let before = self.untold().to_vec();
+        if ims.is_empty() {
+            self.order_notice_told();
+        } else {
+            self.write_notice(ims.clone());
+            self.order_notice = Some(ims);
+        }
+        before
+    }
+
+    fn untold(&mut self) -> &[String] {
+        let f = self.files.as_ref().map(|d| d.file(ORDER_NOTICE));
+        self.order_notice.get_or_insert_with(|| {
+            let bytes = f.filter(|f| f.exists()).and_then(|f| f.read().ok()).unwrap_or_default();
+            String::from_utf8_lossy(&bytes).lines().map(str::to_string).collect()
+        })
+    }
+
     /// Whether the user of [im], a table as it learns or 笔画, is to be told that its candidates follow their picks: it
-    /// was used before the upgrade from 0.7.3 with 调频 off, and their habits are on. Till
+    /// was used before the upgrade from 0.7.3, or in a backup of it restored here, with 调频 off, and their habits are on. Till
     /// [told](Self::order_notice_told).
     pub fn order_notice_due(&mut self, im: &str) -> bool {
         if !self.use_habits || self.old_order.is_none() {
@@ -167,12 +208,7 @@ impl Learner {
         }
         // the upgrade writes it as the record opens
         self.log();
-        let Some(f) = self.files.as_ref().map(|d| d.file(ORDER_NOTICE)) else { return false };
-        let due = self.order_notice.get_or_insert_with(|| {
-            let bytes = if f.exists() { f.read().unwrap_or_default() } else { Vec::new() };
-            String::from_utf8_lossy(&bytes).lines().map(str::to_string).collect()
-        });
-        due.iter().any(|d| d == im)
+        self.untold().iter().any(|d| d == im)
     }
 
     /// Told of one input method, the user is told of none again.
@@ -221,6 +257,8 @@ impl Learner {
         let options = LogOptions {
             on_error: self.on_error.clone(),
             background: self.background.clone(),
+            writer: self.writer.clone(),
+            opened: self.opened.clone(),
             unkept: match self.unkept.clone() {
                 Some(u) => Box::new(move || u()),
                 None => Box::new(|| {}),
@@ -384,8 +422,8 @@ impl Learner {
                 rows.push(LearnRecord::WordUseRow { text: e.text.clone(), reading, uses, last: 0 });
             }
         }
-        l.absorb(&rows);
-        owned
+        let taken = l.absorb_most(&rows);
+        rows[..taken].iter().filter(|r| matches!(r, LearnRecord::MineRow { .. })).count()
     }
 
     /// `close`: reopened at its next use.

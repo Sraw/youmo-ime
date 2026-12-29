@@ -77,6 +77,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
   #problems-area { max-height: 16vh; }
   #preview { max-height: 34vh; }
   #env-bar select { max-width: 7.5em; }
+  #env-bar #env-theme { max-width: 9em; }
   #preview-fold { display: block; }
   .folded > :not(#env-bar):not(.sr), .folded #env-bar > :not(#preview-fold) { display: none; }
   .folded #env-bar { align-self: stretch; }

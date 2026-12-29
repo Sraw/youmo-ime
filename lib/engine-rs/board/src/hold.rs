@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! A held key (ime-core's `KeyHoldClock`, `BackspaceHold`): when its long press and repeats come due, and when a held
-//! backspace stops.
+//! backspace stops; and what holding the space does.
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
@@ -87,6 +87,44 @@ impl KeyHoldClock {
     }
 }
 
+/// 长按空格 (`space_long_press_behavior`), in its settings row's order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SpaceHold {
+    None,
+    /// 🌐's tap.
+    Enumerate,
+    /// Between the one in use and the list's first.
+    ToggleActivate,
+    ShowPicker,
+    Voice,
+}
+
+impl SpaceHold {
+    pub const ALL: [Self; 5] = [Self::None, Self::Enumerate, Self::ToggleActivate, Self::ShowPicker, Self::Voice];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::None => "None",
+            Self::Enumerate => "Enumerate",
+            Self::ToggleActivate => "ToggleActivate",
+            Self::ShowPicker => "ShowPicker",
+            Self::Voice => "Voice",
+        }
+    }
+
+    /// `stored`, the default where it is unset or a later version's.
+    pub fn of(stored: &str) -> Self {
+        Self::ALL.into_iter().find(|h| h.key() == stored).unwrap_or(Self::Voice)
+    }
+
+    /// What the hold does now, None where it is not taken: nothing buzzes, a slow drag still moves the cursor, and let
+    /// go it types a space. `talks`: a voice pack to talk with and no password field; never on the iPhone, whose
+    /// keyboards have no microphone.
+    pub fn taken(self, talks: bool) -> Option<Self> {
+        Some(self).filter(|h| *h != Self::None && (*h != Self::Voice || talks))
+    }
+}
+
 const UNTOLD: u8 = 0;
 const EMPTY: u8 = 1;
 const COMPOSING: u8 = 2;
@@ -130,5 +168,26 @@ impl BackspaceHold {
     /// The host does not see strokes on the keys: something was typed as it began.
     pub fn taken(&self) {
         self.press(true);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // @Uat("KB-38")
+    #[test]
+    fn a_held_space_is_taken_only_where_it_does_something() {
+        let taken = |stored: &str, talks: bool| SpaceHold::of(stored).taken(talks).map(SpaceHold::key);
+        for talks in [false, true] {
+            assert_eq!(taken("None", talks), None);
+            for switches in ["Enumerate", "ToggleActivate", "ShowPicker"] {
+                assert_eq!(taken(switches, talks), Some(switches));
+            }
+            // unset, or a later version's
+            for voice in ["Voice", "", "Later"] {
+                assert_eq!(taken(voice, talks), talks.then_some("Voice"), "{voice:?}");
+            }
+        }
     }
 }

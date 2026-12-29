@@ -1,4 +1,4 @@
-//! Kotlin PetMachineTest: the pet's states by kind of key and time, each played once and back to idle, asleep after
+//! The pet's states by kind of key and time, each played once and back to idle, asleep after
 //! 30 s, nothing scheduled where nothing moves.
 use youmo_scene::pet::machine::{NONE, PetMachine, frame_of, state_of};
 use youmo_scene::pet::{Align, Name, Pet, PetState, Place, Trigger};
@@ -247,6 +247,24 @@ fn lifted_with_drag_it_plays_drag_till_put_down() {
     let mut looping = shown(&[idle(), (Name::Drag, st("d.png", 3, 3, 10, true))]);
     looping.lift(0);
     assert_eq!((Name::Drag, 2), at(&mut looping, 1100));
+}
+
+#[test]
+fn played_a_state_goes_on_as_after_its_key_a_drag_no_finger_holds_too() {
+    let drag = |looped| (Name::Drag, st("d.png", 3, 3, 10, looped));
+    let mut m = shown(&[idle(), drag(false), sleep()]);
+    m.play(Name::Drag, 0);
+    assert_eq!((Name::Drag, 2), at(&mut m, 200));
+    assert_eq!(300, m.next_frame_at_ms(200));
+    assert_eq!((Name::Idle, 0), at(&mut m, 300));
+    assert_eq!((Name::Sleep, 0), at(&mut m, 30_000));
+    m.play(Name::Sleep, 60_000);
+    assert_eq!((Name::Sleep, 1), at(&mut m, 60_500));
+    m.play(Name::Typing, 70_000);
+    assert_eq!((Name::Idle, 0), at(&mut m, 70_000));
+    let mut looping = shown(&[idle(), drag(true)]);
+    looping.play(Name::Drag, 0);
+    assert_eq!((Name::Drag, 0), at(&mut looping, 60_000));
 }
 
 #[test]

@@ -1,0 +1,10 @@
+<!-- An arrow into a keyboard: to an input method named -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M9,5H22V19H9V16H11V17H20V7H11V8H9ZM13,9H15V11H13ZM16,9H18V11H16ZM13,14H18V15.6H13ZM6,8L10,12 6,16V13H2V11H6Z" />
+</vector>

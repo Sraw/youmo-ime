@@ -1,4 +1,4 @@
-//! Kotlin `PetReaderTest`: `<pet>` as theme.xml writes it, each attribute's bounds, and anything wrong a warning that
+//! `<pet>` as theme.xml writes it, each attribute's bounds, and anything wrong a warning that
 //! leaves the pet out, never the theme.
 use std::path::PathBuf;
 use youmo_scene::pet::{self as limits, Align, Name, Pet, PetState, Place};

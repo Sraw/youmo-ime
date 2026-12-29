@@ -4,8 +4,9 @@ use crate::boards;
 use youmo_board::im_keyboards::{self, CustomChoice};
 use youmo_board::{custom_layouts, scene_groups};
 use youmo_engine::pinyin::NineKeyLetters;
-use youmo_scene::layout::{check, user};
-use youmo_scene::wire::{self, ThemeText};
+use youmo_engine::runtime::im;
+use youmo_scene::layout::model::OnSplit;
+use youmo_scene::layout::{check, table_keys, user};
 
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Debug, PartialEq)]
@@ -31,7 +32,7 @@ pub struct LayoutCell {
     pub kind: String,
 }
 
-/// Whether [slot]'s input method (pinyin, shuangpin, english) may be typed on a layout, and the keyboard it goes back to
+/// Whether [slot]'s input method (boards::SLOTS) may be typed on a layout, and the keyboard it goes back to
 /// without it. [scheme] 双拼's that judge otherwise, '' for the others.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Debug, PartialEq)]
@@ -56,54 +57,39 @@ pub struct UserLayout {
     pub description: Option<String>,
     pub cells: Vec<LayoutCell>,
     pub uses: Vec<LayoutUse>,
+    /// The 码表 with every key of theirs on it.
+    pub tables: Vec<String>,
     /// The keyboard it is typed as.
     pub typed_as: String,
+    /// What a split does to it: split (in halves), side or none.
+    pub on_split: String,
     /// Its letters' groups where they are no keyboard's of the app's, for the engine.
     pub own_keys: Vec<String>,
-}
-
-#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
-pub struct LayoutReport {
-    pub errors: Vec<LayoutFinding>,
-    pub warnings: Vec<LayoutFinding>,
-    pub family: Option<String>,
-    pub ims: Vec<String>,
-    pub commits: Vec<String>,
-    pub actions: Vec<LayoutAction>,
-}
-
-/// What a key does that its base's does not (`user::KeyAct`): the page says which of them this keyboard has not.
-#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
-#[derive(Debug, PartialEq)]
-pub struct LayoutAction {
-    pub key: String,
-    pub gesture: String,
-    pub action: String,
 }
 
 /// 微软 types `;`; 乱序17 has its own keys, so a layout waits for another scheme.
 const SCHEMES: [&str; 3] = ["", "MS", "Luan17"];
 
 fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
-    let of = |scheme: &str, slot: &str| {
-        let (im, in_app) = (boards::im_of(slot), boards::scheme_in_app(scheme));
+    let of = |scheme: &str, (name, im): (&str, &str)| {
+        let in_app = boards::scheme_in_app(scheme);
         let base = im_keyboards::base_of(Some(choice));
-        let waits = slot == "shuangpin" && im_keyboards::own_keyboard(in_app);
+        let waits = im == im::SHUANGPIN && im_keyboards::own_keyboard(in_app);
         LayoutUse {
             scheme: scheme.into(),
-            slot: slot.into(),
+            slot: name.into(),
             usable: im_keyboards::usable(im, choice, in_app),
             back: boards::name(if waits { base } else { im_keyboards::effective(im, base, in_app, None) }),
         }
     };
-    SCHEMES.iter().flat_map(|scheme| ["pinyin", "shuangpin", "english"].map(|slot| of(scheme, slot))).collect()
+    SCHEMES.iter().flat_map(|scheme| boards::SLOTS.map(|slot| of(scheme, slot))).collect()
 }
 
-// a grouped layout's own groups as written, where they are pinyin's alone
+// a grouped layout's own groups as written, None where they are a built-in keyboard's
 fn own_keys(layout: &youmo_scene::layout::model::Layout) -> Vec<String> {
     let Some((held, fragments)) = user::held(layout) else { return Vec::new() };
     let groups = scene_groups::of(&held, &fragments);
-    match scene_groups::taken(&groups, NineKeyLetters::g14(), true) {
+    match scene_groups::taken(&groups, NineKeyLetters::g14(), scene_groups::Typist::Pinyin) {
         scene_groups::Taken::Own(_) => groups.into_iter().map(|g| g.written).collect(),
         _ => Vec::new(),
     }
@@ -128,7 +114,19 @@ pub fn read(text: &str) -> Option<UserLayout> {
         based_on: user::base(&l),
         problems: findings(problems),
         uses: uses(&choice),
+        tables: table_keys::TABLES
+            .iter()
+            .map(|(im, _)| *im)
+            .filter(|im| im_keyboards::usable(im, &choice, ""))
+            .map(String::from)
+            .collect(),
         typed_as: boards::name(im_keyboards::typed_as(&choice)),
+        on_split: match l.on_split {
+            OnSplit::Split => "split",
+            OnSplit::Side => "side",
+            OnSplit::None => "none",
+        }
+        .into(),
         own_keys: if choice.drawn && l.family == "grouped" { own_keys(&l) } else { Vec::new() },
         author: meta.and_then(|m| shown(&m.author)),
         version: meta.and_then(|m| shown(&m.version)),
@@ -149,24 +147,6 @@ pub fn read(text: &str) -> Option<UserLayout> {
     })
 }
 
-/// [theme]: told of the keys it leaves blank.
-pub fn report(text: &str, theme: Option<&ThemeText>, strict: bool) -> LayoutReport {
-    let r = user::report(text, theme.and_then(wire::theme_of).as_ref(), strict);
-    LayoutReport {
-        errors: findings(r.errors),
-        warnings: findings(r.warnings),
-        family: r.family,
-        ims: r.ims,
-        commits: r.commits,
-        actions: user::read(text)
-            .map(|l| user::new_acts(&l))
-            .unwrap_or_default()
-            .into_iter()
-            .map(|a| LayoutAction { key: a.key, gesture: a.gesture, action: a.action })
-            .collect(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,15 +160,13 @@ mod tests {
     }
 
     #[test]
-    fn a_users_layout_is_read_checked_and_drawn() {
+    fn a_users_layout_is_read_and_drawn() {
         let text = example("azerty");
         let l = read(&text).unwrap();
         assert_eq!((l.id.as_str(), l.family.as_str(), l.based_on.as_deref()), ("azerty", "letters", Some("qwerty")));
         assert!(l.problems.is_empty() && l.cells.len() > 26);
         let theme =
             crate::scene::theme(built_in::theme("pixel").unwrap().into(), false, HashMap::new(), HashMap::new(), None);
-        let r = report(&text, Some(&theme), true);
-        assert_eq!((r.errors, r.ims), (vec![], ["pinyin", "shuangpin", "english", "table"].map(String::from).to_vec()));
         let env = r#"{"width":1080.0,"height":720.0,"density":2.625}"#;
         let drawn = |l: &LayoutText| crate::scene::build(&theme, l, env, &Default::default());
         // the texts to be measured, where a refusal is 1
@@ -196,7 +174,6 @@ mod tests {
         assert_eq!(drawn(&LayoutText::user("<keyboard".into()))[1], 1);
         assert_eq!((l.typed_as.as_str(), l.own_keys.len()), ("Full", 0));
         assert!(read("<keyboard").is_none());
-        assert_eq!(report("<keyboard", None, true).errors[0].key, "read");
     }
 
     // @Uat("ST-345")
@@ -215,6 +192,7 @@ mod tests {
         assert!(l.uses.iter().all(|u| !u.usable));
     }
 
+    // @Uat("SP-110")
     #[test]
     fn a_grouped_layout_is_typed_by_its_own_groups_or_as_the_apps_keys() {
         let k17 = read(&example("k17")).unwrap();
@@ -224,13 +202,23 @@ mod tests {
         };
         assert!(k17.problems.is_empty());
         assert_eq!((k17.own_keys.len(), k17.typed_as.as_str()), (17, "Keys14"));
-        assert!(of(&k17, "", "pinyin").0 && !of(&k17, "", "shuangpin").0 && !of(&k17, "", "english").0);
+        assert!(of(&k17, "", "pinyin").0 && of(&k17, "", "shuangpin").0 && !of(&k17, "", "english").0);
+        assert!([im::WUBI, im::CANGJIE, im::ERBI].iter().all(|t| of(&k17, "", t).0), "{:?}", k17.tables);
+        let mut table = boards::board("Table14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
+        let q = youmo_board::letter_board::Face { letters: "q", ..Default::default() };
+        let sent = boards::press(&mut table, q, (0.5, 0.5), Default::default()).unwrap().key;
+        assert!(youmo_engine::runtime::keyboard::TABLE_PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
+        // 微软's ; is on its l; 乱序17 has its own keys
+        assert_eq!((of(&k17, "MS", "shuangpin").0, of(&k17, "Luan17", "shuangpin").0), (true, false));
         let mut board = boards::board("Pinyin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
         let first = k17.own_keys[0].replace(' ', "");
         let face = youmo_board::letter_board::Face { letters: &first, ..Default::default() };
         let sent = boards::press(&mut board, face, (0.5, 0.5), Default::default()).unwrap().key;
         // a place of the layout's own keyboard
         assert!(youmo_engine::runtime::keyboard::PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
+        let mut board = boards::board("Shuangpin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
+        let sent = boards::press(&mut board, face, (0.5, 0.5), Default::default()).unwrap().key;
+        assert!(youmo_engine::runtime::keyboard::SHUANGPIN_PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
 
         let mine = built_in::layout("k14").unwrap().replace("id=\"k14\"", "id=\"mine\" based-on=\"k14\"");
         let k14 = read(&mine).unwrap();

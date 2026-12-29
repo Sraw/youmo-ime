@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.data.RestoreAtStart
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.pack.PackManifest
@@ -80,6 +81,22 @@ class OpenedFilesUatTest : SettingsPageUat() {
         } finally {
             PackImports.importer = importer
             PackImports.reset()
+        }
+    }
+
+    @Test
+    fun withNoEngineAFileOpenedIsToldSoAndNothingIsAsked() {
+        val made = MainActivity.Hooks.openedKind
+        try {
+            for (e in listOf(UnsatisfiedLinkError("no libyoumo_engine_ffi.so"), InternalException("panicked"))) {
+                ShadowToast.reset()
+                MainActivity.Hooks.openedKind = { _, _ -> throw e }
+                opened(zip(PackManifest.NAME))
+                until("told: $e") { ShadowToast.getTextOfLatestToast() == s(R.string.engine_unavailable_here) }
+                assertTrue(ShadowDialog.getLatestDialog()?.isShowing != true)
+            }
+        } finally {
+            MainActivity.Hooks.openedKind = made
         }
     }
 

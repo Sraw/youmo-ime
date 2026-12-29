@@ -19,7 +19,7 @@ fn full(length: i32) -> TableOptions {
 // a QWERTY key 36 by 50 dp tapped [dx], [dy] of it off its middle, [near] beside it
 fn touch(dx: f32, dy: f32, near: &[(char, f32, f32)]) -> Touch {
     let near = near.iter().map(|&(c, nx, ny)| Near { char: c as u16, nx, ny, nw: 1.0, nh: 1.0, stacked: false });
-    Touch { dx, dy, width_dp: 36.0, height_dp: 50.0, near: near.collect() }
+    Touch { dx, dy, width_dp: 36.0, height_dp: 50.0, stacked: false, near: near.collect() }
 }
 
 // w left of e, r right of it, d below

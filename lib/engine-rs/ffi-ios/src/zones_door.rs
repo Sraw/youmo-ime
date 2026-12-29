@@ -39,7 +39,7 @@ pub fn expanded_draws(x: f32, width: f32) -> bool {
     calm(|| false, || zones::zone(x, width) == Zone::Draw)
 }
 
-/// How far a finger goes on the left before it draws, in points: 笔画筛选灵敏度 [lift] (its name) of a row [row] high.
+/// How far a finger goes on the left before it draws, in points: 筛选灵敏度 [lift] (its name) of a row [row] high.
 #[uniffi::export]
 pub fn expanded_line(lift: String, row: f32) -> f32 {
     calm(|| f32::MAX, || StrokeLift::of(&lift).px(row, 1.0))

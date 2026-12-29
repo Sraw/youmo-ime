@@ -129,19 +129,22 @@ class DeveloperFragment : PaddingPreferenceFragment() {
                 isSingleLineTitle = false
             })
             addPreference(R.string.clear_clb_db, key = CLEAR_CLIPBOARD_KEY) {
-                AlertDialog.Builder(context)
-                    .setTitle(R.string.clear_clb_db)
-                    .setMessage(R.string.clear_clp_db_confirm)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        lifecycleScope.launch {
-                            val cleared = withContext(Dispatchers.IO) {
-                                ClipboardManager.nukeTable()
+                lifecycleScope.launch {
+                    val folders = ClipboardManager.shelf().folders.isNotEmpty()
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.clear_clb_db)
+                        .setMessage(if (folders) R.string.clear_clp_db_confirm_folders else R.string.clear_clp_db_confirm)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            lifecycleScope.launch {
+                                val cleared = withContext(Dispatchers.IO) {
+                                    ClipboardManager.nukeTable()
+                                }
+                                context.toastCleared(cleared)
                             }
-                            context.toastCleared(cleared)
                         }
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
             }
             // 语音先问再记's counts, to see whether it asks too often
             addPreference(Preference(context).apply {

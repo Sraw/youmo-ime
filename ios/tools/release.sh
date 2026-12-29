@@ -94,8 +94,9 @@ archive() {
 }
 
 check() {
-  RELEASE_TEAM=${TEAM:-} python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "${1:-$ARCHIVE/Products/Applications/Youmo.app}" \
-    "$YOUMO_VERSION" "$YOUMO_BUILD"
+  local app=${1:-$ARCHIVE/Products/Applications/Youmo.app}
+  RELEASE_TEAM=${TEAM:-} python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "$app" "$YOUMO_VERSION" "$YOUMO_BUILD"
+  "$REPO/tools/check-sealed.sh" out "$app"
 }
 # <package> [-unsigned]
 keep() {

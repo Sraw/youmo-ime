@@ -40,8 +40,8 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         /** The cursor moved with nothing composed: fcitx's panel belongs to where it was, so reset it. */
         data object ResetIfNotEmpty : CursorUpdate
 
-        /** Move fcitx's preedit cursor unless [updateIndex] is stale. */
-        data class MovePreeditCursor(val codePointPosition: Int, val updateIndex: Int) : CursorUpdate
+        /** Move fcitx's preedit cursor unless [updateIndex] is stale; [lists]: a tap in the code, its syllable listed too. */
+        data class MovePreeditCursor(val codePointPosition: Int, val lists: Boolean, val updateIndex: Int) : CursorUpdate
 
         /** The cursor left the composition, finished in place: a reset would commit fcitx's preedit at the new cursor. */
         data object FocusOutIn : CursorUpdate
@@ -306,7 +306,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         val u = entry({ IntArray(2) }) { cursorUpdate(handle, port, newSelStart, newSelEnd, candidatesStart, candidatesEnd) }
         return when (u[0]) {
             1 -> CursorUpdate.ResetIfNotEmpty
-            2 -> CursorUpdate.MovePreeditCursor(u[1], index)
+            2, 4 -> CursorUpdate.MovePreeditCursor(u[1], lists = u[0] == 4, index)
             3 -> CursorUpdate.FocusOutIn
             else -> CursorUpdate.None
         }
@@ -505,7 +505,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         var password = false
             private set
 
-        /** Nothing read for the engine or [memory]; a [password] too. Read on any thread. */
+        /** Nothing read for the engine or [written]; a [password] too. Read on any thread. */
         @Volatile
         var sensitive = false
             private set
@@ -538,13 +538,13 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
          * The engine's context, null with no field focused; [before] and [after] each read once, here and not through
          * the port as they may call back ([beforeCode]), and not at all where [sensitive].
          */
-        fun told(now: Long, before: () -> CharSequence?, after: () -> CharSequence?, started: Boolean = false, selected: Boolean = false): Action.Context? {
+        fun told(before: () -> CharSequence?, after: () -> CharSequence?, started: Boolean = false, selected: Boolean = false): Action.Context? {
             val reads = op(OP_POLICY_READS)
             if (reads == READS_NO_FIELD) return null
             val read = if (reads == READS_FIELD) before()?.toString() else null
             val following = if (reads == READS_FIELD) after()?.toString() else null
             val flags = IntArray(1)
-            val context = entry({ null }) { told(handle, port, read, following, now, flags) } ?: return null
+            val context = entry({ null }) { told(handle, port, read, following, flags) } ?: return null
             return Action.Context(
                 before = context,
                 cleared = flags[0] and TOLD_CLEARED != 0,
@@ -557,27 +557,27 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         }
     }
 
-    /** What was last written in each field, [Policy.told]'s where one was cleared: the board's `ContextMemory`. */
-    val memory = Memory()
+    /** Whether what was written in each field is there still, for [Policy.told]'s cleared: the board's `FieldWritten`. */
+    val written = Written()
 
-    inner class Memory internal constructor() {
+    inner class Written internal constructor() {
         /** The cursor after its first [cursor] units ([text]'s end for -1). */
-        fun committed(text: String, cursor: Int = -1, now: Long) {
-            entry<Unit>({}) { policy(handle, port, POLICY_COMMITTED, text, now, cursor) }
+        fun committed(text: String, cursor: Int = -1) {
+            entry<Unit>({}) { policy(handle, port, POLICY_COMMITTED, text, 0, cursor) }
         }
 
         fun deleted(codePoints: Int) {
-            op(OP_MEMORY_DELETED, codePoints.toLong())
+            op(OP_WRITTEN_DELETED, codePoints.toLong())
         }
 
         /** The selection, or the code point before the cursor. */
         fun backspace(start: Int, end: Int) {
-            op(OP_MEMORY_BACKSPACE, start.toLong(), end.toLong())
+            op(OP_WRITTEN_BACKSPACE, start.toLong(), end.toLong())
         }
 
-        /** Of unknown length: what was kept no longer ends the text. */
+        /** Of unknown length: nothing is known to be left. */
         fun cut() {
-            op(OP_MEMORY_CUT)
+            op(OP_WRITTEN_CUT)
         }
     }
 
@@ -714,9 +714,9 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         private const val OP_POLICY_FINISH = 100
         private const val OP_POLICY_READS = 101
         private const val OP_POLICY_PAIRS = 102
-        private const val OP_MEMORY_DELETED = 103
-        private const val OP_MEMORY_BACKSPACE = 104
-        private const val OP_MEMORY_CUT = 105
+        private const val OP_WRITTEN_DELETED = 103
+        private const val OP_WRITTEN_BACKSPACE = 104
+        private const val OP_WRITTEN_CUT = 105
 
         private const val READS_NO_FIELD = 0L
         private const val READS_FIELD = 2L
@@ -839,6 +839,6 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
 
         @JvmStatic private external fun policy(handle: Long, port: Port, code: Int, text: String, a: Long, x: Int): Int
 
-        @JvmStatic private external fun told(handle: Long, port: Port, before: String?, after: String?, now: Long, out: IntArray): String?
+        @JvmStatic private external fun told(handle: Long, port: Port, before: String?, after: String?, out: IntArray): String?
     }
 }

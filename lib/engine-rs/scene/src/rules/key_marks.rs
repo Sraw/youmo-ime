@@ -1,4 +1,4 @@
-//! Kotlin `KeyMarks`: where a key's two marks go.
+//! Where a key's two marks go.
 use crate::kt::OMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -205,7 +205,7 @@ pub fn cornered(slot: Slot, used: &[Slot]) -> Option<Slot> {
     corners.iter().copied().find(|c| !used.contains(c))
 }
 
-/// Kotlin `Placed`: slots in the order put.
+/// Slots in the order put.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Placed<T> {
     pub at: OMap<Slot, T>,

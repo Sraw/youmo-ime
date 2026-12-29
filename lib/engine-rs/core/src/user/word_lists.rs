@@ -174,15 +174,15 @@ impl WordLists {
     pub fn remove_all(&mut self, entries: &[Entry]) -> Vec<Entry> {
         let removed = self.take_off(ADDED, entries);
         // a word deleted is no longer always put in, nor is it again once added anew
-        let gone: HashSet<String> = removed
-            .iter()
-            .filter(|r| !self.added.keys().any(|e| e.text == r.text))
-            .map(|r| text_string(&r.text))
-            .collect();
-        let before = self.always.len();
-        self.always.retain(|t, _| !gone.contains(t));
-        if self.always.len() != before {
-            self.write_texts(ALWAYS);
+        let mut gone: HashSet<&[u16]> = removed.iter().map(|r| &r.text[..]).collect();
+        if !self.always.is_empty() {
+            self.added.keys().for_each(|e| _ = gone.remove(&e.text[..]));
+            let gone: HashSet<String> = gone.into_iter().map(text_string).collect();
+            let before = self.always.len();
+            self.always.retain(|t, _| !gone.contains(t));
+            if self.always.len() != before {
+                self.write_texts(ALWAYS);
+            }
         }
         removed
     }
@@ -250,15 +250,15 @@ impl WordLists {
     }
 
     /// `clear` (「全部清空」): the lists emptied, unknown lines too, or a later build's block would come back; a list
-    /// whose file did not read is deleted unread, or its words return at the next start.
-    pub fn clear(&mut self) {
+    /// whose file did not read is deleted unread, or its words return at the next start. Whether none is left on the disk.
+    pub fn clear(&mut self) -> bool {
         self.added_changes += 1;
         for name in [ADDED, BLOCKED] {
             let empty = if name == ADDED { self.added.is_empty() } else { self.blocked.is_empty() };
             if self.unread.contains(name) {
                 self.list(name).clear();
                 self.delete_unread(name);
-            } else if !empty || self.unknown.contains_key(name) {
+            } else if !empty || self.unknown.contains_key(name) || self.unwritten.contains(name) {
                 self.list(name).clear();
                 self.unknown.remove(name);
                 self.write(name);
@@ -268,9 +268,10 @@ impl WordLists {
         self.always.clear();
         if self.unread.contains(ALWAYS) {
             self.delete_unread(ALWAYS);
-        } else if !empty {
+        } else if !empty || self.unwritten.contains(ALWAYS) {
             self.write_texts(ALWAYS);
         }
+        let mut cleared = self.unread.is_empty() && self.unwritten.is_empty();
         // what a write killed halfway left has the words too
         for name in [ADDED, BLOCKED, ALWAYS] {
             if let Some(half) = self.dir.as_ref().map(|d| d.file(&format!("{name}.new")))
@@ -278,8 +279,10 @@ impl WordLists {
                 && !half.delete()
             {
                 (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+                cleared = false;
             }
         }
+        cleared
     }
 
     // a file that did not read goes unread; one that stays is said, and is still not written over
@@ -609,6 +612,16 @@ pub fn decode(bytes: &[u8]) -> String {
     }
 }
 
+/// What a picked file that is no text is refused with.
+pub const NOT_TEXT: &str = "这不是文本文件";
+
+/// [decode], for a file the user picked: an error for one with a NUL, a picture or a pack picked by mistake.
+pub fn picked_text(bytes: &[u8]) -> Result<String, String> {
+    // UTF-8's mark, which an older Notepad writes, would be part of the first line
+    let text = decode(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes));
+    if text.contains('\0') { Err(NOT_TEXT.into()) } else { Ok(text) }
+}
+
 /// `bomCharset`: UTF-16 by its byte order mark in the first [size] bytes of [head].
 pub fn bom_charset(head: &[u8], size: usize) -> Option<Charset> {
     let bom = |a: u8, b: u8| size >= 2 && head[0] == a && head[1] == b;
@@ -738,6 +751,23 @@ mod tests {
     use std::os::unix::fs::symlink;
     use std::path::PathBuf;
     use std::sync::Mutex;
+
+    #[test]
+    fn a_picked_file_reads_in_each_charset_and_a_picture_is_refused() {
+        let utf16 = |to: fn(u16) -> [u8; 2]| "\u{feff}你好".encode_utf16().flat_map(to).collect::<Vec<u8>>();
+        for text in [
+            "你好".as_bytes(),
+            "\u{feff}你好".as_bytes(),
+            b"\xc4\xe3\xba\xc3",
+            &utf16(u16::to_le_bytes),
+            &utf16(u16::to_be_bytes),
+        ] {
+            assert_eq!(picked_text(text).as_deref(), Ok("你好"), "{text:x?}");
+        }
+        let jpeg = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01";
+        assert_eq!(picked_text(jpeg), Err(NOT_TEXT.into()));
+        assert_eq!(picked_text(b""), Ok(String::new()));
+    }
 
     struct Disk(PathBuf);
 
@@ -907,6 +937,24 @@ mod tests {
         lists.clear();
         assert_eq!(lists.added_words(), []);
         assert_eq!((disk.text(ADDED), disk.text(BLOCKED)), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn a_clear_the_disk_refused_is_done_by_the_next() {
+        for (name, line) in [(ADDED, "你好 ni'hao\n"), (BLOCKED, "你好 ni'hao\n"), (ALWAYS, "你好\n")] {
+            let disk = Disk::new("clear-refused");
+            // voice has always only what is added
+            fs::write(disk.at(ADDED), "你好 ni'hao\n").unwrap();
+            fs::write(disk.at(name), line).unwrap();
+            let (mut lists, _) = disk.lists();
+            let refused = disk.at(&format!("{name}.new")).join("x");
+            fs::create_dir_all(&refused).unwrap();
+            assert!(!lists.clear() && lists.added_words().is_empty() && lists.blocked_words().is_empty());
+            assert_eq!(disk.text(name), line, "{name}");
+            fs::remove_dir_all(refused.parent().unwrap()).unwrap();
+            assert!(lists.clear());
+            assert_eq!(disk.text(name), "", "{name}");
+        }
     }
 
     #[test]

@@ -6,13 +6,17 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/03's nine keys, the host's half: what the keys T9UatTest sees sent make of the field, with the app's data. */
 class NineKeysHostUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun HostReplay.keypad(digits: String) {
         digits.forEach { key(KeySyms.KP_0 + (it - '0')) }
@@ -37,11 +41,11 @@ class NineKeysHostUatTest {
 
     @Test
     @Uat("T9-22", "T9-23")
-    fun aSwipedDigitPicksItsCandidate() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
+    fun aSwipedDigitGoesInAfterTheFirst() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
         pinyinNine("64")
-        val second = candidates[1]
-        keypad("2")
-        expectText(second)
+        val first = candidates.first()
+        key(KeySyms.KP_0 + 2, HostKeyStates.VIRTUAL or HostKeyStates.PICKED)
+        expectText(first + "2")
         expectPreedit("")
     }
 

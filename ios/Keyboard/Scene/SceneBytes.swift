@@ -96,12 +96,19 @@ struct KeyNode {
     var effect: KeyEffect?
     /// The theme's press motion, where it has one.
     var press: PressMotion?
+    /// How its up (true) and down swipes' marks were drawn, by those it has.
+    var fates: [Bool: MarkFate] = [:]
 
     /// The face for the key's states, with `pressed` added while a finger is on it.
     func ops(pressed: Bool) -> [Op] {
         let s = pressed && !states.contains(SceneBytes.pressed) ? states + [SceneBytes.pressed] : states
         return faces[s.sorted()] ?? faces[states.sorted()] ?? []
     }
+}
+
+/// How a swipe's mark was drawn, where its key had no room for it.
+enum MarkFate: Equatable {
+    case asSet, shortened(String), sign, dropped
 }
 
 /// A theme's press motion (Android's Motion): the pressed face scaled by [scale] about the key's centre and sunk [sink]
@@ -137,6 +144,8 @@ struct SlotNode {
     // a scroll slot's list and how many of its items are in view at once
     var list: String?
     var show: Int
+    /// A scroll slot's items go side by side, scrolled left and right.
+    var across = false
 
     /// Where a list over it shows its items, not in the keys' gap around it, as Android's ScrollColumn padded by the
     /// gap: its fills (the look's face and depth), else its border line, else the slot inset by the gap [keys] are
@@ -435,11 +444,14 @@ struct SceneBytes {
                 }
             }
         }
-        for _ in 0..<max(0, Int(try i32())) { // mark fates
-            _ = try bool()
+        var fates: [Bool: MarkFate] = [:]
+        for _ in 0..<max(0, Int(try i32())) {
+            let up = try bool()
             switch try u8() {
-            case 1: _ = try str()
-            case 0, 2, 3: break
+            case 0: fates[up] = .asSet
+            case 1: fates[up] = .shortened(try str())
+            case 2: fates[up] = .sign
+            case 3: fates[up] = .dropped
             case let f: throw SceneError(description: "mark fate \(f)")
             }
         }
@@ -447,7 +459,7 @@ struct SceneBytes {
         return KeyNode(id: id, kind: kind, role: role, shape: outline, bounds: bounds, hit: hit, states: states, faces: faces,
                        a11y: a11y, actions: actions, label: label, shortcut: shortcut, popupFrom: popupFrom,
                        popupItems: popupItems, menu: menu, letters: letters, sound: sound,
-                       ownSound: ownSound, effect: effect, press: press)
+                       ownSound: ownSound, effect: effect, press: press, fates: fates)
     }
 
     private mutating func slot() throws -> SlotNode {
@@ -457,9 +469,9 @@ struct SceneBytes {
         let ops = try ops()
         if try u8() != 0 { _ = (try argb(), try f64()) } // ink
         let list = try optStr()
-        _ = try u8() // direction
+        let across = try u8() == 1
         let show = Int(try i32())
-        return SlotNode(kind: kind, id: id, bounds: bounds, ops: ops, list: list, show: show)
+        return SlotNode(kind: kind, id: id, bounds: bounds, ops: ops, list: list, show: show, across: across)
     }
 
     private mutating func problems() throws -> [(line: Int32, message: String)] {

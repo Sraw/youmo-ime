@@ -1,11 +1,42 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Java collections whose order reaches the engine's output.
+//! Java's collections and float comparisons whose order reaches the engine's output.
 
 use std::borrow::Borrow;
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::hash::Hash;
+
+/// `Float.floatToIntBits`: every NaN as the one canonical NaN.
+#[inline]
+pub(crate) fn float_to_int_bits(f: f32) -> i32 {
+    if f.is_nan() { 0x7fc0_0000 } else { f.to_bits() as i32 }
+}
+
+/// Java's `Float.compare`, which Kotlin's `Float.compareTo` and its sorts use: -0 below +0, NaN above all.
+#[inline]
+pub(crate) fn java_compare(a: f32, b: f32) -> Ordering {
+    if a < b {
+        Ordering::Less
+    } else if a > b {
+        Ordering::Greater
+    } else {
+        float_to_int_bits(a).cmp(&float_to_int_bits(b))
+    }
+}
+
+/// Java's `Math.max`, Kotlin's `maxOf` on floats: NaN wins, and +0 is above -0.
+#[inline(always)]
+pub(crate) fn java_max(a: f32, b: f32) -> f32 {
+    if a.is_nan() {
+        return a;
+    }
+    if a == 0.0 && b == 0.0 && a.is_sign_negative() {
+        return b;
+    }
+    if a >= b { a } else { b }
+}
 
 /// `LinkedHashMap`: iterates in insertion order; putting a key again keeps its place.
 #[derive(Clone, Debug)]
@@ -140,6 +171,14 @@ impl JavaRandom {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn floats_compare_as_javas() {
+        assert!(java_compare(-0.0, 0.0).is_lt());
+        assert!(java_compare(f32::NAN, f32::INFINITY).is_gt());
+        assert!(java_compare(f32::NEG_INFINITY, -1.0).is_lt());
+        assert!(java_compare(f32::NAN, -f32::NAN).is_eq());
+    }
 
     #[test]
     fn java_random_doubles() {

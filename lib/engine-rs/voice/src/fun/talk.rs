@@ -373,10 +373,6 @@ impl FunTalk {
         self.cutter.blocks.len()
     }
 
-    pub fn buffered_samples(&self) -> usize {
-        self.audio.len()
-    }
-
     /// Released: the capture's audio all in.
     pub fn released(&self) -> bool {
         self.released_at >= 0
@@ -389,6 +385,11 @@ impl FunTalk {
         let shows = |p: &FunPart| !p.ended() && p.ticks > 0 && self.ticked_to >= to;
         let unread = |p: &FunPart| !p.is_final && c.blocks[p.block].whole.is_none() && !shows(p);
         c.speech_from.is_some_and(|s| s < to) || c.parts.iter().any(|p| p.from < to && unread(p))
+    }
+
+    /// Part by part, no tick shows what is being said: some of it shows only once its part ends.
+    pub fn unshown(&self) -> bool {
+        self.tier != Tier::Stream && self.behind(self.count)
     }
 
     pub fn calibration_after(&self) -> CalibrationState {
@@ -976,7 +977,7 @@ impl FunTalk {
         match ctx.words.fix(&r.text) {
             Fix::Clean(text) => Outcome { result: Some(r), text, redo: Vec::new(), unprompted: false },
             Fix::Redecode(phrases, judged) => {
-                let text = typed::clean(&blocking::deleted(&judged, &phrases), ctx.words);
+                let text = typed::clean(&blocking::gapped(&judged, &phrases), ctx.words);
                 Outcome { result: Some(r), text, redo: phrases, unprompted: false }
             }
         }

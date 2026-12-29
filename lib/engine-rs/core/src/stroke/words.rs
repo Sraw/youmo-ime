@@ -2,38 +2,45 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::sentence::CharSet;
-use super::{ModelWords, StrokeKeys, Strokes, float_to_int_bits, java_compare};
-use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
+use super::word_file::{BASE, Listed, Making, Texts, WordFile};
+use super::{ModelWords, StrokeKeys, Strokes};
+use crate::data::{Bytes, NO_WORD, PinyinData, Vocabulary, WordIndex};
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
 use crate::text::{code_point_count, code_points};
-use std::cell::OnceCell;
+use crate::util::{java_compare, java_max};
+use std::cell::{OnceCell, RefCell};
 use std::collections::HashSet;
 use std::ops::Range;
 use std::rc::Rc;
+use std::sync::Arc;
 
-/// Words of 2 to 12 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
-/// `engine/stroke/StrokeIndex.kt`: each word of up to [`BUCKETED`] in the bucket of its characters' first strokes
+/// Words of 2 to 12 characters by a pattern a character each (笔画's 分词): each word of up to [`BUCKETED`] in the
+/// bucket of its characters' first strokes
 /// (in several where a character's orders start differently), each bucket likeliest first; and each by its length
-/// and first character, for a first part few characters start. Longer ones are one list, likeliest first.
-/// [of](Self::of)'s are made at their first need or [build](Self::build) (the warm-up's), where the Kotlin one makes
-/// them aside: seconds on a phone, which 笔画's first key must not wait.
+/// and first character, for a first part few characters start. Longer ones are one list, likeliest first. A
+/// [`WordFile`] of them, the text pack's or the cache's ([`WordFiles`]), or one made here at the first need, a piece at
+/// a time where [warm_up](Self::warm_up) comes first.
 pub struct StrokeWords<'s, 'a> {
     strokes: &'s Strokes<'a>,
     vocabulary: &'s Vocabulary<'a>,
-    built: OnceCell<Built>,
+    file: OnceCell<Rc<WordFile>>,
+    making: RefCell<Option<Making>>,
     // what [of]'s are made by
     data: Option<(&'s PinyinData<'a>, &'s WordIndex<'s, 'a>)>,
+    files: Option<Rc<dyn WordFiles + 's>>,
     any: OnceCell<Rc<CharSet>>,
 }
 
-#[derive(Default)]
-struct Built {
-    start: Vec<i32>,
-    ids: Vec<i32>,
-    by_first: Vec<i32>,
-    scores: Vec<f32>,
-    long: Vec<i32>,
+/// Where [`StrokeWords`]' file is found ready made, and one made for want of it is kept.
+pub trait WordFiles {
+    /// The file made for [key], of [words] words.
+    fn ready(&self, key: &str, words: usize) -> Option<Rc<WordFile>>;
+    /// [made] kept for the next time where it can be, no key waiting for it.
+    fn keep(&self, key: &str, words: usize, made: Arc<Vec<u8>>);
 }
+
+// words scored at a time as the keyboard idles: some milliseconds on a phone
+const SCORED_AT_ONCE: usize = 1024;
 
 pub const MIN_LENGTH: usize = 2;
 /// Words of up to 12 characters: past [`BUCKETED`] in one list, walked whole (6 588 words).
@@ -45,170 +52,98 @@ pub const MAX_LOOKED: usize = 40_000;
 /// As [`MAX_LOOKED`] where a part is empty or starts with `*`: five buckets for it.
 pub const MAX_LOOKED_ANY: usize = 5_000;
 
-// where each length's buckets start: 25 of two characters, 125 of three, 625 of four
-const BASE: [usize; 5] = [0, 0, 0, 25, 150];
-const BUCKETS: usize = 775;
-const CHARS: usize = 0x10000;
-// a word's buckets at most: each of four characters starting all five ways
-const MOST_BUCKETS: usize = 625;
 // a first part matching fewer table entries than this (a whole character, mostly) walks its characters' words
 const FEW_ENTRIES: usize = 512;
 
 impl<'s, 'a> StrokeWords<'s, 'a> {
-    /// The buckets of [vocabulary]'s first [count] words, [score] the likeliest first (`made`).
-    pub fn new(
-        strokes: &'s Strokes<'a>,
-        vocabulary: &'s Vocabulary<'a>,
-        count: usize,
-        score: impl FnMut(usize) -> f32,
-    ) -> Self {
-        let w = StrokeWords { strokes, vocabulary, built: OnceCell::new(), data: None, any: OnceCell::new() };
-        let _ = w.built.set(w.made(count, score));
+    /// The buckets of [vocabulary]'s words, [score] the likeliest first (`made`).
+    pub fn new(strokes: &'s Strokes<'a>, vocabulary: &'s Vocabulary<'a>, mut score: impl FnMut(usize) -> f32) -> Self {
+        let w = StrokeWords::over(strokes, vocabulary, None);
+        let mut making = Making::new(strokes, vocabulary.size());
+        while !making.is_done() {
+            making.work(vocabulary, usize::MAX, &mut score);
+        }
+        let _ = w.file.set(w.opened(making.file(vocabulary, "").into()));
         w
     }
 
-    fn made(&self, count: usize, mut score: impl FnMut(usize) -> f32) -> Built {
-        let (w, vocabulary) = (self, self.vocabulary);
-        let first = w.first_strokes();
-        let mut counts = vec![0i32; BUCKETS + 1];
-        let mut out = vec![0usize; MOST_BUCKETS * 2];
-        let mut words = 0;
-        let mut longs = 0;
-        for id in 0..count {
-            let made = w.buckets_of(id, &first, &mut out);
-            if made > 0 {
-                words += 1;
-            } else if w.is_long(id, &first) {
-                longs += 1;
-            }
-            for &b in &out[..made] {
-                counts[b + 1] += 1;
-            }
-        }
-        for b in 1..=BUCKETS {
-            counts[b] += counts[b - 1];
-        }
-        let mut keys = vec![0i64; counts[BUCKETS] as usize];
-        let mut next = counts.clone();
-        let mut ranked = Vec::with_capacity(words);
-        let mut long = Vec::with_capacity(longs);
-        let mut scores = vec![0f32; count];
-        for (id, slot) in scores.iter_mut().enumerate() {
-            let made = w.buckets_of(id, &first, &mut out);
-            if made == 0 && !w.is_long(id, &first) {
-                continue;
-            }
-            *slot = score(id);
-            // scores are log probabilities, at most 0: negated, their bits order as the values
-            let key = ((float_to_int_bits(java_max(0.0, -*slot)) as i64) << 32) | id as i64;
-            if made == 0 {
-                long.push(key);
-                continue;
-            }
-            for &b in &out[..made] {
-                keys[next[b] as usize] = key;
-                next[b] += 1;
-            }
-            ranked.push(key);
-        }
-        for b in 0..BUCKETS {
-            keys[counts[b] as usize..counts[b + 1] as usize].sort();
-        }
-        ranked.sort();
-        long.sort();
-        // by length, then first character, each run likeliest first: counted, then placed in [ranked]'s order
-        let mut runs = vec![0usize; (BUCKETED - MIN_LENGTH + 1) * CHARS + 1];
-        let run = |id: usize| (vocabulary.length(id) - MIN_LENGTH) * CHARS + vocabulary.char_at(id, 0) as usize;
-        for &key in &ranked {
-            runs[run(key as i32 as usize) + 1] += 1;
-        }
-        for r in 1..runs.len() {
-            runs[r] += runs[r - 1];
-        }
-        let mut by_first = vec![0i32; ranked.len()];
-        for &key in &ranked {
-            let r = run(key as i32 as usize);
-            by_first[runs[r]] = key as i32;
-            runs[r] += 1;
-        }
-        let long = long.into_iter().map(|k| k as i32).collect();
-        Built { start: counts, ids: keys.into_iter().map(|k| k as i32).collect(), by_first, scores, long }
-    }
-
-    /// `StrokeWords.of`: [data]'s words by [`split_score`], as 笔画 ranks them; made at their first need.
+    /// `StrokeWords.of`: [data]'s words by [`split_score`], as 笔画 ranks them.
     pub fn of(strokes: &'s Strokes<'a>, data: &'s PinyinData<'a>, index: &'s WordIndex<'s, 'a>) -> Self {
-        let vocabulary = &data.vocabulary;
-        StrokeWords { strokes, vocabulary, built: OnceCell::new(), data: Some((data, index)), any: OnceCell::new() }
+        StrokeWords::over(strokes, &data.vocabulary, Some((data, index)))
     }
 
-    fn built(&self) -> &Built {
-        self.built.get_or_init(|| {
-            let Some((data, index)) = self.data else { return Built::default() };
-            let words = TextWords::new(&data.model, index, ModelScores(&data.model));
-            let mut scratch = TextWordsScratch::default();
-            self.made(data.vocabulary.size(), |id| split_score(&words, data, id, &mut scratch))
-        })
+    /// Looked for in [files] before any are made.
+    pub fn with_files(mut self, files: Rc<dyn WordFiles + 's>) -> Self {
+        self.files = Some(files);
+        self
     }
 
-    /// `build`: the buckets made now, not at the first 分词.
+    fn over(
+        strokes: &'s Strokes<'a>,
+        vocabulary: &'s Vocabulary<'a>,
+        data: Option<(&'s PinyinData<'a>, &'s WordIndex<'s, 'a>)>,
+    ) -> Self {
+        StrokeWords {
+            strokes,
+            vocabulary,
+            file: OnceCell::new(),
+            making: RefCell::new(None),
+            data,
+            files: None,
+            any: OnceCell::new(),
+        }
+    }
+
+    fn file(&self) -> &WordFile {
+        while self.warm_up(usize::MAX) {}
+        self.file.get().expect("made just now")
+    }
+
+    /// `build`: the buckets ready now, not at the first 分词.
     pub fn build(&self) {
-        self.built();
+        self.file();
+    }
+
+    /// One piece of [build](Self::build), by default some milliseconds' work on a phone; whether some is left.
+    pub fn warm_up_some(&self) -> bool {
+        self.warm_up(SCORED_AT_ONCE)
+    }
+
+    fn warm_up(&self, scored: usize) -> bool {
+        let Some((data, index)) = self.data.filter(|_| self.file.get().is_none()) else { return false };
+        let (key, size) = (word_file_key(self.strokes, data), data.vocabulary.size());
+        let mut making = self.making.borrow_mut();
+        let Some(m) = making.as_mut() else {
+            match self.files.as_ref().and_then(|f| f.ready(&key, size)) {
+                Some(file) => _ = self.file.set(file),
+                None => *making = Some(Making::new(self.strokes, size)),
+            }
+            return self.file.get().is_none();
+        };
+        if m.is_done() {
+            let made = Arc::new(making.take().expect("being made").file(&data.vocabulary, &key));
+            let _ = self.file.set(self.opened(Bytes::Shared(made.clone())));
+            if let Some(files) = &self.files {
+                files.keep(&key, size, made);
+            }
+            return false;
+        }
+        work_on(m, data, index, scored);
+        true
+    }
+
+    fn opened(&self, made: Bytes) -> Rc<WordFile> {
+        let key = self.data.map_or_else(String::new, |(data, _)| word_file_key(self.strokes, data));
+        Rc::new(WordFile::open(made, &key, self.vocabulary.size(), false).expect("made just now"))
     }
 
     pub fn is_built(&self) -> bool {
-        self.built.get().is_some()
+        self.file.get().is_some()
     }
 
     /// How many places the buckets hold (`build`'s answer).
     pub fn places(&self) -> usize {
-        self.built().ids.len()
-    }
-
-    fn first_strokes(&self) -> Vec<u8> {
-        let t = &self.strokes.table;
-        let mut first = vec![0u8; CHARS];
-        // words are held to their parts a UTF-16 unit each: a character past the BMP is in none
-        for e in (0..t.size()).filter(|&e| self.strokes.code_point(e) <= 0xFFFF) {
-            if let Some(k) = Strokes::KEYS.iter().position(|&s| s == t.code_key(e, 0)) {
-                first[t.text_char(e, 0) as usize] |= 1 << k;
-            }
-        }
-        first
-    }
-
-    // whether [id] is a word past the buckets' length every character of which has strokes
-    fn is_long(&self, id: usize, first: &[u8]) -> bool {
-        let n = self.vocabulary.length(id);
-        n > BUCKETED && n <= MAX_LENGTH && (0..n).all(|i| first[self.vocabulary.char_at(id, i) as usize] != 0)
-    }
-
-    // into [out], [id]'s buckets: how many, none for a word out of length or of a character without strokes
-    fn buckets_of(&self, id: usize, first: &[u8], out: &mut [usize]) -> usize {
-        let n = self.vocabulary.length(id);
-        if !(MIN_LENGTH..=BUCKETED).contains(&n) {
-            return 0;
-        }
-        out[0] = BASE[n];
-        let (mut made, mut unit) = (1, 1);
-        for i in 0..n {
-            let mask = first[self.vocabulary.char_at(id, i) as usize];
-            if mask == 0 {
-                return 0;
-            }
-            let was = made;
-            for k in 0..Strokes::KEYS.len() {
-                if mask & (1 << k) != 0 {
-                    for j in 0..was {
-                        out[made] = out[j] + k * unit;
-                        made += 1;
-                    }
-                }
-            }
-            out.copy_within(was..made, 0);
-            made -= was;
-            unit *= Strokes::KEYS.len();
-        }
-        made
+        self.file().ids().len()
     }
 
     /// `find`: the words whose i-th character starts with the i-th of [parts] (empty: any), likeliest first,
@@ -220,91 +155,8 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
     }
 
     /// [find](Self::find)'s words by id, [sets] the characters each part starts.
-    pub fn find_ids(&self, parts: &[Vec<u16>], sets: &[Rc<CharSet>], most: usize) -> Found<'_, 's, 'a> {
-        let n = parts.len();
-        let mut found = Found {
-            words: self,
-            sets: sets.to_vec(),
-            on_first: false,
-            long: None,
-            queue: JavaHeap::default(),
-            seen: HashSet::new(),
-            looked: 0,
-            looks: 0,
-        };
-        if !(MIN_LENGTH..=MAX_LENGTH).contains(&n) {
-            return found;
-        }
-        // few enough to walk whole, likeliest first
-        if n > BUCKETED {
-            found.long = Some(0);
-            found.looks = most;
-            return found;
-        }
-        let few = self.few_first(&parts[0]);
-        let ranges = match &few {
-            Some(chars) => chars.iter().map(|&c| self.first_range(n, c)).collect(),
-            None => match self.bucket_ranges(parts) {
-                Some(r) => r,
-                None => return found,
-            },
-        };
-        found.on_first = few.is_some();
-        let any = parts.iter().any(|p| p.first().is_none_or(|&f| f == StrokeKeys::WILDCARD));
-        found.looks = most.min(if few.is_none() && any { MAX_LOOKED_ANY } else { MAX_LOOKED });
-        let b = self.built();
-        let ids = if found.on_first { &b.by_first } else { &b.ids };
-        for r in ranges {
-            if r.start < r.end {
-                found.queue.offer([r.start, r.end - 1, b.scores[ids[r.start] as usize].to_bits() as usize]);
-            }
-        }
-        found
-    }
-
-    // the characters [part] starts where few: each a run of its words, walked alone
-    fn few_first(&self, part: &[u16]) -> Option<Vec<u16>> {
-        if part.is_empty() || part.contains(&StrokeKeys::WILDCARD) {
-            return None;
-        }
-        let t = &self.strokes.table;
-        let range = t.prefix_range(part);
-        if range.is_empty() || range.len() > FEW_ENTRIES {
-            return None;
-        }
-        let mut seen = HashSet::new();
-        Some(
-            range
-                .filter(|&e| self.strokes.code_point(e) <= 0xFFFF)
-                .map(|e| t.text_char(e, 0))
-                .filter(|&c| seen.insert(c))
-                .collect(),
-        )
-    }
-
-    // the words of [n] characters, the first [c]: by_first sorts by length, then first character
-    fn first_range(&self, n: usize, c: u16) -> Range<usize> {
-        let v = self.vocabulary;
-        let before = |id: usize| v.length(id) < n || v.length(id) == n && v.char_at(id, 0) < c;
-        let at_or_before = |id: usize| v.length(id) < n || v.length(id) == n && v.char_at(id, 0) <= c;
-        let by_first = &self.built().by_first;
-        lowest(by_first, |id| !before(id))..lowest(by_first, |id| !at_or_before(id))
-    }
-
-    fn bucket_ranges(&self, parts: &[Vec<u16>]) -> Option<Vec<Range<usize>>> {
-        let mut bucket_ids = vec![BASE[parts.len()]];
-        let mut unit = 1;
-        for p in parts {
-            let strokes: Vec<usize> = match p.first() {
-                None => (0..Strokes::KEYS.len()).collect(),
-                Some(&f) if f == StrokeKeys::WILDCARD => (0..Strokes::KEYS.len()).collect(),
-                Some(&f) => vec![Strokes::KEYS.iter().position(|&k| k == f)?],
-            };
-            bucket_ids = bucket_ids.iter().flat_map(|&id| strokes.iter().map(move |&s| id + s * unit)).collect();
-            unit *= Strokes::KEYS.len();
-        }
-        let start = &self.built().start;
-        Some(bucket_ids.into_iter().map(|b| start[b] as usize..start[b + 1] as usize).collect())
+    pub fn find_ids(&self, parts: &[Vec<u16>], sets: &[Rc<CharSet>], most: usize) -> Found<'_, Vocabulary<'a>> {
+        find_ids(self.file(), self.vocabulary, self.strokes, parts, sets, most)
     }
 
     // what an empty part starts
@@ -322,7 +174,7 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
 
     /// What the buckets rank the word [id] by ([split_score]).
     pub fn score(&self, id: usize) -> f32 {
-        self.built().scores[id]
+        self.file().score(id)
     }
 
     /// `matches`: whether [word]'s characters start with [parts] in turn, as [find] has it: for the user's words.
@@ -334,6 +186,118 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
     }
 }
 
+/// [`StrokeWords::find_ids`] among [file]'s words, whose texts [texts] has.
+pub fn find_ids<'w, T: Texts>(
+    file: &'w WordFile,
+    texts: &'w T,
+    strokes: &Strokes,
+    parts: &[Vec<u16>],
+    sets: &[Rc<CharSet>],
+    most: usize,
+) -> Found<'w, T> {
+    let n = parts.len();
+    let mut found = Found {
+        file,
+        texts,
+        sets: sets.to_vec(),
+        on_first: false,
+        long: None,
+        queue: JavaHeap::default(),
+        seen: HashSet::new(),
+        looked: 0,
+        looks: 0,
+    };
+    if !(MIN_LENGTH..=MAX_LENGTH).contains(&n) {
+        return found;
+    }
+    // few enough to walk whole, likeliest first
+    if n > BUCKETED {
+        found.long = Some(0);
+        found.looks = most;
+        return found;
+    }
+    let few = few_first(strokes, &parts[0]);
+    let ranges = match &few {
+        Some(chars) => chars.iter().map(|&c| first_range(file, texts, n, c)).collect(),
+        None => match bucket_ranges(file, parts) {
+            Some(r) => r,
+            None => return found,
+        },
+    };
+    found.on_first = few.is_some();
+    let any = parts.iter().any(|p| p.first().is_none_or(|&f| f == StrokeKeys::WILDCARD));
+    found.looks = most.min(if few.is_none() && any { MAX_LOOKED_ANY } else { MAX_LOOKED });
+    let ids = if found.on_first { file.by_first() } else { file.ids() };
+    for r in ranges {
+        if r.start < r.end {
+            found.queue.offer([r.start, r.end - 1, file.score(ids.get(r.start)).to_bits() as usize]);
+        }
+    }
+    found
+}
+
+// the characters [part] starts where few: each a run of its words, walked alone
+fn few_first(strokes: &Strokes, part: &[u16]) -> Option<Vec<u16>> {
+    if part.is_empty() || part.contains(&StrokeKeys::WILDCARD) {
+        return None;
+    }
+    let t = &strokes.table;
+    let range = t.prefix_range(part);
+    if range.is_empty() || range.len() > FEW_ENTRIES {
+        return None;
+    }
+    let mut seen = HashSet::new();
+    Some(
+        range
+            .filter(|&e| strokes.code_point(e) <= 0xFFFF)
+            .map(|e| t.text_char(e, 0))
+            .filter(|&c| seen.insert(c))
+            .collect(),
+    )
+}
+
+// the words of [n] characters, the first [c]: by_first sorts by length, then first character
+fn first_range(file: &WordFile, texts: &impl Texts, n: usize, c: u16) -> Range<usize> {
+    let before = |id: usize| texts.length(id) < n || texts.length(id) == n && texts.char_at(id, 0) < c;
+    let at_or_before = |id: usize| texts.length(id) < n || texts.length(id) == n && texts.char_at(id, 0) <= c;
+    lowest(file.by_first(), |id| !before(id))..lowest(file.by_first(), |id| !at_or_before(id))
+}
+
+fn bucket_ranges(file: &WordFile, parts: &[Vec<u16>]) -> Option<Vec<Range<usize>>> {
+    let mut bucket_ids = vec![BASE[parts.len()]];
+    let mut unit = 1;
+    for p in parts {
+        let strokes: Vec<usize> = match p.first() {
+            None => (0..Strokes::KEYS.len()).collect(),
+            Some(&f) if f == StrokeKeys::WILDCARD => (0..Strokes::KEYS.len()).collect(),
+            Some(&f) => vec![Strokes::KEYS.iter().position(|&k| k == f)?],
+        };
+        bucket_ids = bucket_ids.iter().flat_map(|&id| strokes.iter().map(move |&s| id + s * unit)).collect();
+        unit *= Strokes::KEYS.len();
+    }
+    Some(bucket_ids.into_iter().map(|b| file.bucket(b)).collect())
+}
+
+/// What a [`WordFile`] of [data]'s words is told apart by: the pack's two files it is made of.
+fn word_file_key(strokes: &Strokes, data: &PinyinData) -> String {
+    format!("{:08x}-{:08x}", data.identity, strokes.table.identity())
+}
+
+/// The [`WordFile`] of [data]'s words, as the text pack carries it.
+pub fn rank_words<'a>(strokes: &Strokes<'a>, data: &PinyinData<'a>, index: &WordIndex<'_, 'a>) -> Vec<u8> {
+    let mut making = Making::new(strokes, data.vocabulary.size());
+    while !making.is_done() {
+        work_on(&mut making, data, index, usize::MAX);
+    }
+    making.file(&data.vocabulary, &word_file_key(strokes, data))
+}
+
+fn work_on<'a>(making: &mut Making, data: &PinyinData<'a>, index: &WordIndex<'_, 'a>, most: usize) {
+    let words = TextWords::new(&data.model, index, ModelScores(&data.model));
+    let mut scratch = TextWordsScratch::default();
+    making.work(&data.vocabulary, most, |id| split_score(&words, data, id, &mut scratch));
+}
+
 /// `StrokeWords.splitScore`: a word the model mostly splits (是不是) scores low whole, so it scores as split if
 /// likelier; whole too, as a word past the model's scores `<unk>` whole and may split worse.
 pub fn split_score(words: &ModelWords, data: &PinyinData, id: usize, scratch: &mut TextWordsScratch) -> f32 {
@@ -341,18 +305,19 @@ pub fn split_score(words: &ModelWords, data: &PinyinData, id: usize, scratch: &m
     java_max(data.model.score1(id as i32), words.log_prob_in(&text, NO_WORD, NO_WORD, scratch))
 }
 
-fn lowest(ids: &[i32], past: impl Fn(usize) -> bool) -> usize {
+fn lowest(ids: Listed, past: impl Fn(usize) -> bool) -> usize {
     let (mut lo, mut hi) = (0, ids.len());
     while lo < hi {
         let mid = (lo + hi) >> 1;
-        if past(ids[mid] as usize) { hi = mid } else { lo = mid + 1 }
+        if past(ids.get(mid)) { hi = mid } else { lo = mid + 1 }
     }
     lo
 }
 
-/// [`StrokeWords::find`]'s words by id, as the Kotlin sequence yields them.
-pub struct Found<'w, 's, 'a> {
-    words: &'w StrokeWords<'s, 'a>,
+/// [`find_ids`]' words, as the Kotlin sequence yields them.
+pub struct Found<'w, T> {
+    file: &'w WordFile,
+    texts: &'w T,
     // the characters each part starts
     sets: Vec<Rc<CharSet>>,
     on_first: bool,
@@ -364,17 +329,15 @@ pub struct Found<'w, 's, 'a> {
     looks: usize,
 }
 
-impl Iterator for Found<'_, '_, '_> {
+impl<T: Texts> Iterator for Found<'_, T> {
     type Item = usize;
 
     fn next(&mut self) -> Option<usize> {
-        let v = self.words.vocabulary;
-        let sets = &self.sets;
+        let (v, b, sets) = (self.texts, self.file, &self.sets);
         let fits = |id: usize| v.length(id) == sets.len() && (0..).zip(sets).all(|(i, s)| s.has(v.char_at(id, i)));
-        let b = self.words.built();
         if let Some(at) = self.long.as_mut() {
-            while *at < b.long.len() && self.looked < self.looks {
-                let word = b.long[*at] as usize;
+            while *at < b.long().len() && self.looked < self.looks {
+                let word = b.long().get(*at);
                 *at += 1;
                 self.looked += 1;
                 if fits(word) {
@@ -383,14 +346,14 @@ impl Iterator for Found<'_, '_, '_> {
             }
             return None;
         }
-        let ids = if self.on_first { &b.by_first } else { &b.ids };
+        let ids = if self.on_first { b.by_first() } else { b.ids() };
         while self.looked < self.looks {
             // a cursor is its place, its last and its word's score's bits
             let mut cursor = self.queue.poll()?;
-            let word = ids[cursor[0]] as usize;
+            let word = ids.get(cursor[0]);
             cursor[0] += 1;
             if cursor[0] <= cursor[1] {
-                cursor[2] = b.scores[ids[cursor[0]] as usize].to_bits() as usize;
+                cursor[2] = b.score(ids.get(cursor[0])).to_bits() as usize;
                 self.queue.offer(cursor);
             }
             self.looked += 1;

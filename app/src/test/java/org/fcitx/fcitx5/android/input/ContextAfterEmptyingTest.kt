@@ -21,8 +21,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * What was typed is kept for a field that reads back empty after it (a chat's box once sent). Emptied by the user it is
- * not what is before the cursor any more, and the engine is told nothing of it.
+ * An emptied field has no text before the cursor, whoever emptied it. Of one its app emptied (a chat's box once sent) the
+ * engine is told that too: what comes next is learned as following nothing.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
@@ -46,15 +46,29 @@ class ContextAfterEmptyingTest {
         assertEquals("emptied", "", h.field.text.toString())
         h.api.calls.clear()
         h.turn()
-        return h.api.calls.last { it.startsWith("engineContext(") }.removePrefix("engineContext(").substringBefore(", ")
+        return h.api.calls.last { it.startsWith("engineContext(") }.removePrefix("engineContext(")
     }
 
     @Test
-    fun sentByTheAppItIsStillKept() {
+    @Uat("PY-11")
+    fun sentByTheAppItIsClearedAndNoContext() {
         typed()
         h.field.setText("")
         h.idle()
-        assertEquals("你好世界", toldAnew())
+        assertEquals(", true, cleared, after , said)", toldAnew())
+    }
+
+    @Test
+    @Uat("PY-434")
+    fun whatAPanelPutsInIsToldWithTheTextBefore() {
+        typed()
+        h.idle()
+        h.api.calls.clear()
+        h.service.commitOverEngine("，")
+        h.idle()
+        assertEquals("你好世界，", h.field.text.toString())
+        val calls = h.api.calls.filter { it == "reset" || it.startsWith("reset(") || it.startsWith("engineContext(") }
+        assertEquals("$calls", "engineContext(你好世界，, true, after , said)", calls.lastOrNull())
     }
 
     @Test
@@ -65,7 +79,7 @@ class ContextAfterEmptyingTest {
         h.idle()
         h.service.deleteSelection()
         h.idle()
-        assertEquals("", toldAnew())
+        assertEquals(", true, after , said)", toldAnew())
     }
 
     @Test
@@ -75,7 +89,7 @@ class ContextAfterEmptyingTest {
         h.service.performContextMenuAction(android.R.id.selectAll)
         h.service.performContextMenuAction(android.R.id.cut)
         h.idle()
-        assertEquals("", toldAnew())
+        assertEquals(", true, after , said)", toldAnew())
     }
 
     @Test
@@ -88,6 +102,6 @@ class ContextAfterEmptyingTest {
         for (i in 1..6) finger.move(h.at(q, dy = -10f * i, ms = 16))
         finger.up(h.at(q, dy = -60f))
         h.idle()
-        assertEquals("", toldAnew())
+        assertEquals(", true, after , said)", toldAnew())
     }
 }

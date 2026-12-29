@@ -3,22 +3,30 @@ import { display, LengthMetricsUnit } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { ScenePicture, SvgPath, svgIcon } from 'libyoumo_ohos.so';
+import { ScenePicture, seeThroughDarken, SvgPath, svgIcon } from 'libyoumo_ohos.so';
 import { FAMILY, IconData, IconPath, PaintAssets, Picture } from './ScenePainter';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const FULL = 100;
 const KEPT_MOST = 128;
+// the keys', the bar's over a side area too, and the side area's
+const SIZES_MOST = 3;
+// longer than between two sizes of a floating keyboard being dragged
+const ORIGINAL_KEPT_MS = 3000;
 
 export class ThemeFiles implements PaintAssets {
   private readonly pictures: Map<string, Picture | null> = new Map();
   private readonly families: Map<string, string> = new Map();
   private readonly outlines: Map<string, IconData | null> = new Map();
   private shown: ScenePicture | null = null;
-  // the picture made at a size, by its blur and brightness
-  private made: Map<string, ImageBitmap> = new Map();
-  private madeAt: string = '';
+  // the picture moves behind the canvas
+  private over: boolean = false;
+  // the picture made, by size, the last asked for last, then by blur and brightness
+  private readonly made: Map<string, Map<string, ImageBitmap>> = new Map();
+  private rests: number = -1;
+  // whose originals go as it runs out
+  private readonly resting: Set<string> = new Set();
   // the painter's own (keep), closed with the decoded images they were made from
   private kept: Map<string, ImageBitmap> = new Map();
   private readonly icons: Record<string, string>;
@@ -80,6 +88,12 @@ export class ThemeFiles implements PaintAssets {
     this.forget();
   }
 
+  /** Whether the picture is now moving behind: what shows it only darkens it, no frame blurred. */
+  seeThrough(on: boolean): void {
+    this.over = on;
+    this.forget();
+  }
+
   keep(key: string, make: () => ImageBitmap): ImageBitmap {
     let b = this.kept.get(key);
     if (b === undefined) {
@@ -99,13 +113,29 @@ export class ThemeFiles implements PaintAssets {
   }
 
   private forget(): void {
-    this.made.forEach((b: ImageBitmap) => b.close());
-    this.made.clear();
+    this.made.forEach((_: Map<string, ImageBitmap>, at: string) => this.forgetSize(at));
+  }
+
+  private forgetSize(at: string): void {
+    this.made.get(at)?.forEach((b: ImageBitmap) => b.close());
+    this.made.delete(at);
+  }
+
+  private madeAt(at: string): Map<string, ImageBitmap> {
+    const made = this.made.get(at) ?? new Map<string, ImageBitmap>();
+    this.made.delete(at);
+    this.made.set(at, made);
+    if (this.made.size > SIZES_MOST) {
+      this.forgetSize(this.made.keys().next().value as string);
+    }
+    return made;
   }
 
   // the decoded images let go of at once, not at the next collection: a theme's may be tens of megabytes; read again
   // where asked for again
   release(): void {
+    clearTimeout(this.rests);
+    this.resting.clear();
     this.forget();
     this.dropKept();
     this.pictures.forEach((p: Picture | null) => p?.image.release());
@@ -117,22 +147,31 @@ export class ThemeFiles implements PaintAssets {
     density: number): ImageBitmap | undefined {
     const p = this.shown;
     const file = p === null ? undefined : (width > height ? p.landscape ?? p.portrait : p.portrait ?? p.landscape);
-    const cut = file === undefined ? undefined : this.image(file);
-    if (p === null || cut === undefined || width <= 0 || height <= 0) {
+    if (p === null || file === undefined || width <= 0 || height <= 0) {
       return undefined;
     }
-    const at = `${width}x${height}@${density}`;
-    if (at !== this.madeAt) {
-      this.forget();
-      this.madeAt = at;
-    }
+    const madeHere = this.madeAt(`${width}x${height}@${density}`);
     const b = blurDp ?? p.blurDp;
     const l = brightness ?? p.brightness;
     const key = `${b}/${l}`;
-    const kept = this.made.get(key);
+    const kept = madeHere.get(key);
     if (kept !== undefined) {
       return kept;
     }
+    if (this.over) {
+      const shade = new OffscreenCanvasRenderingContext2D(1 / density, 1 / density, new RenderingContextSettings(true),
+        LengthMetricsUnit.PX);
+      shade.fillStyle = `rgba(0,0,0,${seeThroughDarken(p.brightness, l) / FULL})`;
+      shade.fillRect(0, 0, 1, 1);
+      const dark = shade.transferToImageBitmap();
+      madeHere.set(key, dark);
+      return dark;
+    }
+    const cut = this.image(file);
+    if (cut === undefined) {
+      return undefined;
+    }
+    this.restOriginal(file);
     // its size is in vp whatever unit it draws in
     const g = new OffscreenCanvasRenderingContext2D(width / density, height / density, new RenderingContextSettings(true),
       LengthMetricsUnit.PX);
@@ -152,8 +191,24 @@ export class ThemeFiles implements PaintAssets {
       g.fillRect(0, 0, width, height);
     }
     const made = g.transferToImageBitmap();
-    this.made.set(key, made);
+    madeHere.set(key, made);
     return made;
+  }
+
+  // tens of megabytes, asked for again only at another size, blur or brightness
+  private restOriginal(file: string): void {
+    this.resting.add(file);
+    clearTimeout(this.rests);
+    this.rests = setTimeout(() => {
+      this.resting.forEach((of: string) => {
+        const p = this.pictures.get(of);
+        if (p !== undefined && p !== null) {
+          p.image.release();
+          this.pictures.delete(of);
+        }
+      });
+      this.resting.clear();
+    }, ORIGINAL_KEPT_MS);
   }
 
   image(file: string): Picture | undefined {
@@ -171,7 +226,7 @@ export class ThemeFiles implements PaintAssets {
           desiredSize: { width: Math.max(1, Math.round(size.width * k)), height: Math.max(1, Math.round(size.height * k)) }
         }) : source.createPixelMapSync();
         const got = map.getImageInfoSync().size;
-        p = { image: map, width: got.width, height: got.height };
+        p = { image: map, width: got.width, height: got.height, shrunk: k };
       } catch (e) {
         hilog.warn(DOMAIN, TAG, 'theme image %{public}s: %{public}s', file, (e as Error).message);
       } finally {

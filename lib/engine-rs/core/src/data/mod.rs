@@ -29,7 +29,7 @@ pub use char_info::{CharEntry, CharInfo, section as char_info_sections};
 pub use char_levels::{CharLevels, Level};
 pub use code_table::{CodeTable, StringTable, Units, section as code_table_sections};
 pub use file::DataFile;
-pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0, section as ngram_sections};
+pub use ngram::{ModelScorer, NgramModel, Trigrams, java_min0, section as ngram_sections};
 pub use pinyin_data::{
     Misreading, PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table, section as pinyin_sections,
 };

@@ -83,13 +83,13 @@ class VoiceSettingsFragmentTest {
 
     private val rows = listOf(
         R.string.voice_engine,
-        R.string.section_voice_talk, R.string.voice_how_to_talk, R.string.voice_pause_playback, R.string.voice_sensitivity, R.string.voice_sensitivity_test,
+        R.string.section_voice_talk, R.string.voice_how_to_talk, R.string.voice_pause_playback, R.string.voice_sensitivity, R.string.voice_sensitivity_test, R.string.voice_board,
         R.string.section_voice_text, R.string.voice_end_mark, R.string.voice_marks_as_spaces, R.string.voice_writing, R.string.learning_voice_ask,
     )
 
     // the settings greyed while voice cannot run; the two rows that go elsewhere never
     private val settings = listOf(
-        R.string.voice_pause_playback, R.string.voice_sensitivity, R.string.voice_sensitivity_test,
+        R.string.voice_pause_playback, R.string.voice_sensitivity, R.string.voice_sensitivity_test, R.string.voice_board,
         R.string.voice_end_mark, R.string.voice_marks_as_spaces, R.string.voice_writing, R.string.learning_voice_ask,
     )
     private val links = listOf(R.string.voice_engine, R.string.voice_how_to_talk)

@@ -1,8 +1,9 @@
 // The expanded page's list, as Android's GridExpandedCandidateWindow: the candidates after the bar's, its cells the board
 // crate's.
-import { CandidateGrid, expandedDraws, expandedDrawn, expandedZones, GridPlace } from 'libyoumo_ohos.so';
+import { CandidateGrid, expandedDraws, expandedDrawn, expandedZones, GridPlace, LiveWord } from 'libyoumo_ohos.so';
 import { piecesWidth, ReadPiece } from './Readings';
 import { CANDIDATES, CandidateCell, CandidateState, DIVIDER_INSET, Measure, ShownWord } from './CandidateBar';
+import { LIVE, NOW } from './LiveVariables';
 import { PANEL_ROOM } from './PanelRoom';
 import { css } from './scene/ScenePainter';
 import { Typing } from './Typing';
@@ -30,6 +31,11 @@ export class GridState {
   private widths: number[] = [];
   private pieces: ReadPiece[][] = [];
   private hints: string[] = [];
+  // those of variables, by their places in the whole list
+  private live: LiveWord[] = [];
+  // the first and last row in view
+  private inView: number[] = [0, 0];
+  private measure: Measure = () => 0;
   private done: boolean = false;
   private grid: CandidateGrid | undefined = undefined;
   private wide: number = 0;
@@ -60,7 +66,9 @@ export class GridState {
     this.widths = [];
     this.pieces = [];
     this.hints = [];
+    this.live = [];
     this.rows = [];
+    this.grid = undefined;
     this.done = false;
     this.more(measure);
     this.list.scrollToIndex(0);
@@ -80,16 +88,19 @@ export class GridState {
     const read = more.map((t: string, i: number): ReadPiece[] => (page.readings[i] ?? []).every((r: string) => r.length === 0) ? [] :
       CANDIDATES.readings.pieces(t, page.readings[i], width));
     this.pieces = this.pieces.concat(read);
+    const start = this.from + this.items.length - more.length;
+    this.live = this.live.concat(page.live.map((w: LiveWord): LiveWord => ({ index: start + w.index, text: w.text, template: w.template })));
+    this.measure = measure;
     const hints = more.map((_: string, i: number): string => page.hints[i] ?? '');
     this.hints = this.hints.concat(hints);
     this.widths = this.widths.concat(more.map((t: string, i: number) =>
       (read[i].length > 0 ? piecesWidth(read[i], t.length) : width(t, px)) + (hints[i].length === 0 ? 0 : width(` ${hints[i]}`, px))));
-    this.grid = new CandidateGrid(this.wide, this.landscape, PANEL_ROOM.density, look, this.widths.map((w: number) => w / px), CANDIDATES.text);
     // the last row alone is laid out otherwise with more after it
     const rows = this.rows.slice(0, -1);
     const first = this.rows.length === 0 ? 0 : this.rows[rows.length].places[0].word.index - this.from;
     const fresh: Place[][] = [];
-    this.grid.places(first).forEach((p: GridPlace, n: number) => {
+    this.grid ??= new CandidateGrid(this.wide, this.landscape, PANEL_ROOM.density, look, CANDIDATES.text);
+    this.grid.goOn(first, this.widths.slice(first).map((w: number) => w / px)).forEach((p: GridPlace, n: number) => {
       const i = first + n;
       if (p.row - rows.length === fresh.length) {
         fresh.push([]);
@@ -106,6 +117,18 @@ export class GridState {
       });
     });
     this.rows = rows.concat(fresh.map((places: Place[]): GridRow => ({ key: JSON.stringify(places), places: places })));
+    this.seen(this.inView[0], this.inView[1]);
+  }
+
+  /** The rows in view, whose variables are kept current. */
+  seen(first: number, last: number): void {
+    this.inView = [first, last];
+    const from = this.rows[first]?.places[0]?.word.index ?? 0;
+    const to = this.rows[last + 1]?.places[0]?.word.index ?? this.from + this.items.length;
+    const look = CANDIDATES.look;
+    const px = CANDIDATES.text.textSp * PANEL_ROOM.density;
+    NOW.candidates('grid', this.live.filter((w: LiveWord) => w.index >= from && w.index < to), Typing.candidateNow,
+      (_: number, text: string) => look === undefined ? 0 : this.measure(text, px, look.plain.weight, look.plain.font));
   }
 }
 
@@ -113,7 +136,7 @@ export const GRID: GridState = new GridState();
 
 /** The page split (the board crate's expanded_zones): a line drawn on its left part filters, its right part scrolls. */
 export interface GridZones {
-  // px: how far a finger goes on the left before it draws (笔画筛选灵敏度), and the whole page's width
+  // px: how far a finger goes on the left before it draws (筛选灵敏度), and the whole page's width
   line: number;
   wide: number;
   // the trail's colour, ARGB, as 筛选方式 is now
@@ -147,6 +170,10 @@ export struct ExpandedGrid {
     this.menu = true;
     this.held(index, text);
   };
+
+  aboutToDisappear(): void {
+    LIVE.none('grid');
+  }
 
   private lineTouched(e: TouchEvent): void {
     const z = this.zones;
@@ -252,19 +279,21 @@ export struct ExpandedGrid {
   @Builder
   list() {
     List({ scroller: this.g.list }) {
-      ForEach(this.g.rows, (row: GridRow) => {
+      Repeat<GridRow>(this.g.rows).each((r: RepeatItem<GridRow>) => {
         ListItem() {
           Stack() {
-            ForEach(row.places, (p: Place) => {
+            ForEach(r.item.places, (p: Place) => {
               if (this.s.look !== undefined) {
                 this.cell(p)
               }
-            }, (p: Place) => `${p.word.index}`)
+            }, (p: Place) => `${r.item.key}${p.word.index}`)
           }
           .width('100%')
           .height(`${this.s.row?.height ?? 0}px`)
         }
-      }, (row: GridRow) => row.key)
+      })
+        .key((row: GridRow) => row.key)
+        .virtualScroll()
     }
     .width('100%')
     .height('100%')
@@ -280,6 +309,7 @@ export struct ExpandedGrid {
       this.moved();
     })
     .onDidScroll(() => this.moved())
+    .onScrollIndex((first: number, last: number) => this.g.seen(first, last))
     // a finger down on the left part draws: the list does not take its drag
     .onGestureRecognizerJudgeBegin((_e: BaseGestureEvent, current: GestureRecognizer) =>
       this.path.length > 0 && current.isBuiltIn() && current.getType() === GestureControl.GestureType.PAN_GESTURE ?

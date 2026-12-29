@@ -4,14 +4,15 @@
  */
 package org.fcitx.fcitx5.android.input.scene
 
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
+import org.fcitx.fcitx5.android.scene.layout.Key
+import org.fcitx.fcitx5.android.scene.layout.Row
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.Input
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
-import org.fcitx.fcitx5.android.scene.layout.Fragment
 import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,14 +23,9 @@ class SceneBehaviorTest {
 
     private val theme = SceneData.theme("material-light.xml")
 
-    private fun layout(name: String): Layout = (LayoutReader.layout(SceneData.read("$name.xml")) as Parsed.Ok).value
-
-    private val bottom: Fragment = (LayoutReader.fragment(SceneData.read("grouped-bottom.xml")) as Parsed.Ok).value
-
     private fun keys(name: String, input: Input = SceneData.portrait.input): Map<String, KeyNode> {
         val env = SceneData.portrait.copy(input = input)
-        val built = SceneBuilder(theme, env, SceneData.measurer).build(layout(name), mapOf("grouped-bottom" to bottom))
-        return (built as Parsed.Ok).value.keys.associateBy { it.id }
+        return TestScenes.scene(theme, SceneData.read("$name.xml"), env, fragments = mapOf("grouped-bottom" to SceneData.read("grouped-bottom.xml"))).keys.associateBy { it.id }
     }
 
     @Test
@@ -64,7 +60,7 @@ class SceneBehaviorTest {
                 assertNull(none, SceneAction.of(none))
                 assertTrue(none, logged.removeLast().contains("\"$none\""))
                 // the reader takes none of them either: the two agree
-                assertNull(none, LayoutReader.action(none))
+                assertNull(none, asRead(none))
             }
         } finally {
             CoreLog.errorSink = sink
@@ -83,22 +79,28 @@ class SceneBehaviorTest {
             "space-long-press", "begin-selection-swipe", "delete-selection", "move-selection", "lookup",
         )
         for (form in forms) {
-            assertEquals(form, form, LayoutReader.action(form))
+            assertEquals(form, form, asRead(form))
             assertTrue(form, SceneAction.of(form) != null)
         }
     }
 
+    // the action a layout's file is read to have, null where it is refused
+    private fun asRead(action: String): String? {
+        val text = "<keyboard xmlns=\"${TestScenes.LAYOUT_NAMESPACE}\" id=\"t\" name=\"t\" family=\"grouped\" columns=\"10\"><row><key id=\"a\" label=\"a\" send=\"$action\"/></row></keyboard>"
+        val read = SceneFiles.layoutRead(text).orNull() as? Parsed.Ok ?: return null
+        return ((read.value.parts.single() as Row).cells.single() as Key).attrs.actions["send"]
+    }
+
     private fun node(key: String): KeyNode {
-        val text = "<keyboard xmlns=\"${LayoutReader.NAMESPACE}\" id=\"t\" name=\"t\" family=\"grouped\" columns=\"10\"><defaults kind=\"letter\"/><row>$key</row></keyboard>"
-        val l = (LayoutReader.layout(text) as Parsed.Ok).value
-        return (SceneBuilder(theme, SceneData.portrait, SceneData.measurer).build(l, emptyMap()) as Parsed.Ok).value.keys.single()
+        val text = "<keyboard xmlns=\"${TestScenes.LAYOUT_NAMESPACE}\" id=\"t\" name=\"t\" family=\"grouped\" columns=\"10\"><defaults kind=\"letter\"/><row>$key</row></keyboard>"
+        return TestScenes.scene(theme, text, SceneData.portrait).keys.single()
     }
 
     @Test
     fun aGroupInAnIncludedFragmentIsWhereItIsIncluded() {
-        val ns = LayoutReader.NAMESPACE
-        val top = (LayoutReader.layout("<keyboard xmlns=\"$ns\" id=\"t\" name=\"t\" family=\"grouped\" columns=\"10\"><row><key id=\"a\" label=\"A\" letters=\"a\"/></row><include src=\"f\"/><row><key id=\"c\" label=\"C\" letters=\"c\"/></row></keyboard>") as Parsed.Ok).value
-        val f = (LayoutReader.fragment("<fragment xmlns=\"$ns\" id=\"f\"><row><key id=\"b\" label=\"B\" letters=\"b\" shortcut=\"x/b\"/></row></fragment>") as Parsed.Ok).value
+        val ns = TestScenes.LAYOUT_NAMESPACE
+        val top = TestScenes.layout("<keyboard xmlns=\"$ns\" id=\"t\" name=\"t\" family=\"grouped\" columns=\"10\"><row><key id=\"a\" label=\"A\" letters=\"a\"/></row><include src=\"f\"/><row><key id=\"c\" label=\"C\" letters=\"c\"/></row></keyboard>")
+        val f = TestScenes.fragment("<fragment xmlns=\"$ns\" id=\"f\"><row><key id=\"b\" label=\"B\" letters=\"b\" shortcut=\"x/b\"/></row></fragment>")
         assertEquals(listOf("a", "b", "c"), SceneGroups.of(top, mapOf("f" to f)))
         // the fragment's shortcut names too (SceneMarks)
         assertTrue("x/b" in SceneMarks.names(top, listOf(f)))

@@ -51,14 +51,6 @@ impl Backups {
         self.0.begin(&owner).map_err(thrown)
     }
 
-    /// `owner`'s directory on each volume, none for one not there. What an inspect read is by its names in the backup
-    /// under `staging/` of the volume it goes to: `android/external/` on the external storage's, not the first. Only
-    /// all of them together tell what the backup lacks.
-    #[napi(catch_unwind)]
-    pub fn token_dirs(&self, owner: String) -> Result<Vec<Option<String>>> {
-        self.0.token_dirs(&owner).map_err(thrown)
-    }
-
     /// The App is still there, its preview or dialog open: each minute.
     #[napi(catch_unwind)]
     pub fn heartbeat(&self, owner: String) -> Result<()> {
@@ -135,28 +127,38 @@ impl Backups {
         self.0.drop_undo().map_err(thrown)
     }
 
-    /// The directories of old files that restores given up unread left.
-    #[napi(catch_unwind)]
-    pub fn kept_aside(&self) -> Vec<String> {
-        self.0.kept_aside()
-    }
-
     #[napi(catch_unwind)]
     pub fn drop_kept(&self) -> Result<()> {
         self.0.drop_kept().map_err(thrown)
     }
 }
 
-/// A theme's id in a backup, by its name.
+/// `door::setting_titles`, in Chinese as this app is.
 #[napi(catch_unwind)]
-pub fn backup_theme_id(name: String) -> String {
-    theme_id(&name)
+pub fn setting_titles(keys: Vec<String>) -> Vec<String> {
+    crate::backup::setting_titles(&keys, false)
+}
+
+/// `youmo_backup::Undone`: a command's or a button's key each, or `space:` and the long press's value; `works_on` whose
+/// keyboard does them, a preview's platform.
+#[napi(object)]
+pub struct RestoredUndone {
+    pub commands: Vec<String>,
+    pub works_on: String,
+}
+
+/// What a restore brought that this keyboard does not do, `settings_json` its `settings` step's, `from` the preview's
+/// platform, `layouts` where the user's are, `buttons` the bar's here.
+#[napi(catch_unwind)]
+pub fn restored_undone(settings_json: String, from: String, layouts: String, buttons: Vec<String>) -> RestoredUndone {
+    let u = crate::scene::undone_here(&settings_json, &from, layouts.as_ref(), &buttons);
+    RestoredUndone { commands: u.commands, works_on: u.works_on.into() }
 }
 
 /// The locks held of what a restore's files take the place of: the learning's, so that no engine is on it, 快速输入's
 /// and the clipboard's, the data group's `.lock`s.
 #[napi]
-pub struct LearningHold(Option<[File; 3]>);
+pub struct LearningHold(std::result::Result<[File; 3], Option<String>>);
 
 #[napi]
 impl LearningHold {
@@ -164,20 +166,29 @@ impl LearningHold {
     pub fn new(dir: String) -> Self {
         let dir = Path::new(&dir);
         let group = dir.parent().unwrap_or(dir);
-        let kept = |name: &str| Kept::new(group.join(name)).hold().ok();
-        let held = || Some([crate::packs::hold_learning(dir)?, kept("host/data/quickphrase.d")?, kept("clipboard")?]);
+        let kept = |name: &str| Kept::new(group.join(name)).hold().map_err(|e| Some(crate::kept_door::why(&e)));
+        let held = || {
+            let learning = crate::packs::hold_learning(dir).ok_or(None)?;
+            Ok([learning, kept("host/data/quickphrase.d")?, kept("clipboard")?])
+        };
         LearningHold(held())
     }
 
     /// False: an engine has it, or a change to the phrases or the clipboard goes on.
     #[napi(getter, catch_unwind)]
     pub fn held(&self) -> bool {
-        self.0.is_some()
+        self.0.is_ok()
+    }
+
+    /// Why the phrases' or the clipboard's lock was not come by, a message for `kept_trouble`; null: held, or the learning's.
+    #[napi(getter, catch_unwind)]
+    pub fn why(&self) -> Option<String> {
+        self.0.as_ref().err().cloned().flatten()
     }
 
     #[napi(catch_unwind)]
     pub fn release(&mut self) {
-        self.0 = None;
+        self.0 = Err(None);
     }
 }
 

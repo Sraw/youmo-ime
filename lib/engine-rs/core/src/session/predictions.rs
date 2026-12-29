@@ -4,9 +4,9 @@
 use super::prediction_order::{self, Offer, Rank};
 use super::{ById, Cand, Offer as Pressed, Offers, Pager, Why, offer_rules};
 use crate::data::NO_WORD;
-use crate::lattice::{MAX_WORD, ModelScores, Predictor, TextWords, previous};
+use crate::lattice::{MAX_WORD, ModelScores, Predictor, TextWords, previous, spaces_as_commas};
 use crate::learn::{Code, Commit, Habits, Row, Word, Words};
-use crate::text::{Text, u16s};
+use crate::text::{Text, u16s, without_last};
 use crate::user::continuations::{Found, tail};
 use crate::user::{Entry, UserModel};
 
@@ -26,6 +26,16 @@ pub struct Parts<'p, 'a, 'd> {
     pub learning: bool,
 }
 
+/// What a long press took away ([Predictions::press]).
+pub enum Gone {
+    /// A whole phrase, forgotten already.
+    Phrase,
+    /// A word for the caller to forget.
+    Word(Text),
+    /// A word for the caller to block.
+    Blocked(Entry),
+}
+
 /// `Predictions`: 联想 and the text before the cursor it goes on from, shared by the input methods: [offered] in
 /// the user's order ([prediction_order]); none without a predictor or while not learning.
 #[derive(Default)]
@@ -35,11 +45,12 @@ pub struct Predictions {
     pub after: Text,
     ranks: std::collections::HashMap<ById, Rank>,
     phrases: crate::util::LinkedMap<ById, Found>,
-    /// The field cleared itself: [before] still scores, but no pair is learned with it.
+    /// [before] scores, but no pair is learned with it: what an app that shows no text was given, or text ending in what
+    /// the app typed itself.
     pub cleared: bool,
     pub before: Text,
-    /// The start of [before] that stood there when the field cleared: scored with, no word or part of one to learn after.
-    pub cleared_to: usize,
+    /// The start of [before] that was read in the field, not typed here: scored with, no word or part of one to learn after.
+    pub read_to: usize,
     pub last_entry: Option<Entry>,
     // the text put in last while [before] ends with it
     written: Text,
@@ -55,32 +66,51 @@ impl Predictions {
 
     /// `context`: what a sentence model reads on from: nothing without learning.
     pub fn context(&self, learning: bool) -> Text {
-        if learning { self.before.clone() } else { Text::new() }
+        if learning { self.ranked_after() } else { Text::new() }
+    }
+
+    /// The text before as candidates are ranked after it.
+    pub fn ranked_after(&self) -> Text {
+        spaces_as_commas(&self.before).into_owned()
     }
 
     /// `goOnFrom`.
     pub fn go_on_from(&mut self, text: &[u16], learning: bool) {
         self.before = kept(text, learning);
-        self.cleared_to = 0;
+        self.read_to = 0;
         self.written.clear();
+    }
+
+    /// Of the text [before] was cut from, [told] units long, the first [read_to] were read in the field.
+    pub fn read_only(&mut self, told: usize, read_to: usize) {
+        self.read_to = read_to.saturating_sub(told - self.before.len());
     }
 
     /// `wrote`.
     pub fn wrote(&mut self, text: &[u16], entry: Option<Entry>, learning: bool) {
         let mut all = self.before.clone();
         all.extend_from_slice(text);
-        let cleared_to = if self.cleared { self.before.len() } else { self.cleared_to };
         self.before = kept(&all, learning);
-        self.cleared_to = cleared_to.saturating_sub(all.len() - self.before.len());
+        self.read_only(all.len(), self.read_to);
         self.last_entry = entry;
         self.written = if learning { text.to_vec() } else { Text::new() };
         self.cleared = false;
     }
 
+    /// [before] as ranked after alone: `Session::rank_after`.
+    pub fn rank_after(&mut self, before: &[u16], learning: bool) {
+        // a session that kept its text over the key goes on learning after it; what one dropped there is ranked after alone
+        self.cleared |= without_last(&self.before) != without_last(&kept(before, learning));
+        let read_to = self.read_to;
+        self.go_on_from(before, learning);
+        self.read_to = read_to.min(self.before.len());
+        self.last_entry = None;
+    }
+
     /// `forgetBefore`.
     pub fn forget_before(&mut self) {
         self.before.clear();
-        self.cleared_to = 0;
+        self.read_to = 0;
         self.last_entry = None;
         self.written.clear();
         self.cleared = false;
@@ -91,7 +121,7 @@ impl Predictions {
         let n = self.before.len();
         let drop = if n >= 2 && (0xDC00..0xE000).contains(&self.before[n - 1]) { 2 } else { 1 };
         self.before.truncate(n.saturating_sub(drop));
-        self.cleared_to = self.cleared_to.min(self.before.len());
+        self.read_to = self.read_to.min(self.before.len());
         self.last_entry = None;
         self.written.clear();
     }
@@ -131,7 +161,7 @@ impl Predictions {
         let (Some(pr), Some(w)) = (p.predictor.as_deref(), p.words) else {
             return self.last_entry.as_ref().map(|e| e.text.clone()).unwrap_or_default();
         };
-        let prev = previous(&w.last_two(&(p.simplify)(&self.before[self.cleared_to..]))).1;
+        let prev = previous(&w.last_two(&(p.simplify)(&self.before[self.read_to..]))).1;
         if prev == NO_WORD { Text::new() } else { pr.text_of(prev) }
     }
 
@@ -140,7 +170,7 @@ impl Predictions {
         let mut offer = match p.words {
             Some(words) if p.predictor.is_some() && p.learning => {
                 let text = (p.simplify)(&self.before);
-                let own = (p.simplify)(&self.before[self.cleared_to..]);
+                let own = (p.simplify)(&self.before[self.read_to..]);
                 let mut last = self.word_before(p);
                 if last.is_empty() {
                     let written = (p.simplify)(&self.written);
@@ -149,8 +179,8 @@ impl Predictions {
                     }
                 }
                 let continued = self.continued(p, &own, &last);
-                let (prev2, prev) = previous(&words.last_two(&text));
-                let learned_after = previous(&words.last_two(&own)).1;
+                let (prev2, prev) = previous(&words.last_two(&spaces_as_commas(&text)));
+                let learned_after = previous(&words.last_two(&spaces_as_commas(&own))).1;
                 let id_of = id_of(p.user, p.words);
                 let predictor = p.predictor.as_deref_mut().expect("predictor");
                 prediction_order::offer(
@@ -167,8 +197,8 @@ impl Predictions {
             }
             _ => Offer::default(),
         };
-        // a word begun in the text there when the field cleared: offered after, not learned after
-        if self.cleared_to > 0 && !(p.simplify)(&self.before[self.cleared_to..]).ends_with(&offer.after) {
+        // a word begun in the text read there: offered after, not learned after
+        if self.read_to > 0 && !(p.simplify)(&self.before[self.read_to..]).ends_with(&offer.after) {
             offer.after.clear();
         }
         self.show(offer);
@@ -239,8 +269,9 @@ impl Predictions {
         usize::try_from(index).ok().and_then(|i| self.offered.get(i))
     }
 
-    /// `pick`.
-    pub fn pick(&mut self, p: &mut Parts, index: i32) -> Option<Text> {
+    /// `pick`: the prediction at [index] put in and recorded. The caller offers what follows ([predict](Self::predict)),
+    /// the record in the user's model first where it is to count there.
+    pub fn pick(&mut self, p: &Parts, index: i32) -> Option<Text> {
         let c = self.at(index)?.clone();
         let entry = self.entry(p.predictor.as_deref(), index);
         let first = self.offered.first().map(|f| u16s(&f.text)).unwrap_or_default();
@@ -264,7 +295,6 @@ impl Predictions {
             }
         };
         self.wrote(&text, entry, p.learning);
-        self.predict(p);
         Some(text)
     }
 
@@ -289,34 +319,34 @@ impl Predictions {
         )
     }
 
-    /// `press`: a long press's [offer] on the prediction at [index].
+    /// `press`: a long press's [offer] on the prediction at [index]; None where it is not offered. The caller forgets or
+    /// blocks what it names, then offers anew.
     pub fn press(
         &mut self,
-        p: &mut Parts,
+        p: &Parts,
         index: i32,
         offer: Pressed,
+        blocks: bool,
         blockable: &dyn Fn(&[u16]) -> bool,
-        forgotten: &mut dyn FnMut(&[u16]),
-        block: Option<&mut dyn FnMut(&Entry)>,
-    ) -> bool {
-        let Some(c) = self.at(index).cloned() else { return false };
-        if !self.offers(p, index, block.is_some(), blockable).has(offer) {
-            return false;
+    ) -> Option<Gone> {
+        let c = self.at(index)?.clone();
+        if !self.offers(p, index, blocks, blockable).has(offer) {
+            return None;
+        }
+        let text = u16s(&c.text);
+        // or the next pick would learn it again, as the word before it
+        if self.last_entry.as_ref().is_some_and(|e| e.text == text) {
+            self.last_entry = None;
         }
         if let Some(f) = self.phrase_of(&c) {
             // a whole phrase: its count alone, here and in the tables
-            p.habits.forget_phrase(&f.whole.clone());
-        } else if offer == Pressed::Forget {
-            forgotten(&u16s(&c.text));
-        } else if let (Some(e), Some(b)) = (self.entry(p.predictor.as_deref(), index), block) {
-            b(&e);
+            p.habits.forget_phrase(&f.whole);
+            return Some(Gone::Phrase);
         }
-        // or the next pick would learn it again, as the word before it
-        if self.last_entry.as_ref().is_some_and(|e| e.text == u16s(&c.text)) {
-            self.last_entry = None;
+        if offer == Pressed::Forget {
+            return Some(Gone::Word(text));
         }
-        self.predict(p);
-        true
+        self.entry(p.predictor.as_deref(), index).map(Gone::Blocked)
     }
 
     /// `why`: the prediction's code: after the word the predictor went on from.
@@ -350,7 +380,7 @@ fn id_of<'p>(user: Option<&'p UserModel>, words: Option<&'p ModelWords>) -> impl
 // as much as a sentence model reads; only the last words where nothing is learned
 fn kept(text: &[u16], learning: bool) -> Text {
     if learning {
-        return super::pinyin_session::recent_tail(text);
+        return super::pinyin_session::recent_tail(text).to_vec();
     }
     let from = text.len().saturating_sub(WORDS_KEPT);
     let mut out = &text[from..];

@@ -1,4 +1,4 @@
-//! `SkinText.kt`: the text files of a skin (INI files and their colours). They are hand-edited and come from anywhere,
+//! The text files of a skin (INI files and their colours). They are hand-edited and come from anywhere,
 //! so the reading forgives what it can and never fails: a line that is not `key=value` or `[section]` is skipped, keys
 //! before any section are dropped, a section written twice is one, and the first value of a key wins.
 
@@ -31,7 +31,7 @@ fn utf16(b: &[u8], little: bool) -> String {
     String::from_utf16_lossy(&units)
 }
 
-/// Kotlin's `lineSequence()`: split at `\r\n`, `\n` or `\r`.
+/// Split at `\r\n`, `\n` or `\r`.
 pub fn lines(text: &str) -> impl Iterator<Item = &str> {
     let mut rest = Some(text);
     std::iter::from_fn(move || {
@@ -128,7 +128,7 @@ pub fn ints(value: Option<&str>, count: usize) -> Option<Vec<i32>> {
     parts[..count].iter().map(|p| to_int(p).filter(|n| (-MAX_COORD..=MAX_COORD).contains(n))).collect()
 }
 
-/// Kotlin's `String.toIntOrNull()`: a sign, then decimal digits of any script (`１０８０` is 1080).
+/// A sign, then decimal digits of any script (`１０８０` is 1080).
 pub fn to_int(s: &str) -> Option<i32> {
     if s.is_empty() || s == "+" || s == "-" {
         return None;
@@ -150,17 +150,11 @@ const RGB_DIGITS: usize = 6;
 const ARGB_DIGITS: usize = 8;
 const OPAQUE: i32 = -0x100_0000;
 
-/// Kotlin's `String.toDoubleOrNull()` (Java's `Double.valueOf` grammar, screened): white space around, a sign, `NaN`,
-/// `Infinity`, a decimal with an exponent, a trailing `f` or `d`; not Rust's `inf` or `nan`. Hexadecimal ones are none here.
+/// Kotlin's `SkinText.number`, a finite one (Java's `Double.valueOf` grammar, screened): white space around, a sign, a
+/// decimal with an exponent, a trailing `f` or `d`. `NaN` in a hand-edited file is no number to round. Hexadecimal ones
+/// are none here.
 pub fn to_double(s: &str) -> Option<f64> {
     let t = s.trim_matches(|c: char| c <= ' ');
-    let body = t.strip_prefix(['+', '-']).unwrap_or(t);
-    if body == "NaN" {
-        return Some(f64::NAN);
-    }
-    if body == "Infinity" {
-        return Some(if t.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY });
-    }
     let t = t.strip_suffix(['f', 'F', 'd', 'D']).unwrap_or(t);
     let body = t.strip_prefix(['+', '-']).unwrap_or(t);
     let mantissa = body.split(['e', 'E']).next().unwrap_or("");
@@ -170,5 +164,5 @@ pub fn to_double(s: &str) -> Option<f64> {
     if !ok {
         return None;
     }
-    t.parse::<f64>().ok()
+    t.parse::<f64>().ok().filter(|d| d.is_finite())
 }

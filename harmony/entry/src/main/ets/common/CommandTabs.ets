@@ -1,7 +1,8 @@
 // The commands' picker of 按键字符和快捷键 and 手势 (Android's CommandPicker): a tab a group, swiped sideways too, opened
 // on the chosen command's; the tab holding it keeps a dot while another is open.
 import { SwipeCommandGroup } from 'libyoumo_ohos.so';
-import { commandGroupName, commandName, tabOfCommand } from './KeySwipes';
+import { commandGroupName, commandName } from './CommandNames';
+import { tabOfCommand } from './KeySwipes';
 import { BLUE, GREY, TEXT } from './Look';
 
 // a row only added is not said as not selected

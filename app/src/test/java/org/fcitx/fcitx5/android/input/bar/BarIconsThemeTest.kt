@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
+import org.fcitx.fcitx5.android.scene.SceneIconNames
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -43,9 +44,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePainter
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntry
-import org.fcitx.fcitx5.android.input.status.StatusAreaEntryUi
-import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -335,14 +333,14 @@ class BarIconsThemeTest {
 
     @Test
     @Uat("TB-64")
-    fun tradSimpsTwoStatesAreTwoNames() {
+    fun tradSimpsTwoStatesAreTwoIcons() {
         prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "trad_simp,|,hide")
         val h = shown(pack("trad-simp-off"))
         val simplified = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-inactive", "", false))
         h.api.statusAreaCached = simplified
         h.emit(HostEvent.StatusArea(simplified, KeyboardHarness.PINYIN))
         h.expand()
-        assertTrue(h.button(R.string.status_simplified).iconDrawable.themed)
+        assertTrue(h.button(R.string.status_traditional).iconDrawable.themed)
         val traditional = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-active", "", true))
         h.emit(HostEvent.StatusArea(traditional, KeyboardHarness.PINYIN))
         h.relayout()
@@ -383,17 +381,16 @@ class BarIconsThemeTest {
         assertFalse(undo.iconDrawable.themed)
     }
 
-    // an engine toggle's two states are two names; unikey's and the fallback never the theme's
+    // an engine toggle's two states are two icons; the fallback never the theme's
     @Test
     @Uat("ST-132")
     fun theStatusPanelsCellsAndGearAreTheThemes() {
-        val mine = pack("theme", "trad-simp-off", "punctuation", "keyboard-settings", "app-settings", "document-edit")
+        val mine = pack("theme", "trad-simp-off", "punctuation", "keyboard-settings", "app-settings")
         val h = shown(mine)
         h.api.statusAreaCached = listOf(
             StatusEntry(1, "chttrans", "fcitx-chttrans-inactive", "", false),
             StatusEntry(2, "punctuation", "fcitx-punc-active", "", true),
             StatusEntry(3, "fullwidth", "fcitx-fullwidth-inactive", "", false),
-            StatusEntry(4, "unikey", "document-edit", "U", false),
         )
         h.expand()
         h.tap(h.described(s(R.string.status_area)))
@@ -404,26 +401,20 @@ class BarIconsThemeTest {
             return KeyboardHarness.all(root).filterIsInstance<ImageView>().single { it.visibility == View.VISIBLE }.drawable
         }
         assertTrue(cell(s(R.string.theme)).themed)
-        assertTrue(cell(s(R.string.virtual_keyboard)).themed)
-        assertTrue(cell(s(R.string.status_simplified)).themed)
+        assertTrue(cell(s(R.string.toolbar_key_settings)).themed)
+        assertTrue(cell(s(R.string.status_traditional)).themed)
         assertTrue(cell(s(R.string.status_punctuation_chinese)).themed)
         assertFalse(cell(s(R.string.input_method_options)).themed)
-        assertFalse(cell(s(R.string.status_half_width)).themed)
+        assertFalse(cell(s(R.string.status_full_width)).themed)
         assertTrue(h.button(R.string.open_input_method_settings).iconDrawable.themed)
-        // unikey's is no name of ours, though the theme has an icon so named
-        val unikey = StatusAreaEntryUi(ctx, mine).apply { setEntry(StatusAreaEntry.fromEntry(ctx, StatusEntry(4, "unikey", "document-edit", "U", false))) }
-        assertFalse(unikey.icon.drawable.themed)
     }
 
     @Test
     fun everyCellHasAName() {
-        for (t in StatusAreaEntry.Android.Type.entries) assertTrue(t.name, StatusAreaEntry.iconOf(t).name in Icons.ALL)
-        val states = listOf("chttrans", "punc", "fullwidth", "remind").flatMap { listOf("fcitx-$it-active", "fcitx-$it-inactive") }
-        for (icon in states) {
-            val e = StatusAreaEntry.fromEntry(ctx, StatusEntry(1, "x", icon, "", false))
-            assertEquals(ToolbarButtonLooks.drawable(e.named!!.fallback), e.icon)
+        for (button in ToolbarButton.entries) assertTrue(button.name, BarIcons.of(button).name in SceneIconNames.ALL)
+        for (button in listOf(ToolbarButton.TradSimp, ToolbarButton.Punctuation, ToolbarButton.FullWidth)) {
+            for (on in listOf(true, false)) assertTrue("$button $on", BarIcons.of(button, on).name in SceneIconNames.ALL)
         }
-        assertNull(StatusAreaEntry.fromEntry(ctx, StatusEntry(1, "x", "edit-find", "", false)).named)
     }
 
     @Test

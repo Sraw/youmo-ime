@@ -7,8 +7,13 @@ package org.fcitx.fcitx5.android.engine.rs
 import kotlin.random.Random
 import org.fcitx.fcitx5.android.engine.rs.ffi.use
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
+import org.fcitx.fcitx5.android.input.motion.Motion
 import org.fcitx.fcitx5.android.input.picker.PickerSections
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
+import org.fcitx.fcitx5.android.scene.engine.PopupMotion
+import org.fcitx.fcitx5.android.scene.theme.Appear
+import org.fcitx.fcitx5.android.scene.theme.Transition
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -69,7 +74,23 @@ class RustPopupTest {
         val since = random.nextLong(0, 260)
         t += RustPreview.stays(since)
         val (appear, going) = orNull { random.nextInt(250) } to orNull { random.nextInt(250) }
-        t += RustPreview.moves(since, appear, going)
+        val motion = PopupMotion(appear?.let { Appear("fade", it) }, going?.let { Transition(it, "ease") })
+        val moves = RustPopupMotion.shown("preview", motion, since, Motion.Settings.DEFAULT)
+        t += moves.coming != null || moves.going != null || appear == null && going == null
+    }
+
+    @Test
+    fun howItComesAndGoes() {
+        val motion = PopupMotion(Appear("rise", 150), Transition(90, "ease-in"))
+        val moves = RustPopupMotion.shown("preview", motion, 150, Motion.Settings.DEFAULT)
+        moves.coming!!.let {
+            assertEquals(listOf(150L, 1f, 12f), listOf(it.ms, it.scale, it.riseDp))
+            assertEquals(listOf(0.05f, 0.7f, 0.1f, 1f), it.curve.toList())
+        }
+        moves.going!!.let { assertEquals(90L to listOf(0.42f, 0f, 1f, 1f), it.ms to it.curve.toList()) }
+        val own = RustPopupMotion.shown("popup", null, 0, Motion.Settings.DEFAULT)
+        assertEquals(listOf(100L, 0.9f, null), listOf(own.coming?.ms, own.coming?.scale, own.going))
+        assertEquals(null, RustPopupMotion.shown("menu", null, 0, Motion.Settings(1f, true)).coming)
     }
 
     @Test
@@ -102,8 +123,8 @@ class RustPopupTest {
             val told = when (random.nextInt(7)) {
                 0, 1 -> rust.type("ni")
                 2, 3 -> rust.backspace(repeats)
-                4 -> rust.clearAll()
-                5 -> rust.restore()
+                4 -> rust.command(KeyCommand.Clear)
+                5 -> rust.command(KeyCommand.Restore)
                 else -> if (random.nextInt(4) == 0) rust.clear() else null
             }
             t += told

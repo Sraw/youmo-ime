@@ -16,6 +16,8 @@ import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.startedAgain
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_DATABASE
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorite
+import org.fcitx.fcitx5.android.data.clipboard.KeptFavorites
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -106,7 +108,7 @@ class LegacyBackupGoldenTest {
         val set = """<string name="swipe_layers">SymbolDownOnly</string><string name="key_shortcuts">full/q&#9;text:你好&#10;fn/space.up&#9;none</string>""" +
             """<string name="punctuation_position">BottomRight</string><string name="shortcut_mark_position">TopLeft</string>"""
         // 乱序17, newer, starts with the 26 keys' swipes
-        val copied = "\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+        val copied = "\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
         // the symbol down, its mark at the top right still
         val default = mapOf("key_swipes" to "@1\tfirst-down$copied", "swipe_up_position" to "TopLeft", "swipe_down_position" to "TopRight")
         for ((backup, want) in listOf(
@@ -157,7 +159,7 @@ class LegacyBackupGoldenTest {
     private val custom get() = ThemeManager.BuiltinThemes.first().deriveCustomNoBackground("自制")
 
     private fun newBackup(dirs: UserDataManager.Dirs, learning: ByteArray?): ByteArray = ByteArrayOutputStream().also { out ->
-        val favorites = listOf(ClipboardEntry(text = "收藏", favorite = true, timestamp = 5), ClipboardEntry(text = "hunter2", favorite = true, sensitive = true))
+        val favorites = KeptFavorites(items = listOf(KeptFavorite("收藏", "text/plain", false, 5), KeptFavorite("hunter2", "text/plain", true, 6)))
         val summary = PortableBackup.export({ out }, 1000, learning, favorites, dirs, listOf(custom))
         assertEquals(emptyList<BackupLacks>(), summary.lacks)
     }.toByteArray()
@@ -236,10 +238,10 @@ class LegacyBackupGoldenTest {
         val dirs = dirsUnder(fullPhone())
         File(dirs.data, "pinyin/customphrase").writeText("a,1=新\n".repeat(17 shl 17))
         val gone = ThemeManager.BuiltinThemes.first().deriveCustomBackground("gone", "none.png", "none.png")
-        val lacks = PortableBackup.export({ ByteArrayOutputStream() }, 0, null, emptyList(), dirs, listOf(gone)).lacks
+        val lacks = PortableBackup.export({ ByteArrayOutputStream() }, 0, null, KeptFavorites(), dirs, listOf(gone)).lacks
         assertEquals(listOf(BackupKind.CUSTOM_PHRASE to BackupWhy.TOO_BIG), lacks.map { it.kind to it.why })
         assertTrue(RestoreTexts.lacks(appContext, lacks), "customphrase" in RestoreTexts.lacks(appContext, lacks))
-        assertTrue(runCatching { PortableBackup.export({ throw IOException("no place") }, 0, null, emptyList(), dirs, emptyList()) }.exceptionOrNull() is IOException)
+        assertTrue(runCatching { PortableBackup.export({ throw IOException("no place") }, 0, null, KeptFavorites(), dirs, emptyList()) }.exceptionOrNull() is IOException)
         assertEquals(emptyList<String>(), backupsBeingWritten(appContext).list().orEmpty().toList())
     }
 

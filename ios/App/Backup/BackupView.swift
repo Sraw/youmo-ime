@@ -21,7 +21,7 @@ final class BackupModel: ObservableObject {
     /// Another home page, with none over it, each time a file is opened from elsewhere.
     @Published private(set) var homes = 0
     // the question answered 恢复: done once its sheet is gone, which an alert would not show over
-    private var confirmed: String?
+    private var confirmed: Restores.Read?
 
     let restores: Restores?
     // a file of the app's own, not the group's: what an app ended before left there goes as this one starts
@@ -41,8 +41,14 @@ final class BackupModel: ObservableObject {
     func goOn() {
         work({ r in
             r.recover()
-            r.merge()
-        }, failed: BackupTexts.failed)
+            return (r.merge(), r.undone())
+        }, failed: BackupTexts.failed) { (words, undone) in
+            if let undone {
+                self.message = BackupTexts.restored(tooMany: words, undone: undone)
+            } else if words != 0 {
+                self.message = BackupTexts.tooMany(words)
+            }
+        }
     }
 
     /// [f] in turn with the word pages' work, kept running in the background: one suspended with the learning or a
@@ -109,14 +115,12 @@ final class BackupModel: ObservableObject {
         if !made.lacks.isEmpty { message = made.lacks }
     }
 
-    static func takes(_ url: URL) -> Bool { url.pathExtension.lowercased() == "youmobackup" }
-
     /// [given]: the system's copy of a file opened from elsewhere, removed once read.
     func open(_ url: URL, given: Bool = false) {
         cancel()
         if given { homes += 1 }
         work({ r -> Restores.Read in
-            defer { if given, PackImport.isSystemCopy(url, home: URL(fileURLWithPath: NSHomeDirectory())) { try? FileManager.default.removeItem(at: url) } }
+            defer { if given { OpenedFiles.removeCopy(url) } }
             return try PickedFile.with(url) { try r.inspect($0) }
         }, failed: BackupTexts.failed) { self.read = $0 }
     }
@@ -127,18 +131,17 @@ final class BackupModel: ObservableObject {
         work({ $0.discard(read.id) }, failed: BackupTexts.failed)
     }
 
-    func restore() {
-        guard let read else { return }
-        confirmed = read.id
-        self.read = nil
+    func restore(_ asked: Restores.Read) {
+        confirmed = asked
+        read = nil
     }
 
     /// The question's sheet is gone.
     func answered() {
-        guard let owner = confirmed else { return }
+        guard let read = confirmed else { return }
         confirmed = nil
-        work({ try $0.restore(owner) }, failed: BackupTexts.failed) { words in
-            self.message = self.pending.map(BackupTexts.waiting) ?? BackupTexts.restored(tooMany: words)
+        work({ (try $0.restore(read.id, from: read.preview.platform), $0.undone()) }, failed: BackupTexts.failed) { (words, undone) in
+            self.message = self.pending.map(BackupTexts.waiting) ?? BackupTexts.restored(tooMany: words, undone: undone)
         }
     }
 
@@ -170,15 +173,15 @@ struct BackupView: View {
     var body: some View {
         Form {
             KeptAsideNote()
-            row("备份全部", BackupTexts.exportSummary, id: "backup-export", on: model.pending == nil) { model.export() }
-            row(model.pending == nil ? "从备份恢复" : "接着做上次恢复", model.pending.map(BackupTexts.waiting) ?? "", id: "backup-import") {
+            row("备份全部", BackupTexts.exportSummary, id: "backup-export", searched: "export_user_data", on: model.pending == nil) { model.export() }
+            row(model.pending == nil ? "从备份恢复" : "接着做上次恢复", model.pending.map(BackupTexts.waiting) ?? "", id: "backup-import", searched: "import_user_data") {
                 #if DEBUG
                 // the tests' path past the picker, and the share sheet: `-testBackup <file>`
                 if let path = UserDefaults.standard.string(forKey: "testBackup") { return model.open(URL(fileURLWithPath: path)) }
                 #endif
                 if model.pending == nil { picking = true } else { model.goOn() }
             }
-            row("撤销上次恢复", model.pending.map(BackupTexts.waiting) ?? BackupTexts.undoSummary(model.undo), id: "backup-undo",
+            row("撤销上次恢复", model.pending.map(BackupTexts.waiting) ?? BackupTexts.undoSummary(model.undo), id: "backup-undo", searched: "restore_undo",
                 on: model.undo != nil) { undoing = true }
             if model.pending?.canAbandon == true {
                 row("放弃这次恢复，退回恢复前", "", id: "backup-abandon") { abandoning = true }
@@ -210,11 +213,13 @@ struct BackupView: View {
         }
     }
 
-    private func row(_ title: String, _ summary: String, id: String, on: Bool = true, tapped: @escaping () -> Void) -> some View {
+    private func row(_ title: String, _ summary: String, id: String, searched: String = "", on: Bool = true,
+                     tapped: @escaping () -> Void) -> some View {
         Button(action: tapped) { SettingLabel(title: title, summary: summary) }
             .foregroundStyle(on && !model.busy ? Color.primary : Color.secondary)
             .disabled(!on || model.busy)
             .accessibilityIdentifier(id)
+            .searched(searched.isEmpty ? id : searched)
     }
 }
 
@@ -225,7 +230,7 @@ struct BackupNotices: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear { model.start() }
-            .sheet(item: Binding(get: { model.read }, set: { if $0 == nil { model.cancel() } }), onDismiss: model.answered) { BackupQuestion(preview: $0.preview) }
+            .sheet(item: Binding(get: { model.read }, set: { if $0 == nil { model.cancel() } }), onDismiss: model.answered) { BackupQuestion(read: $0) }
             .background {
                 // a view has one sheet
                 Color.clear.sheet(isPresented: $model.sharing, onDismiss: model.shared) {
@@ -239,9 +244,10 @@ struct BackupNotices: ViewModifier {
 }
 
 private struct BackupQuestion: View {
-    let preview: BackupPreview
+    let read: Restores.Read
 
     var body: some View {
+        let preview = read.preview
         Pages {
             Form {
                 Text(BackupTexts.confirm(preview)).accessibilityIdentifier("backup-question")
@@ -256,7 +262,7 @@ private struct BackupQuestion: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { BackupModel.shared.cancel() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("恢复") { BackupModel.shared.restore() }.accessibilityIdentifier("backup-restore")
+                    Button("恢复") { BackupModel.shared.restore(read) }.accessibilityIdentifier("backup-restore")
                 }
             }
         }

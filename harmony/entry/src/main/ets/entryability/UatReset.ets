@@ -9,9 +9,11 @@ import { preferences } from '@kit.ArkData';
 import BuildProfile from 'BuildProfile';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { window } from '@kit.ArkUI';
-import { learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
+import { introVersions, learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
 import { PACK_NAME } from '../common/Packs';
-import { GROUP, IME_FILE, SettingsStore, Writer, WRITTEN } from '../common/Settings';
+import { WORDS } from '../common/Words';
+import { APP_FILE, IME_FILE, INTRO_SEEN, SettingsStore, Writer, WRITTEN } from '../common/Settings';
+import { GROUP } from '../common/SettingsFiles';
 
 const WAIT_MS = 5000;
 const STEP_MS = 100;
@@ -76,7 +78,9 @@ export async function uatDo(context: common.Context, want: Want): Promise<string
   // a switch or a number is stored as one, as the settings page writes it
   const type = want.parameters?.['type'] as string | undefined;
   const value: boolean | number | string = type === 'bool' ? text === 'true' : type === 'int' ? Number.parseInt(text) : text;
-  await store.put(want.parameters?.['key'] as string, value);
+  const key = want.parameters?.['key'] as string;
+  // the words' lists are the keyboard's to write
+  await (key === WORDS ? SettingsStore.of(context, Writer.KEYBOARD) : store).put(key, value);
   return 'set';
 }
 
@@ -98,11 +102,12 @@ export function uatLook(want: Want, context: common.UIAbilityContext): void {
   }
 }
 
-/** The app's window turned (`--ps uat landscape`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
+/** The app's window turned (`--ps uat landscape`, `landscape-inverted`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
 export function uatTurn(want: Want, stage: window.WindowStage | undefined): void {
-  const landscape = asks(want, 'landscape');
-  if (landscape || asks(want, 'portrait')) {
-    stage?.getMainWindowSync().setPreferredOrientation(landscape ? window.Orientation.LANDSCAPE : window.Orientation.PORTRAIT);
+  const to = asks(want, 'landscape') ? window.Orientation.LANDSCAPE :
+    asks(want, 'landscape-inverted') ? window.Orientation.LANDSCAPE_INVERTED : asks(want, 'portrait') ? window.Orientation.PORTRAIT : undefined;
+  if (to !== undefined) {
+    stage?.getMainWindowSync().setPreferredOrientation(to);
   }
 }
 
@@ -137,6 +142,10 @@ async function uatReset(context: common.Context): Promise<void> {
   const ime = preferences.getPreferencesSync(context, { name: IME_FILE, dataGroupId: GROUP });
   ime.putSync(WRITTEN, true);
   await ime.flush();
+  // no intro over the pages the cases open
+  const app = preferences.getPreferencesSync(context, { name: APP_FILE, dataGroupId: GROUP });
+  app.putSync(INTRO_SEEN, introVersions().pop() ?? '');
+  await app.flush();
 }
 
 async function uatVoice(context: common.Context, what: string): Promise<string> {

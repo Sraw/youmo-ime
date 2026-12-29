@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -47,5 +48,18 @@ class KeyShortcutLooksTest {
     fun aPlaceholderStringsKeyboardLeavesTheLanguagesNamesAlone() {
         KeyShortcutLooks.markTexts(PlaceholderStrings(inLanguage("en-AU")))
         assertEquals("Copy", KeyShortcutLooks.markTexts(inLanguage("en-AU"))[KeyCommand.Copy])
+    }
+
+    // the other platforms say Rust's names: a text changed here alone would leave the same command two names
+    @Test
+    fun theSimplifiedChineseNamesAreRusts() {
+        val source = File("../lib/engine-rs/board/src/shortcut.rs").readText()
+        val zh = inLanguage("zh-CN")
+        val commands = Regex("""\(KeyCommand::\w+, "(\w+)", Group::\w+, "([^"]+)", "([^"]+)"\)""").findAll(source)
+            .map { it.destructured.toList() }.toList()
+        assertEquals(commands, KeyCommand.entries.map { c -> KeyShortcutLooks.of(c).let { listOf(c.key, zh.getString(it.label), zh.getString(it.mark)) } })
+        val named = source.substringAfter("pub fn name(self)").substringBefore("\n    }")
+        val groups = Regex("""Group::(\w+) => "([^"]+)"""").findAll(named).associate { it.groupValues[1] to it.groupValues[2] }
+        assertEquals(groups, KeyCommand.Group.entries.associate { it.name to zh.getString(KeyShortcutLooks.groupName(it)) })
     }
 }

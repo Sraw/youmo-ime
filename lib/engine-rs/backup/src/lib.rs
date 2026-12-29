@@ -10,19 +10,21 @@ mod items;
 mod journal;
 mod limits;
 mod manifest;
+pub mod opened_file;
 mod paths;
 mod slot;
 mod snapshot;
+mod undone;
 mod zip;
 
 #[cfg(test)]
 mod tests;
 
 pub use checks::{
-    Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
-    ThemeFault, listed,
+    Checked, Checks, OLD_BUILT_IN, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML,
+    THEME_XML_BYTES, ThemeFault, listed,
 };
-pub use data::{COMPUTER_BUILD, Favorite, RETIRED, sent_home};
+pub use data::{COMPUTER_BUILD, Favorite, RETIRED, merged_input_methods, sent_home};
 pub use disk::{LOCK, TRASH, full};
 pub use export::{CustomTheme, Lacks, Own, Summary, Why, export, theme_id};
 pub use inspect::{
@@ -30,8 +32,8 @@ pub use inspect::{
     SkipReason, StandIn, Token, inspect,
 };
 pub use items::{
-    ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, QUICK_PHRASE_STATE, RootId, classify, entry_fits,
-    replaced,
+    ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, QUICK_PHRASE_STATE, RootId, SCHEMES, classify,
+    entry_fits, replaced,
 };
 pub use journal::{
     INPUT_METHODS, LEARNING_REVERT, LocalState, Pending, Reason, Role, SETTINGS, Step, abandon, commit, leave_theme,
@@ -42,9 +44,11 @@ pub use limits::{
     ROOM_MARGIN, SMALL_BYTES, TOTAL_BYTES, entry_cap, fits,
 };
 pub use manifest::{AppInfo, FORMAT, Item, Line, MANIFEST, Manifest, digest, sha256};
-pub use paths::{Names, fits_here, to_id, to_nfc, valid_id, valid_name, windows_keeps};
+pub use paths::{Names, to_id, to_nfc, valid_id, valid_name};
 pub use slot::{KEPT_DIR, Place, UNDO, begin, discard, drop_kept, heartbeat, kept_aside};
 pub use snapshot::{LearningUndo, UNDO_DIR, UNDO_MILLIS, UndoInfo, drop_undo, undo, undo_info};
+pub use undone::{Does, Undone, android_alone, undone};
+pub use youmo_os_file::{fits_here, windows_keeps};
 pub use zip::{Discard, Entry, Sink, Source, read, write};
 
 use std::io;

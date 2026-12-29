@@ -1,18 +1,13 @@
-//! Kotlin SoundFileTest: key sounds read or refused as Kotlin does, never panicking on a file cut short.
+//! Key sounds read or refused as Kotlin does, never panicking on a file cut short.
 use youmo_scene::parsed::Parsed;
 use youmo_scene::theme::sound_file::{self, Format, Info, MAX_BYTES};
 
-/// SoundSamples.kt's hex, read from the Kotlin test source so the bytes are one copy.
+/// Real sound files (data/sounds), by ffmpeg 8: 50 ms of a 440 Hz sine each (the Vorbis one 56 by its last granule: the
+/// encoder pads it). Ogg Vorbis 8 kHz stereo; Ogg Opus 8 kHz mono; `xing`, MPEG-1 44.1 kHz stereo with an ID3v2 and an
+/// Info frame; `plain`, MPEG-2 22.05 kHz mono with no tag at all.
 fn sample(name: &str) -> Vec<u8> {
-    let src = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../keyboard-scene/src/commonTest/kotlin/org/fcitx/fcitx5/android/scene/SoundSamples.kt"
-    ))
-    .expect("samples");
-    let at = src.find(&format!("val {name}: ByteArray = hex(")).expect(name);
-    let body = &src[at..at + src[at..].find("\n    )").expect("closed")];
-    let hex: String = body.split('"').skip(1).step_by(2).collect();
-    (0..hex.len() / 2).map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).expect("hex")).collect()
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../keyboard-scene/src/commonTest/data/sounds");
+    std::fs::read(format!("{dir}/{name}")).expect(name)
 }
 
 fn ok(name: &str, b: &[u8]) -> Info {
@@ -263,10 +258,11 @@ fn cut(b: &[u8], n: usize) -> Vec<u8> {
 
 // ---- Ogg
 
+// @Uat("ST-88")
 #[test]
 fn real_oggs() {
-    assert_eq!(Info { format: Format::Ogg, channels: 2, rate: 8000, ms: 56 }, ok("tap.ogg", &sample("VORBIS")));
-    refused("tap.ogg", &sample("OPUS"), "Opus");
+    assert_eq!(Info { format: Format::Ogg, channels: 2, rate: 8000, ms: 56 }, ok("tap.ogg", &sample("vorbis.ogg")));
+    refused("tap.ogg", &sample("opus.ogg"), "Opus");
 }
 
 #[test]
@@ -340,7 +336,7 @@ fn ogg_streams() {
 
 #[test]
 fn ogg_damage() {
-    let real = sample("VORBIS");
+    let real = sample("vorbis.ogg");
     let mut damaged = real.clone();
     let last = damaged.len() - 1;
     damaged[last] = damaged[last].wrapping_add(1);
@@ -408,13 +404,13 @@ fn wav_chunks() {
 
 // ---- MP3
 
-// contract: what lame and ffmpeg write (SoundSamples), an Info frame among them
+// contract: what lame and ffmpeg write, an Info frame among them
 #[test]
 fn real_mp3s() {
     // lame's Info frame counted as a frame: its frame count is never taken
-    let xing = ok("a.mp3", &sample("MP3_XING"));
+    let xing = ok("a.mp3", &sample("xing.mp3"));
     assert_eq!((Format::Mp3, 2, 44100), (xing.format, xing.channels, xing.rate));
-    let plain = ok("a.mp3", &sample("MP3_PLAIN"));
+    let plain = ok("a.mp3", &sample("plain.mp3"));
     assert_eq!((1, 22050), (plain.channels, plain.rate));
 }
 
@@ -480,6 +476,7 @@ fn mp3_tail() {
 
 // ---- all three
 
+// @Uat("ST-88")
 #[test]
 fn shared() {
     let w = Wav::default().bytes();
@@ -497,10 +494,10 @@ fn shared() {
 fn cut_short_never_crashes() {
     let mut wrong = Vec::new();
     for (name, b) in [
-        ("a.ogg", sample("VORBIS")),
-        ("a.ogg", sample("OPUS")),
-        ("a.mp3", sample("MP3_XING")),
-        ("a.mp3", sample("MP3_PLAIN")),
+        ("a.ogg", sample("vorbis.ogg")),
+        ("a.ogg", sample("opus.ogg")),
+        ("a.mp3", sample("xing.mp3")),
+        ("a.mp3", sample("plain.mp3")),
         ("a.wav", Wav::default().bytes()),
     ] {
         for n in 0..b.len() {

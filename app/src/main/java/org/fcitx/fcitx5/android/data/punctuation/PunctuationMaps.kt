@@ -34,7 +34,7 @@ class PunctuationMaps(
         }
     }
 
-    /** What 恢复默认 shows. */
+    /** The app's own, whatever the user's says. */
     fun builtIn(lang: String): List<PunctuationMapEntry> =
         openBuiltIn(lang)?.use { entries(it.readBytes()) }.orEmpty()
 

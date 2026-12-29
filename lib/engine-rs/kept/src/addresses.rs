@@ -363,6 +363,22 @@ mod tests {
         assert!(kept(&s).is_empty(), "turned secret");
     }
 
+    // iOS: a field that shows its password (or turns out to be one) after the keyboard was away; the process may be killed
+    // before another word
+    #[test]
+    fn a_field_turned_secret_leaves_none_of_what_a_pause_learned() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = strip(&dir);
+        s.start("a", Some(AddressField::Email), text(""), true, AddressLists::default(), true).unwrap();
+        s.seen(text("zhang@gmail.com"));
+        s.pause(true).unwrap();
+        assert_eq!(kept(&s), [("zhang@gmail.com".to_string(), 1)]);
+        s.unlearn().unwrap();
+        assert!(kept(&s).is_empty());
+        s.pause(true).unwrap();
+        assert!(kept(&s).is_empty(), "away again");
+    }
+
     #[test]
     fn what_a_pause_learned_is_taken_back_once_it_can_be_written_and_from_a_book_changed_since() {
         for (busy, changed) in [(true, false), (false, true), (true, true)] {

@@ -11,6 +11,8 @@ pub struct KeyBox {
     pub top: f32,
     pub right: f32,
     pub bottom: f32,
+    /// Its letters are drawn one over another, so a tap is read by where down it it fell.
+    pub stacked: bool,
 }
 
 impl KeyBox {
@@ -68,11 +70,11 @@ impl Tap<'_> {
             ny: (o.cy() - k.cy()) / k.h(),
             nw: o.w() / k.w(),
             nh: o.h() / k.h(),
-            stacked: false,
+            stacked: o.stacked,
         };
         let near = around(&keys, k).iter().map(near).collect();
         let (dx, dy) = ((self.x - k.cx()) / k.w(), (self.y - k.cy()) / k.h());
-        Some(RsTouch { dx, dy, width_dp: k.w(), height_dp: k.h(), near })
+        Some(RsTouch { dx, dy, width_dp: k.w(), height_dp: k.h(), stacked: k.stacked, near })
     }
 }
 

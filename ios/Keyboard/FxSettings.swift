@@ -9,6 +9,8 @@ struct FxSettings: Equatable {
     /// 0: the default.
     var soundPercent = 0
     var motion = true
+    /// 关闭动画.
+    var noAnimation = false
     var petAbove = true
     var petActions = "@1"
     var petSpots = "@1"
@@ -18,12 +20,15 @@ struct FxSettings: Equatable {
     init(_ store: UserDefaults?) {
         soundFromTheme = store?.string(forKey: "key_sound_source") != "System"
         soundPercent = (store?.object(forKey: "button_sound_volume") as? Int).flatMap { (0...100).contains($0) ? $0 : nil } ?? 0
-        motion = store?.object(forKey: "keyboard_motion") as? Bool ?? true
-            && !(store?.object(forKey: "disable_animation") as? Bool ?? false)
+        noAnimation = store?.object(forKey: "disable_animation") as? Bool ?? false
+        motion = store?.object(forKey: "keyboard_motion") as? Bool ?? true && !noAnimation
         petAbove = store?.object(forKey: "pet_above") as? Bool ?? true
         petActions = store?.string(forKey: "pet_actions") ?? "@1"
         petSpots = store?.string(forKey: Self.petSpotsKey) ?? "@1"
     }
+
+    /// The app's own motion too is off: 关闭动画 or Reduce Motion.
+    var still: Bool { noAnimation || UIAccessibility.isReduceMotionEnabled }
 
     /// Effects and the pet's moves play: 键盘动效 on, 关闭动画 off, not in Low Power Mode (Android's power saving) nor Reduce
     /// Motion (Android's animator scale 0).

@@ -76,7 +76,7 @@ fn run(t: &mut Typist, field: &mut Field, f: &[&str]) {
             for _ in 0..if started { field.text.chars().count() } else { f[1].parse().unwrap() } {
                 field.text.pop();
             }
-            t.field(&field.text, started, learning).unwrap();
+            t.field(&field.text, None, false, started, learning).unwrap();
             r
         }
         "im" => match t.set_method(f[1], learning).unwrap() {

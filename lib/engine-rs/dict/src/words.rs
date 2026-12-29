@@ -372,18 +372,22 @@ pub fn pack(
     let only = match take {
         Take::Curated(list) => {
             let mut unseen: HashSet<&String> = list.entries.iter().map(|e| &e.0).collect();
-            let reading = |word: &String| {
-                let last = list.get(word).and_then(|r| r.last());
-                last.ok_or_else(|| Fail(format!("no reading of {word}")))
+            // a line a reading: one left out could not be typed
+            let mut put = |word: &String, count| -> Result<()> {
+                let readings = list.get(word).filter(|r| !r.is_empty());
+                for reading in readings.ok_or_else(|| Fail(format!("no reading of {word}")))? {
+                    out.push_str(&fit.line(word, reading, count));
+                }
+                Ok(())
             };
             for c in &all {
                 if unseen.remove(&c.text) {
-                    out.push_str(&fit.line(&c.text, reading(&c.text)?, c.count));
+                    put(&c.text, c.count)?;
                 }
             }
             // words from elsewhere (a reported missing word): scored as the least a candidate is counted
             for (word, _) in list.entries.iter().filter(|e| unseen.contains(&e.0)) {
-                out.push_str(&fit.line(word, reading(word)?, least.count));
+                put(word, least.count)?;
             }
             said.push_str(&format!(
                 "pack: {} of the list's words not among the candidates, scored as seen {} times\npack: {} words\n",
@@ -593,6 +597,14 @@ mod tests {
         let words: Vec<&str> = out.lines().skip(2).map(|l| l.split('\t').next().unwrap()).collect();
         assert_eq!(words, ["洛阳市", "卡行", "囧囧"]);
         assert!(said.contains("2 of the list's words not among the candidates, scored as seen 50 times"));
+    }
+
+    #[test]
+    fn a_curated_word_goes_in_under_each_of_its_readings() {
+        let list = "囧囧\tjiong'jiong\n洛阳市\tluo'yang'shi\n洛阳市\tluo'yang'si\n囧囧\tjiong'jiong\n囧囧\tgua'gua\n";
+        let (out, _) = packed(&rows(&CANDIDATES), Take::Curated(crate::lists::curated(list, "l").unwrap())).unwrap();
+        let words: Vec<_> = out.lines().skip(2).map(|l| l.rsplit_once('\t').unwrap().0).collect();
+        assert_eq!(words, ["洛阳市\tluo'yang'shi", "洛阳市\tluo'yang'si", "囧囧\tjiong'jiong", "囧囧\tgua'gua"]);
     }
 
     #[test]

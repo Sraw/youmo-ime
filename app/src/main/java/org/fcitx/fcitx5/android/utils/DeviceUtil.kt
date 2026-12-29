@@ -26,8 +26,4 @@ object DeviceUtil {
         }
     }
 
-    val isFlyme: Boolean by lazy {
-        Build.DISPLAY.lowercase().contains("flyme")
-    }
-
 }

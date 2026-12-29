@@ -18,7 +18,9 @@
   const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const L = window.YoumoLib;
   const M = window.YoumoMaker;
+  const D = window.YoumoDrawn;
   const T = window.YoumoTabs;
+  const B = window.YoumoBrowser;
   const F = window.YoumoForm;
   const PANELS = window.YoumoPanels || [];
   const json = (id) => JSON.parse(document.getElementById(id).textContent);
@@ -64,7 +66,7 @@
   const boardName = () => (env.board === OWN && own ? own.id : env.board);
   let theme = null;
   let tab = PANELS.length ? PANELS[0].id : 'source';
-  let assets = { key: null, asked: new Set(), images: {}, fonts: {}, cuts: {} };
+  let assets = { key: null, asked: new Set(), images: {}, fonts: {}, cuts: {}, unread: [] };
   let loading = 0; // which loadAssets is the latest: an older one finishing late is dropped
   let edited = false;
   let keeping = null;
@@ -78,7 +80,7 @@
   const { sameFiles } = M;
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
-  const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
+  let store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
   function toast(text, ms = 3500) {
     const t = $('toast');
@@ -126,112 +128,33 @@
     keeping = null;
     if (!history || !(edited || all)) return;
     // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
-    const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
+    const uncut = crops.uncut();
     const doc = history.current;
     const id = writing = T.writing();
     written = (store ? M.keepDraft(store, doc, env, uncut, { id, leaving }) : Promise.resolve(false)).then((ok) => {
       if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
-      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      if (!ok && store && !keepFailed) toast('草稿存不下了：关掉页面前记得保存');
       keepFailed = !ok;
       return ok;
     });
   }
 
-  // the crops let go and not in the theme yet (a big picture takes a while): what is saved or undone waits for them
-  const crops = new Map();
-  let cropping = null; // the run working through them: whether each was cut
-  const CROP_MS = 15000; // a decode may never end
-  const cropKey = (c) => c.orientation + '|' + (c.variant || '');
   const backgroundOps = () => PANELS.find((p) => p.id === 'background').ops;
-  // the picture it was made on is still the one there
-  function cropFits(c) {
-    const p = themeNow() === c.theme && F.picture(history.current.xml, c.variant);
-    return !!p && p.src === c.src && history.current.files[c.src] === c.bytes;
-  }
-  /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
-  function crop(c, ms, done) {
-    const key = cropKey(c);
-    if (crops.has(key)) {
-      clearTimeout(crops.get(key).timer);
-      edited = true; // the draft has it, a restored one's too: written without it
-    }
-    crops.delete(key);
-    const p = F.picture(history.current.xml, c.variant);
-    const was = p && p.cuts[c.orientation] && p.cuts[c.orientation].rect;
-    if (was && c.rect.every((v, i) => Math.abs(v - was[i]) < 0.5)) { keep(); return; }
-    const it = Object.assign({ theme: themeNow(), done, timer: 0 }, c);
-    if (!cropFits(it)) return;
-    crops.set(key, it);
-    edited = true;
-    keepNow();
-    if (ms) it.timer = setTimeout(() => { it.timer = 0; cropping ||= cropAll(); }, ms);
-    else cropping ||= cropAll();
-  }
-  /** A restored draft's crops cut now. Its record has them till they are over, so it is not written here. */
-  function cropAgain(list) {
-    for (const c of list) {
-      const it = Object.assign({}, c, { theme: themeNow(), bytes: history.current.files[c.src], timer: 0, done: () => {}, lost: '上次的裁切没用上，再拖一下' });
-      if (cropFits(it)) crops.set(cropKey(it), it);
-    }
-    if (crops.size) cropping ||= cropAll();
-  }
-  async function cropAll() {
-    let all = true;
-    try {
-      await null;
-      for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
-        const [key, c] = next;
-        let made = null;
-        let limit = 0;
-        try {
-          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { c.stop = ok; limit = setTimeout(ok, CROP_MS, null); })]);
-        } catch (e) {
-          // said below, as one that never ends
-        }
-        clearTimeout(limit);
-        if (crops.get(key) !== c) continue; // let go again meanwhile
-        crops.delete(key);
-        c.done();
-        keep();
-        if (!cropFits(c)) continue;
-        if (made) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
-        else {
-          all = false;
-          toast(c.lost || '裁切没用上，框放回了原处，再拖一下');
-          if (tab === 'background') rebuildSoon(); // the box as the theme has it
-        }
-      }
-    } finally {
-      cropping = null;
-    }
-    return all;
-  }
-  /** The crops let go waited for; false where one could not be cut. */
-  async function cropsDone() {
-    for (const [key, c] of crops) {
-      if (cropFits(c)) continue;
-      // another theme's or picture's since: not waited for
-      clearTimeout(c.timer);
-      crops.delete(key);
-      c.done();
-      if (c.stop) c.stop(null);
-    }
-    if (!crops.size) return true;
-    for (const c of crops.values()) {
-      clearTimeout(c.timer);
-      c.timer = 0;
-    }
-    const words = '正在裁切…';
-    const slow = setTimeout(() => toast(words, 60000), 300);
-    try {
-      return await (cropping ||= cropAll());
-    } finally {
-      clearTimeout(slow);
-      if ($('toast').textContent === words) $('toast').classList.remove('on');
-    }
-  }
+  const crops = window.YoumoCrops.queue({
+    theme: () => themeNow(),
+    picture: (variant) => F.picture(history.current.xml, variant),
+    bytes: (src) => history.current.files[src],
+    cut: (bytes, rect) => cutOf(bytes, rect),
+    put: (c, made) => api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant)),
+    edited: () => { edited = true; },
+    keep,
+    keepNow: () => keepNow(),
+    undrawn: () => { if (tab === 'background') form.rebuildSoon(); },
+    toast: (...said) => toast(...said),
+    untoast: (words) => { if ($('toast').textContent === words) $('toast').classList.remove('on'); },
+  });
 
   T.page({
     toast,
@@ -270,43 +193,8 @@
     return loadAssets(d).then((current) => { if (current) { preview(); refreshTab(external); } });
   }
 
-  // Ctrl+Z there is the field's own undo, and only its text survives a rebuild
-  let dirty = null;
-
-  const typedIn = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|range|color|file)$/.test(el.type)));
-  const CONTROLS = 'input, select, textarea, button';
-
-  // keeps [to]'s nodes; false where the controls differ (the tab is redrawn); [skip] keeps the field being typed in
-  function sync(to, from, skip) {
-    if (to.nodeType !== from.nodeType || to.nodeName !== from.nodeName) return false;
-    if (to.nodeType === Node.TEXT_NODE) { if (to.data !== from.data) to.data = from.data; return true; }
-    if (to.nodeType !== Node.ELEMENT_NODE) return true;
-    // a control's handlers hold what it was drawn for: where that differs the part is replaced, never kept with stale handlers
-    const what = (e) => (e.matches('label.row') ? e.querySelector('.what')?.textContent ?? null : null);
-    if (to.dataset.key !== from.dataset.key || what(to) !== what(from)) {
-      if (to.contains(skip)) return false;
-      to.replaceWith(from);
-      return true;
-    }
-    const kids = to.childNodes.length === from.childNodes.length;
-    if (!to.matches(CONTROLS) && !to.querySelector(CONTROLS) && !from.querySelector(CONTROLS)) {
-      if (!kids || !to.isEqualNode(from)) to.replaceWith(from);
-      return true;
-    }
-    if (!kids || (to.tagName === 'INPUT' && to.type !== from.type)) return false;
-    // read before the children: an <option> synced across is moved out of [from], and its value with it
-    const value = 'value' in from ? from.value : undefined;
-    const checked = from.checked;
-    for (let i = from.childNodes.length - 1; i >= 0; i--) if (!sync(to.childNodes[i], from.childNodes[i], skip)) return false;
-    if (to.className !== from.className) to.className = from.className;
-    if (to.matches(CONTROLS) && to !== skip) {
-      if (value !== undefined && to.value !== value) to.value = value;
-      if (to.checked !== checked) to.checked = checked;
-      to.disabled = from.disabled;
-      to.title = from.title;
-    }
-    return true;
-  }
+  const { typedIn } = window.YoumoFormDom;
+  const form = window.YoumoFormDom.keeper($('edit'), { tab: () => $('tab-' + tab), show: () => showTab() });
 
   // values change in place, never the tab under the user: a redrawn tab took the tapped field, its focus or typing
   function refreshTab(external = false) {
@@ -320,39 +208,7 @@
       showTab();
       return;
     }
-    const active = document.activeElement;
-    const skip = !external && el.contains(active) && typedIn(active) && active === dirty ? active : null;
-    const key = el.contains(active) && active.matches(CONTROLS) ? controlKey(active) : null;
-    const same = el.childNodes.length === fresh.childNodes.length && [...fresh.childNodes].every((n, i) => sync(el.childNodes[i], n, skip));
-    if (!same) { rebuildSoon(); return; }
-    if (key && !el.contains(document.activeElement)) {
-      const again = [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-      if (again) again.focus({ preventScroll: true });
-    }
-  }
-
-  // redrawn a task later: on touch the old field's change fires inside the next tap's mousedown, before focus moves
-  let rebuilding = null;
-  function rebuildSoon() {
-    clearTimeout(rebuilding);
-    rebuilding = setTimeout(() => {
-      const a = document.activeElement;
-      const typed = typedIn(a) && a === dirty && $('tab-' + tab).contains(a) ? { value: a.value, from: a.selectionStart, to: a.selectionEnd, key: controlKey(a) } : null;
-      showTab();
-      const b = document.activeElement;
-      if (typed && typedIn(b) && controlKey(b) === typed.key && b.value !== typed.value) {
-        b.value = typed.value;
-        dirty = b;
-        try { b.setSelectionRange(typed.from, typed.to); } catch (e) { /* a number field has no caret */ }
-      }
-    }, 0);
-  }
-
-  function controlKey(c) {
-    const row = c.closest('label.row, .group, p, li, tr');
-    const what = row && row.querySelector('.what');
-    const inRow = row ? [...row.querySelectorAll(CONTROLS)].indexOf(c) : -1;
-    return c.tagName + '|' + (what ? what.textContent : '') + '|' + inRow + '|' + (what ? '' : c.textContent || c.type);
+    form.update(fresh, external);
   }
 
   // decoded only where the header says the app would take it: pack bytes are untrusted, and a huge decode kills the tab
@@ -366,6 +222,7 @@
     const fonts = {};
     const cuts = {};
     const added = new Set();
+    const unread = [];
     for (const [name, bytes] of Object.entries(d.files)) {
       try {
         if (IMAGE.test(name)) {
@@ -388,6 +245,7 @@
         }
       } catch (e) {
         // undecodable: the engine draws without it, as the app would refuse it on import
+        if (FONT.test(name)) unread.push(name);
       }
     }
     if (mine !== loading) {
@@ -406,10 +264,16 @@
     for (const [family, face] of faces) {
       if (!families.has(family)) { document.fonts.delete(face); faces.delete(family); } else if (!document.fonts.has(face)) document.fonts.add(face);
     }
-    assets = { key: d.files, asked: safe, images, fonts, cuts };
+    assets = { key: d.files, asked: safe, images, fonts, cuts, unread };
     return true;
   }
   const faces = new Map();
+  /** The fonts [d] names that this browser cannot read: a warning, as a phone may read one it cannot. */
+  function fontProblems(d) {
+    const named = new Set(F.elements(d.xml, 'font').map((f) => Object.fromEntries(f.attrs).src));
+    return assets.unread.filter((n) => named.has(n) && d.files[n] === assets.key[n])
+      .map((n) => ({ level: 'warning', line: 0, tab: 'text', message: '字体「' + n + '」读不出来，预览用的是默认字体，App 可能不收这个主题：换一个字体文件' }));
+  }
 
   function fontFamilies(xml) {
     const out = {};
@@ -426,74 +290,13 @@
     const loaded = at.cuts || assets.cuts;
     const p = theme && theme.info(env.dark).picture;
     if (!p) return null;
-    const cuts = p.cuts || {};
     // by the window's landscape (a tablet upright is), as the app picks the cut
-    const file = cuts[M.shape(E, env).landscape ? 'landscape' : 'portrait'] || cuts.portrait || cuts.landscape;
-    const bmp = file && loaded[file];
+    const bmp = loaded[D.cutOf(p, M.shape(E, env).landscape)];
     if (!bmp || !scene) return null;
-    const h = scene.height + above;
     if (!pictures.has(bmp)) pictures.set(bmp, new Map());
-    const made = pictures.get(bmp);
-    return (blurDp, brightness) => {
-      const b = blurDp == null ? p.blurDp : blurDp;
-      const l = brightness == null ? p.brightness : brightness;
-      const key = [b, l, scene.width, h, env.density].join('/');
-      if (made.has(key)) return made.get(key);
-      if (made.size > 8) made.clear(); // each a canvas of the keyboard's size
-      const c = document.createElement('canvas');
-      c.width = scene.width;
-      c.height = h;
-      const g = c.getContext('2d');
-      const px = b * env.density;
-      // where the browser has no filter, unblurred
-      const m = 'filter' in g && px > 0 ? Math.ceil(px * 3) : 0;
-      const s = Math.max(c.width / bmp.width, c.height / bmp.height);
-      const dw = bmp.width * s;
-      const dh = bmp.height * s;
-      const dx = (c.width - dw) / 2;
-      const dy = (c.height - dh) / 2;
-      if (!m) {
-        g.drawImage(bmp, dx, dy, dw, dh);
-      } else {
-        // the edges stretched over a margin before blurring, as the app's box blur clamps there
-        const big = document.createElement('canvas');
-        big.width = c.width + 2 * m;
-        big.height = c.height + 2 * m;
-        const k = big.getContext('2d');
-        k.drawImage(bmp, m + dx, m + dy, dw, dh);
-        const [W, H] = [c.width, c.height];
-        k.drawImage(big, m, m, W, 1, m, 0, W, m); // top
-        k.drawImage(big, m, m + H - 1, W, 1, m, m + H, W, m); // bottom
-        k.drawImage(big, m, 0, 1, H + 2 * m, 0, 0, m, H + 2 * m); // left, corners with it
-        k.drawImage(big, m + W - 1, 0, 1, H + 2 * m, m + W, 0, m, H + 2 * m); // right
-        g.filter = 'blur(' + px + 'px)';
-        g.drawImage(big, -m, -m);
-        g.filter = 'none';
-      }
-      if (l < 100) {
-        g.fillStyle = 'rgba(0, 0, 0, ' + (1 - l / 100) + ')';
-        g.fillRect(0, 0, c.width, c.height);
-      }
-      made.set(key, c);
-      return c;
-    };
+    return D.picture(p, bmp, scene.width, scene.height + above, env.density, pictures.get(bmp));
   }
   const pictures = new WeakMap(); // a picture's bitmap -> it as drawn, by blur, brightness and size
-
-  function pictureAt(picture, x, y, w, h) {
-    if (!picture) return null;
-    const cut = new Map(); // every key see-through to it asks
-    return (blurDp, brightness) => {
-      const whole = picture(blurDp, brightness);
-      if (cut.has(whole)) return cut.get(whole);
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(w));
-      c.height = Math.max(1, Math.round(h));
-      c.getContext('2d').drawImage(whole, -x, -y);
-      cut.set(whole, c);
-      return c;
-    };
-  }
 
   const barAbove = () => PANELS.find((p) => p.id === 'background').ops.barHeight(E, M.envJson(E, env));
 
@@ -530,14 +333,13 @@
       canvas.width = r.scene.width;
       canvas.height = r.scene.height;
       const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
-      const picture = pictureAt(pictureOf(above, { theme: r.theme, scene: r.scene, env: SMALL, cuts }), 0, above, canvas.width, canvas.height);
+      const picture = D.pictureAt(pictureOf(above, { theme: r.theme, scene: r.scene, env: SMALL, cuts }), 0, above, canvas.width, canvas.height);
       E.paint(r.scene, g, Object.assign({ pressed: null, icons: M.iconsOf(E, ICONS, d, new Map(), images, FORMAT.limits.iconBytes), images, fonts }, picture && { picture }));
     }
     for (const b of Object.values(cuts)) b.close();
   }
 
   const PREEDIT_DP = 24;
-  /** [room] px of its right left to a pet. */
   /** The bar shown; [room]: what a pet in it takes of its words at their left and right. */
   function barOf(m, room = [0, 0]) {
     if (!env.bar || !theme) return null;
@@ -550,6 +352,7 @@
   }
 
   PANELS.colorOf = (expr) => colorOf(expr);
+  PANELS.iconTwin = (name) => E.iconTwin(name);
   let resolved = { xml: null, dark: null, of: new Map() };
   /** The engine reads the expression as a colour of the theme's own. */
   function colorOf(expr) {
@@ -581,6 +384,9 @@
     return 'rgba(' + parseInt(v.slice(2, 4), 16) + ',' + parseInt(v.slice(4, 6), 16) + ',' + parseInt(v.slice(6, 8), 16) + ',' + a.toFixed(3) + ')';
   };
 
+  // the drawn toolbar's buttons, in the canvas's px
+  let toolBoxes = [];
+
   function drawBar(ctx, bar, state, fonts) {
     const dp = env.density;
     const lk = bar.looks;
@@ -609,32 +415,23 @@
     const [left, right] = bar.room;
     if (lk.bar) {
       // the words' own ground is the scene's
-      ctx.fillStyle = css(lk.bar);
-      for (const [x, w] of env.bar === 'typing' ? [[0, left], [left + bar.scene.width, right]] : [[0, left + bar.scene.width + right]]) ctx.fillRect(x, 0, w, h);
+      const p = lk.barPicture && state.picture ? state.picture(Math.round(lk.barPicture.blurDp), Math.round(lk.barPicture.brightness)) : null;
+      ctx.fillStyle = css(p ? lk.barPicture.over : lk.bar);
+      for (const [x, w] of env.bar === 'typing' ? [[0, left], [left + bar.scene.width, right]] : [[0, left + bar.scene.width + right]]) {
+        if (w <= 0) continue;
+        if (p) ctx.drawImage(p, x, 0, w, h, x, 0, w, h);
+        if (!p || lk.barPicture.over) ctx.fillRect(x, 0, w, h);
+      }
     }
     ctx.translate(left, 0);
     if (env.bar === 'typing') E.paint(bar.scene, ctx, state);
     else {
       // the menu key's ⌄ turned where it is the app's
-      const size = Math.min(h - 8 * dp, 36 * dp);
-      const step = bar.scene.width / 6;
       const icons = barIconsNow();
-      const names = ['toolbar-expand', 'undo', 'clipboard', 'emoji', 'voice'];
-      for (let i = 0; i < 5; i++) {
-        const cx = step * (i + 0.5) + step / 2;
-        const on = i === 2;
-        const fill = on ? lk.toolbar.onFill : lk.toolbar.fill;
-        const r = lk.toolbar.radiusDp == null ? size / 2 : Math.min(size / 2, lk.toolbar.radiusDp * dp);
-        if (fill) {
-          ctx.fillStyle = css(fill);
-          M.roundBox(ctx, cx - size / 2, (h - size) / 2, size, size, r);
-          ctx.fill();
-        }
-        const name = names[i];
-        const icon = 20 * dp;
-        const turned = icons[name] === BAR_BASE[name] ? BAR_ICONS.turned[name] || 0 : 0;
-        E.paintIcon(ctx, { icons }, name, cx - icon / 2, (h - icon) / 2, icon, on ? lk.toolbar.onIcon : lk.toolbar.icon, turned, theme);
-      }
+      toolBoxes = D.tools(E, ctx, lk.toolbar, {
+        names: tab === 'bar' ? PANELS.find((p) => p.id === 'bar').drawn(D.TOOLS) : D.TOOLS, icons, w: bar.scene.width, h, dp, theme,
+        turned: (name) => (icons[name] === BAR_BASE[name] ? BAR_ICONS.turned[name] || 0 : 0),
+      });
     }
     ctx.restore();
   }
@@ -688,19 +485,7 @@
     const keys = scene.json().keys;
     const k = (picked && picked.board === boardName() && keys.find((x) => x.id === picked.key)) || keys[Math.floor(keys.length / 3)];
     if (!k) return null;
-    const [l, t, r] = k.bounds;
-    const label = k.label || 'a';
-    let req;
-    if (env.show === 'preview') req = { kind: 'preview', text: label, keyWidth: r - l };
-    else if (env.show === 'keys') req = { kind: 'keys', labels: ['à', 'á', 'â', 'ä', 'ā'], rows: [[0, 1, 2, 3, 4]], columns: 5, selected: 1 };
-    else req = { kind: 'menu', cells: [{ label: '剪贴板' }, { label: '表情' }, { label: '编辑' }, { label: '设置' }], order: [0, 1, 2, 3], selected: 0 };
-    const got = E.buildPopup(theme, M.envJson(E, env), req, m);
-    if (!got.ok) return null;
-    const p = got.scene;
-    const cx = (l + r) / 2;
-    const x = env.show === 'menu' ? (scene.width - p.width) / 2 : Math.max(0, Math.min(scene.width - p.width, cx - p.width / 2));
-    const y = env.show === 'menu' ? (scene.height - p.height) / 2 : t - p.height;
-    return { scene: p, x, y };
+    return D.popup(E, theme, M.envJson(E, env), env.show, k, scene, m);
   }
 
   let measured = { key: null, canvas: null, fonts: null, m: null };
@@ -787,7 +572,7 @@
     scene = r.scene;
     theme = r.theme;
     if (theme) lastTheme = { theme, of: themeNow() };
-    showProblems(PANELS.said.tidy(r.problems, d.xml));
+    showProblems(PANELS.said.tidy([...r.problems, ...fontProblems(d)], d.xml));
     // a theme that cannot be drawn keeps its own last drawing, said to be that; never another theme's
     const drawn = drawnOf === themeNow();
     canvas.classList.toggle('stale', !scene && drawn);
@@ -804,7 +589,7 @@
     const pet = env.panel ? null : YoumoPet.placeIn(d.xml, FORMAT.limits.pet, {
       width: scene.width, bar: above, keys: scene.height, density: env.density, tall: (env.landscape ? Math.min(env.w, env.h) : Math.max(env.w, env.h)) - scene.height - above,
     });
-    const drawPet = pet && YoumoPet.resting(d, L, FORMAT.limits.pet, preview);
+    const drawPet = pet && YoumoPet.resting(d, E, L, FORMAT.limits.pet, preview);
     try {
       bar = barOf(m.ok ? m.measurer : null, drawPet ? pet.room : undefined);
       popup = popupOf(m.ok ? m.measurer : null);
@@ -819,10 +604,11 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const state = { pressed, icons: iconsNow(), images: assets.images, fonts };
     const whole = pictureOf(above);
-    const picture = pictureAt(whole, 0, above, scene.width, scene.height);
+    toolBoxes = [];
+    const picture = D.pictureAt(whole, 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     if (bar) {
-      const under = pictureAt(whole, 0, 0, scene.width, bar.scene.height);
+      const under = D.pictureAt(whole, 0, 0, scene.width, bar.scene.height);
       ctx.save();
       ctx.translate(0, head);
       drawGround(ctx, under, scene.width, bar.scene.height);
@@ -857,6 +643,20 @@
       }
       ctx.restore();
     }
+    const barPanel = PANELS.find((p) => p.id === 'bar');
+    if (tab === 'bar' && bar && barPanel) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const [color, width] of [['#ffffff', 3.5], ['#3b6fd8', 2]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width * env.density;
+        for (const b of toolBoxes.filter((x) => barPanel.tools().includes(x.name))) {
+          M.roundBox(ctx, b.left + width * env.density, b.top + width * env.density, b.width - 2 * width * env.density, b.height - 2 * width * env.density, 6 * env.density);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     if (drawPet && (bar || pet.top >= above)) {
       ctx.save();
       ctx.translate(0, -above);
@@ -865,7 +665,7 @@
     }
     if (popup) {
       ctx.translate(popup.x, popup.y);
-      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(whole, popup.x, above + popup.y, popup.scene.width, popup.scene.height) }));
+      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: D.pictureAt(whole, popup.x, above + popup.y, popup.scene.width, popup.scene.height) }));
     }
     ctx.restore();
   }
@@ -917,7 +717,7 @@
     measurerFor($('preview'), history.current.xml);
     const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
     const above = barAbove();
-    const picture = pictureAt(pictureOf(above), 0, above, scene.width, scene.height);
+    const picture = D.pictureAt(pictureOf(above), 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     const layer = (pressedKey) => {
       const o = document.createElement('canvas');
@@ -972,11 +772,14 @@
     if (read.d === d && read.board === board && read.on === on) return read.said;
     clearTimeout(read.asked);
     const mine = { d, board, on, said: null, asked: 0 };
-    const measure = () => {
-      if (history.current !== d || read !== mine) return;
+    const stands = () => history.current === d && read === mine;
+    const measure = async () => {
+      if (!stands()) return;
       // its pictures are still being read
       if (!sameFiles(assets.key, d.files)) { mine.asked = setTimeout(measure, 100); return; }
-      mine.said = measureLetters(d, board) || false;
+      const said = await measureLetters(d, board, stands);
+      if (!stands()) return;
+      mine.said = said || false;
       if (tab === 'background') refreshTab();
     };
     mine.asked = setTimeout(measure, 150);
@@ -987,20 +790,22 @@
   /**
    * The lowest contrast of the words on [board] with what is under them, in each version and both ways up: the theme
    * drawn with its words and without, a word's pixels where the two differ, so that every fill, picture and veil counts.
+   * The page answers between two of them; null where it no longer [stands].
    */
-  function measureLetters(d, board) {
+  async function measureLetters(d, board, stands) {
     const themes = [d.xml, F.wordless(d.xml)].map((x) => E.readTheme(x, null, null).theme);
     if (!themes[0] || !themes[1]) return null;
     const m = measurerFor($('preview'), d.xml);
     const vs = F.variants(d.xml);
+    const now = Object.assign({}, env);
     let worst = null;
     const tell = (ratio, key, dark, landscape) => { if (!worst || ratio < worst.ratio) worst = { ratio, key, dark, landscape, of: vs.length }; };
     for (const v of vs) {
       for (const landscape of [false, true]) {
-        const e = Object.assign({}, env, { dark: v === 'dark', landscape });
+        const e = Object.assign({}, now, { dark: v === 'dark', landscape });
         const j = M.envJson(E, e);
         const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
-        const drawn = themes.map((t) => {
+        const draw = (t) => {
           const s = typeof board === 'string' ? M.layoutOf(E, d, board, () => {}) : board;
           const keys = E.buildScene(s, t, ownEnv(s, e), m.ok ? m.measurer : null);
           const bar = E.buildBar(t, j, m.ok ? m.measurer : null);
@@ -1011,13 +816,19 @@
           const g = c.getContext('2d', { willReadFrequently: true });
           const whole = pictureOf(above, { theme: t, scene: keys.scene, env: e });
           const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
-          const at = (y, h) => { const p = pictureAt(whole, 0, y, c.width, h); return p ? { picture: p } : {}; };
+          const at = (y, h) => { const p = D.pictureAt(whole, 0, y, c.width, h); return p ? { picture: p } : {}; };
           if (whole) g.drawImage(whole(), 0, 0);
           E.paint(bar.scene, g, Object.assign({}, state, at(0, above)));
           g.translate(0, above);
           E.paint(keys.scene, g, Object.assign({}, state, at(above, keys.scene.height)));
           return { keys: keys.scene.json().keys, w: c.width, px: g.getImageData(0, 0, c.width, c.height).data };
-        });
+        };
+        const drawn = [];
+        for (const t of themes) {
+          await new Promise((r) => setTimeout(r));
+          if (!stands()) return null;
+          drawn.push(draw(t));
+        }
         if (drawn.some((x) => !x)) return null;
         const [a, b] = drawn;
         const all = [{ box: [0, 0, a.w, above] }];
@@ -1144,27 +955,6 @@
     if (f) await openBytes(f);
   }
 
-  // the browser's image codec for a skin's pictures, null where it has none; a 2D canvas keeps premultiplied pixels, so a
-  // nearly transparent one's colour is rounded where the app's decoder keeps it exact
-  const skinIo = typeof DecompressionStream === 'function' && typeof OffscreenCanvas === 'function' && globalThis.crypto && crypto.subtle ? {
-    async decode(bytes) {
-      const bmp = await createImageBitmap(new Blob([bytes]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-      try {
-        const g = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d', { willReadFrequently: true });
-        g.drawImage(bmp, 0, 0);
-        const d = g.getImageData(0, 0, bmp.width, bmp.height);
-        return { width: d.width, height: d.height, data: d.data };
-      } finally {
-        bmp.close();
-      }
-    },
-    async png(img) {
-      const c = new OffscreenCanvas(img.width, img.height);
-      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.rgba), img.width, img.height), 0, 0);
-      return new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
-    },
-  } : null;
-
   let skin = null; // the skin opened last: its layouts added or taken out by the banner's check box
   let skinClosed = false;
   // the documents of that skin's conversion and the edits of them, undone and redone alike: the banner is theirs alone
@@ -1179,8 +969,10 @@
       return;
     }
     // any file can be picked: a video is refused by its size, not read whole first
-    if (f.size > Math.max(FORMAT.limits.fileBytes, FORMAT.limits.totalBytes, E.skinFormat().archiveBytes)) {
-      toast('打不开这个文件：' + M.openError(new L.ThemeError('limit', 'fileBytes')));
+    try {
+      if (f.size > Math.max(FORMAT.limits.fileBytes, FORMAT.limits.totalBytes, E.skinFormat().archiveBytes)) throw new L.ThemeError('limit', 'fileBytes');
+    } catch (e) {
+      toast('打不开这个文件：' + M.openError(e));
       return;
     }
     busy = true;
@@ -1192,7 +984,7 @@
     for (const d of document.querySelectorAll('dialog[open]')) if (d.id !== 'busy') d.close();
     const slow = setTimeout(() => $('busy').showModal(), 2000);
     try {
-      const { doc, notes, skin: converted } = await M.open(E, L, FORMAT, new Uint8Array(await f.arrayBuffer()), f.name, skinIo);
+      const { doc, notes, skin: converted } = await M.open(E, L, FORMAT, await B.bytesOf(f), f.name, B.skinIo);
       skin = converted || null;
       fromSkin = new WeakSet();
       if (skin) fromSkin.add(doc);
@@ -1210,7 +1002,8 @@
         if (n.kind === 'skin') said.push('已从皮肤转成主题');
         if (n.kind === 'min-app') notice = M.minAppNotice(n.version);
       }
-      if (said.length) toast(said.join('；'));
+      if (unread) said.push(M.UNREAD_DRAFT);
+      if (said.length) toast(said.join('；'), unread ? 10000 : undefined);
     } catch (e) {
       if (fromNew) $('new-panel').showModal();
       toast('打不开这个文件：' + M.openError(e));
@@ -1240,26 +1033,36 @@
   }
 
 
+  /** [bmp], or its part [rect], drawn [w] × [h]: the canvas, and whether any pixel of it is see-through. */
+  function drawnAt(bmp, w, h, [l, t, r, b] = [0, 0, bmp.width, bmp.height]) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const g = canvas.getContext('2d');
+    g.drawImage(bmp, l, t, r - l, b - t, 0, 0, w, h);
+    const seeThrough = () => {
+      const px = g.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 255) return true;
+      return false;
+    };
+    return { canvas, seeThrough };
+  }
+
+  /** The bytes of [canvas] as [type]; null where the browser does not write it. */
+  async function encoded(canvas, type, quality) {
+    const blob = await new Promise((ok) => canvas.toBlob(ok, type, quality));
+    return blob && blob.type === type ? new Uint8Array(await blob.arrayBuffer()) : null;
+  }
+
   // decoded upright (EXIF); JPEG, or PNG where any pixel is see-through. A bitmap [bytes] stays the caller's to close
   async function encodePicture(bytes, sizeOf, quality, rect = null, jpg = false) {
     const given = bytes instanceof ImageBitmap;
     const bmp = given ? bytes : await createImageBitmap(new Blob([bytes]));
     const opaque = given ? jpg : L.imageType(bytes) === 'jpg';
     try {
-      const [l, t, r, b] = rect || [0, 0, bmp.width, bmp.height];
-      const [w, h] = sizeOf(r - l, b - t);
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const g = c.getContext('2d');
-      g.drawImage(bmp, l, t, r - l, b - t, 0, 0, w, h);
-      let alpha = false;
-      if (!opaque) {
-        const px = g.getImageData(0, 0, w, h).data;
-        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
-      }
+      const from = rect || [0, 0, bmp.width, bmp.height];
+      const { canvas, seeThrough } = drawnAt(bmp, ...sizeOf(from[2] - from[0], from[3] - from[1]), from);
+      const alpha = !opaque && seeThrough();
       const type = alpha ? 'png' : 'jpg';
-      const blob = await new Promise((ok) => c.toBlob(ok, alpha ? 'image/png' : 'image/jpeg', quality));
+      const blob = await new Promise((ok) => canvas.toBlob(ok, alpha ? 'image/png' : 'image/jpeg', quality));
       return { bytes: new Uint8Array(await blob.arrayBuffer()), type };
     } finally {
       if (!given) bmp.close();
@@ -1280,19 +1083,12 @@
     let bmp;
     try { bmp = await createImageBitmap(new Blob([bytes])); } catch (e) { return bytes; }
     try {
-      const blob = (c, t, q) => new Promise((ok) => c.toBlob(ok, t, q)).then((b) => (b && b.type === t ? b.arrayBuffer().then((a) => new Uint8Array(a)) : null));
       let out = bytes;
       for (let s = side; s >= 16; s = Math.floor(s * 0.8)) {
-        const [w, h] = L.resizeInside(bmp.width, bmp.height, s, s);
-        const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-        const g = c.getContext('2d');
-        g.drawImage(bmp, 0, 0, w, h);
-        const px = g.getImageData(0, 0, w, h).data;
-        let alpha = false;
-        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
-        const tries = jpg && !alpha ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
+        const { canvas, seeThrough } = drawnAt(bmp, ...L.resizeInside(bmp.width, bmp.height, s, s));
+        const tries = jpg && !seeThrough() ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
         for (const [t, q] of tries) {
-          const made = await blob(c, t, q);
+          const made = await encoded(canvas, t, q);
           if (made) out = made;
           if (made && made.length <= max) return made;
         }
@@ -1460,14 +1256,9 @@
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
     previewImage: T.during(async (width, bytes = Infinity) => {
       const c = $('preview');
-      const encode = async (w, type, q) => {
+      const encode = (w, type, q) => {
         const k = Math.min(1, w / c.width);
-        const o = document.createElement('canvas');
-        o.width = Math.max(1, Math.round(c.width * k));
-        o.height = Math.max(1, Math.round(c.height * k));
-        o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
-        const blob = await new Promise((ok) => o.toBlob(ok, type, q));
-        return blob && blob.type === type ? new Uint8Array(await blob.arrayBuffer()) : null;
+        return encoded(drawnAt(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))).canvas, type, q);
       };
       let out = await encode(width, 'image/png');
       for (let w = width; out && out.length > bytes && w >= 120; w = Math.round(w * 0.8)) {
@@ -1516,7 +1307,7 @@
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     fitImage: T.during(fitImage),
-    crop,
+    crop: crops.add,
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
       const input = $('any-input');
@@ -1592,21 +1383,18 @@
     if (!panel || !history) return;
     const el = $('tab-' + tab);
     const scroll = $('edit').scrollTop;
-    // found by row and place (controlKey), not index: rows added or removed shift that
-    const key = el.contains(document.activeElement) && document.activeElement.matches(CONTROLS) ? controlKey(document.activeElement) : null;
-    el.textContent = '';
-    try {
-      panel.render(el, api);
-    } catch (e) {
-      el.textContent = '这一页出错了：' + (e.message || e);
-    }
-    const again = key && [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-    if (again) again.focus({ preventScroll: true });
+    form.redraw(() => {
+      el.textContent = '';
+      try {
+        panel.render(el, api);
+      } catch (e) {
+        el.textContent = '这一页出错了：' + (e.message || e);
+      }
+    });
     $('edit').scrollTop = scroll;
     if (JSON.stringify(showing()) !== shownFor) preview();
   }
 
-  // an error stops it; warnings are the user's to ignore
   let typing = null;
   /** 源码 as it is typed, read now and not a while after the last letter. */
   function typed() {
@@ -1616,6 +1404,7 @@
     if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
   }
 
+  // an error stops it; warnings are the user's to ignore
   let saving = false;
   async function save() {
     if (!history || saving) return;
@@ -1629,7 +1418,7 @@
   async function saveNow() {
     typed();
     const theme = themeNow();
-    const cut = await cropsDone();
+    const cut = await crops.done();
     if (themeNow() !== theme) {
       toast('换了主题，刚才点的保存没有做：要存现在这个，再点「保存」');
       return;
@@ -1645,7 +1434,7 @@
       showProblems(problems);
     }
     const d = history.current;
-    const said = PANELS.said.tidy([...wrong, ...warned], d.xml);
+    const said = PANELS.said.tidy([...wrong, ...warned, ...fontProblems(d)], d.xml);
     const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);
@@ -1662,14 +1451,7 @@
       if (answer !== 'save') return;
     }
     const { name, bytes } = M.save(L, d);
-    const a = document.createElement('a');
-    // a browser adds no .zip to a name it takes for a zip
-    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    B.download(name, bytes);
     showSaved(name, d);
   }
 
@@ -1881,10 +1663,14 @@
     $('busy').addEventListener('cancel', (e) => e.preventDefault());
     // a file dropped anywhere is opened as 打开文件… opens one
     document.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-    document.addEventListener('drop', (e) => {
+    document.addEventListener('drop', async (e) => {
       const f = e.dataTransfer && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
+      // while the draft is read (tried again for up to 0.8 s): it, or the new one, would be put over the file
+      const mine = ++drops;
+      while (starting && !$('restore-panel').open) await new Promise((r) => setTimeout(r, 50));
+      if (mine !== drops) return; // another file dropped since
       openBytes(f);
     });
 
@@ -1910,17 +1696,11 @@
       typed();
       const theme = history && themeNow();
       // another theme opened during the wait: the step was not for it
-      if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
+      if (crops.waiting() && (!(await crops.done()) || themeNow() !== theme)) return;
       if (history && history[can]) { history[act](); edited = true; changed(true); }
     };
     $('undo').addEventListener('click', () => step('canUndo', 'undo'));
     $('redo').addEventListener('click', () => step('canRedo', 'redo'));
-    $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
-    $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
-    // typed back to what it was: no change event, so the field is let go on leaving it
-    let focusValue = null;
-    $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
-    $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       if (e.key.toLowerCase() === 's' && !e.shiftKey && !e.altKey) {
@@ -1931,7 +1711,7 @@
         save();
         return;
       }
-      if (e.target === $('source') || e.target === dirty) return;
+      if (e.target === $('source') || form.typing(e.target)) return;
       // the save would write what it checked, not what an undo made
       if (document.querySelector('dialog[open]')) return;
       // Shift and Caps Lock make it 'Z'
@@ -1952,8 +1732,22 @@
       const k = scene.keyAt((e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height - barH);
       return k >= 0 ? scene.json().keys[k].id : null;
     };
+    const toolAt = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const [x, y] = [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height];
+      return toolBoxes.find((b) => x >= b.left && x < b.left + b.width && y >= b.top && y < b.top + b.height);
+    };
     canvas.addEventListener('pointerdown', (e) => {
       if (!history) return;
+      const tool = toolAt(e);
+      if (tool) {
+        if (typedIn(document.activeElement)) document.activeElement.blur();
+        PANELS.find((p) => p.id === 'bar').takeTool(tool.name, adding || e.shiftKey);
+        tab = 'bar';
+        showTab();
+        preview();
+        return;
+      }
       pressed = keyAt(e);
       const before = picked;
       // a number still being typed goes to the key it was typed for: its change comes with the blur, before the pick
@@ -1993,19 +1787,35 @@
 
   const tabIds = () => [...PANELS.map((p) => p.id), 'source'];
 
+  let starting = false;
+  let drops = 0;
+  let unread = false; // the draft could not be read: none is kept
+  let handed = null; // the skins' page's file, opened once the draft is asked about
+  async function openHanded() {
+    if (!handed) return;
+    await openBytes(handed.file);
+    if (!skin) $('new-panel').showModal();
+    else if (handed.layouts) api.apply((d) => M.skinLayouts(d, skin, true));
+  }
   async function start() {
     if (!E) {
-      // a browser too old to read the engine's script leaves no 'youmo-engine' either
-      document.body.textContent = !globalThis['youmo-engine-left-out']
-        ? '这个浏览器运行不了绘制引擎（WebAssembly）：请换新版的 Chrome、Edge、Firefox 或 Safari 打开，关掉会禁用它的模式（如 iPhone 的锁定模式）'
-        : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
+      document.body.textContent = B.noEngine();
       return;
     }
-    // where they do not load, the fallback font: measured the same, a little off from the phone's
-    fontsLoaded = Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')])).catch(() => null);
+    fontsLoaded = B.fonts();
     wire();
+    if (location.hash === '#skin') {
+      window.history.replaceState(null, '', location.pathname + location.search);
+      handed = await M.handedSkin(() => window.indexedDB);
+    }
     await fontsLoaded;
-    let kept = store ? await M.draft(store) : null;
+    let kept = null;
+    try {
+      kept = store && await M.firstDraft(store);
+    } catch (e) {
+      store = null; // one may be there: nothing written over it until the page is loaded again
+      unread = true;
+    }
     const restore = async (from) => {
       // a board since gone would draw nothing
       const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
@@ -2020,7 +1830,7 @@
       history = new M.History(kept.doc);
       [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
       T.takenUp(kept);
-      cropAgain(kept.crops);
+      crops.again(kept.crops);
       await changed(true);
     };
     const unrestored = () => {
@@ -2077,8 +1887,10 @@
     fillEnvForm();
     const first = M.fromBuiltin(E, 'material');
     set(M.doc(M.withName(first.xml, NEW_NAME)), { fresh: true });
-    $('new-panel').showModal();
+    if (!handed) $('new-panel').showModal();
+    if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
-  start();
+  starting = true;
+  start().finally(() => { starting = false; }).then(openHanded);
 })();

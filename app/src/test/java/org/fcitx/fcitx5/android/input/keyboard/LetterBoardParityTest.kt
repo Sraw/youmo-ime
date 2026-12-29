@@ -4,17 +4,31 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.engine.rs.TestScenes
 import android.os.SystemClock
+import java.io.File
+import java.time.Duration
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener.Source
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
+import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.scene.Box
+import org.fcitx.fcitx5.android.scene.KeyNode
+import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.scene.Point
+import org.fcitx.fcitx5.android.scene.Shape
+import org.fcitx.fcitx5.android.scene.layout.Letters
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.junit.Assert.assertEquals
@@ -26,12 +40,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
-import java.io.File
-import java.time.Duration
 
 /**
- * Every press of lib/engine-rs/parity/keys/letter-board.tsv through the app's own keyboards: what the other platforms'
- * `LetterBoard` sends is what they do. contract: written by lib/engine-rs/board/tests/letter_board.rs.
+ * Every press of lib/engine-rs/parity/keys/letter-board.tsv through the app's door and keyboards: what the other platforms'
+ * keys send is what these do. contract: written by lib/engine-rs/board/tests/letter_board.rs.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -42,24 +54,53 @@ class LetterBoardParityTest {
 
     private val rows = File(System.getProperty("parity.dir") ?: "../lib/engine-rs/parity", "keys/letter-board.tsv").readLines().map { it.split('\t') }
 
-    private val own = rows.single { it[0] == "own" }[1].split(',')
-
     @Test
+    @Uat("TBL-462", "TBL-463")
     fun theSharedLetterBoardSendsWhatTheAppsKeyboardsDo() {
         val kinds = rows.groupBy { it[0] }
-        assertEquals(setOf("group", "own", "run", "pick", "zhuyin", "typing"), kinds.keys)
+        assertEquals(setOf("group", "own", "run", "pick", "zhuyin", "typing", "table", "table-pick"), kinds.keys)
         for (row in rows) {
             val sent = when (row[0]) {
-                "group" -> said(tapped(row[1], row[2], row[3]))
+                "group" -> said(onGroups(row[1]).tapped(row[2], row[3]))
+                "own" -> own.written.joinToString(",")
                 "run" -> run(row[1], row[2])
-                "pick" -> picked(row[1], row[2], row[3] == "s")
-                "zhuyin" -> said(zhuyin(row[1] == "ZhuyinNine", row[2].removePrefix("action:"), row[3], row[4] == "c"))
+                "pick" -> said((if (row[1] == "Own") onGroups("Own") else board(row[1])).picked(row[2].single(), row[3] == "s"))
+                "zhuyin" -> said(board(row[1]).press(row[2], row[3], now = RustLetterBoard.Now(composing = row[4] == "c")))
                 "typing" -> typing(row[1])
-                else -> continue
+                "table" -> onTable(row[1], composing = row[3] == "c").tapped(row[2])
+                else -> said(board(row[1]).picked(row[2].single()))
             }
             assertEquals(row.toString(), row.last(), sent)
         }
     }
+
+    private val own = RustSceneGroups(TestScenes.layout(File("../lib/keyboard-scene/src/commonTest/data/k17.xml").readText()), bottom())
+
+    private val onGroups = HashMap<String, RustLetterBoard>()
+
+    /** The board of the layout drawn, "Own" of one whose groups are its own. */
+    private fun onGroups(board: String) = onGroups.getOrPut(board) {
+        val drawn = if (board == "Own") own else SceneLayouts.builtIn(RuntimeEnvironment.getApplication(), if (board.endsWith("14")) "k14" else "k18")!!
+            .let { RustSceneGroups(it.layout, it.fragments) }
+        RustLetterBoard(if (board == "Own") ImKeyboards.Layout.PINYIN14 else KINDS.getValue(board), semicolon = board == "Shuangpin18", groups = drawn)
+    }
+
+    private fun bottom() = SceneLayouts.builtIn(RuntimeEnvironment.getApplication(), "k14")!!.fragments
+
+    private fun <T> read(parsed: Parsed<T>): T = (parsed as Parsed.Ok).value
+
+    private fun RustLetterBoard.tapped(group: String, at: String): RustLetterBoard.Sent? {
+        val box = Box(0.0, 0.0, 1.0, 1.0)
+        val node = KeyNode(
+            "", 0, "", null, Shape.Rect(box), box, Shape.Rect(box), Point(0.0, 0.0), Point(0.0, 0.0), emptySet(), emptyMap(), "", emptyMap(),
+            letters = Letters.of(group),
+        )
+        if (at == "-") return press(node)
+        val (x, y) = at.split(' ').map(String::toFloat)
+        return press(node, x, y)
+    }
+
+    private fun said(sent: RustLetterBoard.Sent?): String = said(sent?.action())
 
     private fun said(action: KeyAction?) = when (action) {
         null -> "-"
@@ -69,65 +110,36 @@ class LetterBoardParityTest {
         else -> action.toString()
     }
 
-    private fun tapped(board: String, group: String, at: String): KeyAction {
-        val letters = when (board) {
-            "Own" -> NineKeyLetters.custom(own)
-            "Pinyin14", "Shuangpin14" -> NineKeyLetters.G14
-            else -> NineKeyLetters.G18
-        }
-        val code = if (board == "Own") letters.codes[own.indexOfFirst { it.replace(" ", "") == group }] else letters.key(group[0])
-        val wire: (Char) -> Int = when (board) {
-            "Pinyin18" -> Keyboard::pinyin18Key
-            "Shuangpin14" -> Keyboard::shuangpin14Key
-            else -> Char::code
-        }
-        // k17.xml's abc is the one group with lean="off"
-        val leaning = letters.codes.filter(letters::weighs).map(letters::letters).filterNot { board == "Own" && it == "abc" }.toSet()
-        val (x, y) = if (at == "-") Float.NaN to Float.NaN else at.split(' ').map(String::toFloat).let { (x, y) -> x to y }
-        return GroupedKeyboard.tapped(GroupedKeyboard.code(code, wire), x, letters, leaning, y)
+    private fun board(name: String): RustLetterBoard {
+        val base = name.trimEnd(';').substringBefore('+').substringBefore('~')
+        return RustLetterBoard(KINDS.getValue(base), semicolon = name.endsWith(";"), multiTapMillis = if (name.endsWith("+400")) 400 else 0)
     }
 
     private fun run(board: String, presses: String): String = presses.split(' ').joinToString(" ", transform = Run(board)::press)
 
-    /** One row of presses on one board: its multi-tap and the case its run keeps. */
-    private inner class Run(private val board: String) {
+    /** One row of presses on one board. */
+    private inner class Run(board: String) {
         private val english = board.startsWith("EnglishNine")
-        private val tap = RustMultiTap(
-            when {
-                board.endsWith("+400") -> 400L
-                english -> 600L
-                else -> 0L
-            },
-        )
+        private val keys = board(board)
         private val marks = if (english) emptyMap() else mapOf("," to "，", "?" to "？")
-        private var runUpper = false
+        // drawn with the first of its long press
+        private val drawn = if ('~' in board) listOf("～", "@", "……") else emptyList()
 
         fun press(press: String): String {
             val (key, rest) = press.split('@')
             val time = rest.takeWhile(Char::isDigit).toLong()
-            val upper = 'u' in rest
             if (key == "R") {
-                tap.reset()
+                keys.reset()
                 return "R"
             }
-            val action = KeyAction.HostKeyAction(key.removePrefix("="))
-            val source = if (key.startsWith("=")) Source.Popup else Source.Keyboard
-            val sent = resolve(action, source, time, rest)
-            val started = english && T9Keyboard.startsLetter(sent)
-            // a long press's letter is cased as picked, and the next press starts a run of its own
-            if (started && source == Source.Keyboard) runUpper = upper
-            val next = key.singleOrNull()?.takeIf { it in '2'..'9' && !board.startsWith("Shuangpin") }?.let { tap.peek(it, NineKeyLetters.STANDARD.letters(it), time + 100) }
-            val shown = next?.let { if (!english || runUpper) it.uppercase() else it.toString() }
-            return (if (sent === action && source == Source.Popup) "-" else said(sent)) + (if (started) "*" else "") + shown?.let { "?$it" }.orEmpty()
-        }
-
-        private fun resolve(action: KeyAction.HostKeyAction, source: Source, time: Long, rest: String): KeyAction {
-            val composing = 'c' in rest
-            return when {
-                english -> T9Keyboard.resolveEnglish(action, source, tap, time, composing, 's' in rest, 'u' in rest, runUpper, marks = marks)
-                board.startsWith("Shuangpin") -> T9Keyboard.resolveShuangpin(action, source, tap, time, composing, board.endsWith(";"), marks)
-                else -> T9Keyboard.coded(T9Keyboard.resolve(action, source, tap, time, composing, marks = marks), composing, NineKeyLetters.STANDARD)
+            val sent = if (key.startsWith("=")) {
+                keys.picked(key[1], 's' in rest)
+            } else {
+                keys.press(key, drawn.joinToString(""), now = RustLetterBoard.Now(time, 'c' in rest, marks, drawn, 'u' in rest, 's' in rest))
             }
+            val started = english && sent != null && T9Keyboard.startsLetter(sent.action())
+            val next = key.singleOrNull()?.let { keys.peek(it, time + 100) }?.let { "?$it" }.orEmpty()
+            return said(sent) + (if (started) "*" else "") + next
         }
     }
 
@@ -162,44 +174,61 @@ class LetterBoardParityTest {
         }
     }
 
+    /** 二笔's keyboards themselves, the engine having said its table reads the marks. */
+    private inner class OnTable(val keyboard: BaseKeyboard) {
+        private val sent = ArrayList<String>()
+
+        init {
+            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += said(action) }
+        }
+
+        fun tapped(key: String): String {
+            sent.clear()
+            keyboard.shownKeys().first { it.id == key }.click()
+            return sent.single()
+        }
+    }
+
+    private val onTables = HashMap<Pair<String, Boolean>, OnTable>()
+
+    private fun onTable(board: String, composing: Boolean) = onTables.getOrPut(board to composing) {
+        EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.ERBI, ";,.".toSet(), lookingUp = false, KeyLabels.NONE, null, board = TABLES.getValue(board).first)
+        val keyboard = keyboardMakers({ PlaceholderStrings(RuntimeEnvironment.getApplication()) }, { TestThemes.PixelLight })
+            .getValue(TABLES.getValue(board).second)(null)
+        keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.ERBI, "二笔", "", "二", "zh_CN"))
+        OnTable(keyboard.laidOut()).also { (keyboard as? T9Keyboard)?.show(T9State(composing = composing)) }
+    }
+
     private fun typing(board: String): String {
         val context = PlaceholderStrings(RuntimeEnvironment.getApplication())
         val theme = TestThemes.PixelLight
         val keyboard: TypingKeys = when (board) {
+            "Table18", "Table14", "TableNine" -> return typed(onTable(board, composing = false).keyboard as TypingKeys)
             "Pinyin14" -> GroupedKeyboard(context, theme).laidOut()
-            "Pinyin18" -> GroupedKeyboard(context, theme, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false).laidOut()
-            "Shuangpin14" -> GroupedKeyboard(context, theme, NineKeyLetters.G14, Keyboard::shuangpin14Key).laidOut()
-            "Shuangpin18" -> GroupedKeyboard(context, theme, NineKeyLetters.G18).laidOut()
+            "Pinyin18" -> GroupedKeyboard(context, theme, ImKeyboards.Layout.PINYIN18).laidOut()
+            "Shuangpin14" -> GroupedKeyboard(context, theme, ImKeyboards.Layout.SHUANGPIN14).laidOut()
+            "Shuangpin18" -> GroupedKeyboard(context, theme, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).laidOut()
             "ZhuyinNine", "ZhuyinFull" -> ZhuyinKeyboard(context, theme, nine = board == "ZhuyinNine").laidOut()
             else -> T9Keyboard(context, theme, english = board == "EnglishNine", shuangpin = board == "ShuangpinNine", semicolon = false).laidOut()
         }
-        return keyboard.typingKeys().map { (c, key) -> "${key.id}=U+%04X".format(c.code) }.distinct().sorted().joinToString(" ")
+        return typed(keyboard)
     }
 
-    // "-": the action as it came, any keyboard's
-    private fun picked(board: String, text: String, spells: Boolean): String {
-        val action = KeyAction.HostKeyAction(text)
-        val tap = RustMultiTap(0L)
-        val sent = when (board) {
-            "ZhuyinNine", "ZhuyinFull" -> ZhuyinKeyboard.resolve(action, Source.Popup, board == "ZhuyinNine")
-            "PinyinNine" -> T9Keyboard.resolve(action, Source.Popup, tap, 0)
-            "ShuangpinNine" -> T9Keyboard.resolveShuangpin(action, Source.Popup, tap, 0, composing = false, semicolon = false)
-            "EnglishNine" -> T9Keyboard.resolveEnglish(action, Source.Popup, tap, 0, composing = false, spells = spells, upper = false)
-            else -> GroupedKeyboard.resolve(action, Source.Popup, Keyboard.chaiziU(SESSIONS.getValue(board)))
-        }
-        return if (sent === action) "-" else said(sent)
+    private fun typed(keyboard: TypingKeys): String {
+        return keyboard.typingKeys().map { "${it.key.id}=U+%04X".format(it.char.code) }.distinct().sorted().joinToString(" ")
     }
-
-    private fun zhuyin(nine: Boolean, name: String, label: String, composing: Boolean) =
-        if (name == "zhuyin-slot") ZhuyinKeyboard.slotAction(composing) else ZhuyinKeyboard.placeholder(name, label, nine)
 
     private companion object {
-        val SESSIONS = mapOf(
-            "Pinyin14" to InputMethodCatalog.PINYIN_KEYS,
-            "Pinyin18" to InputMethodCatalog.PINYIN_KEYS18,
-            "Own" to InputMethodCatalog.PINYIN_KEYS_OWN,
-            "Shuangpin18" to InputMethodCatalog.SHUANGPIN_KEYS18,
-            "Shuangpin14" to InputMethodCatalog.SHUANGPIN_KEYS14,
+        val TABLES = mapOf(
+            "Table18" to (TableBoard.KEYS18 to GroupedKeyboard.NameTable18),
+            "Table14" to (TableBoard.KEYS14 to GroupedKeyboard.NameTable14),
+            "TableNine" to (TableBoard.NINE to T9Keyboard.TableName),
+        )
+        val KINDS = mapOf(
+            "Pinyin14" to ImKeyboards.Layout.PINYIN14, "Pinyin18" to ImKeyboards.Layout.PINYIN18, "Shuangpin18" to ImKeyboards.Layout.SHUANGPIN18,
+            "Shuangpin14" to ImKeyboards.Layout.SHUANGPIN14, "PinyinNine" to ImKeyboards.Layout.PINYIN_NINE, "ShuangpinNine" to ImKeyboards.Layout.SHUANGPIN_NINE,
+            "EnglishNine" to ImKeyboards.Layout.ENGLISH_NINE, "ZhuyinNine" to ImKeyboards.Layout.ZHUYIN_NINE, "ZhuyinFull" to ImKeyboards.Layout.ZHUYIN_FULL,
+            "Table18" to ImKeyboards.Layout.TABLE18, "Table14" to ImKeyboards.Layout.TABLE14, "TableNine" to ImKeyboards.Layout.TABLE_NINE,
         )
     }
 }

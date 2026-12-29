@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.popup
 
+import org.fcitx.fcitx5.android.scene.SceneConsts
 import android.graphics.Paint
 import android.graphics.Rect
 import android.view.View
@@ -20,9 +21,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
 import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
-import org.fcitx.fcitx5.android.scene.engine.Popups
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,14 +50,13 @@ class PopupKeyboardUiTest {
 
     private fun popup(
         keys: Array<String>, trigger: Rect, outerBounds: Rect = outer, minKeyWidth: Int = keyWidth, split: Int = keys.size,
-        asIs: Boolean = false, inRow: Int = -1, onFocusMoved: (View) -> Unit = {}, onDismiss: () -> Unit = {},
+        asIs: Boolean = false, inRow: Int = -1, onFocusMoved: (View) -> Unit = {},
     ): PopupKeyboardUi {
         return PopupKeyboardUi(
             ctx = RuntimeEnvironment.getApplication(),
             theme = TestThemes.PixelDark,
             outerBounds = outerBounds,
             triggerBounds = trigger,
-            onDismissSelf = { onDismiss() },
             minKeyWidth = minKeyWidth,
             keyHeight = keyHeight,
             lift = 10,
@@ -71,7 +69,6 @@ class PopupKeyboardUiTest {
             scenes = PopupScenes(View(context), TestThemes.PixelDark),
         )
     }
-
 
     private fun PopupKeyboardUi.scene(): Scene = (root as PopupSceneView).scene!!
 
@@ -401,7 +398,7 @@ class PopupKeyboardUiTest {
             assertTrue("${label.text}: $text in ${ui.keyWidth}", text + 12 <= ui.keyWidth)
             assertEquals(label.text, ceil(text).toInt(), label.drawn.toInt())
             // Robolectric's density is 1
-            assertEquals(label.text, Popups.KEY_TEXT_DP.toFloat(), label.size)
+            assertEquals(label.text, SceneConsts.number("engine/popups.rs", "KEY_TEXT_DP").toFloat(), label.size)
         }
     }
 
@@ -456,35 +453,52 @@ class PopupKeyboardUiTest {
         assertTrue(next != first)
         ui.onChangeFocus(100f, 100f)
         assertEquals(first, ui.onTrigger())
-        assertFalse(ui.onChangeFocus(100f, 140f))
+        ui.onChangeFocus(100f, 140f)
         assertEquals(first, ui.onTrigger())
     }
 
     @Test
     fun onlyDownOffTheKeyPressedPicksNothing() {
-        var dismissed = 0
-        val ui = popup(Array(7) { ('a' + it).toString() }, Rect(480, 500, 520, 550), onDismiss = { dismissed++ })
+        val ui = popup(Array(7) { ('a' + it).toString() }, Rect(480, 500, 520, 550))
         // the key's own coordinates, as BaseKeyboard passes them
         ui.changeFocus(20f, 20f)
         for ((x, y) in listOf(20f to -900f, -900f to 20f, 900f to 20f, 900f to -900f)) {
-            assertFalse(ui.changeFocus(x, y))
+            ui.changeFocus(x, y)
             assertTrue(ui.onTrigger() != null)
         }
-        assertEquals(0, dismissed)
-        assertTrue(ui.changeFocus(20f, 51f))
-        assertEquals(1, dismissed)
+        ui.changeFocus(20f, 51f)
+        assertEquals(null, ui.onTrigger())
     }
 
     @Test
-    fun aPressNearTheKeysBottomCancelsJustBelowIt() {
-        var dismissed = 0
-        val ui = popup(Array(7) { ('a' + it).toString() }, Rect(480, 500, 520, 550), onDismiss = { dismissed++ })
+    @Uat("KB-551")
+    fun backUpOnTheKeyPicksAgainFeltOnce() {
+        var felt = 0
+        val ui = popup(Array(7) { ('a' + it).toString() }, Rect(480, 500, 520, 550), onFocusMoved = { felt++ })
+        ui.changeFocus(20f, 20f)
+        val first = ui.onTrigger()
+        fun lit() = ui.scene().keys.filter { KeyState.Selected in it.states }.map { it.label }
+        val was = lit()
+        assertEquals(1, was.size)
+        ui.changeFocus(20f, 60f)
+        assertEquals(null, ui.onTrigger())
+        assertEquals(emptyList<String>(), lit())
+        assertEquals(0, felt)
+        ui.changeFocus(20f, 20f)
+        assertEquals(first, ui.onTrigger())
+        assertEquals(was, lit())
+        assertEquals(1, felt)
+    }
+
+    @Test
+    fun aPressNearTheKeysBottomPicksNothingJustBelowIt() {
+        val ui = popup(Array(7) { ('a' + it).toString() }, Rect(480, 500, 520, 550))
         ui.changeFocus(20f, 45f)
-        assertFalse(ui.changeFocus(20f, 49f))
-        assertEquals(0, dismissed)
+        ui.changeFocus(20f, 49f)
+        assertTrue(ui.onTrigger() != null)
         // 7 down, not a whole key's height: off the key
-        assertTrue(ui.changeFocus(20f, 52f))
-        assertEquals(1, dismissed)
+        ui.changeFocus(20f, 52f)
+        assertEquals(null, ui.onTrigger())
     }
 
     @Test
@@ -492,7 +506,7 @@ class PopupKeyboardUiTest {
         val keys = arrayOf("A", "B", "C", "2", "a", "b", "c")
         val ui = popup(keys, Rect(0, 500, 40, 550), outerBounds = Rect(0, 0, 7 * keyWidth / 2, 2000), split = 7, inRow = 3)
         val step = ui.keyWidth * PopupFocus.STEP
-        assertFalse(ui.changeFocus(25f, 20f))
+        ui.changeFocus(25f, 20f)
         assertEquals(KeyAction.HostKeyAction("2"), ui.onTrigger())
         ui.changeFocus(0f, 20f)
         assertEquals(KeyAction.HostKeyAction("B"), ui.onTrigger())

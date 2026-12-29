@@ -72,14 +72,14 @@ class VoiceEngineTest {
     @Test
     fun aBlockedWordStandingAloneIsNotWritten() {
         // blocked words are split char by char, so another hypothesis wins
-        val blocked = hear(VoiceHotwords.Words(hotwords = "", blocked = "开 放")) { IntArray(it.length + 1) { i -> i } }
+        val blocked = hear(VoiceHotwords.Words(hotwords = "", blocked = "开 放", blockedWords = listOf("开放"))) { IntArray(it.length + 1) { i -> i } }
         assertTrue(blocked, "开放" !in blocked)
         assertTrue(blocked, "时间早上九点" in blocked || "时间早上9点" in blocked)
     }
 
     @Test
     fun theBlockInTheSearchTakesTheWordWhereverItIs() {
-        val blocked = VoiceHotwords.Words(hotwords = "", blocked = "开 放")
+        val blocked = VoiceHotwords.Words(hotwords = "", blocked = "开 放", blockedWords = listOf("开放"))
         val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val text = result(recognizer, VoiceEngine.stream(recognizer, blocked), wav("zh.wav")).text
@@ -93,7 +93,7 @@ class VoiceEngineTest {
     @Test
     fun theBlockInTheSearchTakesAWordWithinTheSentenceToo() {
         // not at the sentence start: its tokens there are blocked as at the start
-        val blocked = VoiceHotwords.Words(hotwords = "", blocked = "早 上")
+        val blocked = VoiceHotwords.Words(hotwords = "", blocked = "早 上", blockedWords = listOf("早上"))
         val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val text = result(recognizer, VoiceEngine.stream(recognizer, blocked), wav("zh.wav")).text
@@ -242,6 +242,8 @@ class VoiceEngineTest {
             sink.pcm(FloatArray(BLOCK), now)
         }
 
+        override fun closeMicrophone() = stopMicrophone()
+
         override fun stopMicrophone() {
             micStopped = true
         }
@@ -273,7 +275,8 @@ class VoiceEngineTest {
     private fun result(recognizer: OnlineRecognizer, stream: OnlineStream, samples: FloatArray): OnlineRecognizerResult {
         try {
             stream.acceptWaveform(samples, VoiceEngine.SAMPLE_RATE)
-            stream.acceptWaveform(FloatArray(VoiceEngine.TAIL_PADDING), VoiceEngine.SAMPLE_RATE)
+            // `TAIL_PADDING` of youmo-voice's run.rs
+            stream.acceptWaveform(FloatArray(38_720), VoiceEngine.SAMPLE_RATE)
             stream.inputFinished()
             while (recognizer.isReady(stream)) recognizer.decode(stream)
             return recognizer.getResult(stream)

@@ -36,21 +36,22 @@ class VoiceDataPlugin : Plugin<Project> {
     companion object {
         const val COPY_TASK = "copyVoiceModels"
         internal const val VAD_TASK = "downloadVoiceVad"
+
+        // where [LOCAL_PROPERTY]'s models come from, pinned for the record: nothing downloads them. The tokens and
+        // bpe.model are MODEL_NAME's, and ORT_RELEASE was converted from it: another archive's tokens decode to nonsense
         internal const val MODEL_NAME = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"
-        private const val MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$MODEL_NAME.tar.bz2"
-        private const val MODEL_SHA256 = "5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224"
+        internal const val MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$MODEL_NAME.tar.bz2"
+        internal const val MODEL_SHA256 = "5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224"
+
+        // our fine-tuned encoder with the archive's decoder and joiner, converted to .ort at the recognizer's onnxruntime version
+        internal const val ORT_RELEASE = "voice-models-20261017"
+        internal const val ORT_URL = "https://github.com/Sraw/youmo-ime/releases/download/$ORT_RELEASE/x-asr-ort.tar.zst"
+        internal const val ORT_SHA256 = "89416b38b51238674c19df4eb6c9d2356917e77e5276a028ce87b13234f785bf"
 
         /** the model's files the voice pack takes as they are; its bpe.model is read for bpe.vocab */
         internal val MODEL_FILES = listOf("tokens.txt")
         internal const val BPE_MODEL = "bpe.model"
 
-        // our fine-tuned encoder with the archive's decoder and joiner, converted to .ort at the recognizer's onnxruntime version
-        private const val ORT_RELEASE = "voice-models-20261017"
-
-        // the archive ORT_RELEASE was converted from: another archive's tokens would go with these weights
-        private const val ORT_MODEL = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"
-        private const val ORT_URL = "https://github.com/Sraw/youmo-ime/releases/download/$ORT_RELEASE/x-asr-ort.tar.zst"
-        private const val ORT_SHA256 = "89416b38b51238674c19df4eb6c9d2356917e77e5276a028ce87b13234f785bf"
         internal val ORT_FILES = listOf("encoder.ort", "decoder.ort", "joiner.ort")
 
         /** A machine's own directory of the voice models (~/.gradle/gradle.properties), held to [listing]. */
@@ -82,36 +83,10 @@ class VoiceDataPlugin : Plugin<Project> {
     }
 
     override fun apply(target: Project) {
-        // tokens of one model with another's weights decode to nonsense, and nothing else would fail
-        check(ORT_MODEL == MODEL_NAME) {
-            "$ORT_RELEASE is $ORT_MODEL converted, not $MODEL_NAME: publish $MODEL_NAME's as a new voice-models release and pin it"
-        }
         // its tool makes the hotwords, whichever plugin the build script names first
         target.pluginManager.apply(EngineDataPlugin::class.java)
         val downloadsDir = target.rootProject.layout.projectDirectory.dir(".gradle/engine-downloads/voice")
 
-        val modelArchive = target.tasks.register<DownloadTask>("downloadVoiceModel") {
-            url.set(MODEL_URL)
-            sha256.set(MODEL_SHA256)
-            outputFile.set(downloadsDir.file("$MODEL_NAME.tar.bz2"))
-        }
-        target.tasks.register<ExtractTask>("extractVoiceModel") {
-            archive.set(modelArchive.flatMap { it.outputFile })
-            // the weights come converted from ORT_RELEASE: only the small files the assets read
-            members.set((MODEL_FILES + BPE_MODEL).map { "$MODEL_NAME/$it" })
-            cmake.set(target.sdkCmake)
-            outputDir.set(target.layout.buildDirectory.dir("voice-sources"))
-        }
-        val ortArchive = target.tasks.register<DownloadTask>("downloadVoiceOrt") {
-            url.set(ORT_URL)
-            sha256.set(ORT_SHA256)
-            outputFile.set(downloadsDir.file("$ORT_RELEASE-x-asr-ort.tar.zst"))
-        }
-        target.tasks.register<ExtractTask>("extractVoiceOrt") {
-            archive.set(ortArchive.flatMap { it.outputFile })
-            cmake.set(target.sdkCmake)
-            outputDir.set(target.layout.buildDirectory.dir("voice-ort"))
-        }
         val vad = target.tasks.register<DownloadTask>(VAD_TASK) {
             url.set(VAD_URL)
             sha256.set(VAD_SHA256)

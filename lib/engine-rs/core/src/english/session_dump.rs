@@ -176,7 +176,7 @@ impl<'d> Runner<'d> {
             "unblock" => {
                 self.blocks.borrow_mut().unblock(&list(arg));
             }
-            "clearblocks" => self.blocks.borrow_mut().clear(),
+            "clearblocks" => _ = self.blocks.borrow_mut().clear(),
             _ => self.config.set(name, arg),
         }
     }
@@ -220,10 +220,6 @@ impl<'d> Runner<'d> {
                 None => q(out, &["-".into()]),
                 Some(snapshot) => write(&snapshot, out),
             },
-            "?handback" => {
-                let h = s.hand_back();
-                q(out, &[esc(&h.picked), esc(&h.keys), if h.record.is_none() { "-" } else { "+" }.into()]);
-            }
             "?passedon" => s.passed_on(),
             "?reads" => q(out, &[b(s.reads(unesc(f[1])[0])).into()]),
             "?ends" => q(out, &[b(s.ends_input(unesc(f[1])[0])).into()]),

@@ -7,6 +7,7 @@ import com.android.build.api.dsl.ApkSigningConfig
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Project
+import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.the
 import java.io.File
@@ -39,6 +40,24 @@ fun Project.rustcVersion(cargo: String, workspace: File): Provider<String> {
         workingDir = workspace
         commandLine(rustc, "-vV")
     }.standardOutput.asText
+}
+
+/**
+ * What youmo-engine-ffi is built from, its cargo tasks' inputs: a file left out changes without the library being built
+ * again (ProjectExtensionsTest holds the list to the crates and to their include_str!).
+ */
+fun Project.engineSources(): FileCollection {
+    val root = rootProject.layout.projectDirectory
+    return files(
+        fileTree(root.dir("lib/engine-rs")) {
+            include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "ffi/build.rs", "host/src/**", "board/src/**", "scene/src/**",
+                "settings/src/**", "themes/src/**", "themes/tests/*.tsv", "skin-zip/src/**", "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**", "voice/data/**")
+        },
+        // what youmo-pack's build.rs reads: the trusted keys and the formats
+        fileTree(root.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
+        // the built-in layouts and themes scene reads with include_str!
+        fileTree(root.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") },
+    )
 }
 
 val Project.cmakeVersion

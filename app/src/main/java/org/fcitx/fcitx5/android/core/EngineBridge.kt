@@ -29,8 +29,10 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustSchemes
 import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
@@ -496,9 +498,18 @@ class EngineBridge {
         published(engines.settings)
     }
 
+    // the setting stays as it is while 小鹤 stands in, so the scheme is back with its file
+    private fun scheme(stored: String): ShuangpinScheme {
+        val now = userDir()?.let { RustSchemes.inUse(it, stored) } ?: return EngineSettings.SCHEMES[stored] ?: ShuangpinScheme.XIAOHE
+        now.missing?.let { EngineNotices.failedOnce(R.string.shuangpin_scheme_unread, it) }
+        return now.scheme
+    }
+
     /** What the keyboards read of the settings the engine took: [configure]'s, or the Rust host's ([RustHostDoor]). */
     internal fun published(settings: EngineSettings) {
-        EngineState.shuangpinScheme = settings.scheme
+        val scheme = scheme(settings.shuangpin)
+        EngineState.shuangpinScheme = scheme
+        RustSchemes.keyHints(scheme).let { if (it != EngineState.shuangpinHints) EngineState.shuangpinHints = it }
         EngineState.englishSuggestsState.value = settings.englishSuggest
         EngineState.candidateReadingState.value = settings.candidateReading
         // 双拼's 14 keys cannot type 微软: stored as the 18 keys. Written on the fcitx thread, but SharedPreferences still
@@ -506,7 +517,7 @@ class EngineBridge {
         val keyboards = AppPrefs.getInstance().keyboard
         // a user's layout of the 14 keys' groups alike; one not drawn is left chosen
         val chosen = keyboards.imKeyboards()
-        RustImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, settings.scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
+        RustImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
             ?.let { keyboards.setImKeyboard(InputMethodCatalog.SHUANGPIN, it) }
     }
 
@@ -528,10 +539,11 @@ class EngineBridge {
     private fun showsAnew(op: LearningOp): Boolean = when (op) {
         is LearningOp.OnPage -> showsAnew(op.op)
         is LearningOp.Undo, is LearningOp.UseHabits, is LearningOp.ClearRecent, is LearningOp.ClearLearned,
-        is LearningOp.NoPredict, is LearningOp.RemoveItems, is LearningOp.RemoveWords -> true
+        is LearningOp.NoPredict, is LearningOp.RemoveItems, is LearningOp.RemoveWords,
+        is LearningOp.ForgetEnglish, is LearningOp.EditWord -> true
         is LearningOp.Menu, is LearningOp.Delete, is LearningOp.Block, is LearningOp.Pin, is LearningOp.Unpin, is LearningOp.Demote,
         is LearningOp.Report, LearningOp.Overview, LearningOp.Saving, is LearningOp.ListItems, is LearningOp.RestoreCorrection,
-        is LearningOp.VoiceAlways -> false
+        is LearningOp.VoiceAlways, is LearningOp.UndoGone -> false
         is BackupOp.Restore, is BackupOp.RestoreKept, BackupOp.Revert -> true
         BackupOp.Kept, is BackupOp.Delete, is BackupOp.Peek, BackupOp.Copy, is BackupOp.SetAuto -> false
     }
@@ -587,7 +599,15 @@ class EngineBridge {
     private inline fun followed(im: String, engines: () -> EngineDoors) {
         if (InputMethodCatalog.writesOnKeys(im) && im !in unloadable) EngineState.inkEnded.value = engines().inkEnded
         // none for a table that could not be read, whose keys say nothing
-        if (im in InputMethodCatalog.TABLES && im !in unloadable) EngineState.tableKeyboardState.value = engines().tableKeyboard(im)
+        if (im in InputMethodCatalog.TABLES && im !in unloadable) {
+            val board = EngineState.tableBoard
+            EngineState.tableKeyboardState.value = engines().tableKeyboard(im + board?.session.orEmpty())?.copy(im = im, board = board)
+        }
+    }
+
+    /** [im] is on another keyboard now: what its keys show, asked anew. */
+    fun tableShown(im: String) {
+        made?.let { e -> followed(im) { e } }
     }
 
     /** None while the engine is not made; it is not made to answer: the keyboard waits. */

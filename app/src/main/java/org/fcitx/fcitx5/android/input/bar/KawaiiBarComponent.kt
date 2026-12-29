@@ -8,7 +8,6 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Size
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
@@ -79,7 +78,6 @@ import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
 import org.fcitx.fcitx5.android.input.keyboard.CodeRowHeight
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
-import org.fcitx.fcitx5.android.input.keyboard.HandwritingMode
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
@@ -87,6 +85,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
+import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
@@ -128,7 +127,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val toolbarEvenSpacing = prefs.internal.toolbarEvenSpacing
 
-    private val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
+    internal val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
     // 简繁 is one of them, where the input method has it
     private var statusEntries: List<StatusEntry> = emptyList()
@@ -152,7 +151,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     @Keep
     private val onHandwritingUpdateListener = ManagedPreference.OnChangeListener<Boolean> { _, _ ->
         showToggles()
-        showCandidateHandwriting()
+        handwriting.show(candidateUi.handwritingButton)
     }
 
     @Keep private val onFilterKindUpdateListener = ManagedPreference.OnChangeListener<Any> { _, _ -> showTonesSaid() }
@@ -266,7 +265,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val addressStrip by lazy { AddressStrip(context, theme, service) }
 
-    private val idleUi: IdleUi by lazy {
+    val idleUi: IdleUi by lazy {
         IdleUi(context, theme, popup, commonKeyActionListener).apply {
             emptyBar.addView(addressStrip.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             menuButton.setOnClickListener {
@@ -322,13 +321,13 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             clipboardUi.suggestionView.apply {
                 setOnClickListener {
                     shownEntry?.let {
-                        if (!service.pasteText(it.text)) return@setOnClickListener
+                        if (!service.pasteText(it.text, it.sensitive)) return@setOnClickListener
                         if (clipboardMoveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(it.id)) }
                     }
                     dropClip()
                 }
                 setOnLongClickListener {
-                    shownEntry?.let { windowManager.attachWindow(ClipboardChunksWindow(it.text, it.id, page = null)) }
+                    shownEntry?.let { windowManager.attachWindow(ClipboardChunksWindow(it.text, it.id, page = null, it.sensitive)) }
                     dropClip()
                     true
                 }
@@ -358,8 +357,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 commonKeyActionListener.listener.onKeyAction(KeyAction.SymAction(KeySym(UNICODE + Keyboard.FILTER_AUX)), KeyActionListener.Source.Keyboard)
             }
             // there only while handwriting is on: a tap turns it off
-            handwritingButton.setOnClickListener { flipHandwriting() }
-            handwritingButton.setOn(true)
+            handwritingButton.setOnClickListener { handwriting.tap() }
         }
     }
 
@@ -468,8 +466,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             add(titleUi.root, lParams(matchParent, matchParent))
             // the input view replaced: 清掉最近's spans go with it
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) = Unit
-                override fun onViewDetachedFromWindow(v: View) = panelActions.dismiss()
+                override fun onViewAttachedToWindow(v: View) = handwriting.watch(true)
+                override fun onViewDetachedFromWindow(v: View) {
+                    handwriting.watch(false)
+                    panelActions.dismiss()
+                }
             })
         }
     }
@@ -503,7 +504,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         handwritingOpen.registerOnChangeListener(onHandwritingUpdateListener)
         prefs.internal.expandedFilterKind.registerOnChangeListener(onFilterKindUpdateListener)
         prefs.keyboard.keyDrawing.registerOnChangeListener(onFilterKindUpdateListener)
-        statusEntries = fcitx.runImmediately { statusAreaCached }
+        statusEntries = fcitx.cached { statusAreaCached }
         arrangeButtons()
     }
 
@@ -529,7 +530,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         evalIdleUiState()
     }
 
-    override fun onFinishInput() = addressStrip.finish()
+    override fun onFinishInput() {
+        addressStrip.finish()
+        panelActions.dismiss()
+    }
 
     // exhaustive, so a new button cannot go without one; the emoji's and the hide's are set as made (onButtonMade)
     @Suppress("CyclomaticComplexMethod")
@@ -539,16 +543,18 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
         ToolbarButton.Hide -> { v -> hideKeyboardCallback.onClick(v) }
         ToolbarButton.Voice -> { _ -> commonKeyActionListener.voiceTap() }
-        // greyed where it does not write (English, a password field), its tap saying so
-        ToolbarButton.Handwriting -> { _ -> if (handwritingOffered()) flipHandwriting() else service.say(R.string.handwriting_not_here) }
+        // greyed where it does not write, its tap saying so
+        ToolbarButton.Handwriting -> { _ -> handwriting.tap() }
         ToolbarButton.Undo, ToolbarButton.Redo -> { _ -> service.undo(redo = button == ToolbarButton.Redo) }
         ToolbarButton.CursorMove -> { _ -> windowManager.attachWindow(TextEditingWindow()) }
         ToolbarButton.Clipboard -> { _ -> windowManager.attachWindow(ClipboardWindow()) }
         ToolbarButton.More -> { _ -> windowManager.attachWindow(StatusAreaWindow()) }
         ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation -> { _ -> statusEntry(button)?.let(panelActions::activate) }
         ToolbarButton.Floating -> { _ -> panelActions.toggleFloating() }
+        ToolbarButton.VoiceBoard -> { _ -> commonKeyActionListener.openVoiceBoard() }
         // resized where it is, not taken back to its letters
-        ToolbarButton.OneHanded -> { _ -> panelActions.toggleOneHanded(fromBar = true) }
+        // the bar has no button floating, a key's command may still be run
+        ToolbarButton.OneHanded -> { _ -> if (panelActions.oneHandedOffered) panelActions.toggleOneHanded(fromBar = true) else service.say(R.string.one_handed_not_floating) }
         ToolbarButton.Habits -> { _ -> panelActions.toggleHabits() }
         ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(v) }
         ToolbarButton.Theme -> { _ -> panelActions.themes() }
@@ -561,8 +567,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
         ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint() }
         ToolbarButton.NumberRow -> { _ -> askNumberRow(true) }
-        ToolbarButton.CursorLeft -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT) }
-        ToolbarButton.CursorRight -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        ToolbarButton.CursorLeft -> { _ -> service.moveCharacter(right = false) }
+        ToolbarButton.CursorRight -> { _ -> service.moveCharacter(right = true) }
         ToolbarButton.KeySound, ToolbarButton.Vibration -> { _ ->
             panelActions.toggleFeedback(sound = button == ToolbarButton.KeySound)
             showToggles()
@@ -618,10 +624,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     /** 手写 not where it does not write; greyed in ⋯'s panel as on the bar. */
-    fun available(button: ToolbarButton) = button != ToolbarButton.Handwriting || handwritingOffered()
+    fun available(button: ToolbarButton) = button != ToolbarButton.Handwriting || handwriting.writable
 
     fun lit(button: ToolbarButton) = when (button) {
-        ToolbarButton.Handwriting -> handwritingOffered() && handwritingOpen.getValue()
+        ToolbarButton.Handwriting -> handwriting.lit
         ToolbarButton.WordHint -> EngineState.englishSuggests.value
         ToolbarButton.KeySound, ToolbarButton.Vibration -> panelActions.feedbackOn(sound = button == ToolbarButton.KeySound)
         ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation -> statusEntry(button)?.active == true
@@ -650,7 +656,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         tradSimp = statusEntry(ToolbarButton.TradSimp, entries) != null,
         oneHanded = panelActions.oneHandedOffered,
         keyboards = panelActions.keyboardsOffered,
-        handwriting = handwritingOffered(),
+        handwriting = handwriting.writable,
         wordHint = RustBarRules.wordHintOffered(im(), capabilities),
         fullWidth = statusEntry(ToolbarButton.FullWidth, entries) != null,
         punctuation = statusEntry(ToolbarButton.Punctuation, entries) != null,
@@ -665,26 +671,19 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)), even)
         idleUi.madeButtons.forEach { (button, made) -> setLongPress(button, made) }
         showToggles()
-        showCandidateHandwriting()
+        handwriting.show(candidateUi.handwritingButton)
     }
 
     private var imName: String? = null
 
-    // English types its keys and a password's are never written (HandwritingMode.offered)
-    private fun handwritingOffered() = HandwritingMode.offered(im(), service.inPasswordField)
+    // lazy: the preferences and the input method are asked for once the bar is shown
+    val handwriting by lazy {
+        HandwritingButton(context, handwritingOpen, ::im, { service.inPasswordField }, { service.say(it) }, ::arrangeButtons)
+    }
 
-    private fun im() = imName ?: fcitx.runImmediately { inputMethodEntryCached }.uniqueName
+    private fun im() = imName ?: fcitx.cached { inputMethodEntryCached }.uniqueName
 
     private fun showTonesSaid() = candidateUi.tonesSaid.setVisibility(if (tonesDrawn(prefs, im())) View.VISIBLE else View.GONE)
-
-    // turned off, the character being written ends and what it read stays typed
-    private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
-
-    // left of ⌄ (联想's × left of it), while handwriting is on where the toolbar offers it
-    private fun showCandidateHandwriting() {
-        candidateUi.handwritingButton.visibility =
-            if (handwritingOpen.getValue() && handwritingOffered()) View.VISIBLE else View.GONE
-    }
 
     // a button not made yet is lit as it is made
     private fun showToggles() = idleUi.madeButtons.forEach { (button, view) -> showToggle(button, view) }
@@ -693,10 +692,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         when (button) {
             ToolbarButton.OneHanded -> view.setOn(panelActions.oneHanded)
             ToolbarButton.Handwriting -> {
-                val offered = handwritingOffered()
-                view.setOn(offered && handwritingOpen.getValue())
-                view.contentDescription =
-                    context.getString(R.string.handwriting).let { if (offered) it else context.getString(R.string.handwriting_unavailable, it) }
+                view.setOn(lit(button))
+                view.contentDescription = handwriting.said
             }
             ToolbarButton.Floating -> view.setOn(panelActions.floating)
             ToolbarButton.Habits -> {
@@ -707,7 +704,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.WordHint,
             ToolbarButton.KeySound, ToolbarButton.Vibration -> {
                 val on = lit(button)
-                view.setOn(on, BarIcons.of(button, on), checkable = false)
+                view.setOn(on, BarIcons.of(button, on), checkable = ToolbarButtonLooks.toggle(button) != null)
                 view.contentDescription = context.getString(ToolbarButtonLooks.said(button, on))
             }
             else -> {}
@@ -764,6 +761,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     override fun onWindowAttached(window: InputWindow) {
         panelActions.dismiss()
+        handwriting.picking = window is PickerWindow
         when (window) {
             is InputWindow.ExtendedInputWindow<*> -> {
                 titleUi.setTitle(window.title)

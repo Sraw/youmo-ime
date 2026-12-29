@@ -57,6 +57,10 @@ impl Default for Penalties {
     }
 }
 
+/// 模糊音和精确的一起排: a fuzzy reading ranks among the exact ones, behind an equal one. At no cost at all sentences come
+/// out worse, typed exactly or fuzzily (docs/pinyin.md has the numbers).
+pub const FUZZY_EVEN: f32 = -0.25;
+
 impl Penalties {
     pub(super) fn of_kind(&self, kind: Kind) -> f32 {
         match kind {

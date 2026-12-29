@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 use youmo_backup::{
     Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
     ThemeFault, listed, theme_id,
@@ -15,10 +16,10 @@ use youmo_backup::{
 use youmo_scene::engine::bar_look::over;
 use youmo_scene::layout::pack_layouts;
 use youmo_scene::skin::look::SkinNote;
-use youmo_scene::skin::{Reason, SkinError, converter, layout_writer, limits};
+use youmo_scene::skin::{Reason, SkinError, converter, limits};
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::values::{Fill, Value};
-use youmo_scene::theme::{Theme, pack_check};
+use youmo_scene::theme::{Theme, animated_webp, pack_check};
 use youmo_zip::{ZipError, ZipStream};
 
 /// Why a file is not imported; [said::refused] has Android's sentence for it.
@@ -48,6 +49,17 @@ pub enum Refused {
     /// a built-in's name, or one a setting would read as another's
     NameTaken,
     TooMany(usize),
+}
+
+impl Refused {
+    /// For the log, what [said::refused] keeps from the user: the reason a skin is refused for, and its detail, which
+    /// may hold names of the user's.
+    pub fn logged(&self) -> Option<(&'static str, &str)> {
+        match self {
+            Refused::Skin(e) => Some((e.reason.name(), &e.detail)),
+            _ => None,
+        }
+    }
 }
 
 impl From<io::Error> for Refused {
@@ -88,7 +100,8 @@ pub struct Opened {
     /// the user has one of this name
     pub replaces: bool,
     pub picture: bool,
-    pub animated: bool,
+    /// one that is to move is past the limits, or does not read
+    pub drawn_still: bool,
     pub sounds: Vec<SoundKey>,
     /// single keys have their own
     pub key_sounds: bool,
@@ -101,6 +114,11 @@ pub struct Opened {
     pub made: Vec<Made>,
     pub not_made: Vec<String>,
     pub no_room: usize,
+    /// the boards drawn as they are while the theme is in use, how many of their actions type a text written there, and
+    /// how much they write of what is the app's to say
+    pub used: Vec<String>,
+    pub commits: usize,
+    pub ignored: usize,
     pub warnings: Vec<String>,
     /// the versions (dark?) whose keys are hard to read
     pub low_contrast: Vec<bool>,
@@ -146,8 +164,19 @@ pub fn open_here(
         }
     }
     let dir = Staged { dir: store::staging(themes)?, keep: false };
-    let opened = opened(file, file_name, themes, &dir.dir, how, codec)?;
+    let opened = opened(file, file_name, themes, &dir.dir, how, codec);
+    let opened = if names::is_theme(file_name) { opened? } else { opened.map_err(of_skin)? };
     Ok(dir.kept(opened))
+}
+
+// what a theme is refused for says nothing to one who gave a skin
+fn of_skin(r: Refused) -> Refused {
+    use Refused::*;
+    match r {
+        Theme(_) | XmlSize(_) | FileSize(_) | TotalSize(_) | Entries(_) | Layout(_) | LayoutSize(_) | Font(_)
+        | ThemeName(_) => Skin(SkinError::with(Reason::Unusable, said::refused(&r, ""))),
+        _ => r,
+    }
 }
 
 // gone with a refusal or a panic
@@ -221,7 +250,7 @@ fn opened(
     if name.contains(['/', '\\']) || name.starts_with('.') {
         return Err(Refused::ThemeName(name));
     }
-    if !how.built_in && (!listed(&name) || BUILT_IN.iter().any(|b| b.name == name || b.id == name)) {
+    if !how.built_in && (!listed(&name) || taken(&name)) {
         return Err(Refused::NameTaken);
     }
     let id = theme_id(&name);
@@ -237,10 +266,13 @@ fn opened(
         return Err(Refused::Font(f.clone()));
     }
 
-    let (made, not_made) = match how.layouts {
+    let (made, mut not_made) = match how.layouts {
         Some(l) => layouts::made(staged, &theme, l, checks.sources())?,
         None => Default::default(),
     };
+    let of: Vec<&str> = made.iter().map(|m| m.board.as_str()).collect();
+    let drawn = layouts::drawn(staged, &of)?;
+    not_made.extend(drawn.refused);
     let there = how.layouts.map_or(0, |l| l.texts.len()) + made.iter().filter(|m| !m.replaces).count();
     let pictures = [&theme.picture, &theme.dark_picture];
     let sounds = theme.sounds();
@@ -253,7 +285,7 @@ fn opened(
         info: said::info(&theme),
         preview: theme.meta.as_ref().and_then(|m| m.preview.clone()),
         picture: pictures.iter().any(|p| p.is_some()),
-        animated: pictures.into_iter().flatten().any(|p| p.animated),
+        drawn_still: pictures.into_iter().flatten().any(|p| p.animated && !plays(&staged.join(&p.src))),
         sounds: SoundKey::ALL.into_iter().filter(|k| sounds.iter().any(|(s, _)| s == k)).collect(),
         key_sounds: !theme.key_sounds.is_empty(),
         pet: theme.pet.is_some(),
@@ -262,12 +294,19 @@ fn opened(
         no_room: if made.is_empty() { 0 } else { there.saturating_sub(MAX_USER_LAYOUTS) },
         made,
         not_made,
+        used: drawn.used,
+        commits: drawn.commits,
+        ignored: drawn.ignored,
         warnings,
         low_contrast: pack_check::low_contrast(&theme),
         low_unpictured: low_unpictured(&theme),
         notes,
         name,
     })
+}
+
+fn plays(file: &Path) -> bool {
+    File::open(file).is_ok_and(|mut f| animated_webp::plays(&mut f).is_some())
 }
 
 /// The versions with a picture whose keys, see-through over the colours left without it, are hard to read.
@@ -350,6 +389,10 @@ fn unpack(file: &Path, to: &Path) -> Result<(), Refused> {
     }
 }
 
+fn taken(name: &str) -> bool {
+    BUILT_IN.iter().any(|b| b.name == name || b.id == name)
+}
+
 fn convert(
     file: &Path,
     file_name: &str,
@@ -359,31 +402,24 @@ fn convert(
 ) -> Result<Vec<(SkinNote, Vec<String>)>, Refused> {
     let mut bytes = Vec::new();
     File::open(file)?.take(limits::MAX_ARCHIVE_BYTES as u64 + 1).read_to_end(&mut bytes)?;
-    let c = skins::convert(&bytes, file_name, codec).map_err(Refused::Skin)?;
-    drop(bytes);
-    fs::write(to.join(THEME_XML), &c.theme_xml)?;
-    for f in c.files {
-        let name = f.name().to_string();
-        let name = name.as_str();
-        if name.contains('/') || name.starts_with('.') || name == THEME_XML {
-            return Err(Refused::Skin(SkinError::with(Reason::Broken, name)));
-        }
-        File::create_new(to.join(name))?.write_all(&skins::bytes_of(f))?;
+    let until = Instant::now() + skins::MOST;
+    let w = skins::write(bytes, file_name, to, boards, codec, until, |name| !listed(name) || taken(name))?;
+    if let Some(xml) = w.with_layouts {
+        fs::write(to.join(WITH_LAYOUTS), xml)?;
     }
-    let mut notes = c.notes.0;
-    if boards {
-        let boards = c.layouts.iter().filter(|(id, _)| layout_writer::IDS.contains(&id.as_str()));
-        for (id, text) in boards {
-            fs::create_dir_all(to.join(PACK_LAYOUTS))?;
-            fs::write(to.join(WITH_LAYOUTS), &c.theme_xml_with_layouts)?;
-            fs::write(to.join(PACK_LAYOUTS).join(format!("{id}.xml")), text)?;
-        }
-        return Ok(notes);
+    Ok(w.notes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_skins_unusable_theme_is_told_to_the_log() {
+        let r = of_skin(Refused::Font("a.ttf".into()));
+        assert!(!said::refused(&r, "x.bds").contains("a.ttf"));
+        assert!(r.logged().is_some_and(|(why, detail)| why == "UNUSABLE" && detail.contains("a.ttf")));
+        assert_eq!(Refused::Skin(SkinError::new(Reason::NotZip)).logged(), Some(("NOT_ZIP", "")));
+        assert_eq!(Refused::NotZip.logged(), None);
     }
-    // only the skin's look is taken
-    if !c.layouts.is_empty() && !notes.iter().any(|(n, _)| *n == SkinNote::Layout) {
-        notes.retain(|(n, _)| !matches!(n, SkinNote::LayoutSome | SkinNote::LayoutExtra | SkinNote::LayoutLacks));
-        notes.insert(0, (SkinNote::Layout, Vec::new()));
-    }
-    Ok(notes)
 }

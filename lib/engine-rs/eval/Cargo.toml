@@ -12,10 +12,14 @@ name = "youmo-eval"
 path = "src/main.rs"
 
 [dependencies]
-youmo-engine = { path = "../core" }
+youmo-engine = { path = "../core", features = ["golden"] }
 youmo-board = { path = "../board" }
 youmo-engine-kernel = { path = "../kernel" }
 youmo-voice = { path = "../voice" }
+# the 0.8.1 audit's speed probes (audit_2a.rs)
+youmo-engine-ffi = { path = "../ffi" }
+youmo-host = { path = "../host" }
+youmo-typist = { path = "../typist" }
 youmo-zip = { path = "../zip" }
 memmap2 = "0.9"
 serde_json = "1"

@@ -16,6 +16,18 @@ pub fn offered(im: &str, password: bool) -> bool {
     !password && im::writes_on_keys(im)
 }
 
+/// What is typed goes to quick input, Unicode or a lookup, told by the line `aux` above the code: a prompt (its colon, a
+/// hint after it at first), or anything with a code. The input method's label, shown alone for a second as it is switched to, is none.
+pub fn temp_mode(aux: &str, code_empty: bool, quick_input: bool) -> bool {
+    quick_input || !aux.is_empty() && (!code_empty || aux.contains([':', '：']))
+}
+
+/// [offered], and the keys shown now are written on: not under a `temp_mode` (quick input, Unicode), on `letters` alone
+/// (no numbers, symbols or emoji), nor with touch exploration, whose taps find keys.
+pub fn writable(im: &str, password: bool, temp_mode: bool, letters: bool, touch_exploring: bool) -> bool {
+    offered(im, password) && !temp_mode && letters && !touch_exploring
+}
+
 /// What the letters are written on by.
 #[derive(Clone, Debug, Default)]
 pub struct Writes<'a> {
@@ -32,10 +44,8 @@ pub struct Writes<'a> {
 impl Writes<'_> {
     pub fn on(&self) -> bool {
         self.open
-            && offered(self.im, self.password)
-            && !self.temp_mode
+            && writable(self.im, self.password, self.temp_mode, true, self.touch_exploring)
             && self.recognizer_loadable
-            && !self.touch_exploring
     }
 }
 
@@ -178,6 +188,11 @@ impl InkPad {
         self.piece = next_piece();
     }
 
+    /// The strokes go on as another piece, which the engine's end of this one leaves alone.
+    pub fn renumber(&mut self) {
+        self.piece = next_piece();
+    }
+
     /// Whether the one being written was among them, now wiped.
     pub fn ended(&mut self, latest: i32) -> bool {
         if latest < self.piece {
@@ -202,5 +217,24 @@ impl InkPad {
     fn read(&mut self) -> Read {
         self.reads += 1;
         Read { strokes: self.done.clone(), piece: self.piece, id: self.reads }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ime-core's HandwritingMode by the same table, HandwritingModeTest
+    #[test]
+    fn written_on_by_the_table() {
+        let told = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/handwriting_writable.tsv"))
+            .unwrap();
+        for line in told.lines().filter(|l| !l.starts_with('#')) {
+            let r: Vec<&str> = line.split('\t').collect();
+            let yes = |i: usize| r[i] == "yes";
+            let temp = temp_mode(r[4], !yes(5), yes(3));
+            assert_eq!(temp, yes(8), "{}: temp mode", r[0]);
+            assert_eq!(writable(r[1], yes(2), temp, yes(6), yes(7)), yes(9), "{}", r[0]);
+        }
     }
 }

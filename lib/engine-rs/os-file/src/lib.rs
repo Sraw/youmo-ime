@@ -1,6 +1,6 @@
 //! What a file is to the system beyond std's portable part. [FileId] tells a file from another made under the same
 //! name since (a rename over it, a directory put in another's place); a descriptor is how a binding hands a file
-//! across as a number.
+//! across as a number; [fits_here] tells a name the system would not keep.
 
 use std::fs::File;
 use std::io;
@@ -181,6 +181,27 @@ pub unsafe fn from_descriptor(descriptor: i32) -> File {
     use std::os::windows::io::{FromRawHandle, OwnedHandle, RawHandle};
     // SAFETY: as the caller promised
     File::from(unsafe { OwnedHandle::from_raw_handle(descriptor as isize as RawHandle) })
+}
+
+/// Whether Windows keeps [name] as it is, put under a directory: no `:` (`C:x` is relative to a drive's own
+/// directory and replaces the path it is joined to, `a:b` is a file's stream), none of `<>"|?*`, no segment ending in
+/// `.` or ` ` (dropped, so two names land on one file), no device's name (`CON`, `com1.txt`). The phones take them
+/// all, and a backup made there may carry one: only Windows holds a name to this ([fits_here]).
+pub fn windows_keeps(name: &str) -> bool {
+    let segment = |s: &str| {
+        let stem = s.split('.').next().unwrap_or(s).trim_end_matches(' ').to_ascii_uppercase();
+        let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
+            || ["COM", "LPT"].iter().filter_map(|d| stem.strip_prefix(d)).any(|n| {
+                matches!(n, "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "\u{b9}" | "\u{b2}" | "\u{b3}")
+            });
+        !device && !s.ends_with(['.', ' ']) && !s.contains([':', '<', '>', '"', '|', '?', '*'])
+    };
+    name.strip_suffix('/').unwrap_or(name).split('/').all(segment)
+}
+
+/// Whether [name] may be a path on this system: [windows_keeps] on Windows, any name elsewhere.
+pub fn fits_here(name: &str) -> bool {
+    !cfg!(windows) || windows_keeps(name)
 }
 
 #[cfg(feature = "testing")]

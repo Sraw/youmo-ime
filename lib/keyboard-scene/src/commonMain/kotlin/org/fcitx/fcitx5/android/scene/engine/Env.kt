@@ -5,11 +5,10 @@
 package org.fcitx.fcitx5.android.scene.engine
 
 import org.fcitx.fcitx5.android.scene.KeyState
+import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.fcitx.fcitx5.android.scene.keys.ScrollItem
-import org.fcitx.fcitx5.android.scene.layout.Condition
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
-import org.fcitx.fcitx5.android.scene.theme.Selector
 
 /** Everything outside the layout and the theme a scene depends on: the app reads its settings and Android's state into one; the engine reads nothing else. */
 data class Env(
@@ -60,62 +59,19 @@ data class Env(
                 addAll(typed)
             } else {
                 input.ime?.let { add("im=$it") }
-                input.table?.let { add("im=$it") }
-                input.field?.takeIf { it in Selector.FIELDS }?.let { add("field=$it") }
+                input.table?.let { addAll(listOf("im=table", "im=$it")) }
+                input.field?.takeIf { it in FIELDS }?.let { add("field=$it") }
             }
             board?.let { add("keyboard=$it") }
             base?.let { add("keyboard=$it") }
         }
 
-    val facts: Condition.Facts
-        get() = Condition.Facts { name, values ->
-            when (name) {
-                "ime" -> input.ime.isIn(values)
-                "scheme" -> input.scheme.isIn(values)
-                "scheme-types" -> if (values == null) input.schemeTypes.isNotEmpty() else input.schemeTypes.any { it in values }
-                "table" -> input.table.isIn(values)
-                "table-extra" -> input.tableExtra.isIn(values)
-                "field" -> input.field.isIn(values)
-                "action" -> input.action.isIn(values)
-                "split-side" -> false
-                "pad" -> input.pad.isIn(values)
-                else -> flag(name)
-            }
-        }
-
-    private fun String?.isIn(values: Set<String>?): Boolean = this != null && (values == null || this in values)
-
-    private fun flag(name: String): Boolean = when (name) {
-        // ⇧ on a table types the letter itself: the key shows it, not its roots
-        "roots" -> input.roots && shift == Shift.None
-        "compact" -> compact
-        "landscape" -> landscape
-        "split" -> split
-        "floating" -> floating != null
-        "one-handed" -> isOneHanded
-        "voice" -> input.voice
-        "hold-voice" -> input.holdVoice
-        "lang-key" -> input.langKey
-        "composing" -> input.composing
-        "looking-up" -> input.lookingUp
-        "table-lookup" -> input.tableLookUp
-        "shifted" -> shift != Shift.None
-        "caps-lock" -> shift == Shift.Lock
-        "backspace-top" -> input.underBackspaceOnTop
-        else -> barFlag(name)
-    }
-
-    private fun barFlag(name: String): Boolean = when (name) {
-        "filter-tones" -> input.filterTones
-        "filter-kinds" -> input.filterKinds
-        "filter-singles" -> input.filterSingles
-        "filter-strokes" -> input.filterStrokes
-        else -> false
-    }
-
     private companion object {
         // 1080 px at 2.625 is 411.43 dp: Android says 411; a width of exactly 600 dp computed as 599.9999 must say 600
         const val DP_EPSILON = 1e-6
+
+        /** The fields a theme can name. */
+        val FIELDS = setOf("password", "url", "number", "email")
     }
 }
 
@@ -142,11 +98,11 @@ data class Input(
     val underBackspaceOnTop: Boolean = false,
     /** 展开候选's bar: its tones shown, not its strokes. */
     val filterTones: Boolean = false,
-    /** 展开候选's bar: tones and strokes both, so the key between them. */
+    /** 展开候选's bar: tones and strokes both, so the key between them; 笔画 types strokes, so has tones alone. */
     val filterKinds: Boolean = false,
     /** 展开候选's bar: lone characters only. */
     val filterSingles: Boolean = false,
-    /** 展开候选's bar has strokes: not 笔画's, whose strokes are what is typed. */
+    /** 展开候选's bar has strokes or tones: every one that is shown. */
     val filterStrokes: Boolean = false,
 )
 
@@ -175,9 +131,7 @@ data class Texts(
     val a11ySpace: String = "Space, %1\$s",
 ) {
     companion object {
-        val NINE_LETTERS = mapOf(
-            "2" to "abc", "3" to "def", "4" to "ghi", "5" to "jkl", "6" to "mno", "7" to "pqrs", "8" to "tuv", "9" to "wxyz",
-        )
+        val NINE_LETTERS: Map<String, String> = KeyboardVariant.STANDARD_NINE.mapKeys { it.key.toString() }
     }
 }
 
@@ -195,8 +149,6 @@ sealed interface MarkContent {
         val named: Boolean = sign != SIGN,
         val shortest: String? = null,
     ) : MarkContent {
-        val ladder: List<MarkContent> get() = listOfNotNull(shorter, shortest).map { Text(it, sign = sign, named = named) } + sign
-
         companion object {
             val SIGN = Icon(org.fcitx.fcitx5.android.scene.Icons.SHORT_TEXT)
         }
@@ -224,8 +176,8 @@ data class MarkSettings(
     val rightAt: KeyMarks.At = KeyMarks.At.Right,
     val leftOn: Boolean = false,
     val rightOn: Boolean = false,
+    /** What the nine keys' 1 shows and types beside a column that has ，。？！; empty: those. Drawn by the Rust scene alone. */
+    val nineOne: List<String> = emptyList(),
 ) {
-    fun isUser(name: String?, up: Boolean): Boolean = name != null && "$name:${if (up) "up" else "down"}" in user
-
     fun of(name: String?, up: Boolean): MarkContent = name?.let { shortcuts["$it:${if (up) "up" else "down"}"] } ?: MarkContent.Empty
 }

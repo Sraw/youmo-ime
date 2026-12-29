@@ -34,15 +34,16 @@ func roots(_ phone: URL) throws -> BackupRoots {
 
 func caps(_ platform: BackupPlatform, _ phone: URL) -> BackupCaps {
     let android = platform == .android
-    let owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase, .fcitxConfig]
+    var owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase, .fcitxConfig]
     var restores = owns
+    if platform == .ios { owns.removeAll { $0 == .voiceWriting } }
     restores += [.settings, .inputMethods, .learning, .englishBlocked, .dictionary, .theme, .layout]
     if android { restores += [.favorites, .android] }
     func builtIn(_ id: String, light: Bool = true) -> BackupBuiltIn {
         BackupBuiltIn(id: id, here: id, light: light, dark: true)
     }
     let themes = [builtIn("pixel"), builtIn("material"), builtIn("amoled-black", light: false)]
-    return BackupCaps(platform: platform, appVersion: "0.7.2", restores: restores, owns: android ? owns : [],
+    return BackupCaps(platform: platform, appVersion: "0.7.2", restores: restores, owns: owns,
                       themes: android ? themes + [builtIn("monet")] : themes, inputMethods: ["pinyin", "en"],
                       free: [BackupRoom(volume: phone.path, free: 1 << 40, disk: 0)])
 }
@@ -95,9 +96,9 @@ for (name, platform) in platforms {
     try files.moveItem(at: stash.appendingPathComponent("words.en.blocked"),
                        to: engine.appendingPathComponent("words.en.blocked"))
     try files.removeItem(at: stashes)
-    let favorites = platform == .android ? [BackupFavorite(text: "收藏", time: 1, sensitive: false)] : []
+    let favorites = platform == .android ? [BackupFavorite(text: "收藏", time: 1, sensitive: false, folder: "")] : []
     let own = BackupOwn(build: 1, package: nil, created: 7, settingsJson: now.settingsJson,
-                        inputMethodsJson: now.inputMethodsJson, favorites: favorites, customThemes: [], android: [])
+                        inputMethodsJson: now.inputMethodsJson, favorites: favorites, clipFolders: [], customThemes: [], android: [])
     let summary = try backups.export(caps: caps(platform, phone), own: own, learning: learning, out: ours.path)
     check(summary.lacks.isEmpty, "\(summary)")
     check(try Data(contentsOf: ours) == Data(contentsOf: theirs), "\(name): not the same backup")

@@ -14,13 +14,12 @@ import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assume.assumeNotNull
 import org.junit.Test
 
 /**
- * Time a call of the key-press path's Kotlin takes, beside a call through the policy door to the Rust: ImKeyboards'
- * own twin, and the door's floor (a Rust answer with nothing to work out) for those whose twin has no door. A
+ * Time a call of the key-press path's Kotlin takes, beside a call through the policy door to the Rust: which keyboards
+ * are offered, and the door's floor (a Rust answer with nothing to work out). A
  * recorder, not a check: logs `KeyPathCalls` lines and asserts nothing; skips in a connected run without `-e keypath 1`.
  */
 class KeyPathCallsTest {
@@ -44,13 +43,11 @@ class KeyPathCallsTest {
         val bar = ""
         val nine = NineKeyLetters.STANDARD
         // empty where the library did not load: the Rust lines would time nothing
-        Log.i("KeyPathCalls", "choices ${ImKeyboards.choices(InputMethodCatalog.PINYIN, ShuangpinScheme.ZIRANMA)} ${RustImKeyboards.choices(InputMethodCatalog.PINYIN, ShuangpinScheme.ZIRANMA)}")
         repeat(3) { round ->
             told("$round Keyboard.letterKey", nsPerCall(1_000_000) { Keyboard.letterKey('k', false) })
             told("$round NineKeyLetters.letters", nsPerCall(1_000_000) { nine.letters('5').length })
             told("$round KeyBoxes.touch", nsPerCall(1_000_000) { if (boxes.touch('k', 10.4f, 0.6f) == null) 0 else 1 })
             told("$round RustBarRules.toolbarShows", nsPerCall(20_000) { if (RustBarRules.toolbarShows(bar, ToolbarButton.Undo)) 1 else 0 })
-            told("$round ImKeyboards.choices", nsPerCall(100_000) { ImKeyboards.choices(InputMethodCatalog.PINYIN, ShuangpinScheme.ZIRANMA).size })
             told("$round RustImKeyboards.choices", nsPerCall(20_000) { RustImKeyboards.choices(InputMethodCatalog.PINYIN, ShuangpinScheme.ZIRANMA).size })
             told("$round RustImKeyboards.ownKeyboard (door floor)", nsPerCall(20_000) { if (RustImKeyboards.ownKeyboard(ShuangpinScheme.ZIRANMA)) 1 else 0 })
         }

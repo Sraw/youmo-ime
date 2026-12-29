@@ -108,13 +108,14 @@ class BackupLayoutsTest {
             ZipOutputStream(bytes).use { zip ->
                 zip.putNextEntry(ZipEntry("metadata.json"))
                 zip.write(metadata())
-                for ((name, text) in listOf("layouts/other.xml" to own("phones", "改名的"), "layouts/bad.xml" to "<keyboard", "layouts/ok.xml" to own("ok"))) {
+                for ((name, text) in listOf("layouts/other.xml" to own("phones", "改名的"), "layouts/bad.xml" to "<keyboard", "layouts/k18.xml" to BuiltInLayouts(appContext).text("k18")!!.replaceFirst(Regex("name=\"[^\"]*\""), "name=\"我的十八键\""), "layouts/ok.xml" to own("ok"))) {
                     zip.putNextEntry(ZipEntry(name))
                     zip.write(text.encodeToByteArray())
                 }
             }
         }.toByteArray()
-        UserDataManager.import(forged.inputStream(), phone).getOrThrow()
+        // each left out is told of, the app's own id's too
+        assertEquals(listOf("bad", "我的十八键", "改名的"), UserDataManager.import(forged.inputStream(), phone).getOrThrow().layoutsLeft)
         assertEquals(listOf("ok", "phones"), CustomLayouts.list(phone.layouts).map { it.id }.sorted())
         assertFalse(File(phone.layouts, "other.xml").exists())
         assertTrue(CustomLayouts.list(phone.layouts).all { it.layout != null })

@@ -11,10 +11,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/03-t9.md, uat/06-pinyin.md: 中英混输 on 全拼's nine, 14 and 18 keys, a word's letters typed as their keys. */
 class LatinOnKeysUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private val keyboards = listOf<Pair<String, (String) -> String>>(
         "nine keys" to { w -> EngineReplay.nineKeys(w.map(NineKeyLetters.STANDARD::key).joinToString("")) },

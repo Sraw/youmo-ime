@@ -1,4 +1,4 @@
-//! Kotlin ThemeRasterIconTest: a theme's PNG and still WebP icons, read by their header, and `content=` on an icon.
+//! A theme's PNG and still WebP icons, read by their header, and `content=` on an icon.
 mod common;
 use common::*;
 use youmo_scene::engine::env::Shift;
@@ -89,6 +89,7 @@ fn the_header_is_read_not_the_pixels() {
     assert!(raster_icon::icon_problem(&png(u32::MAX, u32::MAX)).unwrap().contains("not a PNG"));
 }
 
+// @Uat("ST-216")
 #[test]
 fn a_png_with_an_ac_tl_chunk_still_reads_drawn_by_its_first_frame() {
     // an APNG is a PNG whose acTL follows IHDR: a decoder that knows no APNG shows its default image, the first frame

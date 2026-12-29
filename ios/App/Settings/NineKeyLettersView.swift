@@ -14,12 +14,20 @@ struct NineKeyLettersView: View {
     // as 九键 shows them (中文键盘字母大小写)
     private let upper = Shared.letterCase != "lower"
 
+    private var one: String {
+        let s = Shared.settings
+        let typed = Shared.punctuation
+        let marks = nineOne(punctuation: typed, lists: s?.string(forKey: "key_lists") ?? "", scroll: s?.string(forKey: "scroll_lists") ?? "",
+                            english: false, field: "")
+        return marks.isEmpty ? ",.?!".map { typed[String($0)] ?? String($0) }.joined() : marks.joined()
+    }
+
     var body: some View {
         let letters = nineLetters(text: kept)
         let missing = nineLettersMissing(text: kept)
         List {
             Section {
-                Text("点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。")
+                Text("点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音、编码就打不出来。")
                     .font(.subheadline).foregroundStyle(.secondary)
                 VStack(spacing: 6) {
                     ForEach(["123", "456", "789"], id: \.self) { row in
@@ -69,7 +77,7 @@ struct NineKeyLettersView: View {
     @ViewBuilder
     private func key(_ digit: Character, _ letters: [String]) -> some View {
         // 1 types punctuation: drawn as on the keyboard, not set here
-        let shown = digit == "1" ? ",.?!" : letters[Self.index(digit)]
+        let shown = digit == "1" ? one : letters[Self.index(digit)]
         let edited = digit != "1" && shown != Self.standard[Self.index(digit)]
         Button {
             typed = letters[Self.index(digit)]

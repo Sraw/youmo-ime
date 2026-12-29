@@ -392,11 +392,6 @@ pub fn ask<S: Session + ?Sized>(s: &mut S, f: &[&str], out: &mut String) -> bool
             None => q(out, &["-".into()]),
             Some(snapshot) => dump::write(&snapshot, out),
         },
-        "?handback" => {
-            let h = s.hand_back();
-            let record = h.record.map(|c| hex(&records::encode(&LearnRecord::Commit(c))));
-            q(out, &[esc(&h.picked), esc(&h.keys), record.unwrap_or_else(|| "-".into())]);
-        }
         "?passedon" => s.passed_on(),
         "?reads" => q(out, &[b(s.reads(unesc(f[1])[0]))]),
         "?ends" => q(out, &[b(s.ends_input(unesc(f[1])[0]))]),

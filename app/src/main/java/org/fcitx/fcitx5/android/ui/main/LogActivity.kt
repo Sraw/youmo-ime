@@ -44,11 +44,13 @@ class LogActivity : AppCompatActivity() {
             if (uri == null) return@registerForActivityResult
             lifecycleScope.launch {
                 runCatching {
+                    // read here: the lines keep coming in on this thread
+                    val log = logView.currentLog
                     withContext(Dispatchers.IO) {
                         contentResolver.openOutputStreamOrThrow(uri).use { stream ->
                             stream.bufferedWriter().use { writer ->
                                 writer.write(DeviceInfo.get(this@LogActivity))
-                                writer.write(logView.currentLog)
+                                writer.write(log)
                             }
                         }
                     }

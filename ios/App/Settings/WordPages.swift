@@ -22,21 +22,44 @@ struct TextPage {
 
     mutating func write(_ next: String) throws {
         guard let text else { throw TypingError.Failed(message: "没读出原来的，先不改") }
-        guard try file.read(in: container) == text else { throw TypingError.Failed(message: "刚在别处改过，再改一次") }
-        try file.write(next, in: container)
+        guard try put(next, over: text) else { throw TypingError.Failed(message: "刚在别处改过，再改一次") }
         self.text = next
+    }
+
+    /// Whether the file was still [was], and so written: under the lock the keyboard deletes from 自定义短语 and 常用词 under.
+    private func put(_ next: String, over was: String) throws -> Bool {
+        if file != .rareChars, let container {
+            let host = container.appendingPathComponent(WordText.home).path
+            return try ClipStore.change { try putList(host: host, common: file == .commonWords, was: was, text: next) }
+        }
+        guard try file.read(in: container) == was else { return false }
+        try file.write(next, in: container)
+        return true
+    }
+
+    /// The text before [undo]'s change written back: what is to be offered still and what to tell. Over that change's own
+    /// text alone: the page may have read another's since.
+    mutating func takeBack(_ undo: Undo) -> (undo: Undo?, problem: String?) {
+        do {
+            guard let over = undo.over, try put(undo.text, over: over) else { return (nil, "没撤销：刚在别处改过") }
+            text = undo.text
+            return (nil, nil)
+        } catch {
+            return (undo.again("没撤销成：\(LearnedWords.describe(error))"), nil)
+        }
     }
 }
 
 /// A file picked by the user, perhaps a provider's still to be downloaded.
 enum PickedFile {
-    /// [f] on [url] once it is there whole (coordinated, as iCloud and others need): not on the main thread.
-    static func with<T>(_ url: URL, _ f: (URL) throws -> T) throws -> T {
+    /// [f] on [url] once it is there whole (coordinated, as iCloud and others need; [by], for one that may be cancelled
+    /// meanwhile): not on the main thread.
+    static func with<T>(_ url: URL, by coordinator: NSFileCoordinator = NSFileCoordinator(), _ f: (URL) throws -> T) throws -> T {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         var coordination: NSError?
         var read: Result<T, Error>?
-        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordination) { at in
+        coordinator.coordinate(readingItemAt: url, options: [], error: &coordination) { at in
             read = Result { try f(at) }
         }
         guard let read else { throw coordination ?? CocoaError(.fileReadUnknown) }
@@ -63,33 +86,89 @@ enum PickedFile {
     }
 }
 
-/// The words listed, with what a search compares made once: for other threads than the main one.
-struct WordIndex {
-    let words: [UserWord]
-    private let keys: [(text: String, pinyin: String)]
-    private let recent: [Int]
+/// An import under way: its 取消 ends the wait for its file too.
+final class ImportRun {
+    let work: ImportWork
+    let file = NSFileCoordinator()
+    /// Told to go in, its file read: it goes on, the page left or not.
+    let confirmed: Bool
+    private var left = false
+    var cancelled: Bool { work.cancelled() }
 
-    init(_ words: [UserWord] = []) {
-        self.words = words
-        keys = words.map { (Self.key($0.text), Self.key($0.pinyin)) }
-        recent = words.indices.sorted { words[$0].order > words[$1].order }
+    init(confirmed: Bool = false) {
+        self.confirmed = confirmed
+        work = confirmed ? .importing() : ImportWork()
     }
 
-    private static func key(_ s: String) -> String { s.lowercased().filter { !$0.isWhitespace && $0 != "'" } }
+    func cancel() {
+        if work.cancel() { file.cancel() }
+    }
 
-    /// Android's searchWords: the text or the pinyin without its spaces, those starting with it first.
-    func found(_ query: String, recentFirst: Bool) -> [UserWord] {
-        let q = Self.key(query), order = recentFirst ? recent : Array(words.indices)
-        if q.isEmpty { return order.map { words[$0] } }
-        var starts: [UserWord] = [], holds: [UserWord] = []
-        for i in order {
-            if keys[i].text.hasPrefix(q) || keys[i].pinyin.hasPrefix(q) {
-                starts.append(words[i])
-            } else if keys[i].text.contains(q) || keys[i].pinyin.contains(q) {
-                holds.append(words[i])
+    func pageLeft() {
+        left = true
+        if !confirmed { cancel() }
+    }
+
+    /// [problem] told by [page], or once that was left over whatever is shown.
+    func tell(_ problem: String, on page: (String) -> Void) {
+        if left { tellAnywhere(problem) } else { page(problem) }
+    }
+}
+
+struct ImportProgress: View {
+    let run: ImportRun
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.2)) { _ in
+            let now = run.work.shown()
+            HStack {
+                VStack(alignment: .leading) {
+                    Text(now.said).accessibilityIdentifier("importSaid")
+                    if let percent = now.percent {
+                        ProgressView(value: Double(percent), total: 100)
+                    }
+                }
+                Spacer()
+                if now.percent == nil { ProgressView() }
+                if now.cancellable {
+                    Button("取消") { run.cancel() }.buttonStyle(.borderless).accessibilityIdentifier("importCancel")
+                }
             }
         }
-        return starts + holds
+    }
+}
+
+/// The top and foot of a list its user picks from: 选择, then 全选, the removal of those picked and 完成; [more] before 选择.
+struct PickBar<Place: Hashable, More: View>: ToolbarContent {
+    @Binding var editing: EditMode
+    @Binding var picked: Set<Place>
+    let all: [Place]
+    let removal: String
+    /// Something may change the list meanwhile.
+    var busy = false
+    let remove: () -> Void
+    @ViewBuilder let more: () -> More
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            if editing == .active {
+                Button("全选") { picked.formUnion(all) }.accessibilityIdentifier("selectAll")
+            } else {
+                more()
+            }
+            Button(editing == .active ? "完成" : "选择") {
+                picked = []
+                editing = editing == .active ? .inactive : .active
+            }
+            .disabled(editing != .active && (all.isEmpty || busy))
+            .accessibilityIdentifier("selectWords")
+        }
+        ToolbarItemGroup(placement: .bottomBar) {
+            if editing == .active {
+                Button(removal, role: .destructive, action: remove)
+                    .disabled(picked.isEmpty).accessibilityIdentifier("deleteSelected")
+            }
+        }
     }
 }
 
@@ -108,11 +187,18 @@ struct PageVisits {
 struct Undo: Equatable {
     let said: String
     let text: String
+    /// What the change left in the file; nil for what is no file's.
+    var over: String?
+    /// Shown till it is tapped, not for a while.
+    var stays = false
+
+    /// Offered once more, as [why] kept it from being done.
+    func again(_ why: String) -> Undo { Undo(said: why, text: text, over: over, stays: true) }
 }
 
 extension View {
     /// Android's bar under a list after a change: what was done, and 撤销, for a while.
-    func offering(_ undo: Binding<Undo?>, _ takeBack: @escaping (Undo) -> Void) -> some View {
+    func offering(_ undo: Binding<Undo?>, busy: Bool = false, _ takeBack: @escaping (Undo) -> Void) -> some View {
         safeAreaInset(edge: .bottom) {
             if let u = undo.wrappedValue {
                 HStack {
@@ -122,6 +208,7 @@ extension View {
                         undo.wrappedValue = nil
                         takeBack(u)
                     }
+                    .disabled(busy)
                     .accessibilityIdentifier("undo")
                 }
                 .padding()
@@ -129,8 +216,27 @@ extension View {
             }
         }
         .task(id: undo.wrappedValue) {
-            guard undo.wrappedValue != nil, (try? await Task.sleep(nanoseconds: 8_000_000_000)) != nil else { return }
+            guard let u = undo.wrappedValue, !u.stays, (try? await Task.sleep(nanoseconds: 8_000_000_000)) != nil else { return }
             undo.wrappedValue = nil
+        }
+    }
+}
+
+/// What there was no window to tell over, told once the app is active again.
+enum Untold {
+    private static var kept: [String] = []
+    private static var coming: NSObjectProtocol?
+
+    static func keep(_ problem: String) {
+        kept.append(problem)
+        guard coming == nil else { return }
+        coming = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil,
+                                                        queue: .main) { _ in
+            coming.map(NotificationCenter.default.removeObserver)
+            coming = nil
+            let all = kept.joined(separator: "\n\n")
+            kept = []
+            tellAnywhere(all)
         }
     }
 }
@@ -138,8 +244,14 @@ extension View {
 /// [problem] told over whatever page is shown: the one it came of was left.
 func tellAnywhere(_ problem: String) {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    guard var top = scenes.lazy.compactMap({ $0.keyWindow?.rootViewController }).first else { return }
-    while let over = top.presentedViewController { top = over }
+    guard var top = scenes.lazy.compactMap({ $0.keyWindow?.rootViewController }).first else { return Untold.keep(problem) }
+    while let over = top.presentedViewController {
+        // it would take the alert with it, and what is under it presents nothing till it is gone
+        if over.isBeingDismissed {
+            return DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { tellAnywhere(problem) }
+        }
+        top = over
+    }
     let alert = UIAlertController(title: problem, message: nil, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "好", style: .default))
     top.present(alert, animated: true)

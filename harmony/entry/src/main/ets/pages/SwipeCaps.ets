@@ -3,7 +3,7 @@
 import { LengthMetricsUnit } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SceneLayout, SceneMeasurer, SceneTheme } from 'libyoumo_ohos.so';
-import { buildScene, KeyNode, Lacking } from '../ime/scene/SceneBytes';
+import { buildScene, KeyNode, Lacking, Op } from '../ime/scene/SceneBytes';
 import { css, IconData, measured, ScenePainter } from '../ime/scene/ScenePainter';
 
 // the env JSON's fields a board of caps sets (SceneEnvJson's names)
@@ -21,6 +21,9 @@ class CapTexts {
   back: string = '返回';
   returnIcon: string = 'enter';
   returnLabel: string = '回车';
+  comma: string = ',';
+  period: string = '.';
+  punctuation: Record<string, string> = {};
 }
 
 class CapEnv {
@@ -47,6 +50,10 @@ class CapEnv {
 /** A board's keys by their shortcut name (`full/q`, `fn/space`), as drawn at [width] × [height] px. */
 export class CapBoard {
   readonly keys: Map<string, KeyNode> = new Map();
+  // the whole board and the env it was built with, for a key's long press drawn over it
+  all: KeyNode[] = [];
+  base: Op[] = [];
+  env: string = '';
   readonly width: number;
   readonly height: number;
 
@@ -56,20 +63,27 @@ export class CapBoard {
   }
 }
 
-/** [layout] built with [marks] (the door's, null for the layout's own); measured on [ctx]. Empty where it does not build.
+/** [layout] built with [marks] (the door's, null for the layout's own), its marks as [punctuation] has them typed; measured
+ *  on [ctx]. Empty where it does not build.
  *  [compact] (KeyboardRoom's) and [keyStyle] (keyStyle's JSON) as the keyboard's env has them. */
 export function capBoard(ctx: CanvasRenderingContext2D, theme: SceneTheme, layout: SceneLayout, marks: string | null,
-  number: boolean, width: number, height: number, density: number, dark: boolean, compact: boolean = false,
+  punctuation: Record<string, string>, number: boolean, width: number, height: number, density: number, dark: boolean, compact: boolean = false,
   keyStyle: string | null = null): CapBoard {
   const board = new CapBoard(width, height);
   try {
-    const own = marks ?? layout.marks({});
+    const own = marks ?? layout.marks(punctuation);
     const env = new CapEnv(width, height, density, dark, number ? 'full' : undefined,
       own === null ? undefined : JSON.parse(own) as Object);
     env.compact = compact;
+    env.texts.comma = punctuation[','] ?? ',';
+    env.texts.period = punctuation['.'] ?? '.';
+    env.texts.punctuation = punctuation;
     env.keyStyle = keyStyle === null ? undefined : JSON.parse(keyStyle) as Object;
-    const scene = buildScene(theme, layout, JSON.stringify(env), new SceneMeasurer(),
+    board.env = JSON.stringify(env);
+    const scene = buildScene(theme, layout, board.env, new SceneMeasurer(),
       (t: Lacking) => measured(ctx, t, '')).scene;
+    board.all = scene?.keys ?? [];
+    board.base = scene?.base ?? [];
     scene?.keys.forEach((k: KeyNode) => {
       if (k.copy === 0 && k.shortcut !== undefined && !board.keys.has(k.shortcut)) {
         board.keys.set(k.shortcut, k);

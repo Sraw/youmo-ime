@@ -4,9 +4,10 @@
 //! `StrokeSession`: 笔画 as an input method, keys to snapshots.
 
 use super::finder::{Found, MAX_FOUND, StrokeFinder, StrokeUser};
-use super::sentence::Spans;
-use super::words::MAX_LENGTH;
-use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, TextSink, TextTo, java_compare};
+use super::sentence::{CharSet, Spans};
+use super::word_file::WordFile;
+use super::words::{MAX_LENGTH, MAX_LOOKED, find_ids};
+use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, TextSink, TextTo};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, UserWords, char_readings_of};
 use crate::learn::habit_ranker::Tier;
@@ -15,18 +16,19 @@ use crate::learn::state::MAX_FORMED;
 use crate::learn::{Code, Commit, Habits, ImportedWords, Row, Word};
 use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
-use crate::session::predictions::{ModelWords, Parts, Predictions};
+use crate::session::predictions::{Gone, ModelWords, Parts, Predictions};
+use crate::session::space_picks::SpacePicks;
 use crate::session::table_habit_order::{self, Ranks};
-use crate::session::table_run::TableRun;
-use crate::session::table_run_words;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, FieldJournal, HandedBack, Offer, Offers, Pager, Session, Snapshot, UserSide,
-    Why, offer_rules,
+    Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
+    offer_rules,
 };
 use crate::table::OfWord;
 use crate::text::{Text, code_point_count, lossy, u16s};
+use crate::user::dictionary_file::DictionaryFile;
 use crate::user::scorer::DEFAULT_WEIGHT;
 use crate::user::{Entry, UserModel, UserScorer, habit_counts};
+use crate::util::java_compare;
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -38,7 +40,6 @@ pub const IDLE_SPLIT: u16 = 0x3001;
 pub const SHOWN_WILDCARD: u16 = 0xFF0A;
 // the first ones the text before reorders, the rest as the frequencies have them
 const RERANKED: usize = 64;
-const SPACE_PICK_AFTER_MS: i64 = 300;
 
 /// `StrokeSession.Options`.
 #[derive(Clone, Copy, Debug)]
@@ -94,6 +95,9 @@ pub struct StrokeParts<'d> {
     pub symbols: OfWord<'d>,
     pub phrases: OfWord<'d>,
 }
+
+/// The file by strokes of a merged dictionary's words, once made.
+pub type MergedByStrokes<'d> = Box<dyn Fn(&Arc<DictionaryFile<'d>>) -> Option<Arc<WordFile>> + 'd>;
 
 type ByLength<T> = [Vec<T>; MAX_LENGTH + 1];
 
@@ -218,6 +222,7 @@ pub struct StrokeSession<'d> {
     p: StrokeParts<'d>,
     pub user: Option<UserSide<'d>>,
     char_readings: OnceCell<Rc<CharReadings>>,
+    merged: Option<MergedByStrokes<'d>>,
     predictor_after: Text,
     pattern: Text,
     // where in it the next key goes
@@ -240,13 +245,8 @@ pub struct StrokeSession<'d> {
     kept: bool,
     // of lists not shown
     unseen: bool,
-    // the characters typed one at a time: their words are 分词's to recall
-    run: TableRun,
-    // the commit this action's text was learned as
-    written_by: Option<i64>,
     // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
-    predictions_at: i64,
-    space_picked: bool,
+    space: SpacePicks,
     own: RefCell<OwnWords>,
     // what the pattern's parts were found to be, for its next key
     spans: RefCell<Spans>,
@@ -255,10 +255,12 @@ pub struct StrokeSession<'d> {
 impl<'d> StrokeSession<'d> {
     pub fn new(p: StrokeParts<'d>, user: Option<UserSide<'d>>) -> Self {
         let pager = Pager::new(p.options.page_size as i32);
+        let space = SpacePicks::new(p.options.space_picks_prediction);
         StrokeSession {
             p,
             user,
             char_readings: OnceCell::new(),
+            merged: None,
             predictor_after: Text::new(),
             pattern: Text::new(),
             cursor: 0,
@@ -274,10 +276,7 @@ impl<'d> StrokeSession<'d> {
             unseen: false,
             ending: false,
             kept: false,
-            run: TableRun::default(),
-            written_by: None,
-            predictions_at: 0,
-            space_picked: false,
+            space,
             own: RefCell::new(OwnWords::default()),
             spans: RefCell::default(),
         }
@@ -286,6 +285,12 @@ impl<'d> StrokeSession<'d> {
     /// Over the engine's table of each character's readings (Kotlin's `charSyllables`), not one of its own.
     pub fn with_char_readings(self, readings: Rc<CharReadings>) -> Self {
         let _ = self.char_readings.set(readings);
+        self
+    }
+
+    /// The words of the user's merged dictionaries typed too, [merged] their files by strokes.
+    pub fn with_merged(mut self, merged: MergedByStrokes<'d>) -> Self {
+        self.merged = Some(merged);
         self
     }
 
@@ -505,7 +510,7 @@ impl<'d> StrokeSession<'d> {
         }
         self.put_back();
         let shown = self.shown_pattern();
-        let (picked, _) = self.put_pieces(false);
+        let picked = self.put_pieces(false);
         self.clear();
         // text of its own in the field, or deleting it would take back the word before
         let learning = self.learning;
@@ -515,12 +520,12 @@ impl<'d> StrokeSession<'d> {
     }
 
     // the pieces, [alone] in their commit a short word as pinyin's
-    fn put_pieces(&mut self, alone: bool) -> (Text, Option<Commit>) {
+    fn put_pieces(&mut self, alone: bool) -> Text {
         let learned = self.picks_learned();
         let before = self.predicting(|pr, p| pr.word_before(p));
         let (picked, mut rows, chosen) = self.pieces_wrote();
         if picked.is_empty() {
-            return (picked, None);
+            return picked;
         }
         // as put has it: a short one alone counts towards the user's, a longer one chosen is the user's whatever follows
         let short = code_point_count(&picked) <= MAX_FORMED;
@@ -531,9 +536,8 @@ impl<'d> StrokeSession<'d> {
         }
         let commit = if learned { self.learned(rows) } else { None };
         let learning = self.learning;
-        self.written_by = commit.as_ref().map(|c| c.seq);
-        self.record(|j, r| j.committed(r, &picked, commit.clone(), learning, None));
-        (picked, commit)
+        self.record(|j, r| j.committed(r, &picked, commit, learning, None));
+        picked
     }
 
     // one picked in private: nothing of the commit is learned, as pinyin has it
@@ -575,7 +579,9 @@ impl<'d> StrokeSession<'d> {
         code_point_count(text) <= MAX_FORMED
             || self.p.words.id(text) != NO_WORD
             || self.own.borrow().has(text)
-            || self.model().is_some_and(|u| u.imported_entry_of(text, None).is_some())
+            || self.model().is_some_and(|u| {
+                u.imported_entry_of(text, None).is_some() || u.merged().is_some_and(|m| m.has_text(text))
+            })
     }
 
     fn learned(&mut self, rows: Vec<Row>) -> Option<Commit> {
@@ -591,6 +597,7 @@ impl<'d> StrokeSession<'d> {
         let learning = self.learning;
         self.predictions.learn_from(c.cleared);
         self.predictions.go_on_from(&c.before, learning);
+        self.predictions.read_only(c.before.len(), c.read_to);
         self.predictions.last_entry = None;
         self.clear();
         self.predictions.unoffer();
@@ -637,10 +644,6 @@ impl<'d> StrokeSession<'d> {
             self.pieces.extend(after.next());
             self.pattern = joined(after.as_slice().iter().map(|p| &p.keys).chain([&h.rest]));
             self.cursor = 0;
-        }
-        if typed == StrokeKeys::SEPARATOR {
-            // what was typed just before can be recalled by this very word
-            self.end_run();
         }
         // a list still of the pattern before it
         let split = typed == StrokeKeys::SEPARATOR && self.cursor == self.pattern.len() && !self.found.is_empty();
@@ -757,6 +760,7 @@ impl<'d> StrokeSession<'d> {
             held: &*self.p.held,
             user: self.user.as_ref().map(|u| &u.model),
             own: &self.own,
+            merged: self.merged.as_ref(),
             added_texts: &*self.p.added_texts,
             added_changes: &*self.p.added_changes,
             blocked: RefCell::new(None),
@@ -849,7 +853,7 @@ impl<'d> StrokeSession<'d> {
                 self.update();
             }
             if self.composing() && self.found.is_empty() {
-                let (picked, _) = self.put_pieces(true);
+                let picked = self.put_pieces(true);
                 self.clear();
                 return self.snapshot(picked, true);
             }
@@ -869,10 +873,13 @@ impl<'d> StrokeSession<'d> {
         if !self.composing() {
             return self.pick_prediction(i);
         }
-        let Some(item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
+        let Some(mut item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
             return self.snapshot(Text::new(), true);
         };
         let aside = self.asides.contains(&item.text);
+        if let Some(text) = self.template(i).and_then(|t| self.p.clock.typed(&t)) {
+            item.text = u16s(&text);
+        }
         // one put in unseen corrects nothing
         let first = self.found[if seen { 0 } else { i as usize }].text.clone();
         let how = if i == 0 || !seen { Row::HOW_FIRST } else { Row::HOW_PICKED };
@@ -926,7 +933,6 @@ impl<'d> StrokeSession<'d> {
         let commit = if learned { self.learned(rows) } else { None };
         let entry = self.entry_of(&item.text);
         let learning = self.learning;
-        self.written_by = commit.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &text, commit, learning, None));
         self.predictions.wrote(&item.text, entry, learning);
         self.clear();
@@ -999,74 +1005,16 @@ impl<'d> StrokeSession<'d> {
         }
     }
 
-    // the run [action] went on or ended; [split]: typed split before it, whose parts are a word's already
-    fn ran(&mut self, action: &Action, s: &Snapshot, verified: bool, split: bool) {
-        if split && !s.commit.is_empty() {
-            self.run.end();
-        } else {
-            self.run.followed(action, s, verified, self.composing(), self.written_by);
-        }
-        self.learn_run();
-    }
-
-    fn end_run(&mut self) {
-        self.run.end();
-        self.learn_run();
-    }
-
-    // the words of a run just ended that 分词 could not type yet, for it alone
-    fn learn_run(&mut self) {
-        let Some(run) = self.run.ended.take() else { return };
-        let h = self.habits();
-        if !self.learning || !h.learns() {
-            return;
-        }
-        let user = self.model();
-        let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
-        for (word, at) in table_run_words::recalled(&chars, &self.p.words.boundaries(&chars.concat())) {
-            let word = (self.p.simplify)(&word);
-            // the lexicon's 分词 has already, but for one with a character past the BMP, which it lists under no strokes
-            let listed = self.p.words.id(&word) != NO_WORD && !word.iter().any(|c| (0xD800..0xE000).contains(c));
-            if !listed && !h.buried(&word) && !user.is_some_and(|u| u.has_own_text(&word) || u.blocks_text(&word)) {
-                h.run_typed(word, run[at].iter().rev().find_map(|c| c.1));
-            }
-        }
-        self.sync();
-    }
-
-    // `Predictions.pick`, the record reaching the user's model before the next 联想 reads it
+    // the record reaches the user's model before the next 联想 reads it
     fn pick_prediction(&mut self, i: i32) -> Snapshot {
-        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
+        let Some(text) = self.predicting(|pr, p| pr.pick(p, i)) else {
             let handled = !self.predictions.offered.is_empty();
             return self.snapshot(Text::new(), handled);
         };
-        let text = u16s(&c.text);
-        self.predicting(|pr, p| {
-            let entry = pr.entry(p.predictor.as_deref(), i);
-            let first = pr.offered.first().map(|f| u16s(&f.text)).unwrap_or_default();
-            pr.picked = if pr.after.is_empty() {
-                None
-            } else {
-                let after = pr.after.clone();
-                match pr.phrase_of(&c).map(|f| f.whole.clone()) {
-                    None => {
-                        let code = crate::session::prediction_order::code(&after);
-                        let words = crate::session::prediction_order::words(&text).list;
-                        pr.record(p, code, words, b'D' as u16, &first, after)
-                    }
-                    Some(_) if !p.learning || !p.habits.learns() => None,
-                    Some(whole) => p
-                        .habits
-                        .record_continued(vec![crate::session::prediction_order::row(&text, &after, &first)], &whole),
-                }
-            };
-            pr.wrote(&text, entry, p.learning);
-        });
         self.sync();
         self.predicting(|pr, p| pr.predict(p));
         let picked = self.predictions.picked.clone();
         let learning = self.learning;
-        self.written_by = picked.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &text, picked, learning, None));
         self.pager.reset();
         self.snapshot(text, true)
@@ -1093,6 +1041,10 @@ impl<'d> StrokeSession<'d> {
         if offer == Offer::Forget && word {
             // one copy of the user's words: gone from every input, whatever its strokes
             (self.p.forgotten)(&item.text);
+            // one only typed before is no word of the user's in the record: deleted all the same
+            if self.p.words.id(&item.text) == NO_WORD && !h.buried(&item.text) {
+                h.delete(&item.text);
+            }
         } else if offer == Offer::Forget {
             h.forget_under(&code, &item.text);
             under = Some(self.pattern.clone());
@@ -1129,32 +1081,20 @@ impl<'d> StrokeSession<'d> {
         self.entry_of(text).or_else(own).or_else(|| habit_counts::entry(text, &(self.p.reading_of)(text)?))
     }
 
-    // `Predictions.press`, the user's model blocked in place before the 联想 are made anew
     fn press_prediction(&mut self, i: i32, offer: Offer) -> bool {
-        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
-            return false;
-        };
         let blocks = self.p.block.is_some();
-        if !self.predicting(|pr, p| pr.offers(p, i, blocks, &|_| true)).has(offer) {
-            return false;
-        }
-        let text = u16s(&c.text);
-        if let Some(f) = self.predictions.phrase_of(&c) {
-            // a whole phrase: its count alone, here and in the tables
-            let whole = f.whole.clone();
-            self.habits().forget_phrase(&whole);
-        } else if offer == Offer::Forget {
-            (self.p.forgotten)(&text);
-        } else if let Some(e) = self.predicting(|pr, p| pr.entry(p.predictor.as_deref(), i)) {
-            if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
-                b(&mut u.model, &e);
+        match self.predicting(|pr, p| pr.press(p, i, offer, blocks, &|_| true)) {
+            None => return false,
+            Some(Gone::Phrase) => {}
+            Some(Gone::Word(text)) => (self.p.forgotten)(&text),
+            Some(Gone::Blocked(e)) => {
+                if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
+                    b(&mut u.model, &e);
+                }
             }
         }
+        // the user's model first, then the 联想 made anew of it
         self.sync();
-        // or the next pick would learn it again, as the word before it
-        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
-            self.predictions.last_entry = None;
-        }
         self.predicting(|pr, p| pr.predict(p));
         true
     }
@@ -1204,41 +1144,26 @@ impl<'d> StrokeSession<'d> {
     // user has, the user deleted or blocked
     fn made_reading(&self, text: &[u16]) -> Option<Text> {
         let user = self.model();
-        // pinyin learns a short one deleted again, put in twice more
-        if self.p.words.id(text) != NO_WORD
-            || code_point_count(text) > MAX_FORMED && self.habits().buried(text)
-            || user.is_some_and(|u| u.has_text(text) || u.blocks_text(text))
-        {
+        if self.p.words.id(text) != NO_WORD || user.is_some_and(|u| u.has_text(text) || u.blocks_text(text)) {
             return None;
         }
         (self.p.reading_of)(text)
     }
 
     fn space_takes(&self) -> bool {
-        self.p.options.space_picks_prediction
-            && !self.composing()
-            && !self.predictions.offered.is_empty()
-            && !self.space_picked
+        self.space.open() && !self.composing() && !self.predictions.offered.is_empty()
     }
 
-    fn space_picks(&self, action: &Action) -> bool {
-        matches!(action, Action::Key { char: 0x20, .. })
-            && self.space_takes()
-            && self.now() - self.predictions_at >= SPACE_PICK_AFTER_MS
+    // the predictions shown, read only for 空格上屏联想词
+    fn round(&self) -> Option<Vec<Text>> {
+        (self.space.on() && !self.predictions.offered.is_empty()).then(|| self.offered_texts())
     }
 
-    // the bar draws as first what a space takes; in its first moments a space is still a space
     fn marked(&self, s: Snapshot) -> Snapshot {
-        if !self.p.options.space_picks_prediction || self.composing() || self.predictions.offered.is_empty() {
+        if !self.space.on() || self.composing() || self.predictions.offered.is_empty() {
             return s;
         }
-        let takes = self.space_takes();
-        Snapshot {
-            space_picks: if takes { 0 } else { -1 },
-            space_marks: true,
-            space_picks_in: if takes { (self.predictions_at + SPACE_PICK_AFTER_MS - self.now()).max(0) } else { 0 },
-            ..s
-        }
+        self.space.marked(s, self.space_takes().then_some(0), self.now())
     }
 
     fn unoffer(&mut self, handled: bool) -> Snapshot {
@@ -1325,27 +1250,20 @@ fn predictor<'a, 'd>(
 impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
-        self.written_by = None;
-        let was = self.offered_texts();
-        let verified = self.journal.journal.verified();
-        let split = !self.pieces.is_empty() || self.held.is_some() || self.pattern.contains(&StrokeKeys::SEPARATOR);
+        let was = self.round();
         let learning = self.learning;
-        let s = if self.space_picks(action) {
+        let s = if self.space.takes(action, self.now()) && self.space_takes() {
             self.record(|j, r| j.before(r, action, learning));
             let s = self.pick_prediction(0);
-            self.space_picked = true;
+            self.space.applied(true);
             s
         } else {
-            self.space_picked = false;
+            self.space.applied(false);
             self.record(|j, r| j.before(r, action, learning));
             self.act(action)
         };
         self.sync();
-        self.ran(action, &s, verified, split);
-        if self.p.options.space_picks_prediction && !self.predictions.offered.is_empty() && self.offered_texts() != was
-        {
-            self.predictions_at = self.now();
-        }
+        self.space.round(&was, self.round(), self.now());
         self.marked(s)
     }
 
@@ -1361,10 +1279,6 @@ impl Session for StrokeSession<'_> {
     }
 
     fn set_learning(&mut self, on: bool) {
-        // a run is learned from by the field it was typed in, never by the one focused as it ends
-        if on != self.learning {
-            self.end_run();
-        }
         self.learning = on;
     }
 
@@ -1373,6 +1287,11 @@ impl Session for StrokeSession<'_> {
         let from = (from.max(0) as usize).min(all.len());
         let to = (from as i64 + count.max(0) as i64).min(all.len() as i64) as usize;
         all[from..to.max(from)].iter().map(|t| Choice { text: t.clone(), ..Choice::default() }).collect()
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        let item = usize::try_from(index).ok().and_then(|i| self.found.get(i)).filter(|_| self.composing())?;
+        if self.asides.contains(&item.text) { self.p.clock.template(&lossy(&item.text)) } else { None }
     }
 
     fn offers(&mut self, index: i32) -> Offers {
@@ -1422,7 +1341,7 @@ impl Session for StrokeSession<'_> {
             return why;
         }
         // the order knows uses under these strokes alone: a word listed for being typed or the user's says so
-        let tier = if [h.typed_whole(length), h.typed_apart(length)].iter().any(|t| t.contains(&item.text)) {
+        let tier = if h.typed_whole(length).contains(&item.text) {
             Tier::Alone
         } else if self.own.borrow().has(&item.text) {
             Tier::Mine
@@ -1468,20 +1387,20 @@ impl Session for StrokeSession<'_> {
         self.held.as_ref().map(|_| self.pieces.len())
     }
 
-    fn hand_back(&mut self) -> HandedBack {
-        self.put_back();
-        let keys = self.shown_pattern();
-        let (picked, record) = self.put_pieces(true);
-        self.clear();
-        HandedBack { picked, record, keys }
-    }
-
     fn passed_on(&mut self) {
-        self.end_run();
         let r = Record { habits: self.p.habits.as_ref(), simplify: &*self.p.simplify };
         self.journal.passed_on(&r);
         self.sync();
         self.predictions.forget_before();
+    }
+
+    fn before_cursor(&self) -> Text {
+        self.predictions.before.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        let learning = self.learning;
+        self.predictions.rank_after(before, learning);
     }
 
     fn rereads(&self) -> bool {
@@ -1511,6 +1430,7 @@ struct Learned<'a, 'd> {
     held: &'a dyn Fn(&[u16]) -> bool,
     user: Option<&'a UserModel<'d>>,
     own: &'a RefCell<OwnWords>,
+    merged: Option<&'a MergedByStrokes<'d>>,
     added_texts: &'a dyn Fn() -> Vec<Text>,
     added_changes: &'a dyn Fn() -> i32,
     // the pattern's blocks, read once a list
@@ -1587,6 +1507,19 @@ impl StrokeUser for Learned<'_, '_> {
         texts.filter(|t| user.imported_entry_of(t, None).is_some()).take(MAX_FOUND).map(<[u16]>::to_vec).collect()
     }
 
+    fn merged(
+        &self,
+        strokes: &Strokes,
+        parts: &[Vec<u16>],
+        sets: &[Rc<CharSet>],
+        fits: &mut dyn FnMut(&[u16]) -> bool,
+    ) -> Vec<Text> {
+        let Some(words) = self.user.and_then(UserModel::merged) else { return Vec::new() };
+        let Some(file) = self.merged.and_then(|by_strokes| by_strokes(words)) else { return Vec::new() };
+        let found = find_ids(&file, &**words, strokes, parts, sets, MAX_LOOKED);
+        found.map(|place| words.text(place as i32)).filter(|t| fits(t)).take(MAX_FOUND).collect()
+    }
+
     fn unasked(&self, word: i32) -> bool {
         self.coarse.unasked(word, self.user.map(|u| u as &dyn UserWords), self.vocabulary)
     }
@@ -1600,10 +1533,6 @@ impl StrokeUser for Learned<'_, '_> {
 
     fn typed_whole(&self, n: usize) -> Arc<Vec<Text>> {
         self.habits.typed_whole(n)
-    }
-
-    fn typed_apart(&self, n: usize) -> Arc<Vec<Text>> {
-        self.habits.typed_apart(n)
     }
 
     fn used(&self, pattern: &[u16]) -> Vec<Text> {
@@ -1620,7 +1549,7 @@ impl StrokeUser for Learned<'_, '_> {
         let text = |i: usize| texts[i].clone();
         let reach = texts.len().min(RERANKED);
         if let Some((placed, r)) =
-            table_habit_order::order(self.habits, &code, &[], None, &order, reach, &|_| true, &|_| false, &text)
+            table_habit_order::order(self.habits, &code, &[], None, false, &order, reach, &|_| true, &|_| false, &text)
         {
             order = placed;
             *self.ranks.borrow_mut() = Some(r);

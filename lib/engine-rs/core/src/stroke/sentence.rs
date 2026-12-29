@@ -5,10 +5,11 @@
 //! model in a beam. What a key costs is bounded: [LOOKED] words looked at a run, [BEAM] sequences a part.
 
 use super::words::{BUCKETED, MIN_LENGTH};
-use super::{StrokeFinder, StrokeKeys, Strokes, java_compare};
+use super::{StrokeFinder, StrokeKeys, Strokes};
 use crate::data::{NO_WORD, Trigrams};
 use crate::lattice::{CoarseWords, WordScorer};
 use crate::text::{code_point_count, code_points};
+use crate::util::java_compare;
 use std::collections::HashSet;
 use std::rc::Rc;
 

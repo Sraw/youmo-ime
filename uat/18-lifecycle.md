@@ -78,8 +78,8 @@
 
 ### LC-13 [P0] 键盘上改的设置马上保存，立刻杀掉也不丢
 - **前提**：B0。
-- **操作**：展开工具栏点 **⋯**，点 **简体** 切到繁體，再点 **中文标点** 切到英文标点；回到键盘后马上（一秒内）以 root 杀掉输入法进程（同 LC-11 的做法）；点「普通文本」框，打 g u o j i a 空格，再打 `,`；看 **⋯**。
-- **预期**：键盘重新弹出；框里是「國家」和英文逗号 `,`；**⋯** 里还是繁體、英文标点。
+- **操作**：展开工具栏点 **⋯**，点 **繁体** 切到繁體，再点 **中文标点** 关掉它；回到键盘后马上（一秒内）以 root 杀掉输入法进程（同 LC-11 的做法）；点「普通文本」框，打 g u o j i a 空格，再打 `,`；看 **⋯**。
+- **预期**：键盘重新弹出；框里是「國家」和英文逗号 `,`；**⋯** 里「繁体」亮着、「中文标点」不亮。
 - **iOS**：BarUatHarnessTests.testSwitchedThenKilled。
 
 ### LC-14 [P1] 打拼音时改「键盘」设置
@@ -88,6 +88,7 @@
 - **预期**：改设置时还没选的拼音直接清掉、不上屏：框里是空的，拼音栏和候选栏都空着；之后打 h a o，拼音栏是「hao」，候选跟着出来，没有「ni」的残留。
 - **JVM**：`StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`；设备上不跑。
 - **iOS**：BoardsUatHarnessTests.testAnotherKeyboardUnderPinyin。
+- **鸿蒙**：`KeyboardActs/anotherKeyboardPickedLeavesNothingBehind`。
 
 ### LC-15 [P1] 打拼音时换主题
 - **前提**：B0，点 n i（还没上屏）。
@@ -231,6 +232,7 @@
 - **操作**：先用拖慢写入的开关（`--arg 8000`）让引擎的写入（压缩、备份）都晚 8 秒开始，用例结束设回 0。在「普通文本」框照 PY-34 把「汪小明」一段段选两次；在 **词库与短语** 添加「澜境花园 lan jing hua yuan」；打 s h i，长按第三个候选选 **固定首位**；打 t a，长按第一个候选选 **往后排**；打 n i h a o，长按第二个候选选 **屏蔽** 并确定。在 **用户词库 → 学习备份** 里点这次安装的自动备份选 **删除** 并确定，回「普通文本」框打 n i 空格（重新存一份自动备份，排在后台，晚 8 秒才写）。马上 **⋮ → 开发者 → 重启 Fcitx 实例** 并 **确定**，等它重启好马上点 n i，再看 **学习备份**；再重启一次，同样点 n i。每次重启后分别打 w a n g x i a o m i n g、l a n j i n g h u a y u a n、s h i、t a、n i h a o 看候选。
 - **预期**：第一次重启后 **学习备份** 里有这次安装存的自动备份（重启时排着的写入等完了，没丢）。两次重启后都一样：「汪小明」「澜境花园」排第一，s h i 的第一个是固定的那个词，t a 的第一个不是往后排的那个，n i h a o 的候选里没有屏蔽的词；重启好后点的第一个 n i 两个字母都在（编码行「ni」，有候选）。`get` 的 `failed` 是 `none`。
 - **注**：重启时正好有压缩或备份在跑、压 200 次的是插桩测试 `HostRestartWritesStressTest`（G8，`app/src/androidTest`，debug 包，`am instrument -e class org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest`）；本用例只有这一次排着的备份，重启前脚本先读 `content query --uri content://<包名>.uat.idle` 的 `background`，不大于 0 就说明备份已经写完、这次没测到等待，判失败。release 包没有拖慢写入的开关：记为阻塞。
+- **注**：脚本在 debug 包上跑（`uat.py release` 的后一段）：拖慢写入的开关在 `RustEngineProbe` 里，正式包没有它。
 
 ### LC-39 [P1] 0.7.1 的「备份全部」恢复到这一版，学到的都在
 - **前提**：v0.7.1 正式版和要测的这一版正式版，两台设备或先后装（清数据），都导入各自的文字包。
@@ -324,12 +326,26 @@
   3. 回到 `restart_target` 框打二十来个字母，按住 ⌫，删着的时候另一只手点 `restartInput`，再等一下松手。
 - **预期**：1：q 打出一次，不丢也不重。2：两个框里都没有多出 q。3：点了按钮以后还接着删，松手才停。
 - **JVM**：`FieldRestartTouchUatTest.aKeyHeldIsTypedAfterItsFieldsRestartAndNotInAnotherField`（1、2）、`FieldRestartTouchUatTest.aBackspaceHeldGoesOnDeletingAfterItsFieldsRestartAndStopsOnItsLift`（3）；笔画筛选、九键上等着的点按见 KB-101、T9-101。
+- **鸿蒙**：`harness/Field.test.ets` 的 `aKeyHeldGoesOnInItsFieldStartedAgainAndInNoOther`、`aLetterHeldIsTypedOnceItsFieldStartedAgain`、`whatIsHalfWrittenStaysInItsFieldStartedAgain`；鸿蒙不给框的编号，同一个框按应用、窗口、声明和框里的字、光标认，拿不准就当成别的框。
 
 ### LC-60 [P1] 鸿蒙：输入框收了字却没写进去，字留在键盘上，点一下写进去
 - **前提**：B0，鸿蒙；一个收下写入却不照办的框（系统浏览器里转屏时的网页框最容易碰到，造不出记为阻塞）。
 - **操作**：打两个词上屏，看键盘上方；点一下框，再点键盘上方那一行。另在普通框、微信、备忘录、浏览器里连着快打几句，发送几次。
 - **预期**：框里没有字时，编码行写着「没写进去：……，点一下输入框」（两个词按顺序都在）；框恢复后点它，写在光标处，只写一次，这一行消失；还没恢复时点它，字照旧留着。框只是慢：字晚到了，这一行自己消失，不会多一份。候选、手写、剪贴板、快速输入、符号、表情上屏的都一样。换到别的框、收起键盘后不再留；密码框里不检查（鸿蒙认不出无痕的框，那里照样检查）。照常收字的框、发送后清空的框里不出现这一行；快打的字全进去了、转眼又发送（键盘的发送键、应用自己的发送按钮、实体键盘的回车都试）、挪光标或删字的也不出现，之后点什么都不会多出一份。应用卡住读不出时点那一行，不写也不排队，等它能读了再点才写一次。
 - **自动**：`harness/Typing.test.ets` 的 `whatAFieldDoesNotTakeIsKeptAndPutInOnce`、`aThrowThatWentInIsNotOfferedAfterMoreIsTyped`、`aBoxSentByItsOwnButtonOffersNothing`、`twoPiecesTakenLateGoOneAtATime`、`aFieldThatCannotBeReadIsGivenNoCopies`、`aFieldHeldUpThatTakesItLateHasItOnce`、`whatIsKeptGoesWithItsFieldAndIsNoneInAPassword`（`harmony/tools/harness.sh`）；规则见 Rust `unwritten::tests`。
+
+### LC-68 [P1] iOS、鸿蒙：打着拼音时从 ⋯ 换键盘，拼音清掉、不进输入框
+- **前提**：iPhone 或鸿蒙，拼音 26 键，光标在空的框里。
+- **操作**：
+  1. 打 ni，点 **⋯ → 切键盘**，点打着勾的 **全键盘**；
+  2. 再点 **⋯ → 切键盘 → 九键**；
+  3. 在九键上点 6、4，再换回 **全键盘**；
+  4. 打 ni，换成 **18 键**，再换回来；
+  5. 打开快速输入打 zq，换成 **九键**；
+  6. 换回 **全键盘**，打 nihao，点空格。
+- **预期**：第 1 步 ni 还在编码行。第 2–5 步每次换完，编码行、候选栏都空着，框里没有字母（安卓是同一条规矩，见 LC-14）。最后框里是「你好」。
+- **iOS**：TypingHarnessTests.testAnotherKeyboardPickedOverTypedText、testPanelButtonsOverTypedText。
+- **鸿蒙**：`KeyboardActs/anotherKeyboardPickedLeavesNothingBehind`（英文打了一半的词留在框里）。
 
 ### LC-80 [P0] 鸿蒙：打拼音时转屏
 - **前提**：鸿蒙，B0；点 n i h a o，还没上屏。

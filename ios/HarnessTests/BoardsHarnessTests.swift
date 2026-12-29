@@ -27,6 +27,8 @@ final class BoardsHarnessTests: HarnessCase {
                 thenHoldForDuration: 0.1)
     }
 
+    private func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+
     /// 14 keys: one tap a group, 你好 among what they spell; Space takes the first.
     // @From("testGrouped14")
     // @Uat("KB-176")
@@ -38,6 +40,102 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
         candidate("你好").tap()
         until(field, "value == '你好'")
+    }
+
+    /// 五笔 on the 18, 14 and nine keys: 你好, w q v b where each has them (on the nine keys 这么, y p t c, is first of
+    /// the same four), its code taken back, English and back, and 仓颉 on its own full keyboard.
+    // @Uat("TBL-462")
+    func testTableOnKeysOfSeveralLetters() throws {
+        let on = [("Keys18", ["r1c2", "r1c1", "r3c3", "r3c4"], "你好"), ("Keys14", ["r1c1", "r1c1", "r3c2", "r3c3"], "你好"), ("NineKeys", ["9", "7", "8", "2"], "这么")]
+        for (keyboard, keys, word) in on {
+            try launch(methods: "engine-wubi,engine-cangjie,keyboard-us", options: "wubi_keyboard=\(keyboard)", key: "key-\(keys[0])")
+            step("tables-\(keyboard)")
+            XCTAssertTrue(h.elements().contains { $0.object.accessibilityLabel == "拼" }, keyboard)
+            // lit as it is pressed, then out
+            for lit in [true, false] {
+                taps([keyboard != "NineKeys" ? "apostrophe" : lit ? "lookup" : "lookup-on"])
+                XCTAssertEqual(h.controller.keys.method.table?.lookingUp, lit, keyboard)
+            }
+            taps(keys)
+            XCTAssertTrue(candidate(word).waitForExistence(timeout: 5), "\(keyboard) \(app.debugDescription)")
+            XCTAssertGreaterThan(try XCTUnwrap(bar(in: h.controller.view)).shown.syllables.count, 1, "\(keyboard): what the keys may be read as")
+            if keyboard == "NineKeys" { XCTAssertEqual(app.buttons["key-1"].label, "万能") }
+            let typed = try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count
+            taps(["backspace"])
+            XCTAssertLessThan(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count, typed, keyboard)
+            taps([keys[3]])
+            candidate(word).tap()
+            until(field, "value == '\(word)'", keyboard)
+            h.controller.choose(InputMethod.english)
+            XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), keyboard)
+            h.controller.choose(InputMethod.wubi)
+            XCTAssertTrue(app.buttons["key-\(keys[0])"].waitForExistence(timeout: 5), keyboard)
+            taps([keys[0], "backspace"])
+            h.controller.choose("engine-cangjie")
+            XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), keyboard)
+        }
+    }
+
+    /// 整句连打: codes typed on end are a sentence, a part of it changed by a tap, 分词 in Shift's place (拼's on the 14 keys).
+    // @Uat("TBL-464")
+    func testWubiTypedInSentences() throws {
+        try launch(methods: "engine-wubi", options: "Wubi/Sentence=True", key: "key-q")
+        XCTAssertTrue(app.buttons["key-shift"].exists)
+        taps("itdutkbyijgsknyetr".map(String.init))
+        let shown = { try XCTUnwrap(self.bar(in: self.h.controller.view)).shown }
+        let sentence = "不知道啊就是可以用的"
+        XCTAssertTrue(candidate(sentence).waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(try shown().preedit, "i tdut kb yijg skny et r")
+        XCTAssertTrue(app.buttons["key-'"].exists)
+        XCTAssertFalse(app.buttons["key-shift"].exists)
+        func code(in v: UIView) -> UILabel? { v.accessibilityIdentifier == "preedit" ? v as? UILabel : v.subviews.lazy.compactMap(code).first }
+        // the middle of yijg
+        let width = try XCTUnwrap(code(in: h.controller.view)).intrinsicContentSize.width
+        try XCTUnwrap(bar(in: h.controller.view)).tapCode(atX: width * 12.5 / 24)
+        XCTAssertTrue(candidate("就是").waitForExistence(timeout: 5), app.debugDescription)
+        let second = try shown().candidates[1]
+        candidate(second).tap()
+        let changed = sentence.replacingOccurrences(of: "就是", with: second)
+        XCTAssertTrue(candidate(changed).waitForExistence(timeout: 5), app.debugDescription)
+        taps(["space"])
+        until(field, "value == '\(changed)'")
+        taps(["w", "q", "'", "v"])
+        XCTAssertEqual(try shown().preedit, "wq'v")
+        try launch(methods: "engine-wubi", options: "Wubi/Sentence=True,wubi_keyboard=Keys14", key: "key-r1c1")
+        taps(["r1c1", "r1c1", "'", "r3c2"])
+        XCTAssertTrue(try shown().preedit.contains("'"))
+        XCTAssertNotEqual(h.controller.keys.method.table?.lookingUp, true)
+    }
+
+    /// 五笔拼音's 整句连打: codes and pinyin in one sentence, on the nine keys 分词 beside space.
+    // @Uat("TBL-467")
+    func testWubiPinyinTypedInSentences() throws {
+        try launch(methods: "engine-wubipinyin", options: "WubiPinyin/Sentence=True", key: "key-q")
+        taps("trwudzhongguoipnu".map(String.init))
+        XCTAssertTrue(candidate("我们在中国学习").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit, "trwu d zhongguo ipnu")
+        XCTAssertTrue(app.buttons["key-'"].exists)
+        taps(["space"])
+        until(field, "value == '我们在中国学习'")
+        try launch(methods: "engine-wubipinyin", options: "WubiPinyin/Sentence=True,wubipinyin_keyboard=NineKeys", key: "key-9")
+        taps(["9", "7", "'", "8"])
+        XCTAssertTrue(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.contains("'"))
+    }
+
+    /// 二笔's `;` is a key of its own on each, 五笔's keyboards without one.
+    // @Uat("TBL-463")
+    func testErbisMarksOnKeysOfSeveralLetters() throws {
+        for (keyboard, first) in [("Keys18", "r1c1"), ("Keys14", "r1c1"), ("NineKeys", "2")] {
+            try launch(methods: "engine-erbi,engine-wubi", options: "erbi_keyboard=\(keyboard),wubi_keyboard=\(keyboard)", key: "key-\(first)")
+            XCTAssertTrue(app.buttons["key-;"].waitForExistence(timeout: 5), keyboard)
+            taps([first])
+            let before = try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count
+            taps([";"])
+            XCTAssertGreaterThan(try XCTUnwrap(bar(in: h.controller.view)).shown.preedit.count, before, keyboard)
+            h.controller.choose(InputMethod.wubi)
+            XCTAssertTrue(app.buttons["key-\(first)"].waitForExistence(timeout: 5), keyboard)
+            XCTAssertFalse(app.buttons["key-;"].exists, keyboard)
+        }
     }
 
     /// 注音: ㄋㄧˇ offers 你.
@@ -91,22 +189,41 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
-    /// 简繁, 全角 and 中英文标点 on ⋯, each named as it is; 繁体 types 中國, and is kept off again.
+    // contract: a keyboard the picker offers and the keys do not draw is a choice that changes nothing
+    func testEveryKeyboardOfferedForPinyinIsDrawn() throws {
+        try launch()
+        let open = { [self] in
+            more()
+            app.buttons["more-keyboard"].tap()
+            XCTAssertTrue(app.buttons["keyboard-cancel"].waitForExistence(timeout: 5), app.debugDescription)
+        }
+        open()
+        let notChoices = ["keyboard-picker", "keyboard-cancel"]
+        let offered = h.elements().map(\.id).filter { $0.hasPrefix("keyboard-") && !notChoices.contains($0) }.map { String($0.dropFirst(9)) }
+        app.buttons["keyboard-cancel"].tap()
+        let seen = drawn(offered) { value in
+            open()
+            app.buttons["keyboard-\(value)"].tap()
+        }
+        XCTAssertEqual(seen, ["Full Text", "Keys18 Pinyin18", "Keys14 Pinyin14", "NineKeys Nine", "ZhuyinNine ZhuyinNine", "ZhuyinFull ZhuyinFull"])
+    }
+
+    /// 简繁, 全角 and 中英文标点 on ⋯, each named by what it turns on and said on or off; 繁体 types 中國, and is kept off again.
     // @From("testToggles")
     // @Uat("TB-15", "TB-16", "TB-129")
     func testToggles() throws {
         try launch()
         more()
         // a run before that failed may have left it on
-        if app.buttons["more-trad_simp"].label == "繁体" {
+        if app.buttons["more-trad_simp"].value as? String == "已开" {
             app.buttons["more-trad_simp"].tap()
-            until(app.buttons["more-trad_simp"], "label == '简体'")
+            until(app.buttons["more-trad_simp"], "value == '已关'")
         }
-        XCTAssertEqual(app.buttons["more-full_width"].label, "半角")
-        XCTAssertEqual(app.buttons["more-punctuation"].label, "中文标点")
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-full_width"], app.buttons["more-punctuation"]].map(\.label), ["繁体", "全角", "中文标点"])
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-full_width"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已关", "已关", "已开"])
         step("b5-toggles")
         app.buttons["more-trad_simp"].tap()
-        until(app.buttons["more-trad_simp"], "label == '繁体'")
+        until(app.buttons["more-trad_simp"], "value == '已开'")
         app.buttons["more-close"].tap()
         type("zhongguo")
         // the first, not only among them: 简体 lists 中國 too
@@ -115,17 +232,17 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value == '中國'")
         more()
         app.buttons["more-trad_simp"].tap()
-        until(app.buttons["more-trad_simp"], "label == '简体'")
+        until(app.buttons["more-trad_simp"], "value == '已关'")
         // the comma key's face follows the toggle, each way, and types what it shows
         app.buttons["more-punctuation"].tap()
-        until(app.buttons["more-punctuation"], "label == '英文标点'")
+        until(app.buttons["more-punctuation"], "value == '已关'")
         app.buttons["more-close"].tap()
         until(app.buttons["key-comma"], "label == ','")
         app.buttons["key-comma"].tap()
         until(field, "value ENDSWITH ','")
         more()
         app.buttons["more-punctuation"].tap()
-        until(app.buttons["more-punctuation"], "label == '中文标点'")
+        until(app.buttons["more-punctuation"], "value == '已开'")
         app.buttons["more-close"].tap()
         until(app.buttons["key-comma"], "label == '，'")
         app.buttons["key-comma"].tap()
@@ -138,7 +255,7 @@ final class BoardsHarnessTests: HarnessCase {
         try launch()
         more()
         app.buttons["more-full_width"].tap()
-        until(app.buttons["more-full_width"], "label == '全角'")
+        until(app.buttons["more-full_width"], "value == '已开'")
         app.buttons["more-close"].tap()
         app.buttons["key-symbols"].tap()
         XCTAssertTrue(app.buttons["category-url"].waitForExistence(timeout: 5))
@@ -202,7 +319,7 @@ final class BoardsHarnessTests: HarnessCase {
             + "\\nfull/g.up\thandwriting\\nfull/h.up\tfull_width")
         swipe("h")
         more()
-        until(app.buttons["more-full_width"], "label == '全角'")
+        until(app.buttons["more-full_width"], "value == '已开'")
         app.buttons["more-close"].tap()
         swipe("h")
         type("hao")
@@ -242,7 +359,6 @@ final class BoardsHarnessTests: HarnessCase {
         }
         // told to the engine: the candidates have their readings
         type("hao")
-        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
         XCTAssertEqual(bar(in: h.controller.view)?.shown.readings.first, ["hǎo"])
         swipe("s")
         XCTAssertTrue(app.buttons["key-1"].waitForExistence(timeout: 5))
@@ -277,5 +393,142 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value == '★'")
         swipe("w")
         until(field, "value == '★w'")
+    }
+
+    /// 编辑器信息检查器: an ⓘ in ⋯ while the switch is on, what the field says of itself behind it.
+    // @Uat("ST-29")
+    func testTheFieldInspector() throws {
+        try launch()
+        more()
+        XCTAssertFalse(app.buttons["more-field_info"].exists)
+        app.buttons["more-close"].tap()
+        h.settings.set(true, forKey: Journal.inspectorKey)
+        defer { h.settings.removeObject(forKey: Journal.inspectorKey) }
+        more()
+        app.buttons["more-field_info"].tap()
+        XCTAssertTrue(app.staticTexts["field-keyboardType"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["field-keyboardType"].label, "keyboardType：default (0)")
+        app.buttons["field-info-close"].tap()
+        XCTAssertFalse(app.staticTexts["field-keyboardType"].exists)
+    }
+
+    private func holdSpace() {
+        app.buttons["key-space"].press(forDuration: 1)
+    }
+
+    /// 长按空格: what each choice does, and 语音输入 of an Android phone's backup, kept and doing nothing.
+    // @Uat("ST-17", "ST-660", "ST-661", "KB-38")
+    func testAHeldSpaceDoesWhatIsChosen() throws {
+        try launch(methods: "engine-pinyin,keyboard-us,engine-wubi", options: "space_long_press_behavior=Enumerate")
+        holdSpace()
+        XCTAssertEqual(method, InputMethod.name("keyboard-us"))
+        try launch(methods: "engine-wubi", options: "space_long_press_behavior=Enumerate")
+        holdSpace()
+        XCTAssertTrue(app.buttons["pick-cancel"].waitForExistence(timeout: 5), "nothing said with nowhere to go")
+        app.buttons["pick-cancel"].tap()
+
+        try launch(methods: "engine-pinyin,keyboard-us,engine-wubi", options: "space_long_press_behavior=ToggleActivate")
+        for _ in 0..<2 { app.buttons["key-lang"].tap() }
+        var seen: [String] = []
+        for _ in 0..<3 {
+            holdSpace()
+            seen.append(method)
+        }
+        XCTAssertEqual(seen, ["engine-pinyin", "engine-wubi", "engine-pinyin"].map { InputMethod.name($0) })
+
+        try launch(options: "space_long_press_behavior=ShowPicker")
+        holdSpace()
+        XCTAssertTrue(app.buttons["pick-keyboard-us"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["pick-cancel"].tap()
+
+        // a number pad opened by hand stays, as Android's
+        try launch(options: "space_long_press_behavior=Enumerate")
+        h.controller.gesture(.command("number_pad"))
+        h.settle()
+        holdSpace()
+        XCTAssertEqual(h.controller.keys.board, "Number")
+        XCTAssertEqual(Typing.shared.im, "keyboard-us")
+
+        for none in ["None", "Voice", "Later"] {
+            try launch(options: "space_long_press_behavior=\(none)")
+            // a hold that does nothing is a tap: the space it types
+            holdSpace()
+            XCTAssertFalse(app.buttons["pick-cancel"].exists, none)
+            XCTAssertEqual(method, InputMethod.name("engine-pinyin"), none)
+            until(field, "value == ' '", none)
+            XCTAssertEqual(h.settings.string(forKey: "space_long_press_behavior"), none)
+        }
+    }
+
+    private var bottomRow: [KeyNode] {
+        let keys = h.controller.keys.scene?.keys ?? []
+        guard let space = keys.first(where: { $0.id == "space" }) else { return [] }
+        return keys.filter { abs($0.bounds.bottom - space.bounds.bottom) < 2 }
+    }
+
+    /// The space's width, the row's right end, and whether 🌐 is among the keys.
+    private var globeRow: (space: Double, right: Double, globe: Bool) {
+        let row = bottomRow
+        return (row.first { $0.id == "space" }.map { Double($0.bounds.right - $0.bounds.left) } ?? 0,
+                (row.map { Double($0.hit.bounds.right) }.max() ?? 0).rounded(),
+                h.controller.keys.scene?.keys.contains { $0.id == "lang" } == true)
+    }
+
+    private func globeGone(_ name: String) {
+        h.controller.keys.touches.settings = with(h.controller.keys.touches.settings) { $0.langKey = true }
+        let had = globeRow
+        h.controller.keys.touches.settings = with(h.controller.keys.touches.settings) { $0.langKey = false }
+        let now = globeRow
+        XCTAssertTrue(had.globe, name)
+        XCTAssertFalse(now.globe, name)
+        XCTAssertGreaterThan(now.space, had.space, name)
+        XCTAssertEqual(now.right, had.right, name)
+    }
+
+    private func with(_ s: KeySettings, _ change: (inout KeySettings) -> Void) -> KeySettings {
+        var s = s
+        change(&s)
+        return s
+    }
+
+    /// 显示语言切换键 off: the space takes 🌐's room, on the app's keyboards and on one the user made.
+    // @Uat("ST-20", "KB-113")
+    func testNoLanguageKeyAWiderSpaceOnEveryKeyboard() throws {
+        let boards = [("Full", "key-n"), ("NineKeys", "key-6"), ("Keys14", "key-r1c1"), ("Keys18", "key-r1c1"),
+                      ("ZhuyinNine", "key-r1c1"), ("ZhuyinFull", "key-u")]
+        for (board, key) in boards {
+            try launch(options: "pinyin_keyboard=\(board)", key: key)
+            globeGone(board)
+        }
+        for im in ["engine-stroke", "engine-wubi", "keyboard-us"] {
+            try launch(methods: im, key: "key-space")
+            globeGone(im)
+        }
+        let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: "qwerty", withExtension: "xml"))
+        var text = try String(contentsOf: file, encoding: .utf8)
+        let head = try XCTUnwrap(text.range(of: "id=\"qwerty\" name=\"[^\"]*\"", options: .regularExpression))
+        text.replaceSubrange(head, with: "id=\"my-qwerty\" name=\"我的\" based-on=\"qwerty\"")
+        // q and w swapped: the user's is what is drawn
+        let keys = try ["q", "w"].map { try XCTUnwrap(text.range(of: "<key id=\"\($0)\"[\\s\\S]*?</key>", options: .regularExpression)) }
+        let (q, w) = (String(text[keys[0]]), String(text[keys[1]]))
+        text = text.replacingOccurrences(of: q, with: "@Q@").replacingOccurrences(of: w, with: q)
+            .replacingOccurrences(of: "@Q@", with: w)
+        let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try text.write(to: dir.appendingPathComponent("my-qwerty.xml"), atomically: true, encoding: .utf8)
+        try launch(options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty", key: "key-n")
+        XCTAssertLessThan(app.buttons["key-w"].frame.minX, app.buttons["key-q"].frame.minX, "the app's keyboard, not the user's")
+        globeGone("my-qwerty")
+    }
+
+    /// Stored off, 🌐 is not there from the first; a phone with no switch key of its own keeps it.
+    // @Uat("ST-20", "KB-145")
+    func testTheLanguageKeyStaysWhereThePhoneHasNoOther() throws {
+        try launch(options: "show_lang_switch_key=false")
+        XCTAssertFalse(app.buttons["key-lang"].exists)
+        try launch(["-testSwitchKey", "YES"], options: "show_lang_switch_key=false")
+        XCTAssertTrue(app.buttons["key-lang"].waitForExistence(timeout: 5), "🌐 gone with no switch key under the keyboard")
+        app.buttons["key-lang"].tap()
+        XCTAssertEqual(method, InputMethod.name("keyboard-us"))
     }
 }

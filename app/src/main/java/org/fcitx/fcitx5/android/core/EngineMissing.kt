@@ -26,7 +26,7 @@ fun engineMissing(ctx: Context): Int? = engineMissing(
 )
 
 /** [engineMissing]'s words where a page's file is read by the library that did not load. */
-class EngineNotLoaded(cause: LinkageError) : IOException(appContext.getString(R.string.engine_unavailable_here), cause)
+class EngineNotLoaded(cause: LinkageError? = null) : IOException(appContext.getString(R.string.engine_unavailable_here), cause)
 
 /** [block] reads a file by the engine library's rules; not loaded, the pages say so as for a file they cannot read. */
 internal inline fun <T> withEngineLibrary(block: () -> T): T = try {

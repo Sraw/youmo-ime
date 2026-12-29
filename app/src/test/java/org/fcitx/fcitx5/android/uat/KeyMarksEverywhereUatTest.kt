@@ -4,7 +4,8 @@
  */
 package org.fcitx.fcitx5.android.uat
 
-import android.content.res.Configuration
+import org.fcitx.fcitx5.android.scene.SceneConsts
+import org.fcitx.fcitx5.android.scene.SceneIconNames
 import android.graphics.RectF
 import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -35,14 +36,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.Box
-import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.scene.Op
-import org.fcitx.fcitx5.android.scene.Shape
-import org.fcitx.fcitx5.android.scene.engine.Content
-import org.fcitx.fcitx5.android.scene.engine.TextMetrics
-import org.fcitx.fcitx5.android.scene.engine.toInk
-import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
-import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.scene.rules.KeyTextScale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -156,13 +150,9 @@ class KeyMarksEverywhereUatTest {
     )
 
     private companion object {
-        // Content's and SceneBuilder's, written out on purpose: changed there, this checks the old geometry until copied again
+        // content.rs's, written out on purpose: changed there, this checks the old geometry until copied again
         const val SYMBOL_DP = 10.666667
-        const val SYMBOL_SIDE_DP = 4.0
-        const val BELOW_DP = 2.0
-        const val MARK_EDGE_DP = 0.25
         const val GAP_DP = 1.0
-        const val HALF_PX = 0.5
 
         // Drawn.markAt's hair more
         const val SQUEEZE_SLACK = 0.01
@@ -182,7 +172,7 @@ class KeyMarksEverywhereUatTest {
         return k.node.ops(false).mapNotNull { op ->
         when (op) {
             // an app icon's ink is its paths; a theme's own, its whole square
-            is Op.Icon -> "icon ${op.name}" to (Icons.INK[op.name]?.takeIf { op.name !in themedIcons }?.of(op.box) ?: op.box)
+            is Op.Icon -> "icon ${op.name}" to (SceneIconNames.INK[op.name]?.takeIf { op.name !in themedIcons }?.let { within(op.box, it) } ?: op.box)
                 .let { RectF(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) }
             is Op.Text -> {
                 val ink = measurer.measure(op.text, op.font, op.weight, op.size).ink
@@ -209,58 +199,56 @@ class KeyMarksEverywhereUatTest {
     // how many px each symbol left out is short of fitting at the marks' least scale
     private val dropped = sortedMapOf<String, Float>()
 
-    // KeyMarkYield's rule 4: a symbol is left out only where it still meets what the key draws at [least]'s size, asked
-    // of the engine's own yields; how many px it is short, 0 where it fits
-    private fun short(k: SceneShownKey, symbol: String, d: List<Pair<String, RectF>>, drawn: Op.Text?, slot: KeyMarks.Slot?, shortcutAt: KeyMarks.At, compact: Boolean, least: Boolean, slack: Double = 0.0): Float {
-        val label = d.firstOrNull { it.first == "label" }?.second
+    // an icon's ink, of its square of 24
+    private fun within(box: Box, ink: List<Double>): Box {
+        val x = listOf(ink[0], ink[2]).map { box.left + it * box.width / 24 }
+        val y = listOf(ink[1], ink[3]).map { box.top + it * box.height / 24 }
+        return Box(x[0], y[0], x[1], y[1])
+    }
+
+    /** A symbol the board draws, and where on its key's face: how far in from each side. */
+    private class Sample(val op: Op.Text, val ink: RectF, face: Box) {
+        val left = ink.left - face.left.toFloat()
+        val right = face.right.toFloat() - ink.right
+        val top = ink.top - face.top.toFloat()
+        val bottom = face.bottom.toFloat() - ink.bottom
+        val centred = kotlin.math.abs(left - right) < 1f
+    }
+
+    // key_mark_yield.rs's rule 4: a symbol is left out only where it still meets what the key draws at [least]'s size; put
+    // where the board's [sample] is on its own key; how many px it is short, 0 where it fits
+    private fun short(k: SceneShownKey, symbol: String, d: List<Pair<String, RectF>>, sample: Sample?, compact: Boolean, least: Boolean, slack: Float = 0f): Float {
         // an infinite shortfall would pass whatever the engine did
-        assertTrue("${k.label.ifEmpty { k.description }}: symbol $symbol left out, no symbol drawn on the board to measure it by", drawn != null)
-        if (drawn == null || slot == null || label == null) return Float.POSITIVE_INFINITY
-        val dp = FcitxApplication.getInstance().resources.displayMetrics.density.toDouble()
+        assertTrue("${k.label.ifEmpty { k.description }}: symbol $symbol left out, no symbol drawn on the board to measure it by", sample != null)
+        if (sample == null) return Float.POSITIVE_INFINITY
+        val dp = FcitxApplication.getInstance().resources.displayMetrics.density
         // floating, the board's text scale not known here: as docked, larger, so a symbol is no sooner found to fit
         val nominal = SYMBOL_DP * dp * KeyTextScale.of(compact, null)
-        // half a px in each side, as Content works the yields out (not snapped)
-        val stroke = k.node.ops(true).filterIsInstance<Op.Stroke>().firstOrNull()
-        val shape = stroke?.shape ?: k.node.shape
-        val line = stroke?.width ?: 0.0
-        val inset = HALF_PX + slack
-        val face = shape.bounds.let { Box(it.left + inset, it.top + inset, it.right - inset, it.bottom - inset) }
-        val half = minOf(face.width, face.height) / 2
-        val radii = ((shape as? Shape.Rect)?.radii ?: listOf(0.0, 0.0, 0.0, 0.0)).map { minOf(it, half) }
-        val edge = KeyMarkYield.Edge(face.toInk(), radii, MARK_EDGE_DP * dp + line, line)
-        val room = KeyMarkYield.Ink(face.left + 2 * dp, face.top + dp, face.right - 2 * dp, face.bottom - dp)
-        val others = d.filter { it.first != "label" && it.first != "symbol" }.map { (_, r) ->
-            KeyMarkYield.Mark(KeyMarkYield.Ink(r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble()), KeyMarks.shortcutSlot(shortcutAt) ?: KeyMarks.Slot.Bottom, user = userShortcuts)
-        }
-        val size = if (least) nominal * KeyMarkYield.MIN_MARK_SCALE else drawn.size
+        val size = if (least) nominal * SceneConsts.number("rules/key_mark_yield.rs", "MIN_MARK_SCALE") else sample.op.size
+        val face = k.node.shape.bounds
+        val others = d.filter { it.first != "symbol" }.map { it.second }
+        fun inkAt(f: Double) = measurer.measure(symbol, sample.op.font, sample.op.weight, size * f).ink
         fun stays(f: Double): Boolean {
-            val ink = symbolInk(measurer.measure(symbol, drawn.font, drawn.weight, size * f), face, slot, dp)
-            val glyph = KeyMarkYield.Ink(label.left.toDouble(), label.top.toDouble(), label.right.toDouble(), label.bottom.toDouble())
-            val member = KeyMarkYield.Member(glyph, (glyph.left + glyph.right) / 2, glyph.bottom, listOf(KeyMarkYield.Mark(ink, slot, KeyMarkYield.DROP_SYMBOL)) + others, room, edge, moves = false)
-            val out = KeyMarkYield.board(listOf(member), GAP_DP * dp, minMark = 1.0)
-            return out.scales[0] == 1.0 && out.keys[0].marks[0] != null
+            val ink = inkAt(f)
+            val (w, h) = (ink.right - ink.left).toFloat() to (ink.bottom - ink.top).toFloat()
+            val x = when {
+                sample.centred -> ((face.left + face.right) / 2).toFloat() - w / 2
+                sample.left < sample.right -> face.left.toFloat() + sample.left
+                else -> face.right.toFloat() - sample.right - w
+            }
+            val y = if (sample.top < sample.bottom) face.top.toFloat() + sample.top else face.bottom.toFloat() - sample.bottom - h
+            val gap = GAP_DP.toFloat() * dp + slack
+            return others.none { RectF.intersects(it, RectF(x - gap, y - gap, x + w + gap, y + h + gap)) }
         }
         if (stays(1.0)) return 0f
         var lo = 0.0
         var hi = 1.0
         while (hi - lo > 1e-3) ((lo + hi) / 2).let { if (stays(it)) lo = it else hi = it }
-        val m = measurer.measure(symbol, drawn.font, drawn.weight, size).ink
+        val m = inkAt(1.0)
         return ((1 - lo) * maxOf(m.right - m.left, m.bottom - m.top)).toFloat()
     }
 
-    private fun symbolInk(m: TextMetrics, face: Box, slot: KeyMarks.Slot, dp: Double): KeyMarkYield.Ink {
-        val w = m.ink.right - m.ink.left
-        val h = m.bottom - m.top
-        val x = when {
-            slot.left -> face.left + SYMBOL_SIDE_DP * dp
-            slot.right -> face.right - SYMBOL_SIDE_DP * dp - w
-            else -> (face.left + face.right) / 2 - w / 2
-        }
-        val y = if (slot.bottom) face.bottom - (if (slot == KeyMarks.Slot.Below) BELOW_DP * dp else 0.0) - h else face.top
-        return KeyMarkYield.Ink(x, y + m.ink.top - m.top, x + w, y + m.ink.bottom - m.top)
-    }
-
-    private fun checkKey(case: String, k: SceneShownKey, symbols: Boolean, drawnSymbol: Op.Text?, slot: KeyMarks.Slot?, shortcutAt: KeyMarks.At, compact: Boolean) {
+    private fun checkKey(case: String, k: SceneShownKey, symbols: Boolean, sample: Sample?, compact: Boolean) {
         // a table's roots in lines stay as theme 3.0 set them, nothing yielding to them
         if ('\n' in k.label) return
         val d = drawn(k)
@@ -270,19 +258,21 @@ class KeyMarksEverywhereUatTest {
         }
         if (userShortcuts) {
             k.node.ops(false).filterIsInstance<Op.Text>().filter { it.text in names && it.text != k.label }.forEach {
-                assertTrue("$case key $name: ${it.text} squeezed to ${it.scaleX}", it.scaleX >= Content.LEAST_NAME_SQUEEZE - SQUEEZE_SLACK)
+                assertTrue("$case key $name: ${it.text} squeezed to ${it.scaleX}", it.scaleX >= leastSqueeze - SQUEEZE_SLACK)
             }
         }
         val symbol = k.alt
         if (symbols && symbol != null && d.none { it.first == "symbol" }) {
             // a px less face than the engine's (snapped boxes, unsnapped marks), so only a symbol that fits with room to spare
             // counts as left out wrongly
-            val there = short(k, symbol, d, drawnSymbol, slot, shortcutAt, compact, least = false, slack = 1.0)
+            val there = short(k, symbol, d, sample, compact, least = false, slack = 1f)
             assertTrue("$case key $name: symbol $symbol left out, but it fits at its class's size", there > 0f)
-            val short = short(k, symbol, d, drawnSymbol, slot, shortcutAt, compact, least = true)
+            val short = short(k, symbol, d, sample, compact, least = true)
             dropped["$case: $name symbol $symbol"] = short
         }
     }
+
+    private val leastSqueeze = SceneConsts.number("engine/content.rs", "LEAST_NAME_SQUEEZE")
 
     private val places = KeyMarkPosition.entries
 
@@ -290,21 +280,7 @@ class KeyMarksEverywhereUatTest {
         places.filter { it != symbol || it == KeyMarkPosition.None }.map { symbol to it }
     }
 
-    // The two settings make the keyboard anew; under Robolectric each old one (3 MB) stays, its scrollbar fade waiting in
-    // the paused main looper, and the full run ran out of memory. Here the scene is made again instead. The field read by
-    // name: renamed, this fails loudly
-    private fun noRebuilds(h: KeyboardHarness) {
-        val field = h.service.javaClass.getDeclaredField("recreateInputViewListener").apply { isAccessible = true }
-        @Suppress("UNCHECKED_CAST")
-        val rebuild = field.get(h.service) as ManagedPreference.OnChangeListener<Any>
-        val keyboard = AppPrefs.getInstance().keyboard
-        @Suppress("UNCHECKED_CAST")
-        listOf(keyboard.swipeUpPosition, keyboard.swipeDownPosition)
-            .forEach { (it as ManagedPreference<Any>).unregisterOnChangeListener(rebuild) }
-    }
-
     private fun check(board: Board, mode: Mode, h: KeyboardHarness) {
-        noRebuilds(h)
         var keys = 0
         for ((symbolAt, shortcutAt) in legal) {
             prefs.set(AppPrefs.getInstance().keyboard.swipeUpPosition, symbolAt)
@@ -314,18 +290,15 @@ class KeyMarksEverywhereUatTest {
             h.relayout()
             val case = "${board.name} ${mode.name} 标点${symbolAt.name} 快捷键${shortcutAt.name}"
             val shown = h.keys().filterIsInstance<SceneShownKey>()
-            val symbol = shown.flatMap { k -> k.node.ops(false).filterIsInstance<Op.Text>().filter { it.text == k.alt } }.maxByOrNull { it.size }
-            // landscape (from the configuration, as SceneEnvs) moves the marks to corners
-            val landscape = h.service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val sample = shown.mapNotNull { k ->
+                val op = k.node.ops(false).filterIsInstance<Op.Text>().firstOrNull { it.text == k.alt } ?: return@mapNotNull null
+                drawn(k).firstOrNull { it.first == "symbol" }?.let { Sample(op, it.second, k.node.shape.bounds) }
+            }.maxByOrNull { it.op.size }
             val compact = "紧凑" in mode.name
-            val at = KeyMarks.At.valueOf(symbolAt.name)
-            val shortcutOn = KeyMarks.onKeys(at, KeyMarks.At.valueOf(shortcutAt.name), landscape, compact).shortcut
-            val slot = KeyMarks.symbolSlot(at, KeyMarks.At.valueOf(shortcutAt.name), landscape, compact)
             val before = dropped.size
-            // 左侧 and 右侧 are the Rust scene's alone, the Kotlin rules measuring by have them as none: a symbol there is held
-            // to not meeting what else the key draws, not to how much it was short
+            // 左侧 and 右侧: held to not meeting what else the key draws, not to how much it was short
             val corner = symbolAt != KeyMarkPosition.None && symbolAt != KeyMarkPosition.Left && symbolAt != KeyMarkPosition.Right
-            for (k in shown) checkKey(case, k, corner, symbol, slot, shortcutOn, compact)
+            for (k in shown) checkKey(case, k, corner, sample, compact)
             if (dropped.size > before) println("KeyMarksEverywhere $case: ${dropped.size - before} left out")
             keys += shown.size
         }

@@ -30,6 +30,10 @@ class KeyListsCache(private val stored: () -> Stored) {
     var version = 0
         private set
 
+    /** A later version's, which nothing may change; as [version]. */
+    var newer = false
+        private set
+
     val current: KeyLists
         get() {
             val now = stored()
@@ -40,7 +44,9 @@ class KeyListsCache(private val stored: () -> Stored) {
             }
             if (of == madeOf) return lists
             madeOf = of
-            made(KeyLists.parse(if (of is Upgraded) upgraded(of) else text) ?: KeyLists.Empty)
+            val read = KeyLists.parse(if (of is Upgraded) upgraded(of) else text)
+            newer = read == null && of !is Upgraded
+            made(read ?: KeyLists.Empty)
             return lists
         }
 

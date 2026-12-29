@@ -6,6 +6,9 @@ import io
 import json
 import os
 import re
+import shutil
+import signal
+import subprocess
 import sys
 import tempfile
 import threading
@@ -1170,6 +1173,19 @@ class JvmTest(unittest.TestCase):
         self.assertEqual([uat.PAUSE["tap_text"]], slept)
         self.assertGreaterEqual(d._quiet_at, t0 + uat.OLD["tap_text"] - uat.PAUSE["tap_text"])
 
+    def test_tap_text_finds_a_row_that_fades_in_on_a_page_that_does_not_scroll(self):
+        # SP-89: 键盘 put in anew by the scheme chosen above it
+        d = uat.Device.__new__(uat.Device)
+        d._scrolled, d._at_top, node, tapped = False, True, SimpleNamespace(c=(1, 2)), []
+        d.screen = lambda: SimpleNamespace(texts=lambda: [])
+        found = [None, None, None, node]
+        d.visible = lambda *a: found.pop(0) if len(found) > 1 else found[0]
+        d.scroll = lambda s: False
+        d.tap = lambda at, *a, **k: tapped.append(at)
+        with mock.patch.object(uat.time, "sleep"):
+            d.tap_text("键盘")
+        self.assertEqual([(1, 2)], tapped)
+
 
 # adb for UpTest: answers from files in $FAKE_DIR (avd, hang, boot_after, whoami, sdk) and logs each call
 FAKE_ADB = r"""#!/bin/sh
@@ -1308,6 +1324,7 @@ class UpTest(unittest.TestCase):
         self.put("avd", "dsapp")
         a = SimpleNamespace(areas=None, ids="ST-48", devices="5556", no_voice=False)
         with mock.patch.object(uat, "install", mock.MagicMock()) as install, \
+                mock.patch.object(uat, "hold_files", lambda *b, **k: contextlib.nullcontext()), \
                 self.assertRaises(SystemExit) as e:
             uat.cmd_run(a)
         self.assertIn("AVD dsapp", str(e.exception.code))
@@ -1319,8 +1336,468 @@ class RunNameTest(unittest.TestCase):
     def test_another_avd_has_its_own_record(self):
         import datetime
         day = datetime.date(2026, 11, 8)
-        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo"), "2026-11-08-emulator-0.5.2-1-gabc")
-        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo29"), "2026-11-08-emulator-0.5.2-1-gabc-youmo29")
+        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo", "debug"), "2026-11-08-emulator-0.5.2-1-gabc-debug")
+        self.assertEqual(uat.run_name(day, "0.5.2-1-gabc", "youmo29", "debug"), "2026-11-08-emulator-0.5.2-1-gabc-debug-youmo29")
+
+    def test_the_release_and_the_debug_run_of_one_day_and_commit_are_two_records(self):
+        # the second wrote over the first
+        import datetime
+        day = datetime.date(2026, 12, 28)
+        self.assertEqual("2026-12-28-emulator-0.8.0-1167-g71bab45f7a-release",
+                         uat.run_name(day, "0.8.0-1167-g71bab45f7a", "youmo", "release"))
+        self.assertNotEqual(uat.run_name(day, "v", "youmo", "release"), uat.run_name(day, "v", "youmo", "debug"))
+
+
+class HoldFilesTest(unittest.TestCase):
+    """the APKs and packs of a run: all there before anything starts, and its own while a Gradle task remakes them"""
+
+    def setUp(self):
+        self.repo, self.out = tempfile.mkdtemp(), tempfile.mkdtemp()
+        env = {k: v for k, v in os.environ.items() if k != "UAT_APK_REPO"}
+        for p in (mock.patch.object(uat, "REPO", self.repo), mock.patch.object(uat, "OUT", self.out),
+                  mock.patch.object(uat, "PACKS", os.path.join(self.repo, "app/build/packs")),
+                  mock.patch.object(uat, "HELD", None), mock.patch.dict(os.environ, env, clear=True)):
+            p.start()
+            self.addCleanup(p.stop)
+        for d in (self.repo, self.out):
+            self.addCleanup(shutil.rmtree, d, True)
+
+    def put(self, path, text="x"):
+        p = os.path.join(self.repo, path)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            f.write(text)
+        return p
+
+    def apk(self, build, version="0.8.1-1-gabc"):
+        return self.put(f"app/build/outputs/apk/{build}/io.github.sraw.youmo-{version}-{uat.ABI}-{build}.apk", build)
+
+    def text_pack(self):
+        self.put("app/build/packs/youmo-text-v5.json", '{"file": "youmo-text-v5.youmopack", "version": 5}')
+        return self.put("app/build/packs/youmo-text-v5.youmopack", "words")
+
+    def test_a_pack_removed_as_the_run_goes_is_still_the_runs(self):
+        self.apk("release")
+        pack = self.text_pack()
+        with uat.hold_files(("release",)):
+            os.remove(pack)
+            os.remove(os.path.join(os.path.dirname(pack), "youmo-text-v5.json"))
+            path, version = uat.pack_files(voice=False)["text"]
+            with open(path) as f:
+                self.assertEqual(("words", 5), (f.read(), version))
+            self.assertTrue(uat.newest_apk("release").startswith(self.out))
+        self.assertEqual([], os.listdir(self.out))
+
+    def test_all_that_lacks_is_told_before_anything_starts(self):
+        self.apk("debug")
+        with self.assertRaises(SystemExit) as e, uat.hold_files(("release", "debug")):
+            self.fail("started")
+        self.assertIn("no release", e.exception.code)
+        self.assertIn("no text pack", e.exception.code)
+        self.assertNotIn("no debug", e.exception.code)
+        os.remove(self.text_pack())   # listed, not there
+        with self.assertRaises(SystemExit) as e, uat.hold_files(("debug",)):
+            self.fail("started")
+        self.assertIn("youmo-text-v5.youmopack", e.exception.code)
+
+    def test_a_run_that_fails_leaves_no_copy_and_a_killed_ones_goes(self):
+        self.apk("debug")
+        self.text_pack()
+        os.makedirs(os.path.join(self.out, "held-99999999"))   # no such process
+        mine = os.path.join(self.out, f"held-{os.getppid()}")   # another run's, going on
+        os.makedirs(mine)
+        os.makedirs(os.path.join(self.out, "held-by-hand"))   # no run's
+        with self.assertRaises(ValueError), uat.hold_files(("debug",)):
+            raise ValueError
+        self.assertEqual({os.path.basename(mine), "held-by-hand"}, set(os.listdir(self.out)))
+
+    def voice_pack(self):
+        self.put("app/build/packs/youmo-voice-basic-v4.json", '{"file": "youmo-voice-basic-v4.youmopack", "version": 4}')
+        return self.put("app/build/packs/youmo-voice-basic-v4.youmopack", "sounds")
+
+    def release(self, ids=None, code=0, cases=None, results=None):
+        """cmd_release's runs: [(UAT_BUILD, the arguments, the held copy there)], and what it exited with; [results]:
+        what they leave in the record"""
+        cases = cases or {i: case(i, n) for i, n in (("A-1", None), ("A-2", "debug:x"), ("A-3", "jvm:y"))}
+        runs = []
+
+        def part(args, env):
+            runs.append((env["UAT_BUILD"], args, os.path.isdir(env["UAT_HELD"])))
+            if results:
+                d = os.path.join(self.out, args[args.index("--record") + 1])
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(d, "results.json"), "w") as f:
+                    json.dump(results, f)
+            return code
+        with mock.patch.object(uat, "load_scripts"), mock.patch.dict(uat.CASES, cases, clear=True), \
+                mock.patch.object(uat, "run_part", part):
+            try:
+                uat.cmd_release(SimpleNamespace(areas=None, ids=ids, devices="5562,5564"))
+                return runs, None
+            except SystemExit as e:
+                return runs, e.code
+
+    def test_a_case_for_no_voice_pack_runs_with_the_debug_ones_and_the_pack_it_imports_is_there(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        cases = {i: case(i, n) for i, n in (("A-1", None), ("A-2", "novoice:x"))}
+        runs, code = self.release(cases=cases)
+        self.assertEqual([], runs)
+        self.assertIn("no voice pack", code)
+        self.voice_pack()
+        runs, code = self.release(cases=cases)
+        self.assertIsNone(code)
+        self.assertEqual([("release", "A-1"), ("debug", "A-2")], [(b, a[a.index("--ids") + 1]) for b, a, _ in runs])
+
+    def test_a_voice_pack_there_is_held_for_a_run_that_imports_none(self):
+        self.apk("debug")
+        self.text_pack()
+        with uat.hold_files(("debug",)):
+            self.assertEqual({"text"}, set(uat.pack_files(voice=False)))
+        os.remove(self.voice_pack())   # listed, not there: the run goes on without
+        with uat.hold_files(("debug",)):
+            pass
+        self.voice_pack()
+        with uat.hold_files(("debug",)):
+            self.assertTrue(uat.pack_files()["voice"][0].startswith(self.out))
+
+    def test_a_release_that_lacks_what_a_case_needs_starts_nothing(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        cases = {"ST-215": case("ST-215", None), "A-1": case("A-1", None)}
+        with mock.patch.object(uat.shutil, "which", lambda name: None):
+            runs, code = self.release(cases=cases)
+            self.assertEqual([], runs)
+            self.assertIn("ST-215: node", code)
+            self.assertIsNone(self.release(cases=cases, ids="A-1")[1])
+
+    def test_another_word_list_than_the_cases_own_is_not_it(self):
+        path = os.path.join(self.out, "frost.txt")
+        with open(path, "w") as f:
+            f.write("x")
+        self.assertFalse(uat._is_frost(path))
+        self.assertFalse(uat._is_frost(None))
+
+    def test_a_release_with_a_case_failed_or_blocked_says_which_and_exits_so(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        _, code = self.release(results={"A-1": ["失败", ""], "A-2": ["阻塞", ""], "A-3": ["在别处跑", ""], "B-1": ["失败", ""]})
+        self.assertEqual(["失败 A-1", "阻塞 A-2"], code.split("\n")[:2])
+        self.assertNotIn("B-1", code)
+
+    def test_a_release_runs_the_debug_cases_after_the_others_into_one_record(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        runs, code = self.release()
+        self.assertIsNone(code)
+        self.assertEqual(["release", "debug"], [b for b, _, _ in runs])
+        self.assertEqual(["A-1,A-3", "A-2"], [a[a.index("--ids") + 1] for _, a, _ in runs])
+        names = {a[a.index("--record") + 1] for _, a, _ in runs}
+        self.assertEqual(1, len(names))
+        self.assertTrue(names.pop().endswith("-emulator-0.8.1-1-gabc-release"))
+        self.assertTrue(all(held for _, _, held in runs))
+        self.assertEqual(["debug"], [b for b, _, _ in self.release(ids="A-2")[0]])
+
+    def test_a_part_that_did_not_finish_does_not_stop_the_other_and_is_told(self):
+        self.apk("release")
+        self.apk("debug")
+        self.text_pack()
+        runs, code = self.release(code=1)
+        self.assertEqual(2, len(runs))
+        self.assertIn("release and the debug", code)
+
+    def test_two_apks_of_two_versions_are_not_one_release(self):
+        self.apk("release")
+        self.apk("debug", "0.8.1-2-gdef")
+        self.text_pack()
+        runs, code = self.release()
+        self.assertEqual([], runs)
+        self.assertIn("not of one version", code)
+
+
+class StoppedTest(unittest.TestCase):
+    """a release told to stop: its run under way is told too, and has its finally"""
+
+    def stop(self, sig, deaf=False):
+        """a process waiting in run_part on a run that serves a page: (that run's marks, the page server's pid)"""
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        child = """
+import os, subprocess, sys, time, signal
+sys.path.insert(0, %r)
+import uat
+uat.end_on_signals()
+server = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+if %r:
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+open(%r, "w").write(f"{os.getpid()} {server.pid}")
+os.rename(%r, %r)
+try:
+    time.sleep(60)
+finally:
+    server.terminate()
+    server.wait()
+    open(%r, "w").close()
+""" % (os.path.dirname(uat.__file__), deaf, d + "/w", d + "/w", d + "/up", d + "/cleaned")
+        parent = f"""
+import sys
+sys.path.insert(0, {os.path.dirname(uat.__file__)!r})
+import uat
+uat.STOP_S = {1 if deaf else 20}
+uat.end_on_signals()
+uat.run_part([sys.executable, "-c", {child!r}], None)
+"""
+        p = subprocess.Popen([sys.executable, "-c", parent], stderr=subprocess.DEVNULL)
+        self.addCleanup(p.kill)
+        end = time.time() + 20
+        while not os.path.exists(d + "/up"):
+            self.assertLess(time.time(), end, "the run did not start")
+            time.sleep(0.05)
+        with open(d + "/up") as f:
+            run, server = map(int, f.read().split())
+        self.addCleanup(self.kill, server)
+        p.send_signal(sig)
+        self.assertNotEqual(0, p.wait(30))
+        self.assertFalse(uat.running(run))
+        return os.path.exists(d + "/cleaned"), server
+
+    @staticmethod
+    def kill(pid):
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, 9)
+
+    def test_the_run_under_it_cleans_up_and_leaves_no_server(self):
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            cleaned, server = self.stop(sig)
+            self.assertTrue(cleaned, sig)
+            self.assertFalse(uat.running(server), sig)
+
+    def test_a_run_that_does_not_end_is_killed(self):
+        self.assertFalse(self.stop(signal.SIGTERM, deaf=True)[0])
+
+
+class DeviceEndsTest(unittest.TestCase):
+    """a device's thread that ends before its cases do says why, on the screen and in the cases it left"""
+
+    def loop(self, reset, ports=("5554",)):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        cases = [case("A-1", None), case("A-2", None)]
+        device = lambda port, *_: mock.Mock(platform="android", port=port, voice=False, voice_fun=False)  # noqa: E731
+        with mock.patch.object(uat, "OUT", out), mock.patch.object(uat, "Device", device), \
+                mock.patch.object(uat, "reset", reset), contextlib.redirect_stdout(io.StringIO()) as said:
+            run = uat.Run("r", [c.id for c in cases])
+            sch = uat.Scheduler(cases, run, ports)
+            for p in ports:
+                sch.device_loop(p)
+        return run, sch, said.getvalue()
+
+    def test_an_exit_in_a_reset_blocks_its_case_and_the_device_goes_on(self):
+        run, sch, _ = self.loop(mock.Mock(side_effect=SystemExit("no text pack in app/build/packs")))
+        self.assertEqual({"A-1", "A-2"}, set(run.results))
+        self.assertIn("no text pack", run.results["A-2"][1])
+        self.assertEqual({}, sch.stopped)
+
+    def test_an_end_is_said_and_carried_by_the_cases_left(self):
+        with mock.patch.object(uat, "run_case", mock.Mock(side_effect=SystemExit("emulator gone"))):
+            run, sch, said = self.loop(mock.Mock())
+        self.assertIn("5554 stopped: emulator gone", said)
+        self.assertEqual("没跑到（设备停了；5554：emulator gone）", sch.why_left("A-2"))
+
+    def test_cases_of_no_device_carry_every_devices_end(self):
+        sch = uat.Scheduler([], None, ("5554", "5556"))
+        sch.stopped, sch.left = {"5554": "a", "5556": "b"}, {"A-1": "5556"}
+        self.assertEqual("没跑到（设备停了；5556：b）", sch.why_left("A-1"))
+        self.assertEqual("没跑到（设备停了；5554：a；5556：b）", sch.why_left("A-2"))
+
+
+class PushTest(unittest.TestCase):
+    def test_a_file_pushed_to_downloads_is_the_newest_there(self):
+        d, ran = uat.Device(5554), []
+        with mock.patch.object(uat.subprocess, "run", lambda c, **k: ran.append(c[3:]) or SimpleNamespace(returncode=0, stdout="", stderr="")):
+            d.adb("push", "/x/a b.txt", "/sdcard/Download/a b.txt")
+            d.adb("push", "/x/c", "/data/local/tmp/c")
+        failed = []
+        with mock.patch.object(uat.subprocess, "run", lambda c, **k: failed.append(c[3]) or SimpleNamespace(returncode=1, stdout="", stderr="")):
+            d.adb("push", "/x/d", "/sdcard/Download/d")
+        self.assertEqual(["push"], failed)
+        self.assertEqual([["push", "/x/a b.txt", "/sdcard/Download/a b.txt"], ["shell", "touch '/sdcard/Download/a b.txt'"],
+                          ["push", "/x/c", "/data/local/tmp/c"]], ran)
+
+    def test_the_activity_on_top_is_read_on_android_10_too(self):
+        d = uat.Device(5554)
+        for line in ("    mResumedActivity: ActivityRecord{32136bb u0 com.a/.B t5}", "  topResumedActivity=ActivityRecord{32136bb u0 com.a/.B t5}"):
+            with mock.patch.object(d, "sh", lambda cmd: line if line.split("=")[0].split(":")[0].strip() in cmd else ""):
+                self.assertEqual("com.a/.B", d.top_activity())
+
+
+class LearnMarkTest(unittest.TestCase):
+    # committed where nothing is learned
+    NOT_LEARNED = {"PR-106": "a password field", "PR-109": "a password field", "ST-165": "the app's own search box"}
+
+    def test_a_case_putting_words_in_a_field_is_marked_as_learning(self):
+        """the cases that read only run first, with no reset after them: what one of them leaves learned moves the
+        candidates of all that follow"""
+        was, loaded = dict(uat.CASES), set(sys.modules)
+        try:
+            uat.load_scripts()
+            commits = {c.id for c in uat.CASES.values() if "android" in c.platforms and not c.mutates
+                       and uat.place(c.needs) in ("device", "debug") and uat._code_of(c.fn)[0] & {"pick", "space"}}
+        finally:
+            uat.CASES.clear()
+            uat.CASES.update(was)
+            for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m) and m not in loaded]:
+                sys.modules.pop(m)
+        self.assertEqual(set(self.NOT_LEARNED), commits)
+
+    def test_the_cases_that_need_something_from_outside_are_the_ones_known_to(self):
+        was, loaded = dict(uat.CASES), set(sys.modules)
+        try:
+            uat.load_scripts()
+            for which, _, how in uat.OUTSIDE:
+                ids = {i for i, c in uat.CASES.items() if uat.takes(c, which)}
+                self.assertTrue(ids, how)
+                if not isinstance(which, str):
+                    self.assertEqual(ids, set(which))
+        finally:
+            uat.CASES.clear()
+            uat.CASES.update(was)
+            for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m) and m not in loaded]:
+                sys.modules.pop(m)
+
+
+class DebugCasesTest(unittest.TestCase):
+    """what a release build refuses is read off the scripts: the case is marked, or this fails"""
+
+    def test_a_debug_case_runs_on_the_debug_build_and_on_another_platform(self):
+        c = case("ST-164", "debug:正式包不能 run-as")
+        self.assertEqual("debug", uat.place(c.needs))
+        d = SimpleNamespace(voice=False)
+        with mock.patch.object(uat, "BUILD", "debug"):
+            self.assertIsNone(c.unmet(d))
+            self.assertTrue(c.heavy_here())
+        with mock.patch.object(uat, "BUILD", "release"):
+            self.assertEqual((uat.Elsewhere, "debug 包：正式包不能 run-as"), c.unmet(d))
+            self.assertFalse(c.heavy_here())
+            c.platforms = ("android", "harmony")
+            self.assertIsNone(c.unmet(SimpleNamespace(platform="harmony")))
+
+    def test_the_door_is_found_through_helpers_and_not_past_one_for_both_builds(self):
+        def direct(d):
+            d.sh(f"am force-stop x; run-as {uat.PKG} rm a")
+
+        def through(d):
+            uat.swipe_settings(d, a=True)
+
+        def nested(d):
+            for f in (lambda: uat.engine_probe(d),):
+                f()
+
+        def recorded(d):
+            uat.board_record(d, "start")
+
+        def told(d):
+            """run-as is only spoken of"""
+            raise uat.Blocked("正式包不能 run-as（x）")
+
+        def baseline(d):
+            uat.reset(d, "B0", "text")
+            d.cands()
+            d.clear()
+
+        @uat.both_builds
+        def either(d):
+            direct(d)
+        self.assertEqual(("正式包不能 run-as", "direct"), uat.debug_door(direct))
+        self.assertEqual(("正式包不能 run-as", "app_prefs"), uat.debug_door(through))
+        self.assertEqual(("正式包里没有 RustEngineProbe", "engine_probe"), uat.debug_door(nested))
+        self.assertEqual("board_record", uat.debug_door(recorded)[1])
+        self.assertIsNotNone(uat.DEBUG_DOOR.search(".board --method "))
+        for fn in (told, baseline, either):
+            self.assertIsNone(uat.debug_door(fn), fn.__name__)
+
+    def test_every_script_that_calls_a_run_as_helper_is_marked(self):
+        # read as text, beside the marking, which follows the code
+        was = dict(uat.CASES)
+        try:
+            uat.load_scripts()
+            noted, unmarked, n = uat.debug_noted(), [], 0
+            for c in uat.CASES.values():
+                if "android" not in c.platforms or getattr(c.fn, "both_builds", False) or c.fn.__name__ == "<lambda>":
+                    continue
+                lines = inspect.getsource(c.fn).split('"""')[-1]
+                if re.search(r"run-as \{|\b(app_prefs|swipe_settings|engine_probe|packs_state|pack_generation)\(", lines):
+                    n += 1
+                    if uat.place(c.needs) not in ("debug", "voice", "voicefun", "novoice", "manual"):
+                        unmarked.append(c.id)
+            self.assertGreater(n, 10)
+            self.assertEqual([], unmarked)
+            self.assertEqual([], uat.debug_problems(uat.CASES.values(), noted))
+            # blocked on 0.8.1's release build
+            for i in ("AX-26", "GD-01", "KB-351", "LC-38", "PR-76", "QU-31", "ST-143", "ST-530", "TB-352"):
+                self.assertEqual("debug", uat.place(uat.CASES[i].needs), i)
+        finally:
+            uat.CASES.clear()
+            uat.CASES.update(was)
+            for m in [m for m in sys.modules if re.match(r"uat_\d\d_", m)]:
+                sys.modules.pop(m)
+
+    def test_a_page_and_its_script_that_differ_are_told(self):
+        a, b, w = case("A-1", "debug:x"), case("A-2", None), case("A-3", "release,scripted:x")
+        w.fn = uat.app_prefs
+        told = uat.debug_problems([a, b, w], {"A-2"})
+        self.assertEqual(["A-1", "A-2", "A-3"], [t.split(":")[0] for t in told])
+        self.assertEqual([], uat.debug_problems([a, b], {"A-1"}))
+
+
+class SettledKeyboardTest(unittest.TestCase):
+    def test_a_key_read_off_the_screen_as_the_keyboard_slides_is_read_again(self):
+        # KB-72: g at y 2466 of 2340 among keys in place, so its tap went nowhere
+        def shown(y):
+            key = lambda t, x, y: f'<node class="View" clickable="true" text="{t}" bounds="[{x},{y}][{x + 100},{y + 170}]"/>'  # noqa: E731
+            return uat.Screen('<hierarchy><node class="V" package="%s" resource-id="x/inputArea" bounds="[0,1400][1080,2340]">'
+                              '<node class="V" package="%s" resource-id="x/keyboard_view" bounds="[0,1494][1080,2196]">%s%s</node></node></hierarchy>'
+                              % (uat.PKG, uat.PKG, key("f", 390, 1672), key("g", 490, y)))
+        d = uat.Device.__new__(uat.Device)
+        d._kb_at, d._keys = None, None
+        screens = [shown(1672), shown(1672), shown(2381), shown(1672)]
+        d.screen = lambda: screens.pop(0) if len(screens) > 1 else screens[0]
+        with mock.patch.object(uat.time, "sleep"):
+            self.assertEqual((540, 1757), d.keys(refresh=True)["g"])
+            self.assertEqual((540, 1757), d.keys(refresh=True)["g"])
+
+
+class ElsewhereTest(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "needs Pillow")
+    def test_elsewhere_does_not_replace_what_a_build_ran_nor_its_shots(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        from PIL import Image
+        a, b = case("A-1", "debug:x"), case("A-2", "jvm:x")
+        with mock.patch.object(uat, "OUT", out), mock.patch("builtins.print"):
+            with mock.patch.object(uat, "BUILD", "debug"):
+                run = uat.Run("r", ["A-1", "A-2"])
+                run.add_shot(a, Image.new("RGB", (1, 1)), "")
+                run.record(a, "通过", "seen", "5554", 1)
+                run.record(b, "在别处跑", "JVM", "5554", 0)
+            with mock.patch.object(uat, "BUILD", "release"):
+                run = uat.Run("r", ["A-1", "A-2"])
+                run.record(a, "在别处跑", "debug 包", "5554", 0)
+                run.record(b, "在别处跑", "JVM", "5554", 0)
+            again = uat.Run("r", [])
+            self.assertEqual(("通过", "seen", "debug"), (*again.results["A-1"][:2], uat.build_ran(again.results["A-1"])))
+            self.assertEqual("在别处跑", again.results["A-2"][0])
+            self.assertEqual({"A-1", "A-2"}, run.away)
+            self.assertEqual(["A-1"], [x[0] for x in again.shots])
+            self.assertTrue(os.path.exists(os.path.join(out, "r", "A-1-1.png")))
+            run = uat.Run("r", ["A-1"])   # run again: the old shot goes
+            run.record(a, "失败", "x", "5554", 1)
+            self.assertEqual(([], False), (run.shots, os.path.exists(os.path.join(out, "r", "A-1-1.png"))))
+            self.assertEqual(["通过", "失败"], [x["state"] for x in run.results["A-1"][4]])
 
 
 class ResultsFileTest(unittest.TestCase):
@@ -1339,6 +1816,20 @@ class ResultsFileTest(unittest.TestCase):
         p = uat.write_results(uat.Run("r", []), {}, "v", ["5554"], 1, [])
         with open(p, encoding="utf-8") as f:
             self.assertIn("android-29 google_apis", f.read().splitlines()[2])
+
+    def test_a_record_of_two_builds_says_which_each_case_ran_on(self):
+        for build, cid in (("release", "A-1"), ("debug", "A-2")):
+            with mock.patch.object(uat, "BUILD", build), contextlib.redirect_stdout(io.StringIO()):
+                run = uat.Run("r", [cid])
+                run.record(SimpleNamespace(id=cid), "通过", "", "5554", 1)
+                p = uat.write_results(run, {}, "v", ["5554"], 1, [], voice=False)
+                with open(p, encoding="utf-8") as f:
+                    text = f.read()
+                if build == "release":
+                    self.assertNotIn("| 包 |", text)
+        self.assertIn("release（io.github.sraw.youmo）跑 1 条、debug（io.github.sraw.youmo.debug）跑 1 条，v，文字包", text)
+        self.assertIn("| A-1 | release | 通过 |", text)
+        self.assertIn("| A-2 | debug | 通过 |", text)
 
     def test_the_device_line_closes_its_bracket_then_goes_on(self):
         # dropping a clause left "{ABI}，）1080×2340": a comma before the bracket, none after it
@@ -1531,13 +2022,6 @@ class ClearAndPacksTest(unittest.TestCase):
         t.start()
         t.join()
         self.assertIsInstance(out[0], uat.Blocked)
-
-    def test_a_release_run_with_no_pack_built_stops_before_any_device(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp), \
-                mock.patch.object(uat, "BUILD", "release"), mock.patch.object(uat, "Device") as dev, \
-                mock.patch.object(uat, "HTTP_PORT", uat.HTTP_PORT), self.assertRaises(SystemExit):
-            uat.run_on(SimpleNamespace(no_voice=True), [], [5554])
-        dev.assert_not_called()
 
     def test_a_release_run_says_it_ignores_voice_fun(self):
         err = io.StringIO()
@@ -2103,6 +2587,10 @@ class FakeHdc:
     def layout(self):
         return self.layouts.pop(0) if len(self.layouts) > 1 else self.layouts[0]
 
+    def install(self, path):
+        self.ran.append(f"install {path}")
+        return "install bundle successfully."
+
     def clicks(self):
         return [tuple(int(v) for v in c.split()[-2:]) for c in self.ran if c.startswith("uitest uiInput click")]
 
@@ -2168,8 +2656,8 @@ class FakeMethodsApp(FakeHdc):
         return ""
 
 
-def _node(id, bounds, text=None, children=()):
-    a = {"id": id, "bounds": bounds}
+def _node(id, bounds, text=None, children=(), **more):
+    a = {"id": id, "bounds": bounds, **more}
     if text is not None:
         a["text"] = text
     return {"attributes": a, "children": list(children)}
@@ -2478,6 +2966,66 @@ class HarmonyDriverTest(unittest.TestCase):
             d._tap_node("settings-engine/Wubi/Hint")
         self.assertLess(app.clicks()[-1][1], 2856 * 0.85)
 
+    def test_a_field_the_page_moved_from_under_the_tap_is_tapped_again(self):
+        class Page(FakeHdc):
+            """the page scrolls 300 px between the first look and the tap, which 网址 gets (PR-90)"""
+            top, focused = 1190, None
+
+            def layout(self):
+                return _node("", "[0,0][1320,2856]", children=[
+                    _node(id, f"[98,{self.top + y}][1222,{self.top + y + 200}]", focused=str(self.focused == id).lower())
+                    for id, y in (("try-lines", 0), ("try-url", 300))])
+
+            def sh(self, cmd):
+                if cmd.startswith("uitest uiInput click"):
+                    self.top = 890
+                    y = int(cmd.split()[4]) - self.top
+                    self.focused = "try-lines" if y < 200 else "try-url"
+                return super().sh(cmd)
+        app = Page()
+        with mock.patch.object(uat.time, "sleep"):
+            uat.HarmonyDriver("x", hdc=app).open_field("text")
+        self.assertEqual(("try-lines", 2), (app.focused, len(app.clicks())))
+
+    def test_a_pack_the_page_has_not_looked_for_yet_is_not_imported(self):
+        app = FakeImportApp("", "导入失败：应用自带的文字包（v5）不比这个（v5）旧，不用导入")
+
+        def sleep(_):
+            app.state = "随应用自带，v5（331 MB）"
+        with mock.patch.object(uat.time, "sleep"), mock.patch.object(uat.HarmonyDriver, "_scroll_to"):
+            uat.time.sleep.side_effect = sleep
+            uat.HarmonyDriver("x", hdc=app)._import_pack()
+        self.assertEqual((0, []), (app.at, app.sent))
+
+    def test_a_node_not_there_yet_is_waited_for(self):
+        app = FakeHdc()
+        looks = [{}, {}, _node("", "[0,0][1320,2856]", children=[_node("bar-more", "[10,10][20,20]")])]
+        app.layout = lambda: looks.pop(0)
+        with mock.patch.object(uat.time, "sleep"):
+            uat.HarmonyDriver("x", hdc=app)._tap_node("bar-more")
+        self.assertEqual([(15, 15)], app.clicks())
+
+    def test_a_home_page_scrolled_to_its_field_is_not_left(self):
+        class Home(FakeHdc):
+            top, backs = -300, 0
+
+            def layout(self):
+                rows = [_node("try-lines", f"[98,{self.top + 1190}][1222,{self.top + 1490}]")]
+                if self.top >= 0:
+                    rows.append(_node("open-settings", "[1110,221][1264,375]"))
+                return _node("", "[0,0][1320,2856]", children=rows)
+
+            def sh(self, cmd):
+                if "keyEvent Back" in cmd:
+                    self.backs += 1
+                if cmd.startswith("uitest uiInput swipe"):
+                    self.top = 0
+                return super().sh(cmd)
+        app = Home()
+        with mock.patch.object(uat.time, "sleep"):
+            uat.HarmonyDriver("x", hdc=app)._back_home()
+        self.assertEqual((0, 0), (app.top, app.backs))
+
     def test_the_text_pack_is_imported_where_the_app_has_none(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(uat.time, "sleep"):
             pack = os.path.join(d, "p.youmopack")
@@ -2650,10 +3198,10 @@ class HarmonyDriverTest(unittest.TestCase):
         self.assertIn("B0-九键双拼", str(e.exception))
 
     def test_a_settings_row_is_found_on_its_page_of_settings(self):
-        pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "engine/Fuzzy/NG_GN", "words-english",
+        pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "corrections", "words-english",
                                                            "english-words", "engine/Wubi/AutoSelect", "engine/Wubi/Hint", "about",
                                                            "emoji-tone", "swipe_guard_typing", "fuzzy-C_CH")}
-        self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "engine/Fuzzy/NG_GN": "typing",
+        self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "corrections": "typing",
                           "words-english": "words", "english-words": "methods", "engine/Wubi/AutoSelect": "methods",
                           "engine/Wubi/Hint": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys",
                           "fuzzy-C_CH": "typing"}, pages)
@@ -2752,6 +3300,96 @@ class HarmonyDriverTest(unittest.TestCase):
             d, hdc = self.driver([_node("", "[0,0][9,9]", children=rows)])
             d._import_pack()
             self.assertEqual([], hdc.clicks())
+
+    def test_a_line_under_the_long_press_menus_fold_is_scrolled_to(self):
+        class Menu(FakeHdc):
+            """the clipboard's menu, six lines high, 删除 the seventh (TB-420)"""
+            at, lines = 0, ["Favorite", "FavoriteTo", "Split", "Edit", "Quick", "Share", "Delete"]
+
+            def sh(self, cmd):
+                if cmd.startswith("uitest uiInput swipe"):
+                    self.at = 1
+                return super().sh(cmd)
+
+            def layout(self):
+                return _node("", "[0,0][1320,2856]", children=[
+                    _node(f"clip-act-{n}", f"[900,{1900 + 130 * i}][1200,{2030 + 130 * i}]", n)
+                    for i, n in enumerate(self.lines[self.at:self.at + 6])])
+
+        with mock.patch.object(uat.time, "sleep"):
+            for asked, there in (("clip-act-Delete", True), ("clip-act-Favorite", True), ("clip-act-None", False)):
+                self.assertEqual(there, uat.HarmonyDriver("x", hdc=Menu()).menu_node(asked) is not None, asked)
+            self.assertEqual(Menu.lines, list(uat.HarmonyDriver("x", hdc=Menu()).menu_lines_of("clip-act-")))
+
+    def test_an_emulator_short_of_room_is_started_anew_before_a_case(self):
+        class Disk(FakeHdc):
+            free, after, restarts = 900, 2100, 0
+
+            def sh(self, cmd):
+                if cmd.startswith("df"):
+                    return f"Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/vdd 5979328 1 {self.free * 1024} 92% /data\n"
+                return super().sh(cmd)
+
+            def restart(self):
+                self.restarts, self.free = self.restarts + 1, self.after
+
+        for serial, free, after, restarts in (("127.0.0.1:1", 900, 2100, 1), ("127.0.0.1:1", 1300, 2100, 0), ("a phone", 900, 2100, 0)):
+            disk = Disk()
+            disk.free, disk.after = free, after
+            uat.HarmonyDriver(serial, hdc=disk).room()
+            self.assertEqual(restarts, disk.restarts, (serial, free))
+        full = Disk()
+        full.after = 900
+        with self.assertRaises(uat.Blocked):
+            uat.HarmonyDriver("127.0.0.1:1", hdc=full).room()
+
+    def test_each_case_runs_on_the_package_it_wants(self):
+        class Two(uat.HarmonyDriver):
+            now_on, installed = "main", []
+
+            def package(self):
+                return self.now_on
+
+            def install(self, directory):
+                self.now_on = os.path.basename(directory)
+                self.installed = self.installed + [self.now_on]
+
+            def width(self):
+                return 1320
+
+        def cases():
+            for id, needs in (("A-1", None), ("A-2", "harmony,nopack:x"), ("A-3", "harmony,bothpacks:x"),
+                              ("A-4", "harmony,unfolded:x"), ("A-5", "manual:x")):
+                uat.case(id, platforms="harmony", needs=needs)(lambda d: None)
+            return list(uat.CASES.values())
+
+        def went(haps, states):
+            """{id: (state, the packages it ran on)}, a case's state on a package from [states], else 通过"""
+            ran = {}
+
+            def on(d, here, run):
+                for c in here:
+                    ran.setdefault(c.id, []).append(d.now_on)
+                    run.record(c, "在别处跑" if c.unmet(d) else states.get((c.id, d.now_on), "通过"), "", d.port, 0)
+            run, d = uat.Run("t", list(uat.CASES), "harmony"), Two("x", hdc=FakeHdc())
+            with mock.patch.object(uat, "run_cases_on", on), mock.patch("builtins.print"):
+                uat.harmony_passes(d, list(uat.CASES.values()), run, haps)
+            return {cid: (run.results[cid][0], ran.get(cid, [])) for cid in uat.CASES}, d.installed
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(uat.CASES, clear=True), mock.patch.object(uat, "OUT", tmp):
+            cases()
+            for p in ("main", "nopack"):
+                os.makedirs(os.path.join(tmp, p))
+                open(os.path.join(tmp, p, "entry-default-signed.hap"), "w").close()
+            got, installed = went(tmp, {("A-3", "main"): "失败"})
+            self.assertEqual(["main", "nopack"], installed)
+            self.assertEqual({"A-1": ("通过", ["main"]), "A-2": ("通过", ["nopack"]), "A-3": ("失败", ["main", "nopack"]),
+                              "A-4": ("在别处跑", []), "A-5": ("在别处跑", ["main"])}, got)
+            # without the packages: the one installed alone, the rest told where they run
+            got, installed = went(None, {})
+            self.assertEqual([], installed)
+            self.assertEqual({"A-1": ("通过", ["main"]), "A-2": ("在别处跑", []), "A-3": ("通过", ["main"]),
+                              "A-4": ("在别处跑", []), "A-5": ("在别处跑", ["main"])}, got)
 
     def test_which_harmony_build_it_is_is_told_by_its_modules(self):
         class Modules(FakeHdc):
@@ -2903,6 +3541,13 @@ class ParityTest(unittest.TestCase):
         self.assertTrue(lines[0].startswith("共用 1（P0 1）："), lines[0])
         self.assertIn("| 安卓 | 2（P0 1） | 1（P0 1） | 1（P0 0） | 0（P0 0） | 0（P0 0） |", lines)
         self.assertIn("| 鸿蒙 | 2（P0 1） | 0（P0 0） | 2（P0 1） | 0（P0 0） | 0（P0 0） |", lines)
+
+    def test_the_cases_nothing_asserts_only_get_fewer(self):
+        par, _ = self.parity([self.case("KB-44", "jvm:X"), self.case("KB-45", "jvm:X")], android=["KB-44", "KB-45"], ios=["KB-44"])
+        self.assertEqual(uat.unshown_problems(par, {"android": 0, "harmony": 2, "ios": 1}), [])
+        fewer, more = uat.unshown_problems(par, {"android": 0, "harmony": 1, "ios": 3})
+        self.assertIn("harmony: 2 cases have the feature and no test", more)
+        self.assertIn("ios: 1 cases go unasserted now", fewer)
 
     def absent(self, text):
         with tempfile.NamedTemporaryFile("w", suffix=".tsv", encoding="utf-8") as f:

@@ -1,20 +1,27 @@
-//! The skin parts a hostile skin reaches first, as the Kotlin tests that call them directly have them (ProtoWireTest,
-//! SkinPartsTest, SkinIconsTest; SkinYaml, SkinJson, RimeCompose and SkinLayoutWriter are compared call by call in
-//! skin_corpus.rs), and the sizes a crafted file can make: each held to a time.
+//! The skin parts a hostile skin reaches first, called directly (yaml, json, rime_compose and layout_writer are called
+//! one by one in skin_corpus.rs), and the sizes a crafted file can make: each held to a time.
+#[path = "common/skins.rs"]
+mod skins;
 
+use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use youmo_scene::kt::{OBuild, decimal};
+use youmo_scene::layout::check::Finding;
+use youmo_scene::skin::files::{Entries, SkinFiles, SkinPlatform};
 use youmo_scene::skin::icons::{self, Pressed};
-use youmo_scene::skin::look::{SkinFill, SkinIcon};
+use youmo_scene::skin::look::{SkinAction, SkinBoard, SkinFill, SkinIcon, SkinKeyBox, SkinLook, SkinSource, Variant};
 use youmo_scene::skin::pixels::{Pixels, PixelsImage, PxBox, SkinImage, argb_of};
 use youmo_scene::skin::proto_wire::{self, Message, ProtoWire};
-use youmo_scene::skin::rime_compose::{self, RimeCompose};
+use youmo_scene::skin::rime_compose::{self, Composed, RimeCompose};
+use youmo_scene::skin::sogou::boards;
 use youmo_scene::skin::yaml::{self, Y};
-use youmo_scene::skin::{Reason, SkinError, baidu_names, json, patch, sound, text};
+use youmo_scene::skin::{
+    Reason, SkinError, baidu_bda, baidu_names, json, layout_writer, limits, patch, sound, text, theme, trime,
+};
 use youmo_scene::theme::sound_file;
 
-// BaiduFixtures.Proto
+// protobuf as a .bda has it
 #[derive(Default)]
 struct Proto(Vec<u8>);
 
@@ -263,6 +270,9 @@ fn colours_and_numbers() {
     assert_eq!(None, text::ints(Some("1,2,x,4"), 4));
     assert_eq!(None, text::ints(Some("1,2,3,999999999"), 4));
     assert_eq!(None, text::ints(None, 1));
+    for (text, want) in [("1.5", Some(1.5)), ("NaN", None), ("Infinity", None), ("1e999", None)] {
+        assert_eq!(want, text::to_double(text), "{text}");
+    }
 }
 
 // `toIntOrNull` takes any script's decimal digits (`Character.digit`), not only ASCII ones
@@ -337,7 +347,7 @@ fn pixels() {
     assert_eq!(1, img.pixels(9, 9, 2, 2).width);
 }
 
-// SkinFixtures.wav: [ms] of 16-bit PCM at [rate], [channels]
+// [ms] of 16-bit PCM at [rate], [channels]
 fn wav(ms: i32, rate: i32, channels: i32) -> Vec<u8> {
     let n = (rate * ms / 1000 * channels) as usize;
     let mut out = vec![0u8; 44 + 2 * n];
@@ -360,17 +370,9 @@ fn wav(ms: i32, rate: i32, channels: i32) -> Vec<u8> {
     out
 }
 
-// SoundSamples.kt's [name], as tests/sound_file.rs reads it
 fn sample(name: &str) -> Vec<u8> {
-    let src = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../keyboard-scene/src/commonTest/kotlin/org/fcitx/fcitx5/android/scene/SoundSamples.kt"
-    ))
-    .expect("samples");
-    let at = src.find(&format!("val {name}: ByteArray = hex(")).expect(name);
-    let body = &src[at..at + src[at..].find("\n    )").expect("closed")];
-    let hex: String = body.split('"').skip(1).step_by(2).collect();
-    (0..hex.len() / 2).map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).expect("hex")).collect()
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../keyboard-scene/src/commonTest/data/sounds");
+    std::fs::read(format!("{dir}/{name}")).expect(name)
 }
 
 #[test]
@@ -388,8 +390,8 @@ fn sounds_as_a_theme_takes_them() {
     assert_eq!(le(24, 4) * sound_file::MAX_MS / 1000, (long.len() as i64 - 44) / le(32, 2));
     assert!(sound::convert("x.flac", &short).is_none());
     assert!(sound::convert("x.wav", &[0; 100]).is_none());
-    assert_eq!(Some("sound.ogg".to_string()), sound::convert("....ogg", &sample("VORBIS")).map(|s| s.0));
-    assert_eq!(Some("b.mp3".to_string()), sound::convert("A/B.mp3", &sample("MP3_PLAIN")).map(|s| s.0));
+    assert_eq!(Some("sound.ogg".to_string()), sound::convert("....ogg", &sample("vorbis.ogg")).map(|s| s.0));
+    assert_eq!(Some("b.mp3".to_string()), sound::convert("A/B.mp3", &sample("plain.mp3")).map(|s| s.0));
     assert!(sound::convert("x.ogg", &[0; 200]).is_none());
 }
 
@@ -426,7 +428,7 @@ fn same_fills_by_pixels_and_insets() {
     assert!(patch::same(Some(&a), Some(&a)), "one instance");
 }
 
-// SkinPartsTest.aiff: an AIFF of a click, [frames] of mono PCM at [rate]
+// an AIFF of a click, [frames] of mono PCM at [rate]
 fn aiff(form: &str, comp: &str, bits: i32, frames: i32, rate: i32) -> Vec<u8> {
     let data: Vec<u8> = (0..frames * bits / 8).map(|i| (i % 50) as u8).collect();
     let comm = if form == "AIFC" { 22 } else { 18 };
@@ -476,6 +478,19 @@ fn aiff_becomes_wav() {
     let cut = aiff("AIFF", "NONE", 16, 100, 22050);
     assert!(sound::aiff_to_wav(&cut[..cut.len() - 10]).is_none());
     assert!(sound::aiff_to_wav(b"FORMxxxxWAVE").is_none());
+}
+
+// AIFF's 8-bit is signed, WAV's unsigned; a theme's is 16-bit
+#[test]
+fn eight_bit_samples_are_moved_exactly() {
+    let signed: [i8; 7] = [-128, -127, -1, 0, 1, 126, 127];
+    let mut a = aiff("AIFF", "NONE", 8, 7, 22050);
+    let at = a.len() - 7;
+    a[at..].copy_from_slice(&signed.map(|v| v as u8));
+    let w = sound::aiff_to_wav(&a).unwrap();
+    assert_eq!(w[w.len() - 7..], [0, 1, 127, 128, 129, 254, 255]);
+    let out = sound::fit_wav(&w).unwrap();
+    assert_eq!(out[out.len() - 14..], [0, 0x80, 0, 0x81, 0, 0xFF, 0, 0, 0, 1, 0, 0x7E, 0, 0x7F]);
 }
 
 // xorshift: the same bytes every run
@@ -747,4 +762,455 @@ fn a_thin_strip_is_resized_down_first() {
 #[should_panic(expected = "resized to")]
 fn a_resize_past_the_limit_is_refused() {
     Pixels::filled(1, 1, 0xFF336699u32 as i32).resized(100_000, 100_000);
+}
+
+#[test]
+fn a_tall_strip_stretched_wide_goes_down_first() {
+    let (dark, light) = (0xFF102030u32 as i32, 0xFFF0E0D0u32 as i32);
+    let strip = Pixels::with(1, 20_000, (0..20_000).map(|i| if i < 10_000 { dark } else { light }).collect());
+    let wide = strip.resized(4096, 4);
+    assert_eq!([dark, dark, light, light], [0, 1, 2, 3].map(|y| wide.argb[y * 4096 + 4095]));
+}
+
+#[test]
+fn a_mapping_merged_over_and_over_is_read_quickly() {
+    let n = 40_000;
+    let keys: String = (0..n).map(|i| format!("  k{i}: 1\n")).collect();
+    let text = format!("a: &a\n{keys}b:\n{}c: 1\n", "  <<: *a\n".repeat(n));
+    let at = Instant::now();
+    yaml::parse(&text).unwrap();
+    assert!(at.elapsed() < Duration::from_secs(10), "{:?}", at.elapsed());
+}
+
+// a line of 300000 anchors or tags: no deeper a call for each, nor the line's rest copied for each
+#[test]
+fn long_chains_of_anchors_and_tags_are_read_in_time() {
+    let v = |text: String, key: &str| {
+        let y = timed("chain", || yaml::parse(&text));
+        yaml::get(&y, key).cloned().unwrap()
+    };
+    let n = 300_000;
+    let (anchors, tags) = ("&x ".repeat(n), "!t ".repeat(n));
+    let block = format!("a: {anchors}v\nb: *x\n");
+    assert_eq!(yaml::string(&v(block.clone(), "a")), Some("v"));
+    assert_eq!(yaml::string(&v(block, "b")), Some("v"));
+    assert_eq!(yaml::string(&v(format!("a: {tags}v\n"), "a")), Some("v"));
+    assert_eq!(v(format!("a: [{anchors}v, *x]\n"), "a"), yaml::parse("[v, v]"));
+    // a chain over the block under it
+    assert_eq!(v(format!("a: {}\n  k: v\n", "&x !t ".repeat(n)), "a"), yaml::parse("{k: v}"));
+    // dashes two hundred deep, over and over
+    let dashes: Vec<String> = (0..2000).map(|i| format!("{}x", "- ".repeat(i % 200))).collect();
+    timed("dashes", || yaml::parse(&dashes.join("\n")));
+}
+
+fn composed(main: &str) -> Result<Composed, SkinError> {
+    RimeCompose::new(&mut |_: &str| Ok(None)).compose(yaml::parse(main), "main")
+}
+
+fn made(main: &str, key: &str) -> Y {
+    yaml::get(&composed(main).unwrap().root, key).cloned().unwrap()
+}
+
+fn joined(n: usize, sep: &str, f: impl Fn(usize) -> String) -> String {
+    (0..n).map(f).collect::<Vec<_>>().join(sep)
+}
+
+#[test]
+fn the_trees_put_together_are_not_changed() {
+    let tree =
+        yaml::parse("a: &a {k: 1}\nb: {__include: /a, j: 2}\nc: *a\nl: &l [1]\nd: {__include: /l, __append: [2]}\n");
+    let before = format!("{tree:?}");
+    let c = RimeCompose::new(&mut |_: &str| Ok(None)).compose(tree.clone(), "main").unwrap();
+    assert_eq!(format!("{tree:?}"), before);
+    assert_eq!(yaml::get(&c.root, "b").unwrap(), &yaml::parse("{k: 1, j: 2}"));
+    assert_eq!(yaml::get(&c.root, "d").unwrap(), &yaml::parse("[1, 2]"));
+}
+
+#[test]
+fn distinct_references_are_held_to_their_limit() {
+    let n = rime_compose::MAX_REFERENCES as usize + 10;
+    let values = joined(n, ", ", |i| format!("x{i}: {i}"));
+    // the same one many times is one
+    let same = joined(n, "\n", |i| format!("k{i}: {{__include: /v/x0}}"));
+    assert_eq!(yaml::string(&made(&format!("v: {{{values}}}\n{same}"), &format!("k{}", n - 1))), Some("0"));
+    let each = joined(n, "\n", |i| format!("k{i}: {{__include: /v/x{i}}}"));
+    broken(composed(&format!("v: {{{values}}}\n{each}")));
+    // parts of one composed already count too
+    broken(composed(&format!("v: {{{values}}}\nw: {{__include: /v}}\n{each}")));
+}
+
+#[test]
+fn nodes_put_together_are_held_to_their_limit() {
+    // aliases expanded where a tree is put together
+    let of = |n, x: &str| joined(n, ", ", |_| x.to_string());
+    let abc = format!("a: &a [{}]\nb: &b [{}]\nc: &c [{}]\n", of(10, "x"), of(20, "*a"), of(20, "*b"));
+    assert!(composed(&format!("{abc}e: {{__include: /a}}\n")).is_ok());
+    broken(composed(&format!("{abc}d: [{}]\ne: {{__include: /a}}\n", of(50, "*c"))));
+    // a node used again counts again
+    let big = format!("big: {{{}}}\n", joined(1000, ", ", |i| format!("k{i}: {i}")));
+    let used = |n| format!("{big}{}", joined(n, "\n", |i| format!("u{i}: {{__include: /big}}")));
+    assert!(composed(&used(50)).is_ok());
+    broken(composed(&used(150)));
+}
+
+#[test]
+fn a_shared_list_appended_over_and_over_is_held() {
+    let list =
+        format!("big: {{l: [{}]}}\nu: {{__include: /big}}\nt: []\n__patch:\n", joined(1000, ", ", |i| i.to_string()));
+    let appended = |n| list.clone() + &joined(n, "\n", |_| "  - {t/+: {__include: /big/l}}".into());
+    assert!(matches!(made(&appended(3), "t").as_deref(), Some(yaml::Node::List(l)) if l.len() == 3000));
+    // each copy is longer than the last: uncounted, this one is billions of slots
+    timed("appended", || broken(composed(&appended(5000))));
+}
+
+#[test]
+fn a_patchs_path_is_held_to_the_depth_of_a_yaml_read() {
+    // within the text's limit, half a million parts: no stack overflow
+    broken(composed(&format!("__patch: {{'{}b': 1}}", "a/".repeat(500_000))));
+}
+
+#[test]
+fn css_colours() {
+    let argb = |v: u32| Some(v as i32);
+    for (text, want) in [
+        ("#123", argb(0xFF11_2233)),
+        (" #112233 ", argb(0xFF11_2233)),
+        ("#11223380", argb(0x8011_2233)),
+        ("rgb(10, 20, 30)", argb(0xFF0A_141E)),
+        ("rgba(10,20,30,0.5)", argb(0x800A_141E)),
+        ("transparent", argb(0)),
+        ("", None),
+        ("red", None),
+        ("#12", None),
+        ("#12345", None),
+        ("rgb(1,2)", None),
+        ("var(--x)", None),
+    ] {
+        assert_eq!(patch::css_color(Some(text)), want, "{text}");
+    }
+    assert_eq!(patch::css_color(None), None);
+}
+
+#[test]
+fn a_nine_patchs_marks_are_its_insets() {
+    let nine = |p: Pixels| match patch::nine(&Rc::new(p)) {
+        SkinFill::Image(i) => i,
+        SkinFill::Color(_) => panic!("a colour"),
+    };
+    let mut px = Pixels::new(14, 10);
+    px.paste(&Pixels::filled(12, 8, 0xFF88_99AAu32 as i32), 1, 1);
+    px.paste(&Pixels::filled(6, 1, 0xFF00_0000u32 as i32), 4, 0);
+    let n = nine(px);
+    assert_eq!((n.pixels.width, n.pixels.height), (12, 8));
+    // the marks at 4..9 of the border are 3..8 inside, 3 in from the left, 12 − 1 − 8 = 3 from the right
+    assert_eq!(n.insets, Some(PxBox { left: 3, top: 0, right: 3, bottom: 0 }));
+    assert_eq!(nine(Pixels::new(14, 10)).insets, None);
+    assert_eq!(nine(Pixels::new(2, 2)).pixels.width, 2);
+}
+
+// 100000×40: at its size, with the bar on top, a board of 100000×11540 (1.2 G pixels), past any memory
+#[test]
+fn a_board_of_an_odd_shape_is_shrunk_before_it_is_put_together() {
+    let (blue, red) = (0xFF33_66CCu32 as i32, 0xFFCC_3333u32 as i32);
+    let mut look = SkinLook::new(1080);
+    let long = SkinFill::image(Rc::new(Pixels::filled(100_000, 40, blue)), None);
+    patch::board(&mut look, Some(&long), Some(&SkinFill::Color(red)));
+    let b = look.board.unwrap();
+    assert!(b.width.max(b.height) <= theme::MAX_PICTURE_SIDE, "{}x{}", b.width, b.height);
+    assert_eq!((b.get(b.width / 2, 0), b.get(b.width / 2, b.height - 1)), (red, blue));
+}
+
+/// Pictures 4096 across and as tall as their files are long, no pixels made; how many it decoded.
+struct Tall(Cell<i32>);
+
+struct TallImage(i32);
+
+impl SkinImage for TallImage {
+    fn width(&self) -> i32 {
+        4096
+    }
+
+    fn height(&self) -> i32 {
+        self.0
+    }
+
+    fn pixels(&self, _: i32, _: i32, _: i32, _: i32) -> Pixels {
+        Pixels::new(1, 1)
+    }
+}
+
+impl SkinPlatform for Tall {
+    fn image(&self, b: &[u8]) -> Option<Rc<dyn SkinImage>> {
+        self.0.set(self.0.get() + 1);
+        Some(Rc::new(TallImage(b.len() as i32)))
+    }
+
+    fn legacy_text(&self, _: &[u8]) -> String {
+        String::new()
+    }
+}
+
+// each file [part] of the pixels that are kept
+fn tall(part: f64, names: &[&str]) -> Entries {
+    let rows = (limits::MAX_KEPT_PIXELS as f64 * part / 4096.0) as usize;
+    names.iter().map(|n| (n.to_string(), vec![0; rows])).collect()
+}
+
+#[test]
+fn decoded_images_are_kept_within_a_budget() {
+    let p = Tall(Cell::new(0));
+    // two of two thirds of it are past it, one and a small one are not
+    let mut e = tall(2.0 / 3.0, &["a", "b"]);
+    e.put("c".into(), vec![0]);
+    let f = SkinFiles::new(&e, &p);
+    let decoded = |names: &[&str]| {
+        names.iter().for_each(|n| assert!(f.image(Some(n)).is_some()));
+        p.0.get()
+    };
+    assert_eq!(decoded(&["a", "a"]), 1);
+    assert_eq!(decoded(&["c", "a"]), 2);
+    assert_eq!(decoded(&["b", "b"]), 3);
+    assert_eq!(decoded(&["a"]), 4);
+}
+
+#[test]
+fn whole_pixels_are_one_copy_within_the_same_budget() {
+    let p = Tall(Cell::new(0));
+    let e = tall(2.0 / 3.0, &["a", "b"]);
+    let f = SkinFiles::new(&e, &p);
+    assert!(f.pixels(Some("none")).is_none() && f.pixels(None).is_none());
+    assert_eq!(p.0.get(), 0);
+    let a = f.pixels(Some("a")).unwrap();
+    assert!(Rc::ptr_eq(&a, &f.pixels(Some("a")).unwrap()));
+    assert_eq!(p.0.get(), 1);
+    // b's with a's are past the one budget the decoded images and whole pixels share: all let go
+    f.pixels(Some("b"));
+    assert!(!Rc::ptr_eq(&a, &f.pixels(Some("a")).unwrap()));
+    assert_eq!(p.0.get(), 3);
+    // the decoded image is not kept beside its whole pixels: two of two fifths both stay
+    let p = Tall(Cell::new(0));
+    let e = tall(2.0 / 5.0, &["a", "b"]);
+    let f = SkinFiles::new(&e, &p);
+    let a = f.pixels(Some("a")).unwrap();
+    f.pixels(Some("b"));
+    assert!(Rc::ptr_eq(&a, &f.pixels(Some("a")).unwrap()));
+    assert_eq!(p.0.get(), 2);
+}
+
+#[test]
+fn a_baidu_keys_name_is_its_action_state_and_variant() {
+    let of = |n: &str| baidu_names::key(n).map(|k| (k.action, k.state, k.variant));
+    assert_eq!(of("KEY_F38_S34_14"), Some(("F38".into(), Some(34), Some("14".into()))));
+    assert_eq!(of("KEY_Q"), Some(("q".into(), None, None)));
+    assert_eq!(of("KEY_，"), Some(("，".into(), None, None)));
+    assert_eq!(of("KEY_'_S4"), Some(("'".into(), Some(4), None)));
+    assert_eq!(of("CAND_F9"), None);
+    let role = |r: &str| SkinAction::Role(r.into());
+    assert_eq!(baidu_names::action("x", true), SkinAction::Letter('9'));
+    assert_eq!(baidu_names::action("'", true), SkinAction::Letter('1'));
+    assert_eq!(baidu_names::action("'", false), role("apostrophe"));
+    assert_eq!(baidu_names::action("F62", false), role("baidu-F62"));
+    assert_eq!(baidu_names::action("", false), SkinAction::None);
+    // F7 the emoji panel, F76 the clipboard's
+    assert_eq!((baidu_names::icon("F7"), baidu_names::icon("F76")), (Some("emoji"), None));
+}
+
+/// The corpus's platform; how many pictures it decoded.
+struct Counted(Cell<i32>);
+
+impl SkinPlatform for Counted {
+    fn image(&self, b: &[u8]) -> Option<Rc<dyn SkinImage>> {
+        self.0.set(self.0.get() + 1);
+        skins::Fixtures.image(b)
+    }
+
+    fn legacy_text(&self, _: &[u8]) -> String {
+        String::new()
+    }
+}
+
+// each key's picture scanned anew: minutes
+#[test]
+fn a_picture_many_keys_share_is_read_once() {
+    let (files, _) = skins::case("24c3efb9809624c5");
+    let look = |files: &Entries| {
+        let p = Counted(Cell::new(0));
+        let f = SkinFiles::new(files, &p);
+        let l = timed("a look", || baidu_bda::BaiduBdaSkin::new(&f).unwrap().look(Variant::Light).unwrap());
+        (l, p.0.get())
+    };
+    let (_, plain) = look(&files);
+    let mut many = files.clone();
+    let blank = Pixels::new(1000, 1000);
+    let mut img = b"IMG".to_vec();
+    [blank.width, blank.height].iter().chain(&blank.argb).for_each(|n| img.extend_from_slice(&n.to_be_bytes()));
+    many.put("res/70.png".into(), img);
+    // an image style of it (9), drawn 10 000 times over backspace's face (5) before its icon (2)
+    let mut config = files.get("port/appearanceConfig").unwrap().to_vec();
+    config.extend(proto(|c| {
+        c.message(1, |i| {
+            i.varint(1, 9);
+            i.message(2, |l| l.message(1, |a| a.message(1, |r| r.string(2, "70"))));
+        });
+    }));
+    let backspace = proto(|b| {
+        b.message(3, |k| {
+            k.string(1, "KEY_F36");
+            k.message(2, |s| {
+                s.message(1, |f| f.varint(2, 5));
+                (0..10_000).for_each(|_| s.message(2, |f| f.varint(2, 9)));
+                s.message(2, |f| f.varint(2, 2));
+            });
+        });
+    });
+    many.put("port/appearanceConfig".into(), board_with(&config, &backspace));
+    let (l, decoded) = look(&many);
+    assert_eq!(decoded, plain + 1);
+    assert!(l.icons.iter().any(|(n, _)| n == "backspace"));
+    assert_eq!(l.key("key").unwrap().color, Some(0xFF22_3344u32 as i32));
+}
+
+// [config], a .bda's, with [first] before its first board's keys (field 4, its name 1, its look 2)
+fn board_with(config: &[u8], first: &[u8]) -> Vec<u8> {
+    let varint = |b: &[u8]| {
+        let n = b.iter().position(|x| x & 0x80 == 0).unwrap() + 1;
+        (b[..n].iter().rev().fold(0usize, |v, x| v << 7 | (x & 0x7F) as usize), n)
+    };
+    // the fields of a message, each its number and its bytes whole; every one here is a varint or of a length
+    let fields = |b: &[u8]| {
+        let (mut out, mut at) = (Vec::new(), 0);
+        while at < b.len() {
+            let (tag, t) = varint(&b[at..]);
+            let (v, n) = varint(&b[at + t..]);
+            let head = t + n;
+            let len = if tag & 7 == 2 { v } else { 0 };
+            out.push(((tag >> 3) as i32, b[at..at + head + len].to_vec(), head));
+            at += head + len;
+        }
+        out
+    };
+    let mut out = Vec::new();
+    for (n, whole, head) in fields(config) {
+        if n != 4 {
+            out.extend(whole);
+            continue;
+        }
+        out.extend(proto(|p| {
+            p.message(4, |b| {
+                for (n, whole, head) in fields(&whole[head..]) {
+                    if n == 2 { b.bytes(2, &[first, &whole[head..]].concat()) } else { b.0.extend(whole) }
+                }
+            });
+        }));
+    }
+    out
+}
+
+fn qwerty_ini() -> String {
+    let (files, _) = skins::case("f6c1b44875f21558");
+    String::from_utf8(files.get("1080/port/26.ini").unwrap().to_vec()).unwrap()
+}
+
+fn sogou_boards(files: &[(&str, &str)]) -> Vec<SkinBoard> {
+    let e: Entries = files.iter().map(|(n, t)| (n.to_string(), t.as_bytes().to_vec())).collect();
+    boards::read(&SkinFiles::new(&e, &skins::Fixtures))
+}
+
+fn thousandths(x: f64) -> i32 {
+    (x * 1000.0).round() as i32
+}
+
+#[test]
+fn where_a_sogou_skins_keys_are() {
+    let ini = qwerty_ini();
+    let q = sogou_boards(&[("1080/port/26.ini", &ini)]).remove(0).rows;
+    // heights to the keyboard's (0.6 of its width), places in its width; a gap after each key
+    let a = &q[1][0];
+    assert_eq!([a.x, a.y, a.w, a.h].map(thousandths), [55, 156, 90, 138]);
+    let space = q[3].iter().find(|k| k.action == SkinAction::Role("space".into())).unwrap();
+    assert_eq!((thousandths(space.x), space.w), (375, 0.25));
+    // a row without V_OFFSET under the one before; a key 0 wide a hole; a key's own X
+    let own = ini
+        .replace("V_OFFSET=0.26\n", "")
+        .replace("[Key_Apostrophe_Shift]\nW=0.14", "[Key_Apostrophe_Shift]\nW=0\n[Key_Z]\nX=0.5");
+    let r = sogou_boards(&[("1080/port/26.ini", &own)]).remove(0).rows;
+    assert_eq!(thousandths(r[1][0].y), thousandths(r[0][0].y + r[0][0].h));
+    assert_eq!((r[2].len(), r[2][0].x), (8, 0.5));
+}
+
+#[test]
+fn a_sogou_board_is_the_widest_folders_that_reads() {
+    let ini = qwerty_ini();
+    let broken = ini.replace("W=1.0", "W=x");
+    let of = |files: &[(&str, &str)]| sogou_boards(files).len();
+    assert_eq!(of(&[("1080/port/26.ini", &broken), ("720/port/26.ini", &ini), ("480/port/26.ini", &broken)]), 1);
+    assert_eq!(of(&[("720/port/26.ini", &ini)]), 1);
+    assert_eq!(of(&[("1080/port/26.ini", &broken)]), 0);
+    let nine_rows = ini.replace("ROWS=ROW1,ROW2,ROW3,ROW4", &format!("ROWS={}", ["ROW1"; 9].join(",")));
+    assert_eq!(of(&[("720/port/26.ini", &nine_rows)]), 0);
+}
+
+#[test]
+fn a_sogou_keys_action_is_told_by_its_name() {
+    let role = |r: &str| SkinAction::Role(r.into());
+    for (name, want) in [
+        ("Key_H_PY", SkinAction::Letter('h')),
+        ("Key_Q", SkinAction::Letter('q')),
+        ("Key_ABC", SkinAction::Letter('2')),
+        ("Key_Edits", SkinAction::Letter('0')),
+        ("Key_Apostrophe_Shift", role("shift")),
+        ("Key_Digits", role("numbers")),
+        ("Key_UDSymbol1_Qwerty", role("comma")),
+        ("Key_Voice", role("Key_Voice")),
+    ] {
+        assert_eq!(boards::action(name), want, "{name}");
+    }
+}
+
+#[test]
+fn a_board_lacking_keys_or_blank_somewhere_is_for_the_app_that_takes_one() {
+    let of = |features, key: &str| layout_writer::relaxed(features, &[Finding::new(1, key, vec![])]);
+    assert_eq!([of("0.6.0", "lacks"), of("0.6.0", "blank")], ["0.6.3", "0.6.3"]);
+    assert_eq!([of("0.6.0", "other"), of("9.9.9", "blank")], ["0.6.0", "9.9.9"]);
+}
+
+// numbers no reader checks, as large as they come: the board left out, no panic past the writer
+#[test]
+fn a_board_of_numbers_past_any_picture_is_left_out() {
+    for big in [1e18, 1e300, f64::MAX, f64::MIN_POSITIVE] {
+        let k = |c, x| SkinKeyBox { x, y: big, w: big, h: big, action: SkinAction::Letter(c) };
+        let b = SkinBoard { id: "qwerty".into(), rows: vec![vec![k('q', 0.0), k('w', big)]; 4], width: big };
+        assert!(layout_writer::write(&b, skins::app_layouts()).is_none(), "{big}");
+    }
+}
+
+#[test]
+fn a_trime_keys_action_is_told_by_what_it_sends() {
+    let (files, _) = skins::case("070bc5b7d24dfb97");
+    let base = String::from_utf8(files.get("base.yaml").unwrap().to_vec()).unwrap();
+    let role = |r: &str| SkinAction::Role(r.into());
+    for (key, want) in [
+        ("{click: Q}", SkinAction::Letter('q')),
+        ("{click: BackSpace}", role("backspace")),
+        ("{click: Mode_switch}", role("lang")),
+        ("{click: '，'}", role("comma")),
+        ("{click: Keyboard_emoji}", role("emoji")),
+        ("{click: Keyboard_more}", role("Keyboard_more")),
+        ("{click: sw}", role("symbols")),
+        ("{click: Menu}", role("Menu")),
+        ("{label: x}", SkinAction::None),
+    ] {
+        let preset = "BS: {label: del, send: BackSpace}";
+        let yaml = base
+            .replace(
+                "{click: Return, width: 15}",
+                &format!("{}, width: 15}}\n      - {{click: Return, width: 100}}", &key[..key.len() - 1]),
+            )
+            .replace(preset, &format!("{preset}\n  sw: {{send: Eisu_toggle, select: symbols}}"));
+        let e: Entries = [("b.trime.yaml".to_string(), yaml.into_bytes())].into_iter().collect();
+        let f = SkinFiles::new(&e, &skins::Fixtures);
+        let look = trime::TrimeSkin::new(&f).unwrap().look(Variant::Light).unwrap();
+        let at = look.layouts[0].rows.iter().flatten().find(|k| k.x == 85.0 && k.y == 150.0).unwrap();
+        assert_eq!(at.action, want, "{key}");
+    }
 }

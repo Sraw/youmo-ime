@@ -1,11 +1,14 @@
-//! Kotlin ThemeWriterTest: the written theme text, byte for byte the Kotlin writer's.
+//! The written theme text, byte for byte.
 use youmo_scene::theme::Theme;
 use youmo_scene::theme::reader::theme_plain;
 use youmo_scene::theme::writer;
 
+fn path(name: &str) -> String {
+    format!("{}/../../keyboard-scene/src/commonTest/data/{name}", env!("CARGO_MANIFEST_DIR"))
+}
+
 fn data(name: &str) -> String {
-    std::fs::read_to_string(format!("{}/../../keyboard-scene/src/commonTest/data/{name}", env!("CARGO_MANIFEST_DIR")))
-        .expect(name)
+    std::fs::read_to_string(path(name)).expect(name)
 }
 
 fn read(text: &str) -> Theme {
@@ -18,7 +21,7 @@ const THEMES: [&str; 4] = ["material-light.xml", "material-dark.xml", "reserved.
 fn the_canonical_text_is_the_snapshots() {
     for name in ["material-light.xml", "writer-every.xml"] {
         let text = writer::write(&read(&data(name))).expect("writes");
-        assert_eq!(data(&format!("writer/{name}")), text, "{name}");
+        youmo_golden::hold_bytes(path(&format!("writer/{name}")), text.as_bytes());
     }
 }
 

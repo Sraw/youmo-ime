@@ -62,6 +62,7 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.engine.user.TooManyWords
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialog
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialogIndeterminate
 import org.fcitx.fcitx5.android.ui.common.TwoLineItem
@@ -100,8 +101,12 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
 
     private val viewModel: MainViewModel by activityViewModels()
 
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
+
     // reread after a restore so the imports merged in are listed
-    private val restore by lazy { LearningRestore(this, { viewModel.fcitx }) { rebuild() } }
+    private val restore by lazy { LearningRestore(this, dialogs, { viewModel.fcitx }) { rebuild() } }
 
     private lateinit var launcher: ActivityResultLauncher<String>
 
@@ -147,7 +152,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         viewLifecycleOwner.lifecycleScope.launch {
             MergedDictionary.done.collect { (kind, ok) ->
                 if (!ok && kind == MergedDictionary.Kind.UPDATE) {
-                    context?.let { AlertDialog.Builder(it).setMessage(R.string.dict_update_failed).setPositiveButton(android.R.string.ok, null).show() }
+                    context?.let { AlertDialog.Builder(it).setMessage(R.string.dict_update_failed).setPositiveButton(android.R.string.ok, null).owned() }
                 }
             }
         }
@@ -216,7 +221,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 lifecycleScope.launch(Dispatchers.IO) { PinyinDictManager.forgetUnread(unread) }
             }
-            .show()
+            .owned()
     }
 
     private fun show(listed: List<Listed>) {
@@ -321,7 +326,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         AlertDialog.Builder(requireContext())
             .setTitle(dictionary.name)
             .setItems(actions.map { getString(it.first) }.toTypedArray()) { _, which -> actions[which].second() }
-            .show()
+            .owned()
     }
 
     private fun change(edit: suspend () -> Result<Unit>) = changes.change(edit, ::rebuild)
@@ -334,7 +339,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
                 change { runCatching { check(PinyinDictManager.delete(dictionary)) { "cannot delete ${dictionary.file.name}" } } }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     /** A learning backup asks nothing and is restored. */
@@ -386,7 +391,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             .setPositiveButton(R.string.import_into_user_short) { _, _ -> if (cont.isActive) cont.resume(true) }
             .setNegativeButton(android.R.string.cancel, null)
             .setOnDismissListener { if (cont.isActive) cont.resume(false) }
-            .show()
+            .owned()
         cont.invokeOnCancellation { dialog.dismiss() }
     }
 
@@ -450,7 +455,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .setOnDismissListener { if (!importing) lifecycleScope.launch(NonCancellable + Dispatchers.IO) { prepared.close() } }
-            .show()
+            .owned()
     }
 
     private fun detectedTitle(ctx: Context, title: String, detected: String) = ctx.textView {
@@ -641,9 +646,9 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         val done = getString(R.string.import_words_done, imported.imported, imported.added + imported.learned, imported.blocked, imported.unread)
         AlertDialog.Builder(ctx)
             .setTitle(R.string.import_dict)
-            .setMessage(if (kept) done else "$done\n\n${getString(R.string.learning_unkept)}")
+            .setMessage(if (kept) done else "$done\n\n${getString(unkeptImport(imported))}")
             .setPositiveButton(android.R.string.ok, null)
-            .show()
+            .owned()
     }
 
     private fun showImports() {
@@ -654,15 +659,14 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             val batches = shownBatches(listed ?: return@launch ctx.toast(engineMissing(ctx) ?: R.string.dict_change_failed))
             val builder = AlertDialog.Builder(ctx).setTitle(R.string.imported_lists)
             if (batches.isEmpty()) {
-                builder.setMessage(R.string.imported_lists_none).setPositiveButton(android.R.string.ok, null).show()
+                builder.setMessage(R.string.imported_lists_none).setPositiveButton(android.R.string.ok, null).owned()
                 return@launch
             }
             val items = batches.map {
                 val left = resources.getQuantityString(R.plurals.imported_left, it.left, it.left)
                 TwoLineItem(it.file.ifEmpty { getString(R.string.imported_list_unnamed) }, getString(R.string.imported_list_line, formatLocalDay(it.localDay), left))
             }
-            builder.setNegativeButton(android.R.string.cancel, null)
-                .showTwoLineItems(items) { confirmDrop(batches[it]) }
+            dialogs.own(builder.setNegativeButton(android.R.string.cancel, null).showTwoLineItems(items) { confirmDrop(batches[it]) })
         }
     }
 
@@ -672,7 +676,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             .setMessage(getString(R.string.import_drop_confirm, batch.file.ifEmpty { getString(R.string.imported_list_unnamed) }, batch.left))
             .setPositiveButton(R.string.import_drop) { _, _ -> drop(batch) }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     private fun drop(batch: ImportLayer.Batch) {
@@ -689,7 +693,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
                     val app = view.context.applicationContext
                     fcitx.lifecycleScope.launch {
                         // the record was reread since (a fold, a clear): nothing to put back
-                        if (fcitx.engineOrNull("restore an import") { sayIfNotKept { restoreImport(batch.id) } } != true) app.toast(R.string.import_restore_failed)
+                        if (fcitx.engineOrNull("restore an import") { putBackImport(batch.id) } != true) app.toast(R.string.import_restore_failed)
                     }
                 }
                 .show()
@@ -707,6 +711,11 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             rareSummary = said
             rareRow?.summary = said
         }
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     override fun onStop() {
@@ -767,6 +776,9 @@ internal fun isRimeDictionary(fileName: String) = PinyinDictManager.isRimeDictio
 
 internal fun mergesIntoBase(fileName: String) =
     PinyinDictionary.Type.fromFileName(withLowercaseExtension(fileName)) != null || isRimeDictionary(fileName)
+
+internal fun unkeptImport(imported: ImportLayer.Imported): Int =
+    if (imported.added + imported.blocked > 0) R.string.learning_unkept else R.string.learning_change_refused
 
 internal suspend fun importWordsFrom(
     fileName: String,

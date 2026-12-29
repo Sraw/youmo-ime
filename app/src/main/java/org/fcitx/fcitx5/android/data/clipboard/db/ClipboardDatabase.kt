@@ -19,4 +19,6 @@ import androidx.room.RoomDatabase
 )
 abstract class ClipboardDatabase : RoomDatabase() {
     abstract fun clipboardDao(): ClipboardDao
+
+    abstract fun clipFolderDao(): ClipFolderDao
 }

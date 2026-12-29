@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.assertParity
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
@@ -42,5 +43,12 @@ class NumberPadTest {
         assertNull(NumberPad.shownBy("Text|my-num@1-2"))
         // 0.7.0's phone and date pads are no keyboards now
         assertNull(NumberPad.shownBy("Number.PHONE"))
+    }
+
+    @Test
+    fun aFieldsPadIsTheRustCratesToo() = assertParity("keys/key-policies") { f ->
+        if (f[0] != "pad") return@assertParity null
+        val pad = NumberPad.of(NumberKind.entries.firstOrNull { it.name == f[1] })
+        listOf(pad?.let { "${it.id} ${it.list} ${it.layout}" }, NumberPad.layouts)
     }
 }

@@ -191,6 +191,7 @@ def harmony_first(d, word):
 
 
 HARMONY_PACK = "harmony:鸿蒙的首页导入文字包"
+HARMONY_NO_PACK = "harmony,nopack:鸿蒙的首页导入文字包，用不带文字包的测试包"
 NO_PACK = "需要导入文字包才能打字"
 OWN_PACK = "随应用自带，v"
 
@@ -205,7 +206,7 @@ def harmony_own(d, own):
         raise Blocked("这个鸿蒙包没带文字包：用 TEXT_PACK=… 编，HAP 之后再装 HSP" if own else "这个鸿蒙包自带文字包：不给 TEXT_PACK 编一个，卸掉原来的再装")
 
 
-@case("SET-18", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK,
+@case("SET-18", base="B0", mutates=True, platforms="harmony", needs=HARMONY_NO_PACK,
       covers="ST-60")
 def set18(d):
     harmony_own(d, False)
@@ -217,6 +218,8 @@ def set18(d):
     check(state == "还没有文字包，导入后才能打字", f"首页「{state}」")
     # the browser and 123's page are looked at by hand (the emulator may have no network)
     check(d.home_node("pack-download"), "首页没有文字包的下载说明")
+    for page in ("GitHub 下载", "123 云盘下载"):
+        check(d.home_node(f"pack-download-{page}"), f"首页没有「{page}」")
     if not d.gate():
         d._refocus()
     d._tap_node("gate-switch")
@@ -225,7 +228,7 @@ def set18(d):
     return f"「{NO_PACK}」，首页「{state}」，能切走"
 
 
-@case("SET-19", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK,
+@case("SET-19", base="B0", mutates=True, platforms="harmony", needs=HARMONY_NO_PACK,
       covers="ST-62")
 def set19(d):
     harmony_own(d, False)
@@ -240,7 +243,7 @@ def set19(d):
     return f"「{said}」，「{voice}」，候选 {c[:3]}"
 
 
-@case("SET-20", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+@case("SET-20", base="B0", mutates=True, platforms="harmony", needs=HARMONY_NO_PACK)
 def set20(d):
     harmony_own(d, False)
     word = harmony_pinned(d)
@@ -250,7 +253,7 @@ def set20(d):
     return f"「{said}」，固定的「{word}」还在第 1 个"
 
 
-@case("SET-21", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK,
+@case("SET-21", base="B0", mutates=True, platforms="harmony", needs=HARMONY_NO_PACK,
       covers="ST-63")
 def set21(d):
     harmony_own(d, False)
@@ -273,7 +276,7 @@ def set21(d):
     return f"「{said}」「{none}」「{again}」，候选 {c[:3]}"
 
 
-@case("SET-22", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+@case("SET-22", base="B0", mutates=True, platforms="harmony", needs=HARMONY_NO_PACK)
 def set22(d):
     harmony_own(d, False)
     word = harmony_pinned(d)
@@ -309,7 +312,9 @@ def set47(d):
 
     def looks():
         d.hdc.sh(f"aa start -a EntryAbility -b {b}")
-        time.sleep(3)
+        # with the keyboard off the first-run guide is over the home page (GD-24): 跳过 leaves it
+        d.at_home()
+        time.sleep(1)
         d._home()
         layout = d.hdc.layout()
         return {"title": next((t for t in _layout_texts(layout) if t in ("开始使用", "已经可以用了")), ""),
@@ -341,6 +346,7 @@ def set47(d):
 case("SET-42", needs="release:鸿蒙，要装着 0.7.3、导入过它的文字包、学过词，再更新到这一版，两种先后各一遍；发版时手动跑")(lambda d: None)
 case("SET-43", needs="release:鸿蒙，要认测试密钥的测试包和测试密钥签的更新的文字包（做法见 uat/README.md）；发版时手动跑")(lambda d: None)
 case("SET-45", platforms="harmony", needs="manual:鸿蒙，要两个测试包，一个能读下一种格式的文字包（做法见 uat/README.md）")(lambda d: None)
+case("SET-48", platforms="harmony", needs="manual:鸿蒙，要测试密钥签的新旧两个文字包和语音包")(lambda d: None)
 case("SET-46", platforms="harmony", needs="manual:鸿蒙，要自带文字包、没有数据组的测试包")(lambda d: None)
 
 

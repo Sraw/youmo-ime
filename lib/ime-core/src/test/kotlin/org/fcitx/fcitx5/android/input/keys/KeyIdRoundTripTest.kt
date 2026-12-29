@@ -4,11 +4,10 @@
  */
 package org.fcitx.fcitx5.android.input.keys
 
+import org.fcitx.fcitx5.android.engine.rs.LayoutDrawn
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.input.scene.SceneData
-import org.fcitx.fcitx5.android.scene.Parsed
-import org.fcitx.fcitx5.android.scene.keys.DefaultMarks
 import org.fcitx.fcitx5.android.scene.keys.KeyId
-import org.fcitx.fcitx5.android.scene.layout.LayoutReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,12 +21,13 @@ class KeyIdRoundTripTest {
     ).map { SceneData.read("$it.xml") }
 
     // the theme maker's example of a theme's own groups
-    private val themes = File("../keyboard-scene/src/commonTest/data/mint-k17/layouts").listFiles { f -> f.extension == "xml" }.orEmpty().map { it.readText() }
-
-    private val fragments by lazy { mapOf("grouped-bottom" to (LayoutReader.fragment(SceneData.read("grouped-bottom.xml")) as Parsed.Ok).value) }
+    private val themes = File(System.getProperty("scene.src"), "commonTest/data/mint-k17/layouts").listFiles { f -> f.extension == "xml" }.orEmpty().map { it.readText() }
 
     private val names: Set<String> by lazy {
-        (builtIn + themes).flatMap { text -> DefaultMarks.nodes((LayoutReader.layout(text) as Parsed.Ok).value, fragments).map { it.first } }.toSet()
+        (builtIn + themes).flatMap { text ->
+            val id = Regex("<keyboard[^>]*\\bid=\"([^\"]*)\"").find(text)!!.groupValues[1]
+            (SceneFiles.layoutDrawn(id, text, SceneFiles.From.APP, "0.8.1").orNull() as LayoutDrawn.Done).nodes.map { it.first }
+        }.toSet()
     }
 
     @Test

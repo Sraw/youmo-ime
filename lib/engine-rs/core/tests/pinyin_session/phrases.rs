@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use youmo_engine::learn::LearnTo;
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
-use youmo_engine::session::{Action, Offer, PinyinParts, Session};
+use youmo_engine::session::{Action, Clock, Offer, PinyinParts, Session};
 use youmo_engine::text::lossy;
 
 type Saved = Rc<RefCell<Vec<String>>>;
@@ -235,4 +235,27 @@ fn a_long_press_deletes_a_phrase_the_users_or_a_built_in_date() {
     assert!(s.s.offers(phrase).has(Offer::DeletePhrase));
     assert!(!has(&shown(&s.act(Action::Unpin(phrase))), "你在哪儿"));
     assert_eq!(*saved.borrow(), [""]);
+}
+
+// @Uat("QU-340")
+#[test]
+fn a_phrase_of_variables_is_typed_and_told_as_at_the_pick() {
+    let l = Learner::new(few_words());
+    let (book, _) = book("nihao,1=#$fullhour:$minute:$second", CustomPhrases::empty());
+    let clock = Clock::shared();
+    clock.now.set([2026, 12, 25, 14, 5, 59]);
+    let at = clock.clone();
+    let mut s = l.letters(|p| {
+        p.phrase_book = book;
+        p.clock = at;
+    });
+    let page = s.keys("nihao");
+    assert_eq!(shown(&page)[0], "14:05:59");
+    assert_eq!(s.s.template(0).as_deref(), Some("$fullhour:$minute:$second"));
+    assert_eq!(s.s.template(1), None);
+    clock.now.set([2026, 12, 25, 14, 6, 1]);
+    assert_eq!(lossy(&s.act(Action::Select(0)).commit), "14:06:01");
+    // a time is no word to learn, neither the one listed nor the one typed
+    let learnt = l.commits();
+    assert!(learnt.is_empty(), "{learnt:?}");
 }

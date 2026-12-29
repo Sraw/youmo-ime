@@ -7,7 +7,7 @@
 use crate::boards::{code, codes, first, keyed, on, plain, scheme, shuangpin};
 use crate::touches;
 use crate::typist::{Lexicon, Typist, lexicon, shown, strings};
-use youmo_engine::pinyin::{Fuzzy, GroupedShuangpinSegmenter, NineKeyLetters, ShuangpinSegmenter};
+use youmo_engine::pinyin::{Corrections, Fuzzy, GroupedShuangpinSegmenter, NineKeyLetters, ShuangpinSegmenter};
 use youmo_engine::session::{Action, Keys, Snapshot};
 use youmo_engine::text::lossy;
 
@@ -180,17 +180,18 @@ fn the_cursor_never_stops_inside_a_taken_syllable() {
     }
 }
 
-// what is left of zhong reads no more: its letters, each a place the cursor shows
+// no zhon is left of it: its keys, one deleted by the next
 // @Uat("SP-60")
 #[test]
-fn a_taken_syllable_cut_short_is_its_letters() {
+fn a_backspace_after_a_taken_syllable_gives_its_keys_back() {
     for (name, board) in grouped() {
         let mut s = zhong_taken(board, true);
         for _ in 0..3 {
             s.step(-1);
         }
-        assert_eq!(before(&s.backspace()).replace(' ', ""), "ni'zhon", "{name}");
-        assert_eq!(before(&s.step(-1)).replace(' ', ""), "ni'zho", "{name}");
+        assert_eq!((before(&s.backspace()).as_str(), s.s.keys_pressed().len()), ("ni'vs", 6), "{name}");
+        s.backspace();
+        assert_eq!(s.s.keys_pressed().len(), 5, "{name}");
     }
 }
 
@@ -247,6 +248,20 @@ fn a_slipped_key_shows_as_the_key_meant() {
     let eighteen = GroupedShuangpinSegmenter::new(xiaohe, g18, &[], true).with_neighbours(true);
     let men = session(words(), keyed(eighteen), true).touched(&keys, &touches::eighteen().taps(&keys, 0, 0.45, 0.0));
     assert_eq!((first(&men), code(&men)), ("们".into(), "mf".into()));
+}
+
+// @Uat("SP-127")
+#[test]
+fn a_key_pressed_twice_shows_once() {
+    const TWICE: Corrections = Corrections { twice: true, missed: false, swapped: false };
+    let letters = ShuangpinSegmenter::new(scheme("XIAOHE"), &[], true, true).with_corrections(TWICE);
+    let all = session(words(), plain(letters), true).keys("nihhc");
+    assert_eq!((first(&all), code(&all)), ("你好".into(), "ni hc".into()));
+    let g18 = NineKeyLetters::g18();
+    let keys = codes(Some(g18), "niihc");
+    let eighteen = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), g18, &[], true).with_corrections(TWICE);
+    let all = session(words(), keyed(eighteen), true).keys(&keys);
+    assert_eq!((first(&all), code(&all)), ("你好".into(), "ni hc".into()));
 }
 
 // on the grouped keyboards the letters read

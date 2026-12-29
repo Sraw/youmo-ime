@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.guide
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
@@ -36,16 +37,15 @@ data class ImPicks(val ims: List<String>, val keyboard: ImKeyboard, val scheme: 
     }
 
     companion object {
-        private fun schemeOf(name: String) = EngineSettings.SCHEMES[name] ?: EngineSettings.SCHEMES.getValue(EngineSettings.XIAOHE)
+        // which keyboards an own one takes is asked by its id: its `;` says nothing here
+        private fun schemeOf(name: String) = EngineSettings.SCHEMES[name]
+            ?: if (EngineSettings.isOwnScheme(name)) ShuangpinScheme.own(name, semicolon = false) else ShuangpinScheme.XIAOHE
 
         /** The page's rows: the Chinese input methods, as the input method list orders them. */
         val LISTED: List<String> = InputMethodCatalog.LISTED.filter { it.chinese }.map { it.name }
 
-        /** The schemes offered, 小鹤 (the default) first. */
-        val SCHEMES: List<String> = listOf(EngineSettings.XIAOHE) + (EngineSettings.SCHEMES.keys - EngineSettings.XIAOHE)
-
         /** Pinyin's keyboards offered: the app's own, never a layout of the user's. */
-        fun keyboards(): List<ImKeyboard> = ImKeyboards.choices(InputMethodCatalog.PINYIN, EngineSettings.SCHEMES.getValue(EngineSettings.XIAOHE)) - ImKeyboard.CUSTOM
+        fun keyboards(rules: ImKeyboards.Rules): List<ImKeyboard> = rules.choices(InputMethodCatalog.PINYIN, EngineSettings.SCHEMES.getValue(EngineSettings.XIAOHE)) - ImKeyboard.CUSTOM
 
         fun of(now: Now): ImPicks = ImPicks(now.enabled.filter { it in LISTED }, now.keyboard, now.scheme)
 

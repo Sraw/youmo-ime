@@ -2,10 +2,12 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::chars::{is_letter, is_upper, lower, lowercase, upper, uppercase};
-use super::data::{EnglishData, key};
-use super::decoder::{EnglishDecoder, EnglishScorer, NINE_KEY_COSTS, TypingCosts, nine_key_cost, nine_key_tap};
-use super::java_compare;
+use super::data::EnglishData;
+use super::decoder::{
+    EnglishDecoder, EnglishScorer, NINE_KEY_COSTS, TypingCosts, is_nine_digit, nine_key_cost, nine_key_tap,
+};
 use crate::pinyin::{NineKeyLetters, SlipCost};
+use crate::util::java_compare;
 
 const APOSTROPHE: u16 = b'\'' as u16;
 
@@ -46,12 +48,12 @@ impl<'d, 'a, S: EnglishScorer> NineKeyWords<'d, 'a, S> {
         lowercase(&input.iter().copied().filter(|&c| c != APOSTROPHE).collect::<Vec<_>>())
     }
 
-    /// `own`: one of the user's words, if the keys spell it or its start.
-    pub fn own(&self, word: &[u16], keys: &[u16], score: f32) -> Option<NineFound> {
-        let fits = nine_key_cost(self.letters.clone());
-        let key = key(word);
-        let spelt = key.len() >= keys.len() && keys.iter().enumerate().all(|(i, &k)| fits(key[i], k) == 0.0);
-        spelt.then(|| NineFound { text: word.to_vec(), score, completes: key.len() > keys.len() })
+    /// `own`: whether the keys spell a word of [key] or its start.
+    pub fn spells(&self, key: &[u16], keys: &[u16]) -> bool {
+        key.len() >= keys.len()
+            && key.iter().zip(keys).all(|(&meant, &typed)| {
+                if is_nine_digit(typed) { self.letters.letters(typed).contains(&meant) } else { meant == typed }
+            })
     }
 
     /// `ordered`: those with each typed apostrophe where it was typed, exact length first, likeliest first.

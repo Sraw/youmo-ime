@@ -10,14 +10,16 @@ use youmo_board::auto_caps::CapsMode;
 use youmo_board::double_space;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
+use youmo_board::letter_keys::table_extra;
 use youmo_board::quick_switch::QuickSwitch;
+use youmo_board::renamed_keys::KeyCopy;
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
 use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::{self, KeyCommand, KeyShortcuts};
 use youmo_board::space_cursor::{self, Line, LineRush};
 use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
-use youmo_board::{english_field, key_lists_migration, renamed_keys};
+use youmo_board::{english_field, file_gestures, key_lists_migration, pending_input, renamed_keys};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::NodeFacts;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
@@ -29,7 +31,7 @@ use crate::policy_door::{In, Out};
 use crate::swipe_door::now_of;
 
 /// KeyMarks.At's ordinals.
-const AT: [At; 9] =
+pub(crate) const AT: [At; 9] =
     [At::TopRight, At::BottomRight, At::TopLeft, At::BottomLeft, At::Top, At::Bottom, At::None, At::Left, At::Right];
 
 impl In<'_> {
@@ -69,7 +71,7 @@ impl In<'_> {
             ways: Ways { up: self.flag(), down: self.flag(), left: self.flag(), right: self.flag() },
             spots: Spots { symbol: self.at(), shortcut: self.at() },
             side_spots: (self.at(), self.at()),
-            minute: self.number(),
+            moment: self.number(),
             // a key Kotlin names that Rust does not is left out, not every key's state with it
             command_texts: Arc::new(
                 self.many(|i| (KeyCommand::of_key(&i.text()), i.text()))
@@ -77,12 +79,14 @@ impl In<'_> {
                     .filter_map(|(c, text)| Some((c?, text)))
                     .collect(),
             ),
+            beside_one: BesideOne { lists: self.text().into(), english: self.flag(), field: self.maybe() },
         }
     }
 
     fn scroll_item(&mut self) -> ScrollItem {
         match self.number() {
             2 => ScrollItem::Command(self.text()),
+            3 => ScrollItem::Variables(self.text()),
             as_is => ScrollItem::Text { text: self.text(), as_is: as_is == 1 },
         }
     }
@@ -130,6 +134,7 @@ impl Out {
         match item {
             ScrollItem::Text { text, as_is } => self.number(*as_is as i32).text(text),
             ScrollItem::Command(key) => self.number(2).text(key),
+            ScrollItem::Variables(text) => self.number(3).text(text),
         }
     }
 
@@ -152,6 +157,11 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         }
         21 => o.maybe(renamed_keys::key_lists(&i.text(), &i.many(|i| (i.text(), i.text()))).as_deref()),
         22 => o.maybe(renamed_keys::key_swipes(&i.text(), &i.many(|i| (i.text(), i.text()))).as_deref()),
+        // one keyboard's keys' settings copied once: the lists, none where none are stored, and the swipes
+        550 => {
+            let copy = KeyCopy::ALL[i.number() as usize];
+            o.maybe(i.maybe().and_then(|t| copy.lists(&t)).as_deref()).maybe(copy.swipes(&i.text()).as_deref())
+        }
         23 => {
             let layer = |i: &mut In| [Layer::Symbol, Layer::Shortcut, Layer::Off][i.number() as usize];
             let layers = i.flag().then(|| SwipeLayers { up: layer(i), down: layer(i) });
@@ -201,6 +211,13 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (code, asked) = (english_field::is_code(i.number()), i.number() as i32);
             o.number(caps_bits(english_field::caps_mode(code, caps_of(asked))))
         }
+        35 => o.flag(pending_input::picked_as_is(&i.text())),
+        36 => o.flag(shortcut::offers_press(&i.text(), i.flag())),
+        37 => {
+            let command = KeyCommand::of_key(&i.text());
+            o.number(command.and_then(|c| shortcut::picks(c, i.flag(), i.flag())).unwrap_or(-1))
+        }
+        34 => o.all(table_extra(&i.text(), &i.text(), i.flag()), Out::text),
         // 滑动图标位置: the four ways on and their places in; each of the nine places and its way, or -1, out
         32 => {
             let on: [bool; 4] = std::array::from_fn(|_| i.flag());
@@ -216,6 +233,12 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 o.text(g.key()).number(commands.len() as i32).all(commands, |o, c| o.text(c.key()))
             })
         }
+        // a user's layouts' long presses and swipes made the user's: whether done, then the two texts to store
+        38 => o.flag(file_gestures::done(&i.text(), &i.text())),
+        39 => match file_gestures::moved(&i.text(), &i.text(), &i.texts()) {
+            Some((lists, swipes)) => o.flag(true).text(&lists).text(&swipes),
+            None => o.flag(false),
+        },
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }
 }
@@ -256,7 +279,8 @@ impl Resolver {
     pub(crate) fn new(i: &mut In) -> Self {
         use Form::*;
         let form = [Full, Nine, Grouped14, Grouped18, ZhuyinFull, ZhuyinNine, Number, Panel][i.number() as usize];
-        let variant = KeyboardVariant { form, nine_letters: i.letters(), semicolon: i.flag() };
+        let variant =
+            KeyboardVariant { form, nine_letters: i.letters(), semicolon: i.flag(), split_semicolon: i.flag() };
         let (lists, slots) = (KeyLists::parse(&i.text(), true).unwrap_or_default(), SwipeSlots::parse(&i.text()));
         let nodes = i.many(|i| (i.text(), i.facts()));
         let now = Arc::new(AtomicI64::new(0));
@@ -278,6 +302,7 @@ impl Resolver {
             2 => {
                 let marks = self.keys.marks(&self.state);
                 let o = o.flag(marks.first_up).number(marks.user.len() as i32).all(&marks.user, |o, u| o.text(u));
+                let o = o.number(marks.nine_one.len() as i32).all(&marks.nine_one, |o, m| o.text(m));
                 o.all(&marks.shortcuts, |o, (name, mark)| o.text(name).mark(mark))
             }
             3 => o.all(&*self.keys.readings(&self.state), |o, (name, corner)| o.text(name).text(corner)),
@@ -290,7 +315,9 @@ impl Resolver {
                 None => o.flag(false),
             },
             6 => o.text(&self.keys.output(&Item::new(String::new()), Some(&i.text()))),
-            _ => o.flag(self.keys.fills_in()),
+            8 => o.text(&self.keys.pressed(&self.state)),
+            9 => o.all(&self.keys.drawn_templates(&self.state), |o, t| o.text(t)),
+            _ => o.number(self.keys.rate() as i32),
         }
     }
 
@@ -299,7 +326,7 @@ impl Resolver {
         let o = match &k.popup {
             None => Out::default().number(0),
             Some(KeyPopup::Roots(text)) => Out::default().number(1).text(text),
-            Some(KeyPopup::Items { items, labels, in_row, focus, own, templates }) => Out::default()
+            Some(KeyPopup::Items { items, labels, in_row, focus, own, templates, centred }) => Out::default()
                 .number(2)
                 .items(items)
                 .all(labels, |o, l| o.text(l))
@@ -307,7 +334,8 @@ impl Resolver {
                 .number(*focus as i32)
                 .number(*own)
                 .number(templates.len() as i32)
-                .all(templates, |o, t| o.maybe(t.as_deref())),
+                .all(templates, |o, t| o.maybe(t.as_deref()))
+                .flag(*centred),
         };
         let o = o.maybe_item(k.first.as_ref()).maybe(k.first_shown.as_deref()).mark(&k.up_mark).mark(&k.down_mark);
         o.maybe(k.corner.as_deref()).maybe(k.first_template.as_deref()).flag(k.swipe.char)
@@ -372,8 +400,8 @@ mod tests {
     #[test]
     fn a_command_key_rust_does_not_know_is_left_out_not_the_whole_state() {
         let known = KeyCommand::ALL[0];
-        // caps, no roots, no punctuation, corners, four ways, the two spots and the two sides', the minute, then two
-        // command keys
+        // caps, no roots, no punctuation, corners, four ways, the two spots and the two sides', the minute, two command
+        // keys, then the nine keys' column: the lists, English's, no field's own
         let units = [
             "1",
             "0",
@@ -393,10 +421,13 @@ mod tests {
             "?",
             known.1,
             "shown",
+            "@1",
+            "1",
         ];
-        let state = In(&packed(&units)).state();
+        let state = In(&[packed(&units), vec![0xffff; 2]].concat()).state();
         assert!(state.caps);
         assert_eq!((state.ways.right, state.ways.left, state.side_spots), (true, false, (At::Right, At::Left)));
+        assert_eq!((&*state.beside_one.lists, state.beside_one.english), ("@1", true));
         assert_eq!(*state.command_texts, vec![(known.0, "shown".to_string())]);
     }
 }

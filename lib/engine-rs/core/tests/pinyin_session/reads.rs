@@ -207,7 +207,7 @@ fn a_word_is_read_over_a_slip_only_where_a_key_reads_as_its_neighbour() {
     let towards = |left: char, right: char| -> Vec<Option<Touch>> {
         let near = |char: char, nx: f32| Near { char: char as u16, nx, ny: 0.0, nw: 1.0, nh: 1.0, stacked: false };
         let near = vec![near(left, -1.0), near(right, 1.0)];
-        vec![Some(Touch { dx: -0.45, dy: 0.0, width_dp: 40.0, height_dp: 56.0, near }), None]
+        vec![Some(Touch { dx: -0.45, dy: 0.0, width_dp: 40.0, height_dp: 56.0, stacked: false, near }), None]
     };
     for (typed, word, touches, slipped) in [
         ("xwmm", "下面", None, false),
@@ -273,11 +273,11 @@ fn a_word_over_keys_alone_is_read_the_same_whichever_way_it_is_walked() {
     assert!(read > 30, "{read} read over keys alone");
 }
 
-struct Random(u64);
+pub struct Random(pub u64);
 
 impl Random {
     // under [n]
-    fn next(&mut self, n: usize) -> usize {
+    pub fn next(&mut self, n: usize) -> usize {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;

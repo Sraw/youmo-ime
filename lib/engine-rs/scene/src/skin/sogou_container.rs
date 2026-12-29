@@ -1,4 +1,4 @@
-//! `SogouContainer.kt`: Sogou's encrypted skin container: `Skin`, a version, then AES-CBC over a length and zlib data,
+//! Sogou's encrypted skin container: `Skin`, a version, then AES-CBC over a length and zlib data,
 //! which the platform opens ([SkinPlatform::sogou_plain]). The payload: a word not read, the index's bytes, the index
 //! (each a word, an offset from the payload's start), and at each offset a name's bytes, the name (UTF-16LE), the data's
 //! bytes and the data. All little-endian. Held to [limits] as a ZIP's files are; names are only keys.

@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::grouped::Grouping;
 use super::roots::{KeyLabels, TableRoots};
 use crate::text::Text;
+use std::sync::Arc;
 
 /// Codes this long or shorter (一、二码, by keys typed) keep the table's order but for habits: no word model places them.
 pub const SHORT: usize = 2;
 
-/// A table input method's behaviour beyond its data (`table/TableOptions.kt`), fcitx's table `.conf` options as
+/// A table input method's behaviour beyond its data, fcitx's table `.conf` options as
 /// libime reads them. A length limit of -1 holds at any length, 0 turns its rule off. Keys are UTF-16 units.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableOptions {
@@ -33,6 +35,11 @@ pub struct TableOptions {
     pub look_up_key: bool,
     /// 空格上屏联想词.
     pub space_picks_prediction: bool,
+    /// The keys of several letters it is typed on; None: a key a letter. No code commits itself on them.
+    pub grouping: Option<Arc<Grouping>>,
+    /// 整句连打: codes typed on end are read as a sentence; no code commits itself or is topped then, see
+    /// [in_sentences](Self::in_sentences).
+    pub sentence: bool,
 }
 
 impl Default for TableOptions {
@@ -54,6 +61,8 @@ impl Default for TableOptions {
             key_labels: KeyLabels::None,
             look_up_key: true,
             space_picks_prediction: false,
+            grouping: None,
+            sentence: false,
         }
     }
 }
@@ -130,6 +139,11 @@ impl TableOptions {
             "DEFAULT" => Self::default(),
             _ => return None,
         })
+    }
+
+    /// Typed in whole sentences: a full code waits, and the key after it is the next one's.
+    pub fn in_sentences(self) -> Self {
+        TableOptions { sentence: true, auto_select: false, top_on_next: false, ..self }
     }
 
     /// `shown`: [code] as the preedit shows it: in roots where the keys are labelled and the roots go there.

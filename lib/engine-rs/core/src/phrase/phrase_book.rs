@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::phrase_keys::{Taken, Ways};
-use super::{CustomPhrases, Now, PhraseKeys};
+use super::{CustomPhrases, Now, Offered, PhraseKeys};
 use crate::pinyin::NineKeyLetters;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -90,9 +90,9 @@ impl PhraseBook {
         self.change(to);
     }
 
-    /// `builtInsOf`: texts at [now] of the built-in phrases [word] stands for ([WORD_KEYS](Self::WORD_KEYS)), only
+    /// `builtInsOf`: filled in at [now], the built-in phrases [word] stands for ([WORD_KEYS](Self::WORD_KEYS)), only
     /// those still offered under their key.
-    pub fn built_ins_of(&self, word: &str, now: impl FnOnce() -> Now) -> Vec<String> {
+    pub fn built_ins_of(&self, word: &str, now: impl FnOnce() -> Now) -> Vec<Offered> {
         let Some(&(_, key)) = Self::WORD_KEYS.iter().find(|(w, _)| *w == word) else { return Vec::new() };
         let b = self.0.borrow();
         let built_in = b.built_in.all();
@@ -100,7 +100,6 @@ impl PhraseBook {
             .offered_one(key, &now())
             .into_iter()
             .filter(|o| built_in.iter().any(|p| p.key == key && p.value == o.phrase.value))
-            .map(|o| o.text)
             .collect()
     }
 
@@ -149,6 +148,10 @@ mod tests {
         };
         let book = PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(save));
         Saving { book, saved, refuse }
+    }
+
+    fn words(book: &PhraseBook, word: &str) -> Vec<String> {
+        book.built_ins_of(word, now).into_iter().map(|o| o.text).collect()
     }
 
     fn written(p: &CustomPhrases) -> String {
@@ -218,11 +221,11 @@ mod tests {
     #[test]
     fn a_word_of_built_in_phrases_has_their_texts_but_those_deleted() {
         let b = book("");
-        assert_eq!(b.book.built_ins_of("星期", now), ["星期六", "周六"]);
-        assert_eq!(b.book.built_ins_of("时候", now), [""; 0]);
+        assert_eq!(words(&b.book, "星期"), ["星期六", "周六"]);
+        assert_eq!(words(&b.book, "时候"), [""; 0]);
         b.book.remove("xq", "#周$weekday_cn");
-        assert_eq!(b.book.built_ins_of("星期", now), ["星期六"]);
-        assert_eq!(book("rq,1=日前").book.built_ins_of("日期", now), [""; 0]);
+        assert_eq!(words(&b.book, "星期"), ["星期六"]);
+        assert_eq!(words(&book("rq,1=日前").book, "日期"), [""; 0]);
     }
 
     // @Uat("PR-42")

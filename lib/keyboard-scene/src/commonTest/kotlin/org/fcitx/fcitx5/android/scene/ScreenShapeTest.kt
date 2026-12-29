@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.scene
 
 import org.fcitx.fcitx5.android.scene.rules.ScreenShape
-import org.fcitx.fcitx5.android.scene.skin.assertRows
+import org.fcitx.fcitx5.android.scene.assertRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

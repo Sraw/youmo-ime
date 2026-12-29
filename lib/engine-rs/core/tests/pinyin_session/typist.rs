@@ -135,7 +135,7 @@ impl Learner {
         log.open();
         let heard: Arc<Mutex<Vec<LearnRecord>>> = Arc::default();
         let to = heard.clone();
-        log.appended = Some(Box::new(move |r, _| to.lock().unwrap().push(r.clone())));
+        log.appended = Some(Box::new(move |r| to.lock().unwrap().push(r.clone())));
         let log = Arc::new(Mutex::new(log));
         let habits = Arc::new(LogHabits::new(log.clone(), Arc::new(|e| panic!("{e}"))));
         Learner { lexicon, clock, habits, log, heard }
@@ -335,6 +335,12 @@ impl Typist {
 
     pub fn keys(&mut self, keys: &str) -> Snapshot {
         keys.chars().map(|c| self.key(c)).last().expect("a key")
+    }
+
+    /// It once [keys] are typed.
+    pub fn typed(mut self, keys: &str) -> Self {
+        self.keys(keys);
+        self
     }
 
     pub fn context(&mut self, context: Context) -> Snapshot {

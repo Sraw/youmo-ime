@@ -7,8 +7,8 @@
 ### VO-01 [P0] 第一次用时请求麦克风权限
 - **前提**：B0（导入了语音包），刚重置，没给过麦克风权限。
 - **操作**：长按空格。
-- **预期**：短暂打开一个页面请求麦克风权限；点"允许"后回到原来的输入框，再长按空格可以说话。（拒绝、关掉、转屏、不再询问是 VO-37，手工跑。）
-- **JVM**：`VoiceHoldUatTest.theFirstHoldAsksForTheMicrophone`（没权限时长按空格打开请求页、不开麦；请求页要 RECORD_AUDIO；给了以后再长按就能说（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；模拟器上（导入了语音包）也跑一遍：系统的权限对话框和点允许后回到输入框是框架的，JVM 上没有。
+- **预期**：短暂打开一个页面请求麦克风权限；点"允许"（或"拒绝"）后回到原来的输入框，键盘自己回来，不用再点一下框（网页里的框也是），再长按空格可以说话；答完过一会儿（3 秒以上）才点进别的 App 的框、再回来，键盘不会自己弹出。（拒绝、关掉、转屏、不再询问是 VO-37，手工跑。）
+- **JVM**：`VoiceHoldUatTest.theFirstHoldAsksForTheMicrophone`（没权限时长按空格打开请求页、不开麦；键盘只回到问的那个框是 `VoicePermissionUatTest.theKeyboardComesBackToTheFieldTheMicrophoneWasAskedForInAndToNoOther`；请求页要 RECORD_AUDIO；给了以后再长按就能说（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；模拟器上（导入了语音包）也跑一遍：系统的权限对话框和点允许后回到输入框是框架的，JVM 上没有。
 
 ### VO-37 [P1] 麦克风权限：拒绝、关掉对话框、转屏、不再询问
 - **前提**：B0（导入了语音包），刚重置，没给过麦克风权限；真机或模拟器。
@@ -50,9 +50,9 @@
 
 ### VO-07 [P1] 不是数字的不乱改
 - **前提**：B0-语音。
-- **操作**：按住空格说"这个电影十分有趣"，松开。再分别说"十全十美是不可能的""天慢慢一点一点黑下来了"。
-- **预期**：框里是「这个电影十分有趣」，"十分"没被写成 10 分。后两句照说的写：「十全十美」不写成「10全十美」，「一点一点」两个「一」都在。
-- **JVM**：`VoiceHoldUatTest.wordsWithNumeralsAreLeftAlone`（整理模型一个字都没标成数字时，「十分有趣」原样上屏（假识别器加一个什么都不标的小标注器，其后整条链是 App 的；`:app:testDebugUnitTest`））；Rust `a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number`（模型删数字的字不删、成语里标成数字的不转，和模型无关；`lib/engine-rs/voice`）。「十分」算不算数字由整理模型判断，在 voice-eval 的 `num-data/cases-N.tsv` 里量；设备上不跑。
+- **操作**：按住空格说"这个电影十分有趣"，松开。再分别说"十全十美是不可能的""天慢慢一点一点黑下来了""一会儿见""一点都不好""十点半开会，十分钟就到""十点二十五开会，十五分钟就到""还有三四公里，来了七八个人"。
+- **预期**：框里是「这个电影十分有趣」，"十分"没被写成 10 分。后两句照说的写：「十全十美」不写成「10全十美」，「一点一点」两个「一」都在；「一会儿见」「一点都不好」开头不是 1；「十点半开会，十分钟就到」是汉字，「10:25开会，15分钟就到」是数字；「还有三四公里，来了七八个人」是汉字，不写成 34、78。两种语音包一样。
+- **JVM**：`VoiceHoldUatTest.wordsWithNumeralsAreLeftAlone`（整理模型一个字都没标成数字时，「十分有趣」原样上屏（假识别器加一个什么都不标的小标注器，其后整条链是 App 的；`:app:testDebugUnitTest`））；Rust `a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number`（模型删数字的字不删、成语里标成数字的不转，和模型无关；`lib/engine-rs/voice`）；固定搭配逐条的例子 `every_line_holds_in_its_first_example_and_not_in_its_second`，钟点、时长和识别自己写的数字 `hours_short_lengths_and_fixed_phrases_are_in_chinese_whoever_wrote_the_number`、`every_other_number_is_still_the_taggers_or_the_recognizers`、`the_words_around_a_number_say_it_is_in_chinese`、`a_day_and_its_hour_are_two_numbers_and_an_hour_goes_with_its_date`、`the_recognizers_digits_are_turned_all_or_none`，写出来的数和说的数相等（按语法随机生成一万两千句） `whatever_writes_a_number_its_value_is_the_one_said`，边说边显示只变一次 `a_number_changes_once_at_most_as_more_is_said`。「十分」算不算数字由整理模型判断，在 voice-eval 的 `num-data/cases-N.tsv` 里量；设备上不跑。
 
 ### VO-08 [P1] 中英夹杂
 - **前提**：B0-语音。
@@ -70,8 +70,8 @@
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
 - **操作**：按住空格说"今天天气很好"，松开。
-- **预期**：结果里没有「天气」这个词。
-- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。
+- **预期**：结果里没有「天气」这个词。（仅 JVM）屏蔽的词带字母（「A股」）、或是一整句，识别的别的读法里没有它就写那一个，都有就照听到的写，不留空；没屏蔽的更长的词（「A股票」）照常，在英文键盘上屏蔽的词不影响语音。
+- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。屏蔽的词带字母或是一整句：`a_blocked_word_the_search_cannot_block_gives_way_to_another_reading`、`a_blocked_word_with_letters_is_changed_only_where_it_stands_and_leaves_no_gap`、`VoiceHotwordsTest.aBlockedWordWithLettersOrLongIsBlockedAsWritten`。
 
 ### VO-11 [P0] 密码框里不能语音输入
 - **前提**：B0-语音，点「密码」框。
@@ -84,6 +84,7 @@
 - **操作**：打开测试页的全部输入框（地址不带 `#`），在「普通文本」框长按空格说"你好"，不松手……说完前用另一只手点下面的「句子」框，再松开。
 - **预期**：「你好」不会出现在「句子」框里；松手前已经听到的「你好」上屏到「普通文本」框（和点麦克风说话一样，VO-30）。按住时先上滑到「松开手指，取消输入」再点别的框：两个框都没有。同一个框被应用 restartInput（测试台（uat/TESTBED.md，`./gradlew :testbed:installDebug`）的 `restart_target` 框按住空格说"你好"，另一只手点它的按钮（对它 `restartInput`）后再松开）：语音卡片不关，松开后「你好」上屏一次。按住说"你好"、听到后不松手，用返回键收起键盘（或转屏）：「你好」马上上屏到这个框一次，松手后不再上屏；先上滑到取消区再收起键盘：什么都不上屏。说完松手、还没上屏完就收起键盘：等识别完，整理后的后半段照常上屏一次（和点按说话一样）。
 - **JVM**：`VoiceHoldUatTest.onlyTheFieldItWasSaidForGetsIt`（说完前、还没听到时换到另一个框，松开后两个框都没有「你好」（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；`VoiceHoldUatTest.whatWasHeardBeforeAnotherFieldGoesIntoTheFirst`（按住时已听到「你好」再换框：「你好」上屏到原来的框，新框没有）、`VoiceHoldUatTest.anotherFieldWhileInTheCancelZoneTypesNothing`（上滑到取消区再换框：都没有）、`VoiceHoldUatTest.inputRestartedInTheSameFieldWhileHoldingKeepsWhatIsSaid`（按住时同一个框 restartInput：接着听，松开后上屏一次）、`VoiceHoldUatTest.theViewsMadeAnewWhileHoldingTypeWhatWasHeardOnce`（按住时 View 重建（转屏、换主题）：听到的马上上屏一次，松手后不再上屏）、`VoiceHoldUatTest.theScreenTurnedWhileHoldingTypesWhatWasHeardOnce`（按住时转屏：同上）、`VoiceHoldUatTest.theKeyboardHiddenWhileHoldingTypesWhatWasHeardOnce`（按住时收起键盘：同上）、`VoiceHoldUatTest.theKeyboardHiddenAfterTheLiftStillTypesTheTail`（松手后马上收起：后半段整理后照常上屏）、`VoiceLeaveUatTest.heldAndLeftWhileTheRunIsBusyWhatWasHeardIsTyped`（按住时换框、run 正忙着问引擎：听到的照样上屏到原来的框）；设备上不跑。
+- **鸿蒙**：harness `VoiceHarness/whatWasHeardBeforeAnotherFieldGoesIntoTheFirst`、`VoiceHarness/aTalkWhoseFieldEndedIsKeptThereOrOfferedAtTheNext`、`VoiceHarness/aTalkLeftForAnotherFieldOfItsWindowIsOfferedThereNotTyped`、`VoiceHarness/aTalkWhoseFieldBecameAnotherIsOfferedOverIt`。
 
 ### VO-13 [P1] 改掉空格长按行为
 - **前提**：B0-设置（导入了语音包），**按键 → 长按空格** 改成"显示输入法选择对话框"。
@@ -229,21 +230,22 @@
 ### VO-31 [P2] 点麦克风说话后一分钟没说话自动结束
 - **前提**：B0-语音。
 - **操作**：点工具栏上的麦克风，说"你好"，然后不说话，等 1 分钟多一点。
-- **预期**：最后一次听到说话后约 60 秒自动结束，「你好」上屏，那一层没了。（停止后 15 秒还没识别完就放弃：把最后听到的上屏，有东西上屏过（边说边上屏的或这次补的）就提示「最后几个字可能没识别完」；什么都没听到的提示「没有听清」。按住空格说话、英文下点麦克风说话也一样：松开或结束后 15 秒还没识别完，已听到的上屏并提示「最后几个字可能没识别完」。）
+- **预期**：最后一次听到说话后约 60 秒自动结束，「你好」上屏，那一层没了。（停止后 15 秒还没识别完就放弃：把最后听到的上屏，有东西上屏过（边说边上屏的或这次补的）就提示「最后几个字可能没识别完」；什么都没听到的提示「没有听清」。一直说着、识别从中间卡住的，最后一次出字后 60 秒也自动结束，麦克风照样关。按住空格说话、英文下点麦克风说话也一样：松开或结束后 15 秒还没识别完，已听到的上屏并提示「最后几个字可能没识别完」。）
 - **JVM**：`VoiceTapFieldUatTest.aMinuteWithNothingSaidStopsIt`、`VoiceTapUatTest.aTapAfterTheQuietStoppedItEndsTheTail`（自动结束后续录、识别中再点：只截掉续录，听到的照常识别上屏）、`VoiceTapFieldUatTest.givenUpWhatWasHeardIsTypedAfterWhatWent`、`VoiceTapFieldUatTest.givenUpWithNothingTypedSaysNothingWasHeard`、`VoiceTapFieldUatTest.givenUpWithOnlyTheTailHeardItIsTypedAndSaidCutShort`、`VoiceHoldUatTest.aHoldCutShortTypesWhatWasHeard`（按住说话识别器不答：放弃时已听到的上屏并提示）（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`）；设备上不跑。
+- **鸿蒙**：harness `VoiceHarness/theQuietEndsATappedTalkAloneAndOnce`、`VoiceHarness/theBoardsTappedTalkIsStoppedByTheQuietToo`。
 
 ### VO-78 [P1] 点麦克风结束：屏上显示的马上上屏，不再识别
 - **前提**：B0-语音，多行的「句子」框；基础语音包、增强语音包各做一遍。
 - **操作**：点工具栏的麦克风，说"今天天气很好，我们出去走走"，等最后几个字显示出来再点麦克风；再点麦克风说一遍，说完**马上**点那一层（最后几个字还没显示出来）；再点麦克风，什么都不说，马上点麦克风。
-- **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变（模型还在「加载中…」时点的，见 VO-95）。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
+- **预期**：第一次点下去框里马上是整句，句末补了句号（「今天天气很好，我们出去走走。」，中间的标点、数字写法可能和按住空格说的不同），那一层马上淡出，不显示「识别中…」；第二次只上屏点的时候已经显示出来的部分，句末补句号，没显示的字丢掉，之后也不会再冒出来；第三次提示「没有听清」，框里不变（模型还在「加载中…」时点的，见 VO-95；手机发热、省电时用增强语音的，见 VO-62）。按住空格说话不受影响（松开照旧续录、识别完再上屏）。
 - **JVM**：`VoiceTapUatTest.aTapTypesWhatShowsWithNoTailNorLastRecognition`（点了：不续录、不再识别，`finish` 一次都不调，屏上的待定文字补句号上屏，识别器关掉，之后识别器再交来的字不上屏）、`VoiceTapUatTest.aTapBeforeAnythingShowsSaysNothingWasHeard`、`VoiceTapTest.whileListeningATapTypesWhatShowsTheQuietStops`（麦克风、盖层、盖层外点都是马上上屏；一分钟没说话仍是续录后识别）（`:app:testDebugUnitTest`、`:lib:ime-core:test`）、Rust `a_tap_past_what_the_load_held_up_types_what_shows`。
 - **真机（6T）**：两种语音包各点 20 次（长短都有），debug 包或打开 **详细记录日志**：日志 `voice timing: tapToTypedMs`（点下到上屏、那一层开始收起，应在几十毫秒内）；录屏看点下到那一层开始淡出；和 0.7.0 同样说法下点麦克风结束到上屏的时间（基础语音包 `stopToSaidMs`）对比。再按 dev/design/071-work/voice.md「丢字」一节说的，点得早的情况看丢字。
 
 ### VO-34 [P0] 没有语音包时麦克风提示导入
 - **前提**：B0，导入了文字包、没导入语音包。
 - **操作**：点工具栏上的麦克风；再长按空格；打开 **设置 → 语音输入**，看顶上的卡片和 **语音包** 那一行。装着用不了的语音包时（太旧的 v1、损坏的，手工装）各再看一次。
-- **预期**：键盘照常能打字。点麦克风时提示「语音输入需要导入语音包：设置 → 资源包」并打开资源包页，不问录音权限；语音包版本太旧时（如装着 0.6.0 测试版 1 的语音包 v1，这一版要 v2）提示「语音输入需要把语音包更新到 v2：设置 → 资源包」并打开资源包页，资源包页写「需要更新到 v2（现在是 v1）」，长按空格同样什么都不做，导入 v2 后恢复；语音包比应用新（格式更新）时提示「语音包 vN 是给更新版应用的：请更新幽默输入法」；语音包已损坏时提示重新导入。长按空格什么都不做（和 0.5.x 文字版一样）：没有提示、不打开页面，松手时照常打一个空格，空格上没有麦克风角标，按住后照样能左右慢拖移动光标。导入语音包后空格上出现麦克风角标，长按就能说话。各打开一次 **设置 → 语音输入**，看顶上的卡片和 **语音包** 那一行：没导入时卡片写「导入语音包后才能使用语音输入」、那一行写「没有语音包：在「资源包」里导入」；v1 时卡片写「语音输入需要把语音包更新到 v2」、那一行写「语音包（基础） · 需要更新到 v2（现在是 v1）」；损坏的 v4 卡片写「语音包已损坏，请重新导入」、那一行写「语音包（基础） · v4 已损坏，请重新导入」；比应用新的卡片和那一行都写资源包卡片上那句；都不写「当前：…」，也没有「说话时就出字」这类估计；这几种时下面的设置都灰掉。
-- **JVM**：`PacksUatTest.withoutTheVoicePackTheMicrophoneAsksForItAndTheSpaceDoesNothing`、`aVoicePackForANewerAppAsksForTheAppsUpdate`、`aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff`、`KeyboardUatTest.withoutTheVoicePackTheDefaultHoldLeavesTheSlowDragItsCursor`、`VoiceEngineSwitchTest.thePackRowSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`（损坏、要更新、要新版应用时语音包那一行写包名和卡片那句，不写「当前」）、`VoiceSettingsFragmentTest.eachReasonVoiceCannotRunIsItsOwnSentence`（每种原因卡片一句）（`:app:testDebugUnitTest`）。
+- **预期**：键盘照常能打字。点麦克风时提示「语音输入需要导入语音包：设置 → 资源包」并打开资源包页，不问录音权限；语音包版本太旧时（如装着 0.6.0 测试版 1 的语音包 v1，这一版要 v2）提示「语音输入需要把语音包更新到 v2：设置 → 资源包」并打开资源包页，资源包页写「需要更新到 v2（现在是 v1）」，长按空格同样什么都不做，导入 v2 后恢复；语音包比应用新（格式更新）时提示「语音包 vN 是给更新版应用的：请更新幽默输入法」；语音包已损坏时提示重新导入；输入引擎没能加载时只提示「输入引擎没能加载，这里现在用不了」，不打开资源包页。长按空格什么都不做（和 0.5.x 文字版一样）：没有提示、不打开页面，松手时照常打一个空格，空格上没有麦克风角标，按住后照样能左右慢拖移动光标。导入语音包后空格上出现麦克风角标，长按就能说话。各打开一次 **设置 → 语音输入**，看顶上的卡片和 **语音包** 那一行：没导入时卡片写「导入语音包后才能使用语音输入」、那一行写「没有语音包：在「资源包」里导入」；v1 时卡片写「语音输入需要把语音包更新到 v2」、那一行写「语音包（基础） · 需要更新到 v2（现在是 v1）」；损坏的 v4 卡片写「语音包已损坏，请重新导入」、那一行写「语音包（基础） · v4 已损坏，请重新导入」；比应用新的卡片和那一行都写资源包卡片上那句；都不写「当前：…」，也没有「说话时就出字」这类估计；这几种时下面的设置都灰掉。
+- **JVM**：`PacksUatTest.withoutTheVoicePackTheMicrophoneAsksForItAndTheSpaceDoesNothing`、`aVoicePackForANewerAppAsksForTheAppsUpdate`、`theMicrophoneWithTheEngineNotLoadedSaysSoAlone`、`aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff`、`KeyboardUatTest.withoutTheVoicePackTheDefaultHoldLeavesTheSlowDragItsCursor`、`VoiceEngineSwitchTest.thePackRowSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`（损坏、要更新、要新版应用时语音包那一行写包名和卡片那句，不写「当前」）、`VoiceSettingsFragmentTest.eachReasonVoiceCannotRunIsItsOwnSentence`（每种原因卡片一句）（`:app:testDebugUnitTest`）。
 
 ### VO-35 [P1] 句末句号按输入框，语音整理去掉口头禅
 - **前提**：B0-语音（**语音输入 → 句末句号** 是默认的"按输入框"）。
@@ -421,6 +423,7 @@
 - **操作**：在「普通文本」框长按空格，出现"正在听…"后说"今天天气很好"，松开。再到 **语音输入** 页看 **语音包** 那一行。
 - **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的；增强包没写句末标点时，语音整理按 **句末句号** 补（见 VO-69）。**语音包** 那一行写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
 - **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）。模拟器上 `uat.py run --voice-fun` 跑（手机上手工跑，资源包页导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
+- **鸿蒙**：估计写在 **设置 → 语音输入** 的 **语音包** 一行后面，没说过话时没有，基础包也没有；由 youmo-engine-ohos 的 `the_settings_row_says_whether_the_enhanced_pack_writes_while_one_speaks` 断言。
 
 ### VO-61 [P1] 增强语音包：点麦克风说一分钟，中间多次停顿
 - **前提**：同 VO-60。
@@ -432,7 +435,9 @@
 - **前提**：同 VO-60，**debug** 包。
 - **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，按住空格说 30 秒，松开；② `--method slow --arg 1`、`--method hot --arg on`，再按住空格说 30 秒，松开；③ `--method slow --arg 8`、`hot off`，按住空格连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`（按住说、松开后才有 `stopToSaidMs` 那一行；点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行）。
 - **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，松开后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
-- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+- **点麦克风**：`--method slow --arg 1`、`--method hot --arg on`，先说一遍让模型读进来，再点麦克风说「今天天气很好」，说完**马上**点那一层：那一层留到识别完才收起，整句上屏，不提示「没有听清」。再说一句、停到字显示出来再点：马上上屏、收起（youmo-voice `voice/tests/run.rs` 的 `a_tap_on_a_hot_phone_recognizes_the_part_that_shows_nowhere_yet`）。
+- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 `heat_tier` 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+- **鸿蒙**：harness `TypingHarness/thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds`、youmo-engine-ohos `voice::tests::a_hot_phone_hears_the_enhanced_voice_part_by_part`。温度到「热」（`ThermalLevel` 3）以上或开着省电模式时说完一段出一段；真机上打开省电模式按住空格说两段，状态行一次「手机有点热，说完一段出一段」。
 
 ### VO-63 [P1] 增强语音包：识别正在跑时松手、取消、换输入框、收起键盘
 - **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
@@ -486,12 +491,12 @@
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：在「普通文本」框按住空格说"这个药每次吃五十毫克"，松开；到 **语音输入 → 语音写法** 打开 **单位写成符号**，回来删光再说一遍；删光，说"买了五克拉的钻石"。再删光，点工具栏的麦克风（边说边上屏）连着说这两句，再说「这个电影十分有趣」「今天天气很好」，每句中间停一下，说完等「天气很好」显示出来再点盖层。两种语音包各跑一遍（`uat.py run --voice-fun` 跑增强包）。
 - **预期**：开关关着（默认）时是「这个药每次吃50毫克」；打开后是「这个药每次吃50mg」，说着时待定文字和语音卡片上也是「50mg」，不出现「50毫克」；「克拉」不换（「买了5克拉的钻石」，不是「5g拉」）。点麦克风说时，第一句后面又说了 16 个字以上它才定下来先上屏（基础语音包按这个冻结），先上屏的和卡片上的都是「50mg」，说的过程中不出现「50毫克」，最后框里四句都在；点的时候还待定的那段直接上屏、不经过整理，数字可能还是汉字（0.7.1 起点麦克风结束不再整理，见 docs/other-input-methods.md）。数字是汉字的（「几厘米」）、单位后面紧跟数字的（「1米8」）、度、秒都不换（只在 JVM 上断言）。
-- **JVM**：`VoiceWritingPageUatTest.theSwitchIsTheSetting`、`VoiceWritingPageUatTest.aTalkWritesAsTheFileAndTheSwitchSayNow`；`.aSaidWrittenAsItselfIsNoRewrite`；`youmo-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/app.md）。模拟器上跑开关前后各一次。
+- **JVM**：`VoiceWritingPageUatTest.theSwitchIsTheSetting`、`VoiceWritingPageUatTest.aTalkWritesAsTheFileAndTheSwitchSayNow`；`.aSaidWrittenAsItselfIsNoRewrite`；`youmo-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/voice.md）。模拟器上跑开关前后各一次。
 
 ### VO-72 [P1] 语音写法：你定的写法，导入和读不懂的行
 - **前提**：B0-语音；`uat/fixtures/voice-writing.txt` 放进手机的「下载」（三行：`微信<Tab>WeChat`、`微 信<Tab>x`、`公斤<Tab>kg<Tab>数字后`）。
-- **操作**：**语音输入 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说三遍（每遍中间停 2.5 秒）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
-- **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的三句也都是（三句都留着），说着时不出现「微信」。基础语音包要识别器把三句分成三段（`voice talk:` 的 `kept=3`）才算数，没有 `voice talk:` 一行算失败：停得太短连成一段时，同一段里说两遍算口吃、删掉一遍，这是规定如此，不算失败。在这一页改了写法以后很快离开、回来再改再离开，存下的是最后一次改的；存不进去（比如手机没空间）时提示存失败，这一页仍显示没存进去的那些，下次离开这一页时再存一次（只在 JVM 上断言）。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复后没有语音写法（只在 JVM 上断言，和 WD-55 的生僻字屏蔽同一套备份规则）。
+- **操作**：**语音输入 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说三遍（每遍中间停 2.5 秒）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。**⋮ → 删除全部** 后点 **撤销**。
+- **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的三句也都是（三句都留着），说着时不出现「微信」。基础语音包要识别器把三句分成三段（`voice talk:` 的 `kept=3`）才算数，没有 `voice talk:` 一行算失败：停得太短连成一段时，同一段里说两遍算口吃、删掉一遍，这是规定如此，不算失败。在这一页改了写法以后很快离开、回来再改再离开，存下的是最后一次改的；存不进去（比如手机没空间）时提示存失败，这一页仍显示没存进去的那些，下次离开这一页时再存一次（只在 JVM 上断言）。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复后没有语音写法（只在 JVM 上断言，和 WD-55 的生僻字屏蔽同一套备份规则）。删除全部能撤销，读不懂的那几行也回来。
 - **JVM**：`VoiceWritingTest.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、Rust `the_writing_rules_read_written_and_used`、Rust `a_sentence_said_again_after_a_stop_or_a_pause_is_kept`；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.savesOneAfterAnotherGoInAsMade`（连着离开几次，留下的是最后一次改的）、`.aSaveThatFailedIsMadeAgainAtTheNextLeave`（存失败时提示，下次离开再存）、`VoiceTapUatTest.whatIsSaidIsWrittenByTheRulesTheListenerHandedOver`（说出来的按交给识别那边的写法换）、`VoiceWritingPageUatTest.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
 
 ### VO-73 [P1] 增强语音包：只有底噪不打字
@@ -614,8 +619,8 @@
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
 - **操作**：按住空格说一句，松开，出字后到 **设置 → 关于 → 诊断** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句长的，出了半句就按返回收起键盘，再点一下输入框；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
-- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
-- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`、`the_rest_of_a_text_is_what_its_preview_lacks`。
+- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。上屏的半句和后半句数字写法不同（「两点半」和「2:30」、「三比二」和「3:2」、「三点钟」和「3:00」）时，后半句从这个数字后面接起；上屏的只有整点、后半句有几分（「三点」和「3:15」）时，整个「3:15」再写一遍，不丢掉几分。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`；youmo-voice `taken::tests::the_rest_of_a_text_is_what_its_preview_lacks`。
 
 ### VO-92 [P1] 鸿蒙：测速跑完一遍
 - **前提**：鸿蒙，幽默输入法是当前键盘，有数据组；基础语音包、增强语音包各做一遍。
@@ -634,6 +639,12 @@
 - **操作**：点麦克风说「今天」「很好」两句，框没收下第一句，收下了第二句；说完，或收起键盘再点一个框。在数字框、日期框里同样来一次。
 - **预期**：键盘上方提示「刚才没上屏的：今天」，不带已经上屏的「很好」；点 **放到这里** 只补「今天」。提示出来以前框其实收下了的，不提示。数字框、日期框里没收下的只说没有上屏，不写出文字，也不给别的框。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped`、`eachRefusedPieceIsToldWithWhatIsKnownOfItAlone`、`whatAPrivateFieldRefusedIsSaidButNotOffered`；`harness/Typing.test.ets` 的 `aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`、`aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone`。
+
+### VO-170 [P1] 鸿蒙：语音没写进去时又打了字，没写进去的还会提示
+- **前提**：鸿蒙，语音能用。应用卡住、不收字手工做不出来，由自动测试断言；真机上碰到时照预期看。
+- **操作**：点麦克风说「你好」，应用正卡着没回答；接着打「很远」，应用恢复。
+- **预期**：框里没有「你好」时，键盘上方提示「刚才没上屏的：你好」，点 **放到这里** 就补上；框里其实已经有「你好很远」时不提示。应用没恢复前不提示。「你好」晚了才写进去，之后按了回车、发了出去、删了字、挪了光标、又说了一句，都不提示；打了字或挪了光标、应用一直没恢复就离开了，或在很长的文字里挪了光标，说不准进没进去：提示「可能没上屏：你好」，没有 **放到这里**；说了两句只进去一句的，只提示没进去的那句；已经在提示时「你好」出现在框里，提示收起，点 **放到这里** 也不会打两遍。
+- **自动**：harness `TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt`、`TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`、`TypingHarness/aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt`、`TypingHarness/wordsThatMayBeInAreSaidWithNothingToPutThemInBy`、`TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice`、`TypingHarness/aFieldThatCannotBeReadIsAskedLessAndLess`；youmo-engine-ohos `unwritten::tests::what_was_typed_after_it_does_not_hide_whether_the_field_has_it`、`what_may_be_in_is_not_offered_whatever_was_done_after_it`、`words_that_may_be_in_a_field_never_read_are_said_and_offered_where_a_read_lacked_them`、`of_two_thrown_at_each_is_looked_for_alone`。
 
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。
@@ -657,3 +668,129 @@
 - **前提**：鸿蒙，B0，没导入语音包。
 - **操作**：点工具栏的麦克风；再打 nihao 空格。
 - **预期**：键盘上方提示要先导入语音包；字照常打得出。
+
+### VO-160 [P1] [共用] 语音模型还在加载时连说两句，两句都出来
+- **前提**：B0，基础语音；刚装好语音包，或者先在最近任务里划掉 App（模型要重新加载）。
+- **操作**：点麦克风马上说「今天天气不错」，停一秒多，再说「我们出去走走」，说完等字出齐，点麦克风结束。
+- **预期**：两句都在。以前加载时停顿过的，只剩第一句或第二句开头少字。
+- **JVM**：`cargo test`：`voice/tests/run.rs` 的 `two_sentences_said_while_the_models_load_are_both_typed`。
+
+### VO-161 [P1] 识别卡住回不来：麦克风照样关，听到的照样上屏
+- **前提**：语音能用。识别卡死手工做不出来，由自动测试断言；真机上碰到时照预期看。
+- **操作**：说「今天天气」，松开（或点麦克风结束），识别从这时卡住；悬浮语音键盘上再点一下 **？**。来电话、换输入框各做一遍。
+- **预期**：麦克风很快关掉（安卓最多 2.3 秒，鸿蒙 1 秒），来电话、离开输入框时马上关。约 15 秒后「今天天气」上屏、语音结束，提示「最后几个字可能没识别完」；什么都没听到时提示「语音识别出错」；悬浮语音键盘上点过的「？」跟在后面打出来。只是慢、还在往前走的不结束；应用被系统冻结一阵再回来也不会马上结束。安卓上接着再说一次照常能用，卡住的那次后来回来了也不会再打字。
+- **JVM**：`VoiceListenerTest.theMicrophoneClosesWithoutTheRunSoonAfterTheLift`、`.theMicrophoneClosesAtOnceWhereNoTailIsHeard`、`.aRunThatHangsAfterTheStopIsGivenUpWithWhatWasHeardTypedOnce`、`.aRunHungWithNothingHeardSaysRecognizingFailed`、`.aRunThatGetsOnIsNotGivenUpHoweverLong`、`.aTalkAfterOneThatHungRunsWhileItHangsAndIsNotTouchedByItComingBack`、`.anEnhancedTalkIsNotTouchedByTheHungOneComingBackDuringItsCall`、`.aTalkCancelledOrLeftWhileItHangsDoesNotKeepTheThreadFromTheNext`；鸿蒙 harness `VoiceHarness/aHungTalkIsGivenUpWithWhatShowsTypedAndSaidSo`、`VoiceHarness/aTalkHungWithNothingHeardSaysRecognizingFailed`、`VoiceHarness/aTalkFarBehindIsNotGivenUp`、`VoiceHarness/theBoardsKeyWaitingForAHungTalkIsStillDone`、`VoiceHarness/aTalkHungWhileItListensIsStoppedByTheQuietAndGivenUp`；麦克风自己关、放弃只一次在鸿蒙单测 `entry/src/test/Voice.test.ets`；`cargo test`：youmo-engine-ohos `voice::tests::a_talks_beats_go_on_till_its_thread_hangs`。
+
+### VO-162 [P1] [共用] 两段话接起来的地方只有一个标点
+- **前提**：B0-语音。
+- **操作**：点麦克风说「我们明天早上八点见」，停一秒多，说「你来不来」，再停一下说「嗯，那就这样」，等字出齐再点麦克风结束；说到一半点结束再做一遍。
+- **预期**：说着时和上屏后，两段之间都只有一个标点，没有「，。」「。。」「？？」「……？」；「？！」和「……」照写。
+- **JVM**：`cargo test`：`voice/tests/seams.rs` 的 `no_two_marks_meet_where_the_recognizers_and_the_taggers_do`、`no_two_marks_meet_with_no_polish`。
+
+### VO-122 [P0] 悬浮语音键盘：按住说、松开上屏
+- **前提**：B0-语音；聊天应用的输入框。
+- **操作**：点工具栏 **⋯** 里的 **悬浮语音键盘**，按住 **按住说话** 说「今天天气很好」，松开；换成深色主题、带背景图的主题再各说一句。
+- **预期**：平常的键盘换成浮在应用上的两行，应用没有被顶起；说的时候字出现在输入框里（带下划线），键上写「松开上屏」「上滑取消」；松开后写「识别中…」，框里是「今天天气很好」，麦克风关掉。按键、圆角、阴影、短横条跟着主题，字看得清，背景图不铺在这块键盘上。
+- **JVM**：`VoiceBoardUatTest.heldTalkedAndLiftedItIsTypedAndTheAppIsNotPushedUp`；鸿蒙 harness `VoiceBoardHarness/heldItTalksAndLiftedItsTextIsTyped`；`cargo test`：`board/tests/voice_board.rs`。
+
+### VO-123 [P0] 悬浮语音键盘：密码框和数字框里换成平常的键盘
+- **前提**：同 VO-122，悬浮语音键盘开着。
+- **操作**：依次点进密码框、数字框、电话框、日期框，每次再点回聊天框；在密码框里再滑一次「悬浮语音键盘」的命令。
+- **预期**：这些框里是平常的键盘，点命令只在键盘上方说一句「密码框和数字框里不用悬浮语音键盘」；密码框上的自动填充照常出来；回到聊天框又是悬浮语音键盘。
+- **JVM**：`VoiceBoardUatTest.aPasswordsAndANumbersFieldKeepTheOrdinaryKeyboard`；鸿蒙 harness `VoiceBoardHarness/aPasswordAndANumberKeepTheOrdinaryKeyboard`。
+
+### VO-124 [P0] 悬浮语音键盘外面照常能点
+- **前提**：同 VO-122，悬浮语音键盘开着。
+- **操作**：点聊天内容、发送按钮，滑动列表，点键盘左右两边和下面。
+- **预期**：都有反应，和没有键盘时一样；键之间的缝不会点到后面的应用。
+- **JVM**：`VoiceBoardUatTest.onlyTheBoardTakesTouches`；鸿蒙 harness `VoiceBoardHarness/itsPlaceIsItsOwnSizeAlone`。
+
+### VO-125 [P0] 没有语音包时打不开悬浮语音键盘
+- **前提**：B0，没导入语音包。
+- **操作**：点 **⋯** 里的 **悬浮语音键盘**。
+- **预期**：键盘不变，上方提示先导入语音包。
+- **JVM**：`VoiceBoardUatTest.withoutTheVoicePackItIsNotOpened`；鸿蒙 harness `VoiceBoardHarness/withNothingToTalkWithItIsNotOpened`。
+
+### VO-126 [P1] 悬浮语音键盘：上滑取消、滑回来
+- **前提**：同 VO-122。
+- **操作**：按住说话，手指上滑，看键上的字，松开；再按住说一句，上滑再滑回来，松开。
+- **预期**：上滑后键变红、写「松开手指，取消」，松开什么都不上屏；滑回来的那句照常上屏。
+- **JVM**：`VoiceBoardUatTest.slidUpItTypesNothingAndSlidBackItDoes`；鸿蒙 harness `VoiceBoardHarness/slidUpItIsDroppedAndSlidBackItIsNot`。
+
+### VO-127 [P1] 悬浮语音键盘：点一下开始、再点一下结束
+- **前提**：同 VO-122。
+- **操作**：点一下 **按住说话** 马上说「今天天气很好」，说完再点一下。
+- **预期**：手指抬起后接着听，键上写「正在听…」「再点一下结束」，开头的字不丢；再点一下字上屏。
+- **JVM**：`VoiceBoardUatTest.tappedItTalksOnTillTappedAgain`；鸿蒙 harness `VoiceBoardHarness/tappedItTalksOnTillTappedAgain`；`cargo test`：`voice/tests/run.rs` 的 `a_press_found_a_tap_goes_on_as_a_talk_that_types_as_it_goes`。
+
+### VO-128 [P1] 悬浮语音键盘：说完马上点标点、删除、回车
+- **前提**：同 VO-122，聊天框以外的多行框（句末带「。」）。
+- **操作**：说「我们明天早上八点见」，松开后不等上屏就点 **？**；再说一句，松开马上点删除，再来一次改成按住删除不放；再说一句，点回车。
+- **预期**：先出说的字，再做那个键：「我们明天早上八点见。」变成「我们明天早上八点见？」；删掉的是最后一个字，按住也只删一个，前面的字不动；回车在整句之后。
+- **JVM**：`VoiceBoardUatTest.aMarkPressedAfterATalkTakesTheTalksOwnMarksPlace`、`aKeyPressedBesideATalkIsDoneAfterItsText`、`backspaceHeldBesideATalkIsOnePressOfIt`；鸿蒙 harness `VoiceBoardHarness/aMarkAfterATalkTakesItsOwnMarksPlace`。
+
+### VO-129 [P1] 悬浮语音键盘：撤销刚说的一段
+- **前提**：同 VO-122；框里先有「前面」。
+- **操作**：说一句，点提示条上的 **撤销**；再说一句，把光标挪到开头，点 **撤销**；在 **语音输入 → 悬浮语音键盘** 关掉 **说完后提示撤销**，再说一句。
+- **预期**：提示「打出了 N 个字」，撤销后只剩「前面」；光标挪过的不删，提示「没有可恢复的内容」；关掉后不提示。
+- **JVM**：`VoiceBoardUatTest.undoTakesBackWhatWasSaidAndNothingElse`、`undoIsNotOfferedWhereItsSwitchIsOff`；鸿蒙 harness `VoiceBoardHarness/undoTakesBackWhatWasSaidAlone`、`VoiceBoardHarness/undoIsNotOfferedWithItsSwitchOff`。
+
+### VO-130 [P1] 悬浮语音键盘：四个小格能换
+- **前提**：同 VO-122。
+- **操作**：在 **语音输入 → 悬浮语音键盘** 把第一格写成「收到」、第二格选命令 **全选**，回到框里各点一下；备份、恢复后再看；点 **恢复默认**。
+- **预期**：打出「收到」；全选；恢复后还在；恢复默认后是 ，。？ 和剪贴板。
+- **JVM**：`VoiceBoardUatTest.aSlotTypesItsTextAsItIsAndRunsItsCommand`；鸿蒙 harness `VoiceBoardHarness/aSlotTypesItsTextAndRunsItsCommand`；`cargo test`：`board/tests/voice_board.rs`。
+
+### VO-131 [P1] 悬浮语音键盘：剪贴板粘贴完就回来
+- **前提**：同 VO-122，剪贴板里有内容；**粘贴后回到键盘** 开、关各一次。
+- **操作**：点第四格，点一条粘贴；再点第四格，点返回。
+- **预期**：换成平常的键盘打开剪贴板；粘贴后、返回后都回到悬浮语音键盘。
+- **JVM**：`VoiceBoardUatTest.aPanelOpensInTheOrdinaryKeyboardAndTheBoardComesBackAsItCloses`；鸿蒙 harness `VoiceBoardHarness/aPanelIsTheOrdinaryKeyboardsAndTheBoardComesBack`。
+
+### VO-132 [P1] 悬浮语音键盘：拖动
+- **前提**：同 VO-122。
+- **操作**：拖中间的短横条到上面；转屏，拖到别处，转回来；一直拖到最下面松手；分屏时再拖到最上、最下；点 **键盘放回默认位置**。
+- **预期**：放哪停哪，横竖各记各的，不出屏幕；拖到底不停靠；放回后在底部中间。
+- **JVM**：`VoiceBoardUatTest.draggedItStaysWhereItIsLeftAndNeverDocks`；鸿蒙 harness `VoiceBoardHarness/itsPlaceIsKeptApartFromTheFloatingKeyboards`。
+
+### VO-133 [P1] 悬浮语音键盘：几个入口，换回原来的样式
+- **前提**：B0-语音；键盘样式依次是普通、悬浮、单手、分体（横屏）。
+- **操作**：从工具栏按钮、一个键的滑动、两指手势、宠物动作各打开一次，每次点键盘图标换回。
+- **预期**：都能打开；换回后是原来的样式，换了输入框也还是平常的键盘。
+- **JVM**：`VoiceBoardUatTest.theToolbarButtonOpensItAndItsKeyboardKeyGoesBackToTheStyleThere`；鸿蒙 harness `VoiceBoardHarness/itsKeyboardKeyGoesBackForGood`、`VoiceBoardHarness/itDoesNotSplitWithTheKeyboardUnderIt`。
+
+### VO-134 [P1] 悬浮语音键盘：收起后再点输入框还是它
+- **前提**：同 VO-122。
+- **操作**：点 **⌄** 收起，再点输入框；换一个应用的输入框；接上实体键盘打几个字，拔掉，再点输入框。
+- **预期**：出来的都是悬浮语音键盘；实体键盘打的字照常进去。
+- **JVM**：`VoiceBoardUatTest.putAwayItComesBackInTheNextField`、`hiddenItForgetsWhatWasSaid`；鸿蒙 harness `VoiceBoardHarness/putAwayItComesBackInTheNextField`。
+
+### VO-135 [P1] 悬浮语音键盘：说着时离开
+- **前提**：同 VO-122。
+- **操作**：说着时分别：点另一个输入框、收起键盘、转屏、来电话；再各来一次，手指停在取消的位置。
+- **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。说完马上点了标点、删除就换框的，这个键不做：不会在新框里打字、删字。
+- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`、`aKeyThatWaitedForATalkIsNotDoneInAnotherField`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`、`VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped`。
+
+### VO-136 [P1] 悬浮语音键盘：第一次要麦克风权限
+- **前提**：B0（导入了语音包），没给过麦克风权限。
+- **操作**：打开悬浮语音键盘，允许麦克风，再按住说话。
+- **预期**：请求页关掉后回到输入框，能说。
+- **JVM**：`VoiceBoardUatTest.withoutTheMicrophonesPermissionItAsksAndOpensNone`。
+
+### VO-137 [P2] 悬浮语音键盘：回车跟着输入框，终端里也能说
+- **前提**：同 VO-122；搜索框，终端应用。
+- **操作**：在搜索框里说一个词，点回车；在终端里说一句，点回车。
+- **预期**：搜索框里回车画着放大镜，点了就搜索；终端里照样上屏，回车执行。
+- **JVM**：`VoiceBoardUatTest.theEnterKeyIsTheFields`、`VoiceBoardUatTest.aTerminalIsTalkedInto`；鸿蒙 harness `VoiceBoardHarness/returnGoesInAfterTheTalkInASearchBoxAndATerminal`。
+
+### VO-138 [P2] 悬浮语音键盘：选中着字说
+- **前提**：框里「明天开会」，选中「明天」。
+- **操作**：说「后天」，松开；点 **撤销**。
+- **预期**：说着时听到的显示在键上，选中的字不动；上屏后是「后天开会」；撤销后是「明天开会」。
+- **JVM**：`VoiceBoardUatTest.overASelectionItsWordsShowOnTheKeyAndUndoPutsTheSelectedTextBack`；鸿蒙 harness `VoiceBoardHarness/overASelectionUndoPutsTheSelectedTextBack`、`VoiceBoardHarness/aSelectionGoneBeforeItsWordsLandIsNotPutBack`。
+
+### VO-139 [P2] 悬浮语音键盘：读屏
+- **前提**：读屏开着。
+- **操作**：双击「说话」键，说一句，再双击；在短横条的操作菜单里选往上挪、放回默认位置。
+- **预期**：念「说话，双击开始」，说着时念「正在听，双击结束」，双击结束后上屏；键盘挪动、放回。
+- **JVM**：`VoiceBoardUatTest.aScreenReaderStartsAndEndsItWithADoubleTapAndMovesIt`；鸿蒙 harness `VoiceBoardHarness/aScreenReaderStartsEndsAndMovesIt`。

@@ -5,7 +5,8 @@
 //! `LexiconFacade.sameCodes`).
 
 use super::engines::Engines;
-use super::factory::table_options;
+use super::factory::{board_letters, on_keys, table_options};
+use super::im;
 use super::load_error::LoadError;
 use super::tables::{Shared, same_code};
 use crate::learn::Habits;
@@ -21,7 +22,7 @@ pub type SameCodes = (Text, Vec<(String, Text)>);
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableKeyboard {
     pub im: String,
-    /// The non-letter keys it reads.
+    /// The non-letter keys it reads: 分词 too where whole sentences are typed.
     pub keys: BTreeSet<u16>,
     pub looking_up: bool,
     pub labels: KeyLabels,
@@ -50,7 +51,8 @@ impl<'d> Engines<'d> {
     pub fn table_keys(&mut self, im: &str) -> BTreeSet<u16> {
         let Some((table, method)) = self.settings().table_method_of(im) else { return BTreeSet::new() };
         let options = (method.options)();
-        if !self.desk.sessions.contains_key(im) {
+        let shown = self.shown_session(im);
+        if !self.desk.sessions.contains_key(&shown) {
             return BTreeSet::new();
         }
         let Some(mut keys) = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()) else {
@@ -60,28 +62,40 @@ impl<'d> Engines<'d> {
         keys.extend(options.pinyin_key);
         keys.push(crate::pinyin::SEPARATOR);
         keys.extend(options.selection_keys.iter().copied());
-        let Some(session) = self.desk.sessions.get(im) else { return BTreeSet::new() };
+        let Some(session) = self.desk.sessions.get(&shown) else { return BTreeSet::new() };
         keys.into_iter().filter(|&c| !is_letter(c) && session.reads(c)).collect()
     }
 
-    /// `tableKeyboard`: what table [im]'s keyboard shows; None for other input methods. Code keys only once its
-    /// session is made. Cached while nothing changes: asked on every key.
+    /// `tableKeyboard`: what table [im]'s keyboard shows, [im] naming its session on keys of several letters for one of
+    /// those; None for other input methods. Code keys only once a session of the table is made. Cached while nothing changes: asked
+    /// on every key.
     pub fn table_keyboard(&mut self, im: &str) -> Option<TableKeyboard> {
         let (table, method) = self.settings().table_method_of(im)?;
         let on = self.parts.tables.look_up_mode(table).get();
-        let session = self.desk.sessions.get(im).map(|s| std::ptr::from_ref(&**s).cast::<()>() as usize);
+        // before a first key on these its own is not made: the marks are the table's, on whatever keyboard
+        let made = im::table_board(im).map_or(im, |(listed, _)| listed);
+        let session = self
+            .desk
+            .sessions
+            .get(im)
+            .or_else(|| self.desk.sessions.get(made))
+            .map(|s| std::ptr::from_ref(&**s).cast::<()>() as usize);
         let key = LastTableKeyboard { im: im.to_string(), session, settings: self.settings_made };
         if let Some((last, k)) = &self.last_table_keyboard
             && *last == key
-            && k.looking_up == on
+            && k.looking_up == (on && k.look_up_key)
         {
             return Some(k.clone());
         }
-        let options = table_options(method, self.settings());
+        let mut options = table_options(method, self.settings());
+        if let Some((_, board)) = im::table_board(im) {
+            options = on_keys(options, &board_letters(board, self.settings()));
+        }
         let mut keys = BTreeSet::new();
         if session.is_some() {
             let read = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()).unwrap_or_default();
-            keys.extend(read.into_iter().chain(options.matching_key).filter(|&c| !is_letter(c)));
+            let parted = options.sentence.then_some(crate::pinyin::SEPARATOR);
+            keys.extend(read.into_iter().chain(options.matching_key).chain(parted).filter(|&c| !is_letter(c)));
         }
         let k = TableKeyboard {
             im: im.to_string(),
@@ -105,8 +119,9 @@ impl<'d> Engines<'d> {
     }
 
     /// `sameCodes`: words of [texts] that tables among [ims] cannot type, with the table words committed first; in
-    /// [texts]' order as first found, each with (im, word) in [ims]' order. A table that auto-selects and does not
-    /// read fails it all, as Kotlin's throws.
+    /// [texts]' order as first found, each with (im, word) in [ims]' order; a table named by its session on keys of
+    /// several letters types them all, as no code commits itself there. A table that auto-selects and does not read
+    /// fails it all, as Kotlin's throws.
     pub fn same_codes(&mut self, texts: &[Text], ims: &[&str]) -> Result<Vec<SameCodes>, LoadError> {
         let mut out: Vec<SameCodes> = Vec::new();
         let Some(shelf) = self.parts.assets.shelf() else { return Ok(out) };
@@ -114,6 +129,9 @@ impl<'d> Engines<'d> {
         let gate = self.parts.lexicon.borrow_mut().gate();
         // the version typed now: the other's codes are not what the user types
         for &listed in ims {
+            if im::table_board(listed).is_some() {
+                continue;
+            }
             let Some((im, method)) = self.settings().table_method_of(listed) else { continue };
             let options = table_options(method, self.settings());
             let kind = kinds::table(&u16s(im));
@@ -146,10 +164,11 @@ mod tests {
     use super::super::assets::{Blobs, Bytes};
     use super::super::dump::{DumpBlobs, with_engines};
     use super::super::im;
-    use super::super::keyboard::event;
+    use super::super::keyboard::{event, table_tap};
     use super::super::shelf::table_method;
     use super::*;
     use crate::data::PinyinData;
+    use crate::table::SharedWords;
     use std::cell::Cell;
     use std::path::PathBuf;
 
@@ -219,6 +238,89 @@ mod tests {
             e.on_event(im::STROKE, event::CHAR, 'h' as i32, true, None);
             assert_eq!(field(e, im::PINYIN), (false, false));
             assert_eq!(field(e, im::STROKE), (false, true), "made again on the way back");
+        });
+    }
+
+    // what a key of several letters asks at once is what each of its codes is asked alone
+    #[test]
+    fn the_users_words_under_many_codes_are_those_under_each() {
+        with_tables(|e, _| {
+            // any characters of the table's: a word's code is made of theirs, whatever it reads as
+            let chars: Vec<String> = e
+                .with_table(im::WUBI, |t| {
+                    let one = |i: usize| Some(t.text(i)).filter(|w| w.len() == 1 && t.encode(&[w[0], w[0]]).is_some());
+                    (0..t.size()).filter_map(one).map(|w| crate::text::lossy(&w)).collect()
+                })
+                .expect("its table");
+            let added: Vec<String> = chars.windows(3).step_by(3).take(8).map(|w| w[..2].concat()).collect();
+            for text in &added {
+                assert!(e.add_word(text, "ni'hao"), "{text}");
+            }
+            e.make(im::WUBI).expect("its session");
+            let t = e.parts.tables.loaded(im::WUBI).expect("its table");
+            let shared = Shared::new(t.clone(), e.parts.clone(), false);
+            let codes: Vec<Text> = added.iter().filter_map(|w| t.dictionary.encode(&u16s(w))).collect();
+            assert!(!codes.is_empty());
+            let mut starts: Vec<Text> =
+                codes.iter().flat_map(|c| (1..=c.len()).map(|n| c[..n].to_vec())).chain([u16s("zz")]).collect();
+            starts.sort();
+            starts.dedup();
+            let leads: Vec<bool> = starts.iter().map(|p| shared.leads_anywhere(p)).collect();
+            assert_eq!(shared.each_leads(&starts), leads);
+            assert!(leads.contains(&true) && leads.contains(&false));
+            let exact = |p: &Text| shared.words(p).into_iter().filter(|w| w.0 == *p).collect::<Vec<_>>();
+            let under: Vec<_> = starts.iter().flat_map(exact).collect();
+            assert!(!under.is_empty());
+            assert_eq!(shared.under(&starts), under);
+            let mine: Vec<_> = starts.iter().flat_map(|p| shared.mine(p)).collect();
+            assert_eq!(shared.mine_under(&starts), mine);
+            let sorted = |mut l: Vec<crate::table::Coded>| {
+                l.sort();
+                l
+            };
+            let longer = |p: &Text| shared.words(p).into_iter().filter(|w| w.0.len() > p.len()).collect::<Vec<_>>();
+            assert_eq!(
+                sorted(shared.going_on(&starts).into_iter().flatten().collect()),
+                sorted(starts.iter().flat_map(longer).collect())
+            );
+        });
+    }
+
+    // its keys of several letters alone typed on, a table holds no 26-key session, and none of any once left
+    #[test]
+    fn a_tables_grouped_keys_make_no_other_session_and_go_with_it() {
+        with_tables(|e, _| {
+            let nine = im::table_on(im::WUBI, im::TableBoard::Nine).expect("its nine keys");
+            let held = |e: &Engines<'_>| [im::WUBI, nine].map(|s| e.desk.sessions.contains_key(s));
+            let tap = table_tap(im::TableBoard::Nine, u16::from(b'2'), 0.5, 0.5);
+            assert!(!e.on_event(im::WUBI, event::CHAR, tap, true, None).preedit.is_empty());
+            assert_eq!(held(e), [false, true]);
+            e.on_event(im::WUBI, event::RESET, 0, true, None);
+            assert_eq!(held(e), [false, true], "reset");
+            assert!(!e.on_event(im::WUBI, event::ESCAPE, 0, true, None).handled);
+            assert_eq!(held(e), [false, true], "Escape with nothing shown");
+            for (event, mark) in
+                [event::CHAR, event::HARD_CHAR].into_iter().flat_map(|e| [(e, ','), (e, '.'), (e, '*')])
+            {
+                assert!(!e.on_event(im::WUBI, event, mark as i32, true, None).handled, "{mark} is the app's");
+                assert_eq!((held(e), e.shown_session(im::WUBI).as_str()), ([false, true], nine), "{mark}");
+            }
+            e.on_event(im::WUBI, event::CHAR, tap, true, None);
+            e.on_event(im::WUBI, event::RESET, event::RESET_LEAVE, true, None);
+            assert_eq!(held(e), [false, false], "left");
+            assert!(e.parts.tables.loaded(im::WUBI).is_none());
+        });
+    }
+
+    // 拼 is every keyboard's of a table, 五笔's 26 keys having none
+    #[test]
+    fn a_keyboard_with_no_look_up_key_is_kept_while_the_mode_is_on() {
+        with_tables(|e, _| {
+            e.make(im::WUBI).expect("its session");
+            e.parts.tables.look_up_mode(im::WUBI).set(true);
+            assert!(!e.table_keyboard(im::WUBI).expect("a table").looking_up);
+            e.last_table_keyboard.as_mut().expect("kept").1.im = "kept".into();
+            assert_eq!(e.table_keyboard(im::WUBI).expect("a table").im, "kept");
         });
     }
 

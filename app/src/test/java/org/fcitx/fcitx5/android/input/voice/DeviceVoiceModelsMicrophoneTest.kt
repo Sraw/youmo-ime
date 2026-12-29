@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
@@ -66,6 +67,7 @@ class DeviceVoiceModelsMicrophoneTest {
 
     // the microphone's half never asks the engine
     private val fcitx = object : HostConnection {
+        override fun <T> cached(read: HostCached.() -> T): T = error("not asked")
         override fun <T> runImmediately(block: suspend HostApi.() -> T): T = error("not asked")
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T = error("not asked")
         override fun runIfReady(block: suspend HostApi.() -> Unit) = Unit
@@ -145,6 +147,35 @@ class DeviceVoiceModelsMicrophoneTest {
             assertEquals(AudioRecord.RECORDSTATE_RECORDING, record.recordingState)
             models.close(null)
             assertEquals(AudioRecord.RECORDSTATE_STOPPED, record.recordingState)
+        } finally {
+            letGo.countDown()
+            models.close(null)
+        }
+    }
+
+    // the run behind or hung: the main thread closes it, a read blocked in the HAL or not
+    @Test(timeout = 20_000)
+    fun closedWithoutTheRunTheMicrophoneIsStoppedAndNothingMoreIsTold() {
+        val reading = CountDownLatch(1)
+        val letGo = CountDownLatch(1)
+        val microphone = Microphone {
+            reading.countDown()
+            letGo.await(WAIT_S, TimeUnit.SECONDS)
+            it
+        }
+        ShadowAudioRecord.setSourceProvider(microphone)
+        val models = models()
+        try {
+            models.startMicrophone(sink)
+            assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
+            val record = microphone.opened!!
+            models.closeMicrophone()
+            until { record.recordingState == AudioRecord.RECORDSTATE_STOPPED }
+            assertEquals(AudioRecord.RECORDSTATE_STOPPED, record.recordingState)
+            letGo.countDown()
+            until { record.state == AudioRecord.STATE_UNINITIALIZED }
+            assertEquals(0, reads)
+            assertEquals(emptyList<RsFailure>(), failures)
         } finally {
             letGo.countDown()
             models.close(null)

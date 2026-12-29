@@ -6,6 +6,7 @@
 
 use crate::notice_place::{Place, Slide};
 use crate::shortcut::KeyCommand;
+use youmo_scene::engine::popups::MenuCell;
 
 /// 编辑菜单: in a fixed order, 粘贴 over the finger's key, learnt without looking.
 pub const CELLS: [KeyCommand; 5] =
@@ -17,6 +18,28 @@ pub const START: usize = 3;
 /// A password's field gives nothing to copy or cut.
 pub fn disabled(command: KeyCommand, password: bool) -> bool {
     password && command.reads_field()
+}
+
+/// A menu's cell of [label], what it does [commit] as the shells write it (`command:copy`): an icon as Android's, 选输入法's
+/// and what has none in words.
+pub fn cell(label: String, commit: &str) -> MenuCell {
+    let icon = match commit.strip_prefix("command:").unwrap_or_default() {
+        "select_all" => Some("select-all"),
+        "cut" => Some("content-cut"),
+        "copy" => Some("content-copy"),
+        "paste" => Some("content-paste"),
+        "undo" => Some("undo"),
+        "newline" => Some("enter"),
+        "emoji" => Some("emoji"),
+        _ => None,
+    };
+    MenuCell { label, icon: icon.map(Into::into) }
+}
+
+/// The cells of a row, each its label and what it does ([cell]).
+pub fn cells(labels: Vec<String>, commits: &[String]) -> Vec<MenuCell> {
+    let commit = |i: usize| commits.get(i).map_or("", String::as_str);
+    labels.into_iter().enumerate().map(|(i, l)| cell(l, commit(i))).collect()
 }
 
 /// A row of `count` cells, `start`'s centred over the key, kept within `outer`'s left and right where it fits.
@@ -93,6 +116,16 @@ impl InputMethodMenu {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_edit_cell_has_an_icon_the_app_draws_and_a_method_its_name() {
+        for c in CELLS {
+            let icon = cell("x".into(), &format!("command:{}", c.key())).icon.unwrap();
+            assert!(youmo_scene::icons::COMMANDS.contains(&icon.as_str()), "{icon}");
+        }
+        assert_eq!(cell("拼音".into(), "method:engine-pinyin").icon, None);
+        assert_eq!(cell("更多…".into(), "command:choose_input_method").icon, None);
+    }
 
     fn list(names: &[&str]) -> Vec<String> {
         names.iter().map(|n| n.to_string()).collect()

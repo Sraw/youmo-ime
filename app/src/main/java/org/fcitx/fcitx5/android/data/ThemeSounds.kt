@@ -18,6 +18,8 @@ import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import timber.log.Timber
 import java.io.File
+import org.fcitx.fcitx5.android.engine.rs.Answer
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 
 /**
  * Played by a [SoundPool] on [handler]'s thread: Android 10's `SoundPool.play` runs on its caller and may create an
@@ -160,7 +162,13 @@ class ThemeSounds(private val handler: Handler) {
             !f.isFile -> Parsed.Failed(0, "missing")
             f.length() > SoundFile.MAX_BYTES -> Parsed.Failed(0, "over ${SoundFile.MAX_BYTES} bytes")
             // gone or replaced since (theme deleted or reimported): unreadable, not a crash
-            else -> runCatching { f.readBytes() }.fold({ SoundFile.read(f.name, it) }, { Parsed.Failed(0, "unreadable: ${it.message}") })
+            else -> runCatching { f.readBytes() }.fold({ bytes ->
+                when (val a = SceneFiles.soundRead(f.name, bytes)) {
+                    is Answer.Of -> a.value
+                    is Answer.Broken -> Parsed.Failed(0, a.why)
+                    Answer.NoLibrary -> Parsed.Failed(0, "the engine library is not loaded")
+                }
+            }, { Parsed.Failed(0, "unreadable: ${it.message}") })
         }
         if (read is Parsed.Failed) Timber.w("Theme sound $path not loaded: ${read.problems.firstOrNull()?.message}")
         return (read as? Parsed.Ok)?.value

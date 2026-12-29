@@ -9,6 +9,7 @@ use crate::jtext::{
 };
 use crate::marks::{self, restored};
 use crate::polish::{Tagger, VoicePolishStream};
+use crate::said;
 use crate::text;
 
 const MARKS: &str = marks::JOINING;
@@ -57,6 +58,8 @@ pub struct VoiceLive {
     // where each closed segment ended in said, for the polish to tell a sentence said again from a stutter
     ends: Vec<i32>,
     closed_kept: Vec<bool>,
+    // each as heard: what went is looked for in it, not in what the numbers' rules made of it
+    closed_raw: Vec<Text>,
     // what of the segment being said went with the last utterance: left out as it goes on
     gone: Text,
     // the last closed ended before what showed did: what went may reach past it
@@ -91,6 +94,7 @@ impl VoiceLive {
             closed_count: 0,
             ends: Vec::new(),
             closed_kept: Vec::new(),
+            closed_raw: Vec::new(),
             gone: Text::new(),
             closed_in_part: false,
             seam: Text::new(),
@@ -120,22 +124,20 @@ impl VoiceLive {
         let base = trim_end_by(&up_to.said, is_mark);
         let mut rest: Text = if starts_with(&self.said, base) { self.said[base.len()..].to_vec() } else { Text::new() };
         if self.closed_count > up_to.closed {
-            let closed = trim_start_by(&rest, is_mark_or_ws).to_vec();
             // the segment being said then has closed since: what follows it, if it went into said at all
-            if self.closed_kept[up_to.closed] {
-                rest = if up_to.hearing.is_empty() {
-                    rest
-                } else {
-                    after(&up_to.hearing, trim_start_by(&rest, is_mark_or_ws))
-                };
+            if self.closed_kept[up_to.closed] && !up_to.hearing.is_empty() {
+                let since = up_to.closed..;
+                let kept = self.closed_raw[since.clone()].iter().zip(&self.closed_kept[since]).filter(|(_, k)| **k);
+                let heard = kept.fold(Text::new(), |all, (one, _)| segments(&all, one));
+                rest = went_on(&up_to.hearing_raw, &after(&up_to.hearing_raw, &heard), false);
             }
             if self.closed_in_part && trim_start_by(&rest, is_mark_or_ws).is_empty() {
-                self.gone = past(&up_to.hearing, &closed);
-                self.hearing = self.fresh(&self.hearing_raw.clone());
+                self.gone = past(&up_to.hearing_raw, &self.closed_raw[up_to.closed..].concat());
+                self.hearing = self.rewritten(&self.hearing_raw.clone(), true);
             }
         } else {
             self.gone = up_to.hearing_raw.clone();
-            self.hearing = self.fresh(&self.hearing_raw.clone());
+            self.hearing = self.rewritten(&self.hearing_raw.clone(), true);
         }
         let was = self.said.len() as i32;
         self.said = trim_start_by(&rest, is_mark_or_ws).to_vec();
@@ -146,6 +148,16 @@ impl VoiceLive {
         // what is left is said's end: the closed segments in it keep their ends
         self.ends = self.ends.iter().map(|e| e - shift).filter(|&e| e > 0).collect();
         self.held_after = false;
+    }
+
+    /// What of [raw] did not go, its numbers as the rules write them.
+    fn rewritten(&mut self, raw: &[u16], more: bool) -> Text {
+        let text = self.fresh(raw);
+        if text.len() < raw.len() {
+            went_on(&self.gone, &text, more)
+        } else {
+            said::segment_in_chinese(&self.said, &text, more)
+        }
     }
 
     fn fresh(&mut self, text: &[u16]) -> Text {
@@ -181,12 +193,12 @@ impl VoiceLive {
     }
 
     fn marked(&self) -> Text {
-        join(&self.said, &self.hearing)
+        segments(&self.said, &self.hearing)
     }
 
     pub fn heard(&mut self, raw: &[u16], tagger: &mut dyn Tagger) -> Option<Heard> {
         self.hearing_raw = trim(raw).to_vec();
-        self.hearing = self.fresh(&self.hearing_raw.clone());
+        self.hearing = self.rewritten(trim(raw), true);
         self.shown(tagger)
     }
 
@@ -203,7 +215,8 @@ impl VoiceLive {
     fn close(&mut self, raw: &[u16], held: bool, more: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
         self.hearing.clear();
         self.hearing_raw.clear();
-        let text = self.fresh(trim(raw));
+        let text = self.rewritten(trim(raw), more);
+        self.closed_raw.push(trim(raw).to_vec());
         // all of it went with the last utterance, and what went reaches past it
         self.gone = if more && text.is_empty() { past(&self.gone, trim(raw)) } else { Text::new() };
         self.closed_in_part = more;
@@ -211,7 +224,13 @@ impl VoiceLive {
         let kept = text::clean(&text).is_some();
         self.closed_kept.push(kept);
         if kept {
-            self.said = join(&self.said, &text);
+            // 下午3点, 45: the hour as it was heard
+            let before = self.closed_raw.iter().nth_back(1).map_or(&[][..], |raw| raw);
+            if let Some(said) = said::digits_go_on(&self.said, before, &text) {
+                self.said = said;
+                self.ends.last_mut().into_iter().for_each(|e| *e = self.said.len() as i32);
+            }
+            self.said = segments(&self.said, &text);
             self.ends.push(self.said.len() as i32);
         }
         // a held tail closed as a noise: the end before it is the said end again, not followed by more
@@ -307,6 +326,17 @@ pub fn join(before: &[u16], after: &[u16]) -> Text {
         return [before, &space[..], after].concat();
     }
     [before, after].concat()
+}
+
+/// [join]ed, two numbers kept two where they are surely two: 我排第十, then 三天后到, is no 第十三天.
+fn segments(before: &[u16], after: &[u16]) -> Text {
+    let mark: &[u16] = if said::two_numbers(before, after) { &[0xFF0C] } else { &[] };
+    join(&[before, mark].concat(), after)
+}
+
+// [text], the rest of a segment whose start [gone] went: digits right after its own are of one number
+fn went_on(gone: &[u16], text: &[u16], more: bool) -> Text {
+    said::segment_in_chinese(&gone[gone.len().saturating_sub(1)..], text, more)
 }
 
 // what of [gone] was said after [text], which went with it

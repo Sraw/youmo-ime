@@ -260,7 +260,7 @@ final class TypingHarnessTests: HarnessCase {
         let emoji = app.buttons["bar-emoji"], hide = app.buttons["bar-hide"], more = app.buttons["bar-more"]
         XCTAssertTrue(emoji.exists, app.debugDescription)
         let at = [emoji.frame, hide.frame]
-        XCTAssertEqual([emoji.label, hide.label], ["表情", "隐藏键盘"])
+        XCTAssertEqual([emoji.label, hide.label], ["表情", "收起键盘"])
         XCTAssertEqual(app.buttons["bar-clipboard"].label, "剪贴板", "the toolbar opened by ›")
         XCTAssertEqual(app.buttons["key-shift"].label, "大小写")
         XCTAssertEqual(app.buttons["key-backspace"].label, "退格")
@@ -294,7 +294,7 @@ final class TypingHarnessTests: HarnessCase {
         waitFor(app.buttons["key-n"], "exists == false", "hidden")
     }
 
-    /// ⌄ is in 隐藏键盘's place at every phone's width, not only the simulator's: what stays does not move by a point.
+    /// ⌄ is in 收起键盘's place at every phone's width, not only the simulator's: what stays does not move by a point.
     // @Uat("TB-110")
     func testExpandKeyStaysAtEveryWidth() throws {
         try harness()
@@ -313,7 +313,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// The room changed with words up, when the toolbar is not laid out (turned, or iOS's 下一个键盘 key come): ⌄ is already
-    /// where 隐藏键盘 is once they are gone.
+    /// where 收起键盘 is once they are gone.
     func testExpandKeyFollowsTheRoomWhileTyping() throws {
         try launch()
         let window = h.window, whole = window.frame
@@ -403,13 +403,13 @@ final class TypingHarnessTests: HarnessCase {
         app.buttons["key-space"].tap()
         XCTAssertEqual(fieldText(), "你好")
         app.buttons["key-1"].tap()
-        XCTAssertEqual(fieldText(), "你好，")
+        XCTAssertEqual(fieldText(), "你好：")
         app.buttons["nine-side-0"].tap()
-        XCTAssertEqual(fieldText(), "你好，，")
+        XCTAssertEqual(fieldText(), "你好：，")
         type("64")
         app.buttons["key-reset"].tap()
         XCTAssertEqual(preedit, "")
-        XCTAssertEqual(fieldText(), "你好，，")
+        XCTAssertEqual(fieldText(), "你好：，")
         // while typing 1 parts syllables, and 0 commits the first before itself
         let xian = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nine-side-' AND label == 'xian'")).firstMatch
         type("9426")
@@ -418,16 +418,16 @@ final class TypingHarnessTests: HarnessCase {
         type("94126")
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         XCTAssertFalse(xian.exists, "1 did not part 94 from 26")
-        XCTAssertEqual(fieldText(), "你好，，")
+        XCTAssertEqual(fieldText(), "你好：，")
         app.buttons["key-reset"].tap()
         type("64426")
         XCTAssertEqual(first.label, "你好")
         app.buttons["key-0"].tap()
-        XCTAssertEqual(fieldText(), "你好，，你好0")
+        XCTAssertEqual(fieldText(), "你好：，你好0")
     }
 
-    /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing the candidate
-    /// of that number. A letter held for commits the list's first whatever page is shown, the rest dropped.
+    /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing after
+    /// the first candidate. A letter held for commits the list's first whatever page is shown, the rest dropped.
     // @From("testNineHeld")
     // @Uat("T9-10", "T9-22")
     func testNineHeld() throws {
@@ -443,10 +443,10 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "88")
         XCTAssertEqual(preedit, "")
         type("64426")
-        XCTAssertTrue(app.buttons["cand-1"].waitForExistence(timeout: 5))
-        let second = app.buttons["cand-1"].label
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let first = app.buttons["cand-0"].label
         swipeUp("key-2")
-        XCTAssertTrue(fieldText().hasPrefix("88" + second), fieldText())
+        XCTAssertEqual(fieldText(), "88" + first + "2")
         app.buttons["key-reset"].tap()
         let before = fieldText()
         type("64426")
@@ -545,6 +545,17 @@ final class TypingHarnessTests: HarnessCase {
         type("jb")
         waitFirst("镇定")
         XCTAssertEqual(preedit, "zhen ding ·jb")
+    }
+
+    /// 辅助码直接接着打 with 形 taken off the bar.
+    // @Uat("ST-681")
+    func testAuxCodeTypedStraightOn() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Xiaohe,AuxCode=Hexing,AuxCodeButton=False,AuxCodeDirect=True",
+                   key: "key-lang")
+        type("ulpbf")
+        waitFirst("双拼")
+        XCTAssertEqual(preedit, "shuang pin ·f")
+        XCTAssertFalse(app.buttons["aux-code"].exists)
     }
 
     /// 乱序17's syllables beside the code, each wide enough for a finger and the row as tall: one tapped is taken, ⌫
@@ -751,6 +762,23 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(preedit.hasPrefix(typed), preedit)
     }
 
+    /// 五笔: a line on its keys is a stroke or a tone of what is composed, and types nothing.
+    // @Uat("TBL-141")
+    func testATableFiltersByStrokeAndTone() throws {
+        try launch(methods: "engine-wubi", options: "key_drawing=StrokeFilter", key: "key-q")
+        UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
+        type("w")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        drag("f", 110, 0)
+        waitPreedit("一")
+        app.buttons["key-backspace"].tap()
+        UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
+        drag("x", 80, -60)
+        waitPreedit("ˊ")
+        XCTAssertEqual(fieldText(), "在这里打字", "nothing typed by a line")
+    }
+
     /// 筛选方式 tones: lines drawn are ˉ ˊ ˋ, straight down nothing; strokes again once flipped back. @Uat KB-450
     // @Uat("KB-450")
     func testToneFilterOnTheKeys() throws {
@@ -839,7 +867,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// ⋯'s buttons over pinyin typed: 简繁 and its like and 用我的输入习惯 leave it typed and the panel open; another keyboard
-    /// picked there leaves it typed.
+    /// picked there ends it.
     // @Uat("KB-474")
     func testPanelButtonsOverTypedText() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
@@ -873,9 +901,8 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["keyboard-Keys18"].waitForExistence(timeout: 3))
         app.buttons["keyboard-Keys18"].tap()
         XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5))
-        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
-        app.buttons["key-space"].tap()
-        XCTAssertEqual(fieldText(), written + "你")
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), written, "another keyboard ends the word")
     }
 
     private func openPanel() {
@@ -885,9 +912,12 @@ final class TypingHarnessTests: HarnessCase {
 
     private func press(_ key: String) {
         openPanel()
-        let was = app.buttons["more-\(key)"].label
-        app.buttons["more-\(key)"].tap()
-        waitFor(app.buttons["more-\(key)"], "label != '\(was)'", key)
+        // a switch says itself on or off, 用我的输入习惯 changes its name
+        let button = app.buttons["more-\(key)"], said = { "\(button.label) \(button.value ?? "")" }
+        let was = said()
+        button.tap()
+        let changed = Expect(predicate: NSPredicate { _, _ in said() != was }, object: nil)
+        XCTAssertEqual(waiter([changed], timeout: 5), .completed, "\(key): \(was)")
         // what is said takes the preedit's place
         if app.staticTexts["notice"].exists { h.advance(8.5) }
     }
@@ -920,12 +950,32 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "你好hello")
     }
 
+    /// The panels' 最近 go with it, those used before the span stay.
+    // @Uat("TB-131")
+    func testClearRecentClearsThePanelsRecents() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        let old = KeyClock.date().addingTimeInterval(-7200)
+        RecentStore.use("🐱", .emoji, at: old, in: h.settings)
+        RecentSymbols.use("@", at: old, in: h.settings, habits: true)
+        RecentStore.use("🐶", .emoji, in: h.settings)
+        RecentStore.use("^_^", .emoticon, in: h.settings)
+        RecentSymbols.use("#", in: h.settings, habits: true)
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        XCTAssertEqual(RecentStore.shown(.emoji, in: h.settings), ["🐱"])
+        XCTAssertEqual(RecentStore.shown(.emoticon, in: h.settings), [])
+        XCTAssertEqual(RecentSymbols.list(in: h.settings, habits: true), ["@"])
+    }
+
     /// 快速输入's keyword from English too: its first entry goes in before 清掉最近 clears.
     // @Uat("KB-474")
     func testClearOverQuickInputFromEnglish() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
         let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
-        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: "", variables: false),
                                    now: ClipStore.now))
         app.buttons["key-lang"].tap()
         h.controller.gesture(.command("quick_input"))
@@ -960,34 +1010,86 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 
-    /// 选键盘's swipe: pinyin stays typed on the 18 keys; the nine keys', another engine's, put it in as Return does.
-    // @Uat("KB-474")
+    /// 切键盘 swiped over pinyin typed: its first candidate goes in, then the list opens, cancelled or not.
+    // @Uat("KB-518")
     func testChooseKeyboardSwipeOverTypedText() throws {
-        for (keyboard, there, typed, inField) in [("Keys18", "key-r1c1", "ni", "在这里打字"), ("NineKeys", "key-4", "", "ni")] {
+        for (row, there) in [("keyboard-Keys18", "key-r1c1"), ("keyboard-NineKeys", "key-4"), ("keyboard-cancel", "key-n")] {
             try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
             type("ni")
-            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            let first = app.buttons["cand-0"]
+            XCTAssertTrue(first.waitForExistence(timeout: 5))
+            let word = first.label
             drag("w", 0, -60)
-            XCTAssertTrue(app.buttons["keyboard-\(keyboard)"].waitForExistence(timeout: 3))
-            app.buttons["keyboard-\(keyboard)"].tap()
-            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), keyboard)
-            XCTAssertEqual(preedit.filter(\.isLetter), typed, keyboard)
-            XCTAssertEqual(fieldText(), inField, keyboard)
+            XCTAssertTrue(app.buttons[row].waitForExistence(timeout: 3))
+            XCTAssertEqual(fieldText(), word, "in before the list opens")
+            app.buttons[row].tap()
+            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), row)
+            XCTAssertEqual(preedit, "", row)
+            XCTAssertEqual(fieldText(), word, row)
         }
     }
 
-    /// 九键 chosen with 快速输入's keyword half typed: put in as Return does.
-    // @Uat("KB-474")
-    func testNineKeysChosenOverQuickInput() throws {
-        try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
+    /// 收起键盘, by a key's swipe or two fingers: the first candidate goes in before the keyboard does; with nothing typed
+    /// nothing does.
+    // @Uat("KB-518")
+    func testHideKeyboardOverTypedText() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\thide_keyboard\ntwo_finger_gestures=on;up=hide_keyboard")
+        let away = h.system.dismissed
+        type("ni")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let word = first.label
+        drag("w", 0, -60)
+        h.settle()
+        XCTAssertEqual(h.system.dismissed, away + 1)
+        XCTAssertEqual(h.proxy.text, word)
+        h.show()
+        XCTAssertEqual(preedit, "")
+        drag("w", 0, -60)
+        h.settle()
+        XCTAssertEqual(h.system.dismissed, away + 2)
+        XCTAssertEqual(h.proxy.text, word, "nothing typed")
+    }
+
+    /// Another keyboard picked in ⋯ over a word half typed: the word is gone, none of it in the field, as Android's; the one
+    /// ticked leaves it. So for 快速输入's keyword.
+    // @Uat("LC-68")
+    func testAnotherKeyboardPickedOverTypedText() throws {
+        try launch()
+        func choose(_ keyboard: String, _ there: String) {
+            h.controller.panels.act("keyboard")
+            XCTAssertTrue(app.buttons["keyboard-\(keyboard)"].waitForExistence(timeout: 3), keyboard)
+            app.buttons["keyboard-\(keyboard)"].tap()
+            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), keyboard)
+        }
+        func nothingLeft(_ note: String) {
+            XCTAssertEqual(preedit, "", note)
+            XCTAssertFalse(app.buttons["cand-0"].exists, note)
+            XCTAssertEqual(h.proxy.text, "", note)
+        }
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        choose("Full", "key-n")
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni", "the one there is")
+        choose("NineKeys", "key-4")
+        nothingLeft("26 to nine")
+        for key in ["6", "4"] { app.buttons["key-\(key)"].tap() }
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        choose("Full", "key-n")
+        nothingLeft("nine to 26")
+        type("ni")
+        choose("Keys18", "key-r1c1")
+        nothingLeft("26 to 18")
+        choose("Full", "key-n")
         h.controller.panels.act("quick_input")
         h.advance(0.3)
         type("zq")
-        drag("w", 0, -60)
-        XCTAssertTrue(app.buttons["keyboard-NineKeys"].waitForExistence(timeout: 3))
-        app.buttons["keyboard-NineKeys"].tap()
-        XCTAssertTrue(app.buttons["key-4"].waitForExistence(timeout: 5))
-        XCTAssertEqual(fieldText(), "zq")
+        choose("NineKeys", "key-4")
+        nothingLeft("快速输入's keyword")
+        choose("Full", "key-n")
+        type("nihao")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(h.proxy.text, "你好", "typed on")
     }
 
     /// The command 全/单 is 展开候选's key: the folded bar lists lone characters, the page's key shows it, either turns it off.
@@ -1059,6 +1161,27 @@ final class TypingHarnessTests: HarnessCase {
         waitFirst("你好")
         spaces(2)
         wait("你好。")
+    }
+
+    /// A mark of the nine keys' column, or a candidate, between two spaces makes them no pair.
+    // @Uat("KB-371")
+    func testDoubleSpaceWithAMarkOrACandidateBetween() throws {
+        try launch(options: "double_space=FullStop")
+        app.buttons["key-space"].tap()
+        h.controller.typeText("，")
+        app.buttons["key-space"].tap()
+        wait(" ， ")
+        app.buttons["key-backspace"].tap()
+        wait(" ，")
+        type("nihao")
+        waitFirst("你好")
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(h.until { app.buttons["cand-0"].exists && app.buttons["cand-0"].label != "你好" }, "what may follow")
+        let next = app.buttons["cand-0"].label
+        app.buttons["cand-0"].tap()
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(h.until { fieldText().hasPrefix(" ，你好\(next)") }, fieldText())
+        XCTAssertFalse(fieldText().contains("。"), fieldText())
     }
 
     /// Too far apart: two spaces.

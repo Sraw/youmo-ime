@@ -6,17 +6,19 @@ import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { SceneSize, SceneTheme, TouchAct, TouchPoint } from 'libyoumo_ohos.so';
-import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
-import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
+import { ActsView, DrawnPop, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
+import { Box, KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { Clock } from '../../../main/ets/ime/Touches';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeLine } from '../../../main/ets/ime/OverApp';
+import { MOVING } from '../../../main/ets/ime/MovingPicture';
 import { FakeField } from './FakeField';
 import { MemoryPrefs } from './MemoryPrefs';
 import { FIELD_START } from './ClientCases';
-import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
+import { SettingsStore, Writer } from '../../../main/ets/common/Settings';
+import { SeenFiles, SystemData } from '../../../main/ets/common/SettingsFiles';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, need, present } from './Strict';
 import { PACK_NAME } from '../../../main/ets/common/Packs';
@@ -122,7 +124,7 @@ function heardRun(): void {
   }
 }
 
-function realWait(ms: number): Promise<void> {
+export function realWait(ms: number): Promise<void> {
   return new Promise<void>((done: () => void) => {
     setTimeout(done, ms);
   });
@@ -139,12 +141,24 @@ class PageRecord implements ActsView {
   built: (scene: Scene) => void = () => {
     this.builds++;
   };
-  draw: () => void = () => {};
-  drawPops: () => void = () => {};
-  clearPop: () => void = () => {};
+  // each draw asked for besides a build's: its place, none for the whole
+  readonly draws: (Box | undefined)[] = [];
+  draw: (around?: Box) => void = (around?: Box) => {
+    this.draws.push(around);
+  };
+  bare: () => boolean = () => true;
+  pops: DrawnPop[] = [];
+  drawPops: (pops: DrawnPop[]) => void = (pops: DrawnPop[]) => {
+    this.pops = pops;
+  };
+  clearPop: () => void = () => {
+    this.pops = [];
+  };
   trail: (line: number[]) => void = () => {};
-  pick: (rows: string[]) => void = (rows: string[]) => {
+  pickerAdds: boolean = false;
+  pick: (rows: string[], adds: boolean) => void = (rows: string[], adds: boolean) => {
     this.picker = rows;
+    this.pickerAdds = adds;
   };
   openSymbols: () => void = () => {};
   barHeight: () => number = () => 0;
@@ -165,9 +179,14 @@ function ownPack(context: common.Context): boolean {
 }
 
 // the case's directory for the data group's, which the test process has none of
+const LATE_MS = 50;
+
 class CaseData extends SystemData {
+  // found a moment after it is asked for, as the system answers of a data group
+  late: boolean = false;
+
   find(_grouped: boolean | undefined): Promise<void> {
-    return super.find(false);
+    return this.late ? realWait(LATE_MS).then(() => super.find(false)) : super.find(false);
   }
 }
 
@@ -222,9 +241,9 @@ export class KeyboardHarness {
   }
 
   /** A finger down at the key's centre and up after [holdMs]: the key Rust's rules land it on must be [id]. */
-  tap(id: string, holdMs: number = 40): void {
+  tap(id: string, holdMs: number = 40, across: number = 0.5): void {
     const b = this.key(id).hit.bounds;
-    const x = (b.left + b.right) / 2;
+    const x = b.left + (b.right - b.left) * across;
     const y = (b.top + b.bottom) / 2;
     const fingers = present(this.acts.fingers, 'fingers');
     const heard = this.view.acts.length;
@@ -240,9 +259,9 @@ export class KeyboardHarness {
   }
 
   /** The keyboard with the real engine and the app's own text pack, typing into [field] once the engine is open; with
-   *  [files], by name, in a data group's directory. */
+   *  [files], by name, in a data group's directory; [late], [field] starts before that directory is found. */
   static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map(),
-    files?: Map<string, string>): Promise<KeyboardHarness> {
+    files?: Map<string, string>, late: boolean = false): Promise<KeyboardHarness> {
     const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
     need(ownPack(context), 'the text pack (build-hap.sh TEXT_PACK, its HSP installed)');
     // the event loop turns between cases: run on in one task, they are a main thread stuck, which the system kills
@@ -250,6 +269,8 @@ export class KeyboardHarness {
     const h = new KeyboardHarness();
     // each case's own process, as it were: the last one's engine closed, its words and files gone
     await Typing.resetForTests();
+    // closing the engine and opening the next in one task holds the main thread for both
+    await realWait(1);
     const dir = `${context.filesDir}/harness`;
     if (fileIo.accessSync(dir)) {
       fileIo.rmdirSync(dir);
@@ -273,7 +294,9 @@ export class KeyboardHarness {
     for (const e of settings.entries()) {
       await app.put(e[0], e[1]);
     }
-    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new CaseData(context, dir), new SeenFiles(own)));
+    const keyboards = new CaseData(context, dir);
+    keyboards.late = late;
+    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, keyboards, new SeenFiles(own)));
     h.app = app;
     h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
@@ -285,6 +308,11 @@ export class KeyboardHarness {
 
   field: FakeField | undefined = undefined;
   private app: SettingsStore | undefined = undefined;
+
+  /** The app's own, as its pages hold it. */
+  store(): SettingsStore {
+    return present(this.app, 'the app');
+  }
 
   /** A setting changed on the app's pages, which the keyboard reads at its next field. */
   put(key: string, value: preferences.ValueType): Promise<void> {
@@ -298,14 +326,27 @@ export class KeyboardHarness {
     UIUtils.addMonitor(Typing.shown, FOLLOWED, hear, { isSynchronous: true });
   }
 
+  /** Where the keyboard's own files are, 双拼's schemes among them. */
+  engineDir(): string {
+    return present(this.app?.foundPath('engine'), 'the engine directory');
+  }
+
+  clipboardDir(): string {
+    return present(this.app?.foundPath('clipboard'), 'the clipboard directory');
+  }
+
   /** [field] focused, as ClientCases measured IME Kit telling it. */
-  switchField(field: FakeField): void {
+  switchField(field: FakeField, asks: boolean = true): void {
     this.field = field;
     FIELD_START.forEach((event: string) => {
       if (event === 'editorAttributeChanged') {
         ImeEvents.attributeChanged(field.getEditorAttributeSync());
       } else if (event === 'inputStart') {
         ImeEvents.inputStart(field);
+      } else if (event === 'keyboardShow') {
+        if (asks) {
+          ImeEvents.keyboardShow();
+        }
       } else {
         ImeEvents.selectionChanged(field.start, field.end);
       }
@@ -339,6 +380,12 @@ export class KeyboardHarness {
       this.clock.advance(REAL_STEP_MS);
       this.settle();
     }
+  }
+
+  /** [realMs] of the real clock, for what is answered in a task of its own. */
+  async wait(realMs: number): Promise<void> {
+    await realWait(realMs);
+    this.settle();
   }
 
   /**
@@ -457,6 +504,7 @@ export class KeyboardHarness {
     Typing.shown.showing = false;
     Typing.shown.hides++;
     Typing.hidden();
+    MOVING.hidden();
     this.settle();
   }
 

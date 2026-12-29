@@ -1,6 +1,8 @@
 // Whether the end of a talk tells that its field, left meanwhile, took with it something said: the
 // field refused a text and had nothing of the talk, or what the layer showed was never in the field.
 
+import type { AsideSince } from 'libyoumo_ohos.so';
+
 /** What of [text] a field that took nothing after lacks, [shown] its preview then. */
 export type RestOf = (text: string, shown: string) => string;
 
@@ -8,6 +10,10 @@ export type RestOf = (text: string, shown: string) => string;
 export interface Aside {
   text: string;
   field: string;
+  /** What was done there since, which Typing goes on writing. */
+  since: AsideSince;
+  /** Its field, staying, was last read without it, or with no telling. */
+  lacked?: boolean;
 }
 
 /** Of a talk's, one after another, with what is known of each alone. */
@@ -20,16 +26,9 @@ function joined(pieces: Piece[]): string {
   return pieces.map((p: Piece) => p.text).join('');
 }
 
-// two put aside in a row are looked for as one: a field that took both ends in the second
 function added(pieces: Piece[], text: string, aside: Aside | undefined): Piece[] {
-  const last: Piece | undefined = pieces[pieces.length - 1];
-  const before = last?.aside;
-  if (aside === undefined || before === undefined) {
-    const one: Piece = { text: text, aside: aside };
-    return pieces.concat([one]);
-  }
-  const both: Piece = { text: last.text + text, aside: { text: before.text + aside.text, field: aside.field } };
-  return pieces.slice(0, -1).concat([both]);
+  const one: Piece = { text: text, aside: aside };
+  return pieces.concat([one]);
 }
 
 // the end of [pieces] that [rest] is
@@ -85,6 +84,11 @@ export class VoiceLost {
     this.stood = '';
     this.rest = [];
     this.untypedText = '';
+  }
+
+  /** Whether one of them may be in the field yet. */
+  get waits(): boolean {
+    return this.before.concat(this.all).some((p: Piece) => p.aside !== undefined);
   }
 
   get text(): string {
@@ -147,10 +151,10 @@ export class VoiceLost {
       return false;
     }
     if (taken) {
-      // one put aside may be in the field too: not told
-      const sure = this.before.concat(this.lacks.filter((p: Piece) => p.aside === undefined));
+      // one put aside may be in the field too: asked of it once it can be read
+      const waits = this.before.concat(this.lacks);
       this.forget();
-      this.before = sure;
+      this.before = waits;
       this.typed = true;
     } else {
       if (this.all.length === 0) {

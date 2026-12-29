@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.input.keyboard.AutoCaps.Caps
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.LayoutSwitchPolicy.Outcome
 import org.fcitx.fcitx5.android.input.keyboard.LayoutSwitchPolicy.Target
-import org.fcitx.fcitx5.android.input.keyboard.MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.NumberPad
 import org.fcitx.fcitx5.android.input.keyboard.StickyNumbers
 import org.fcitx.fcitx5.android.input.keyboard.StickyNumbers.Mode
@@ -106,22 +105,25 @@ class RustFieldTrack {
         kept.call(0) { field(field).flag(identical).flag(restarting) }?.flag() == true
 }
 
-/** [MultiTap]; off where the library did not load. */
+/**
+ * The board's `MultiTap`, 连按 on the nine keys: a key pressed again within [timeout] ms (0: off) is its next letter,
+ * round again; the times are the touches'. Off where the library did not load.
+ */
 class RustMultiTap(timeout: Long) {
     private val kept = KeyPolicyDoor.Kept(4) { number(timeout) }
 
-    /** [MultiTap.typed]. */
+    /** Set by whoever commits it: the next press takes back this, not the letter mapped anew (1's marks remap after a commit). */
     var typed: String = ""
 
-    /** [MultiTap.marks]. */
-    var marks: Map<String, String> = emptyMap()
+    /** 1's marks as the run's first press had them, kept for the run (半角 after a digit would make it , then 。). */
+    var marks: List<String> = emptyList()
 
     private fun afresh() {
         typed = ""
-        marks = emptyMap()
+        marks = emptyList()
     }
 
-    /** [MultiTap.press]. */
+    /** Null: the key, any of its letters; else the letter replacing the last press. */
     fun press(key: Char, letters: String, time: Long): Char? = kept.call(0) { number(key.code).text(letters).number(time) }?.run {
         if (flag()) afresh()
         text()?.single()
@@ -129,7 +131,7 @@ class RustMultiTap(timeout: Long) {
 
     fun peek(key: Char, letters: String, time: Long): Char? = kept.call(1) { number(key.code).text(letters).number(time) }?.text()?.single()
 
-    /** [MultiTap.reset]. */
+    /** The next press is a key of its own. */
     fun reset() {
         kept.call(2)
         afresh()

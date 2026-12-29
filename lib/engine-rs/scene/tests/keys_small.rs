@@ -1,4 +1,4 @@
-//! Kotlin keys/KeyIdTest, SlotDefaultsTest and ScrollListsTest.
+//! Key id, slot defaults, scroll lists.
 use youmo_scene::keys::KeyId;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists::{self, Shown, Typed};
@@ -67,7 +67,7 @@ fn texts(items: Option<Vec<ScrollItem>>) -> Option<Vec<String>> {
         v.into_iter()
             .map(|i| match i {
                 ScrollItem::Text { text, .. } => text,
-                ScrollItem::Command(c) => panic!("{c}"),
+                ScrollItem::Command(c) | ScrollItem::Variables(c) => panic!("{c}"),
             })
             .collect()
     })

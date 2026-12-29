@@ -28,12 +28,3 @@ inline fun <reified T : Parcelable> Bundle.parcelable(key: String): T? {
         getParcelable(key) as? T
     }
 }
-
-inline fun <reified T : Parcelable> Bundle.parcelableArray(key: String): Array<T>? {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        getParcelableArray(key, T::class.java)
-    } else {
-        @Suppress("DEPRECATION", "UNCHECKED_CAST")
-        getParcelableArray(key) as? Array<T>
-    }
-}

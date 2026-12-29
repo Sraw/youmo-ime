@@ -1,7 +1,7 @@
 // 按键字母 (Android's NineKeyLettersFragment): 九键's digit keys 3 by 3, each key's letters set in a dialog; kept in
 // t9_letters as Android serializes it, through the engine's NineKeyLetters.
 import { common } from '@kit.AbilityKit';
-import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard } from 'libyoumo_ohos.so';
+import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard, nineOne, punctuationMarks } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
 
@@ -15,6 +15,8 @@ struct NineLettersPage {
   private readonly standard: string[] = nineLettersStandard();
   @Local s: Settings = new Settings();
   @Local kept: string = '';
+  // what each punctuation key types under a Chinese input method
+  @Local marks: Record<string, string> = {};
   // the digit whose dialog is open, '' for none
   @Local editing: string = '';
   @Local typed: string = '';
@@ -27,6 +29,7 @@ struct NineLettersPage {
     if (this.store !== undefined) {
       this.s = this.store.read();
       this.kept = this.s.nineLetters;
+      this.marks = punctuationMarks(this.store.dataFiles.path('config'));
     }
   }
 
@@ -44,6 +47,12 @@ struct NineLettersPage {
 
   private index(digit: string): number {
     return digit.charCodeAt(0) - 50;
+  }
+
+  // drawn as on the keyboard, not set here
+  private one(): string {
+    return nineOne(this.marks, this.s.keyLists ?? '', this.s.scrollLists).join('') ||
+      [',', '.', '?', '!'].map((k: string) => this.marks[k] ?? k).join('');
   }
 
   // as 九键 shows them (中文键盘字母大小写)
@@ -81,7 +90,7 @@ struct NineLettersPage {
   digitKey(digit: string) {
     Column({ space: 2 }) {
       Text(digit).fontSize(11).fontColor(GREY)
-      Text(digit === '1' ? ',.?!' : this.cased(this.letters()[this.index(digit)])).fontSize(17).maxLines(1)
+      Text(digit === '1' ? this.one() : this.cased(this.letters()[this.index(digit)])).fontSize(17).maxLines(1)
         .minFontSize(10).maxFontSize(17)
     }
     .layoutWeight(1)
@@ -114,7 +123,9 @@ struct NineLettersPage {
         .id('nine-field')
       Row({ space: 8 }) {
         if (this.edited(this.editing)) {
-          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL)
+          // large text: its words give way, 取消 and 确定 stay whole
+          Button('恢复此键默认').flexShrink(1).labelStyle({ maxLines: 1, overflow: TextOverflow.Ellipsis })
+            .buttonStyle(ButtonStyleMode.NORMAL)
             .onClick(() => this.save(nineLettersEdited(this.kept, this.editing.charCodeAt(0), '')))
             .id('nine-key-reset')
         }
@@ -149,7 +160,7 @@ struct NineLettersPage {
         } else {
           Scroll() {
             Column({ space: 8 }) {
-              Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。')
+              Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音、编码就打不出来。')
                 .fontSize(13).fontColor(GREY)
               Column({ space: 6 }) {
                 ForEach(ROWS, (row: string) => {

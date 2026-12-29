@@ -1,4 +1,4 @@
-//! Kotlin `Theme.kt`: a theme as theme-4.xsd writes it, its colour variables resolved.
+//! A theme as theme-4.xsd writes it, its colour variables resolved.
 use super::colors::{Argb, ColorExpr};
 use super::selector::{Selector, Target};
 use super::sound_key::SoundKey;
@@ -18,7 +18,7 @@ pub struct Theme {
     pub fonts: OMap<String, String>,
     pub icons: OMap<String, String>,
     pub picture: Option<Picture>,
-    /// Kotlin's `variants: Set<Boolean>`: (has light, has dark).
+    /// (has light, has dark).
     pub variants: (bool, bool),
     pub base_colors: OMap<String, Argb>,
     pub dark_colors: Option<OMap<String, Argb>>,
@@ -31,14 +31,13 @@ pub struct Theme {
     pub pet: Option<Pet>,
 }
 
-/// Kotlin `KeySound`: the keys `selectors` name play `file`.
+/// The keys `selectors` name play `file`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KeySound {
     pub selectors: Vec<Selector>,
     pub file: String,
 }
 
-/// Kotlin `Style`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Style {
     pub selectors: Vec<Selector>,
@@ -47,7 +46,6 @@ pub struct Style {
     pub line: i32,
 }
 
-/// Kotlin `Picture`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Picture {
     pub src: String,
@@ -94,7 +92,7 @@ impl Theme {
         if self.dark { self.dark_picture.as_ref().or(self.picture.as_ref()) } else { self.picture.as_ref() }
     }
 
-    /// Kotlin `sounds`: the keys this version knows, the last file of each.
+    /// The keys this version knows, the last file of each.
     pub fn sounds(&self) -> OMap<SoundKey, String> {
         let mut out: OMap<SoundKey, String> = Vec::new();
         for (k, f) in &self.sound_files {

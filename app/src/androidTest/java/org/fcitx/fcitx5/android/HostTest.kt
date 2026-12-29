@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.core.HostSeam
 import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.NativeCpu
 import org.fcitx.fcitx5.android.core.ThisDevice
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
+import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.device.Affinity
 import org.fcitx.fcitx5.android.device.BigCorePin
@@ -630,6 +630,10 @@ class HostTest {
         fcitx.reset()
     }
 
+    // the user's, else the built-in one
+    private fun typedTable() = PunctuationMaps(fcitxData()) { InstrumentationRegistry.getInstrumentation().targetContext.assets.open("pkgdata/punctuation/punc.mb.$it") }
+        .load("zh_CN")
+
     /** [entries] as the user's zh_CN table and reloaded; null removes it (built-in table). No app path saves one any more. */
     private suspend fun putTable(entries: List<PunctuationMapEntry>?) {
         val file = File(fcitxData(), "punctuation/punc.mb.zh_CN")
@@ -640,13 +644,12 @@ class HostTest {
             file.writeBytes(PunctuationTable.write(entries.map { PunctuationTable.Entry(it.key, it.mapping, it.altMapping) }))
         }
         fcitx.reloadConfig()
-        PunctuationManager.forget()
     }
 
     /** The halves come in turn, fcitx's default (TypePairedPunctuationsTogether=False). */
     @Test
     fun aPairAsAKeysFirstCardIsOneChoice(): Unit = runBlocking {
-        val shipped = PunctuationManager.load(fcitx, "zh_CN")
+        val shipped = typedTable()
         val saved = File(fcitxData(), "punctuation/punc.mb.zh_CN")
         val hadSaved = saved.exists()
         try {
@@ -674,7 +677,7 @@ class HostTest {
     /** After another card is picked or Backspace, the key opens the pair again. */
     @Test
     fun aPairsHalfNotPutInLeavesThePairAsItWas(): Unit = runBlocking {
-        val shipped = PunctuationManager.load(fcitx, "zh_CN")
+        val shipped = typedTable()
         val saved = File(fcitxData(), "punctuation/punc.mb.zh_CN")
         val hadSaved = saved.exists()
         try {
@@ -709,7 +712,7 @@ class HostTest {
     /** With “ in, the key offers ” after another card is picked or Backspace, till ” goes in. */
     @Test
     fun aClosingHalfNotPutInLeavesThePairOpen(): Unit = runBlocking {
-        val shipped = PunctuationManager.load(fcitx, "zh_CN")
+        val shipped = typedTable()
         val saved = File(fcitxData(), "punctuation/punc.mb.zh_CN")
         val hadSaved = saved.exists()
         try {

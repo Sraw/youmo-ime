@@ -4,9 +4,11 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
+import org.fcitx.fcitx5.android.scene.SceneIconNames
+import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.engine.rs.SceneFiles
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.scene.Icons
-import org.fcitx.fcitx5.android.scene.theme.IconPath
 import org.fcitx.fcitx5.android.scene.theme.ShapePath.Segment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,25 +25,27 @@ import kotlin.math.sqrt
 class SceneIconsTest {
     @Test
     fun theThemesIconsAreTheAppsAlike() {
-        assertEquals(Icons.ALL, SceneIcons.names)
+        assertEquals(SceneIconNames.ALL, SceneIcons.names)
+        assertEquals(listOf(SceneIconNames.RETURN, SceneIconNames.KEYS, SceneIconNames.COMMANDS, listOf(SceneIconNames.SHORT_TEXT)), listOf(Icons.RETURN, Icons.KEYS, Icons.COMMANDS, listOf(Icons.SHORT_TEXT)))
         assertEquals(Icons.RETURN.toSet(), Icons.RETURN.filter { SceneIcons.returnName(SceneIcons.of(it)!!) == it }.toSet())
         assertNull(SceneIcons.of("rocket"))
     }
 
     @Test
     fun eachIconsInkIsItsDrawablesPaths() {
-        // contract: Icons.INK is each drawable's paths' bounds (curves at their extremes, out to a hundredth), what the engine keeps marks off
+        // contract: icons.rs's INK is each drawable's paths' bounds (curves at their extremes, out to a hundredth), what the engine keeps marks off
         val found = SceneIcons.names.sorted().associateWith { name ->
             val id = SceneIcons.of(name)!!
             val file = R.drawable::class.java.fields.first { it.getInt(null) == id }.name
             val xml = File("src/main/res/drawable/$file.xml").readText()
             // a group's transform or a stroke would put the paths' ink elsewhere than their numbers
             assertFalse(name, Regex("translate|scale|rotation|strokeColor|viewport(Width|Height)=\"(?!24\")").containsMatchIn(xml))
-            val bounds = Regex("pathData=\"([^\"]+)\"").findAll(xml).map { (IconPath.parse(it.groupValues[1]) as IconPath.Read.Ok).segments }
-                .map(::bounds).reduce { a, b -> listOf(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[2], b[2]), maxOf(a[3], b[3])) }
-            Icons.Ink(floor(bounds[0] * HUNDRED + EPSILON) / HUNDRED, floor(bounds[1] * HUNDRED + EPSILON) / HUNDRED, ceil(bounds[2] * HUNDRED - EPSILON) / HUNDRED, ceil(bounds[3] * HUNDRED - EPSILON) / HUNDRED)
+            val paths = Regex("pathData=\"([^\"]+)\"").findAll(xml).joinToString("") { "<path d=\"${it.groupValues[1]}\"/>" }
+            val icon = (SceneFiles.iconRead("<svg viewBox=\"0 0 24 24\">$paths</svg>").orNull() as Parsed.Ok).value
+            val bounds = icon.paths.map { bounds(it.segments) }.reduce { a, b -> listOf(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[2], b[2]), maxOf(a[3], b[3])) }
+            listOf(floor(bounds[0] * HUNDRED + EPSILON), floor(bounds[1] * HUNDRED + EPSILON), ceil(bounds[2] * HUNDRED - EPSILON), ceil(bounds[3] * HUNDRED - EPSILON)).map { it / HUNDRED }
         }
-        assertEquals(found.entries.joinToString("\n") { (n, i) -> "\"$n\" to Ink(${i.left}, ${i.top}, ${i.right}, ${i.bottom})," }, found, Icons.INK)
+        assertEquals(found.entries.joinToString("\n") { (n, i) -> "(\"$n\", Ink(${i.joinToString()}))," }, found, SceneIconNames.INK)
     }
 
     // left, top, right, bottom of what the segments draw: each curve's ends and where it turns back

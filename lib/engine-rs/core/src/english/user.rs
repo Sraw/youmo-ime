@@ -122,7 +122,7 @@ impl EnglishUser {
         self.known().counts.keys().cloned().collect()
     }
 
-    /// `followers`: the words counted after [prev], sorted, so equal scores rank alike in both engines.
+    /// `followers`: the words counted after [prev], sorted, so equal scores rank alike on every run.
     pub fn followers(&self, prev: &[u16]) -> Vec<Text> {
         let mut out: Vec<Text> = self.known().pairs.get(prev).map(|p| p.keys().cloned().collect()).unwrap_or_default();
         out.sort();

@@ -6,11 +6,9 @@ package org.fcitx.fcitx5.android.engine.platform
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.EOFException
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
-import java.nio.ByteBuffer
 
 /** [UserFiles] in memory, held to [JvmFiles] by UserFilesContractTest; unlike a disk, every stream writes at the end. */
 class MemoryFiles private constructor(private val root: Root, private val path: String) : UserFiles {
@@ -71,7 +69,7 @@ class MemoryFiles private constructor(private val root: Root, private val path: 
         files + DIR_LENGTH * root.dirs.count { it == path || it.startsWith(prefix) }
     }
 
-    override fun delete(): Boolean = synchronized(root) {
+    private fun deleteEmpty(): Boolean = synchronized(root) {
         val empty = files().isEmpty() && dirs().isEmpty()
         if (path.isEmpty() || path !in root.dirs || !empty) return false
         root.dirs -= path
@@ -119,15 +117,7 @@ class MemoryFiles private constructor(private val root: Root, private val path: 
 
         override fun read(): ByteArray = synchronized(root) { (bytes() ?: throw FileNotFoundException(toString())).toByteArray() }
 
-        override fun read(length: Int): ByteArray {
-            val all = read()
-            if (all.size < length) throw EOFException(toString())
-            return all.copyOf(length)
-        }
-
         override fun input(): InputStream = ByteArrayInputStream(read())
-
-        override fun map(): ByteBuffer = ByteBuffer.wrap(read()).asReadOnlyBuffer()
 
         override fun lastModified() = synchronized(root) { if (path in root.files) root.modified[path] ?: 0L else 0L }
 
@@ -167,13 +157,6 @@ class MemoryFiles private constructor(private val root: Root, private val path: 
             }
         }
 
-        override fun truncate(length: Long) = synchronized(root) {
-            val was = open(fresh = false)
-            val kept = was.toByteArray().copyOf(length.toInt())
-            was.reset()
-            was.write(kept)
-        }
-
         override fun renameTo(dest: LogFile): Boolean = synchronized(root) {
             val to = (dest as MemoryFile).path
             if (path in root.dirs) return MemoryFiles(root, path).renameTo(MemoryFiles(root, to))
@@ -186,19 +169,7 @@ class MemoryFiles private constructor(private val root: Root, private val path: 
         }
 
         // a directory at the path goes too if it is empty, as File.delete takes one
-        override fun delete(): Boolean = synchronized(root) { root.files.remove(path) != null || (path in root.dirs && MemoryFiles(root, path).delete()) }
-
-        override fun createNew(): Boolean = synchronized(root) {
-            if (path in root.files || path in root.dirs) return false
-            open(fresh = true)
-            true
-        }
-
-        override fun mkdirs() {
-            MemoryFiles(root, parent(path)).mkdirs()
-        }
-
-        override fun beside(suffix: String): LogFile = MemoryFile(root, path + suffix)
+        override fun delete(): Boolean = synchronized(root) { root.files.remove(path) != null || (path in root.dirs && MemoryFiles(root, path).deleteEmpty()) }
 
         override fun toString() = "memory:/$path"
     }

@@ -9,8 +9,12 @@ import {
 } from '../main/ets/common/VoiceSpeed';
 import { Clock, KeyClock } from '../main/ets/ime/Touches';
 import { Aside, Piece, VoiceLost } from '../main/ets/ime/VoiceLost';
+import { turnedBack } from '../main/ets/common/ListUndo';
+import { HUNG_LOOKS, MIC_MS, VoiceStopped } from '../main/ets/ime/VoiceStopped';
 import { VoiceWait } from '../main/ets/ime/VoiceWait';
-import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
+import {
+  linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, writingRowKey, writingRows, WritingRule, writingUnreadSaid
+} from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
   cancelled: boolean = false;
@@ -34,7 +38,7 @@ class Run implements VoiceRun {
 }
 
 function done(outcome: string, engine: string, version: number, said: string = ''): VoiceDone {
-  return { outcome: outcome, engine: engine, version: version, replaced: '', said: said };
+  return { outcome: outcome, engine: engine, version: version, said: said };
 }
 
 function speed(threads: number, decode: number, mhz: number, asked: boolean = false): VoiceSpeed {
@@ -334,6 +338,38 @@ export default function voiceTest() {
       expect(voiceDoneSaid(done('refused', '', 0, '空间不够'))).assertEqual('导入失败：空间不够');
     });
 
+    it('a_stopped_talks_microphone_closes_by_itself_and_a_hung_one_is_given_up_once', 0, () => {
+      const was = Clock.current;
+      const clock = new OneTimer();
+      Clock.current = clock;
+      const did: string[] = [];
+      let beats = 7;
+      const stopped = new VoiceStopped();
+      stopped.began(() => {
+        did.push('closed');
+      }, () => beats, () => {
+        did.push('gave up');
+      });
+      expect(did.length).assertEqual(0);
+      for (let i = 1; i < HUNG_LOOKS; i++) {
+        clock.run();
+      }
+      expect(did.join()).assertEqual('closed');
+      // the first look after a process stopped a while found it no further, the next one does
+      beats++;
+      for (let i = 0; i < HUNG_LOOKS; i++) {
+        clock.run();
+      }
+      expect(did.join()).assertEqual('closed');
+      clock.run();
+      expect(did.join()).assertEqual('closed,gave up');
+      expect(clock.asked.every((ms: number) => ms === MIC_MS)).assertTrue();
+      const asked = clock.asked.length;
+      clock.run();
+      expect(clock.asked.length).assertEqual(asked);
+      Clock.current = was;
+    });
+
     it('one_voice_import_runs_at_a_time_and_no_delete_meanwhile', 0, async (end: Function) => {
       const imports = new VoiceImports();
       const run = new Run();
@@ -384,6 +420,16 @@ export default function voiceTest() {
       expect(writingExportName(new Date(2026, 0, 5))).assertEqual('youmo-voice-writing-2026-01-05.txt');
     });
 
+    // @Uat("WD-131")
+    it('rulesAllDeletedComeBackWithTheLinesNotRead', 0, () => {
+      const rule = (said: string): WritingRule => ({ said: said, written: 'x', afterNumber: false });
+      const before = writingRows([rule('甲'), rule('乙')], ['乱行', '乙']);
+      // one added since stays
+      const back = turnedBack(before, [], writingRows([rule('丙')], []), writingRowKey);
+      expect(rulesOf(back).map((r: WritingRule) => r.said).sort().join()).assertEqual('丙,乙,甲');
+      expect(linesOf(back).join()).assertEqual('乱行,乙');
+    });
+
     // when the end of a talk tells that the field left took something said with it
     it('whatATalksEndTellsOfTheFieldLeft', 0, () => {
       // [why, the talk's turns, what its layer showed at the end, told]
@@ -412,9 +458,9 @@ export default function voiceTest() {
           l.took('很好', true);
         }, '', true],
         ['put aside, then a later text went in', (l: VoiceLost) => {
-          l.took('今天', false, whole, { text: '今天', field: '' });
+          l.took('今天', false, whole, { text: '今天', field: '', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false, sent: false } });
           l.took('很好', true);
-        }, '', false]
+        }, '', true]
       ];
       const wrong = rows.map((r: [string, (l: VoiceLost) => void, string, boolean]) => {
         const l = new VoiceLost();
@@ -525,7 +571,7 @@ export default function voiceTest() {
     // @Uat("VO-121")
     it('eachRefusedPieceIsToldWithWhatIsKnownOfItAlone', 0, () => {
       const aside = (text: string): Aside => {
-        return { text: text, field: 'a' };
+        return { text: text, field: 'a', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false, sent: false } };
       };
       // [why, the talk's turns, the pieces offered: in brackets what each may yet go in as]
       const rows: [string, (l: VoiceLost) => void, string][] = [
@@ -537,15 +583,19 @@ export default function voiceTest() {
           l.took('今天', false, whole, aside('今天'));
           l.took('很好', false);
         }, '今天(今天)+很好'],
-        ['a field that took both late ends in the second', (l: VoiceLost) => {
+        ['two that may go in late, or one of them', (l: VoiceLost) => {
           l.took('今天', false, whole, aside('今天'));
           l.took('很好', false, whole, aside('很好'));
-        }, '今天很好(今天很好)'],
+        }, '今天(今天)+很好(很好)'],
         ['refused before one that went in, and after it', (l: VoiceLost) => {
           l.took('今天', false);
           l.took('天气', true);
           l.took('很好', false);
         }, '今天+很好'],
+        ['one that may go in late before one that went in', (l: VoiceLost) => {
+          l.took('今天', false, whole, aside('今天'));
+          l.took('天气', true);
+        }, '今天(今天)'],
         ['refused before one that went in, the field changed after it', (l: VoiceLost) => {
           l.took('今天', false);
           l.took('天气', true);

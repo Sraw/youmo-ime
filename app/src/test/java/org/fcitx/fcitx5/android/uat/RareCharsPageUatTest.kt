@@ -38,6 +38,7 @@ import org.fcitx.fcitx5.android.engine.data.TestCharLevels
 import org.fcitx.fcitx5.android.engine.data.levels
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
+import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.main.settings.LetterScroller
@@ -50,6 +51,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.rareSummary
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -390,7 +392,7 @@ class RareCharsPageUatTest : RarePageUat() {
     }
 
     @Test
-    @Uat("WD-56")
+    @Uat("WD-56", "WD-125")
     fun aUserWordWithACharacterHeldIsMarkedAndLetThrough() {
         RareCharsManager.update(listOf(Change.On(true), Change.One(0x9F98, true)), TestCharLevels.levels)
         api.userWords += UserWord("龘龘", "da da", UserWord.Kind.ADDED)
@@ -450,6 +452,15 @@ class RareCharsPageUatTest : RarePageUat() {
             pending.complete(false)
             RareCharsViewModel.saving = null
         }
+    }
+
+    // it closed the words page: the engine's failure was thrown to a coroutine with no handler
+    @Test
+    fun aGridTheEngineCannotCountHasNoSummary() = runBlocking {
+        RareCharsManager.update(listOf(Change.On(true)), TestCharLevels.levels)
+        // its one reading out of place, which the Rust side refuses
+        val broken = RareGrid(intArrayOf(0x9F98), byteArrayOf(CharLevel.EXT.ordinal.toByte()), intArrayOf(5, 6), IntArray(0), emptyList(), IntArray(CharLevel.GRID.size))
+        assertNull(rareSummary(RuntimeEnvironment.getApplication()) { broken })
     }
 
     @Test

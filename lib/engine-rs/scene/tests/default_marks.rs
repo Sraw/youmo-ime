@@ -1,7 +1,7 @@
-//! Kotlin keys/DefaultMarksTest: each board's default marks as the theme maker gets them, one file a board.
+//! Each board's default marks as the theme maker gets them, one file a board.
 mod common;
 use common::forms::{fragments, layout};
-use common::{ok, test_data};
+use common::{hold_data, ok, test_data};
 use std::cell::RefCell;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::icons::SHORT_TEXT;
@@ -42,12 +42,7 @@ fn icon(s: &str) -> MarkContent {
 // contract: data/default-marks/*.json, which the theme maker reads for its preview and export check
 #[test]
 fn every_boards_marks_are_as_recorded() {
-    let failed: Vec<String> = BOARDS
-        .iter()
-        .filter(|b| default_marks::json(&marks(b)) != test_data(&format!("default-marks/{b}.json")))
-        .map(|b| format!("default-marks/{b}.json differs"))
-        .collect();
-    assert!(failed.is_empty(), "{failed:?}");
+    hold_data(&BOARDS.map(|b| (format!("default-marks/{b}.json"), default_marks::json(&marks(b)))));
 }
 
 #[test]

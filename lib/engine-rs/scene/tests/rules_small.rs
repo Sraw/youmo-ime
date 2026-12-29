@@ -1,4 +1,4 @@
-//! Kotlin rules/KeyTextScaleTest and SplitKeyboardTest.
+//! Key text scale, split keyboard.
 use youmo_scene::rules::screen_shape::text_scale;
 use youmo_scene::rules::split_keyboard::{self as split, Dock, Placement, Sizes, Window};
 

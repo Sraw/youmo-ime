@@ -8,14 +8,11 @@ mod keys;
 use choices::{choice, chosen, constant};
 use keys::{or_null, said, same};
 use youmo_board::custom_layouts::{self, Installed, MAX_LAYOUTS, Verdict};
-use youmo_board::im_keyboards::{self, CustomChoice, ImKeyboard, SLOTS};
+use youmo_board::im_keyboards::{CustomChoice, ImKeyboard, SLOTS};
 use youmo_board::offered_layouts::OfferedLayouts;
 use youmo_board::posted::NEVER;
-use youmo_board::scroll_column::{ScrollColumnTouch, ScrollRefresh, item_at};
-use youmo_board::theme_layout_switch::{self, Made};
+use youmo_board::scroll_column::{ScrollColumnTouch, item_at};
 use youmo_scene::built_in;
-use youmo_scene::keys::scroll_defaults::ScrollItem;
-use youmo_scene::keys::scroll_lists::Shown;
 use youmo_scene::layout::check::{self, Finding, Sources};
 
 const VERSION: &str = "0.7.2";
@@ -64,29 +61,6 @@ fn scroll_column_as_kotlin() {
 }
 
 #[test]
-fn scroll_refresh_as_kotlin() {
-    let shown = |s: &str| if s.is_empty() { Shown::Syllables } else { Shown::Category(s.into()) };
-    let item = |c: char| match c.is_uppercase() {
-        true => ScrollItem::Command(c.into()),
-        false => ScrollItem::Text { text: c.into(), as_is: false },
-    };
-    let items = |s: &str| s.chars().map(item).collect::<Vec<_>>();
-    same("scroll-refresh", |f| {
-        let r = ScrollRefresh::of(&shown(f[0]), &items(f[2]), &shown(f[1]), &items(f[3]));
-        said![
-            r.anew,
-            r.typing,
-            r.same_items,
-            r.closes_menu,
-            r.cancels_press(true),
-            r.to_start(true),
-            r.cancels_press(false),
-            r.to_start(false),
-        ]
-    });
-}
-
-#[test]
 fn custom_layouts_as_kotlin() {
     let app = built_in::LAYOUTS.iter().map(|&(id, text)| (id.to_owned(), text.to_owned()));
     let (fragments, boards) = app.partition(|(id, _)| id == "grouped-bottom");
@@ -129,39 +103,10 @@ fn custom_layouts_as_kotlin() {
             or_null(c.based_on),
             c.groups.join(", "),
             c.drawn,
-            c.table_extras,
+            c.table_keys,
             c.stamp,
             c.pads.join(", "),
             findings(&read.problems),
-        ]
-    });
-}
-
-#[test]
-fn theme_layout_switch_as_kotlin() {
-    let a = CustomChoice { based_on: Some("k18".into()), ..choice("a|letters|||1|0||") };
-    same("theme-layout-switch", |f| {
-        let made: Vec<Made> = f[6..]
-            .iter()
-            .map(|m| {
-                let p: Vec<&str> = m.splitn(3, ' ').collect();
-                Made { pack: p[0].into(), board: p[1].into(), choice: choice(p[2]) }
-            })
-            .collect();
-        let chosen = chosen(f[1], f[2], std::slice::from_ref(&a));
-        let panels = ["number", "symbols"].into_iter().zip(f[3].split(' ')).filter(|p| p.1 != "-");
-        let panels = panels.map(|(panel, id)| (panel.into(), id.into())).collect();
-        let packs: Vec<Option<&str>> = f[4].split(' ').map(|p| Some(p).filter(|p| *p != "-")).collect();
-        let plan = theme_layout_switch::plan(&chosen, f[0], &panels, packs[0], packs[1], &made);
-        let told = |m: &Made| format!("{}/{}", m.pack, m.choice.id);
-        let each = |m: &[(&str, &str)]| m.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", ");
-        let uses: Vec<String> = plan.uses.iter().map(|(m, at)| format!("{}:{}", told(m), at.join("+"))).collect();
-        said![
-            or_null(theme_layout_switch::board_of(f[5], &chosen, f[0])),
-            each(&plan.slots),
-            each(&plan.panels),
-            uses.join(", "),
-            plan.aside.into_iter().map(told).collect::<Vec<_>>().join(", "),
         ]
     });
 }
@@ -183,7 +128,7 @@ fn offered_layouts_as_kotlin() {
         said![
             or_null(OfferedLayouts::parse(f[0]).map(|o| o.serialize())),
             offered.serialize(),
-            offered.of(im_keyboards::slot(f[7])).join(", "),
+            offered.of(f[7]).join(", "),
             offered.listed(f[7], &chosen, &all).iter().map(|c| c.id.as_str()).collect::<Vec<_>>().join(", "),
             offered.used_by(&chosen, &look.id, Some(look), scheme).join(", "),
             offered.used_by(&chosen, &look.id, None, scheme).join(", "),

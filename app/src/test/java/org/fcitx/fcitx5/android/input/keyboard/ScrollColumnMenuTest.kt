@@ -89,7 +89,6 @@ class ScrollColumnMenuTest {
     private fun hold(item: TextView) {
         h.press(item)
         h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
-        if (shownMenu() != null) h.menuUp()
     }
 
     /** As a tap on [label]'s row of the menu up. */

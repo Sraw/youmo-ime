@@ -1,11 +1,10 @@
-//! Kotlin `scene.pet`: a theme's pet.
+//! A theme's pet.
 mod limits;
 pub mod machine;
 pub mod reader;
 pub mod writer;
 pub use limits::*;
 
-/// Kotlin `Pet`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pet {
     pub place: Place,
@@ -79,7 +78,6 @@ impl Pet {
     }
 }
 
-/// Kotlin `PetState`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PetState {
     pub sheet: String,
@@ -139,7 +137,6 @@ impl Name {
     }
 }
 
-/// Kotlin `PetTrigger`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Trigger {
     Typing,

@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A scroll column's touches and its list read again (ime-core's `ScrollColumnTouch` and `ScrollRefresh`).
-
-use youmo_scene::keys::scroll_defaults::ScrollItem;
-use youmo_scene::keys::scroll_lists::Shown;
+//! A scroll column's touches.
 
 use crate::hold::KeyHoldClock;
 
@@ -115,36 +112,6 @@ pub fn rest_item(scrolled: f32, item_size: f32, count: usize, show: usize) -> us
     }
     // f32::max takes the number over a NaN
     ((scrolled / item_size).round().max(0.0) as usize).min(count.saturating_sub(show))
-}
-
-/// A column's list read again.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ScrollRefresh {
-    /// Another list, from its start.
-    pub anew: bool,
-    /// The syllables, from their start when they change.
-    pub typing: bool,
-    /// Only how they read may have changed (the marks), so a press keeps its item.
-    pub same_items: bool,
-    pub closes_menu: bool,
-}
-
-impl ScrollRefresh {
-    pub fn of(was: &Shown, items_were: &[ScrollItem], shown: &Shown, items: &[ScrollItem]) -> Self {
-        let same = shown == was && items == items_were;
-        let typing = *shown == Shown::Syllables;
-        Self { anew: shown != was, typing, same_items: same && !typing, closes_menu: !same }
-    }
-
-    /// `changed`: what it shows.
-    pub fn cancels_press(&self, changed: bool) -> bool {
-        self.anew || changed && !self.same_items
-    }
-
-    /// A list edited in place keeps its place.
-    pub fn to_start(&self, changed: bool) -> bool {
-        self.anew || self.typing && changed
-    }
 }
 
 #[cfg(test)]

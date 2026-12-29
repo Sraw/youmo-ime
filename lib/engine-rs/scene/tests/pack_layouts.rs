@@ -1,4 +1,4 @@
-//! Kotlin PackLayoutsTest and PackConvertTest: a pack's boards drawn only where the app would draw them, and made the
+//! A pack's boards drawn only where the app would draw them, and made the
 //! user's own alike everywhere (the example pack's file byte for byte).
 use std::path::PathBuf;
 use youmo_scene::keys::{Form, KeyId, KeyboardVariant, default_marks, key_defaults};
@@ -147,8 +147,6 @@ fn args_of(f: &[Finding], key: &str) -> Vec<Vec<String>> {
     f.iter().filter(|w| w.key == key).map(|w| w.args.clone()).collect()
 }
 
-// PackLayoutsTest
-
 fn including(src: &str) -> String {
     test_data("qwerty.xml").replace("</keyboard>", &format!("  <include src=\"{src}\"/>\n</keyboard>"))
 }
@@ -185,6 +183,59 @@ fn a_packs_board_is_drawn_only_where_the_app_would_draw_it() {
     }
 }
 
+// Android's judge asks a pack's emoticon.xml for its file's name, whatever the app's own file says
+#[test]
+fn a_packs_emoticons_are_of_their_own_id() {
+    let app = youmo_scene::built_in::layout("emoticon").unwrap();
+    assert!(app.contains("id=\"emoji\""));
+    let taken = |text: String| pack_layouts::own_board("emoticon", &vec![("emoticon".into(), text)]).is_some();
+    assert!(taken(app.replacen("id=\"emoji\"", "id=\"emoticon\"", 1)));
+    assert!(!taken(app.into()));
+}
+
+// what a board may cost: far over any of the app's, and one over it is the app's
+#[test]
+fn a_board_that_would_cost_too_much_is_not_the_packs() {
+    let text = |id: &str| youmo_scene::built_in::layout(id).unwrap().to_string();
+    let most = youmo_scene::built_in::LAYOUTS
+        .iter()
+        .filter(|(id, _)| pack_layouts::replaces(id) && !pack_layouts::FRAGMENTS.contains(id))
+        .map(|(id, t)| {
+            let b = pack_layouts::app_board(id).unwrap();
+            let (cells, size) = pack_layouts::cost(&b.layout, &b.fragments).expect(id);
+            [t.len() * 7, cells * 7, size * 7]
+        })
+        .reduce(|a, b| [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])])
+        .unwrap();
+    assert!(most[0] < pack_layouts::MAX_BOARD_BYTES && most[1] < pack_layouts::MAX_BOARD_CELLS, "{most:?}");
+    assert!(most[2] < pack_layouts::MAX_BOARD_SIZE, "{most:?}");
+
+    let taken = |emoji: String, bottom: String| {
+        let own = vec![("emoji".to_string(), emoji), ("grouped-bottom".to_string(), bottom)];
+        pack_layouts::own_board("emoji", &own).is_some()
+    };
+    let more = |with: &str| text("emoji").replace("</keyboard>", &format!("{with}</keyboard>"));
+    let asks = |n: usize| (0..n).map(|i| format!("ime=a{i}")).collect::<Vec<_>>().join(", ");
+    let bottom = |n: usize| text("grouped-bottom").replacen("<row", &format!("<row when=\"{}\"", asks(n)), 1);
+    let included = |n: usize| more(&format!("<include src=\"grouped-bottom\" when=\"{}\"/>", asks(n)));
+    assert!(taken(included(20), bottom(20)));
+    assert!(!taken(included(1500), bottom(1500)), "every alternative of the include with every one of the row");
+    let gaps = |n: usize| more(&format!("<row>{}</row>", "<gap width=\"0\"/>".repeat(n)));
+    assert!(taken(gaps(400), text("grouped-bottom")));
+    assert!(!taken(gaps(600), text("grouped-bottom")), "too many keys");
+    let row = "<row when=\"landscape\"><gap width=\"1\"/></row>".repeat(100);
+    let label = |n: usize| more(&row).replacen("<row", &format!("<defaults label=\"{}\"/><row", "a".repeat(n)), 1);
+    assert!(taken(label(100), text("grouped-bottom")));
+    assert!(!taken(label(40_000), text("grouped-bottom")), "a long text on every key");
+    // reading takes 40 times the text, so what has too many of anything is not read
+    let marks = |n: usize| more(&"<!---->".repeat(n));
+    assert!(taken(marks(1500), text("grouped-bottom")));
+    assert!(!taken(marks(2000), text("grouped-bottom")));
+    let long = |n: usize| more(&format!("<!--{}-->", "a".repeat(n)));
+    assert!(taken(long(60_000), text("grouped-bottom")));
+    assert!(!taken(long(pack_layouts::MAX_BOARD_BYTES), text("grouped-bottom")));
+}
+
 #[test]
 fn a_packs_luan17_is_judged_by_the_apps_seventeen_letters() {
     let app = layout(&test_data("luan17.xml"));
@@ -198,6 +249,7 @@ fn a_packs_luan17_is_judged_by_the_apps_seventeen_letters() {
     );
 }
 
+// @Uat("KB-142")
 #[test]
 fn an_old_packs_luan17_is_read_with_its_keys_own_names() {
     let app = layout(&test_data("luan17.xml"));
@@ -228,8 +280,6 @@ fn only_the_files_the_app_reads_are_the_packs() {
     let wide = "字".repeat(pack_layouts::MAX_BYTES / 3 + 1);
     assert!(pack_layouts::readable(&vec![("qwerty".into(), wide)], has).is_empty());
 }
-
-// PackConvertTest
 
 #[test]
 fn the_hash_is_fnv1a_of_the_utf8() {
@@ -268,7 +318,7 @@ fn the_example_pack_makes_the_same_file_everywhere() {
     assert_eq!(format!("t{}-k18", pack_layouts::hash("薄荷 17 键")), c.id);
     assert_eq!("薄荷 17 键 · 17 键", c.name);
     assert_eq!(renames(&[("g18/h", &format!("{}/hjk", c.id))]), c.renames);
-    assert_eq!(test_data("convert/k17-motion.layout"), c.text);
+    youmo_golden::hold_bytes(src().join("commonTest/data/convert/k17-motion.layout"), c.text.as_bytes());
     let read = layout(&c.text);
     assert_eq!(Some("k18".to_string()), read.based_on);
     assert_eq!(
@@ -419,6 +469,7 @@ fn the_id_it_is_given_is_the_one_made_and_its_keys_named_under() {
     assert_eq!(format!("t{}-k18", pack_layouts::hash("薄荷")), pack_layouts::id_of("薄荷", "k18"));
 }
 
+// @Uat("ST-74")
 #[test]
 fn a_key_of_the_apps_name_with_letters_of_its_own_is_a_key_of_its_own() {
     let c = done(convert(&k17()));
@@ -460,10 +511,10 @@ fn its_new_commits_are_counted() {
     let own = done(convert(
         &k17().replace("swipe-up=\"keypad:1\"\nshortcut=\"g18/q\"", "swipe-up=\"commit:hello\"\nshortcut=\"fn/mine\""),
     ));
-    assert_eq!(vec!["hello"], own.commits);
+    assert!(own.commits.is_empty());
     let held = done(convert(&k17().replace("swipe-up=\"keypad:1\"", "swipe-up=\"commit:hello\"")));
     assert!(held.commits.is_empty());
-    assert!(held.problems.iter().any(|p| p.key == "held" && p.args[0] == "g18/q"), "{:?}", held.problems);
+    assert!(held.problems.iter().any(|p| p.key == "gestures"), "{:?}", held.problems);
 }
 
 #[test]
@@ -540,6 +591,7 @@ fn a_packs_letters_board_lacking_a_letter_is_made_and_told() {
     assert_eq!(vec![vec!["letters", "q"]], args_of(&as_qwerty(&drop_key_with_body(&app, "q")).problems, "lacks"));
 }
 
+// @Uat("ST-175", "ST-72")
 #[test]
 fn what_lacking_060_refused_the_board_for_is_marked() {
     let qwerty = test_data("qwerty.xml");
@@ -563,7 +615,7 @@ fn the_name_is_within_the_limit_and_shows_nothing_unseen() {
     assert_eq!(None, layout(&bare.text).meta);
 }
 
-// Kotlin's `(shortcut\s*=\s*["'])full/`: Java's \s is ASCII only
+// Java's \s is ASCII only
 #[test]
 fn a_luan17_shortcut_is_aliased_across_ascii_spaces_only() {
     use youmo_scene::layout::pack_layouts::aliased;

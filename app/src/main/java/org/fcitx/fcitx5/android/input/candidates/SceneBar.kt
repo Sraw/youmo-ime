@@ -11,10 +11,13 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.StateListDrawable
+import android.graphics.drawable.shapes.RectShape
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.ThemePictureDrawable
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
@@ -23,9 +26,9 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.input.theme.ThemeColors
 import org.fcitx.fcitx5.android.scene.engine.BarLook
-import org.fcitx.fcitx5.android.scene.engine.BarSample
 import org.fcitx.fcitx5.android.scene.engine.CandidateLook
 import org.fcitx.fcitx5.android.scene.engine.PreeditLook
+import org.fcitx.fcitx5.android.scene.engine.ToolIconSizes
 import org.fcitx.fcitx5.android.scene.engine.ToolbarLook
 import org.fcitx.fcitx5.android.scene.look.BarBase
 import org.fcitx.fcitx5.android.scene.look.LookTheme
@@ -36,6 +39,8 @@ import org.fcitx.fcitx5.android.scene.theme.Radius
 import org.fcitx.fcitx5.android.scene.theme.Theme as SceneTheme
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.pressHighlightDrawable
+import splitties.dimensions.dp
+import kotlin.math.max
 
 /**
  * The candidate bar and the expanded candidates as the theme has them. A theme that sets none of it has
@@ -97,6 +102,12 @@ object SceneBar {
                 onIcon = Argb(theme.accentKeyBackgroundColor),
             ),
         )
+    }
+
+    /** The icon [name]'s size (null: one no theme's icon replaces), % of the app's. */
+    fun iconPercent(sizes: ToolIconSizes, name: String?): Double {
+        if (name == null || sizes.rules.isEmpty()) return sizes.all
+        return RustBar.iconPercent(name, sizes.rules.joinToString("\n") { "${it.name}\t${it.scenes}\t${it.percent}" }) ?: sizes.all
     }
 
     // asked for by every view on the bar as it is made
@@ -163,9 +174,17 @@ object SceneBar {
     }
 
     /** Empty where nothing. */
-    fun label(style: BarLook.LabelStyle?, index: Int): String = BarSample.label(style, index).let { if (it.isEmpty()) it else "$it " }
+    fun label(style: BarLook.LabelStyle?, index: Int): String = style?.of(index).let { if (it.isNullOrEmpty()) "" else "$it " }
 
     fun px(context: Context, dp: Double): Int = (dp * density(context)).toInt()
+
+    /** Between two candidates, as wide as a dp; a bar with none drawn keeps its room. */
+    fun divider(context: Context, bar: BarLook): Drawable = ShapeDrawable(RectShape()).apply {
+        val intrinsicSize = max(1, context.dp(1))
+        intrinsicWidth = intrinsicSize
+        intrinsicHeight = intrinsicSize
+        paint.color = bar.divider?.value ?: Color.TRANSPARENT
+    }
 
     private fun density(context: Context) = context.resources.displayMetrics.density
 

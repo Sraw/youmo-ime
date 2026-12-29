@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
@@ -144,7 +145,7 @@ class StrokeKeyboardTest {
     // while strokes are typed a held * or ' is the engine's key, 通配 and 分词, as on a hardware keyboard; idle they are text
     @Test
     @Uat("TBL-68")
-    fun aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
+    fun aHeldStarOrQuoteWhileTypingIsSentAsPicked() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
         h.start()
         EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
         val preedit = FormattedText(arrayOf("丨"), intArrayOf(0), 1)
@@ -156,6 +157,8 @@ class StrokeKeyboardTest {
         h.heldTo(h.keyNamed("period"), "'")
         val sent = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("key=([^,]*)").find(it)?.groupValues?.get(1) }
         assertEquals(listOf("*", "'"), sent)
+        val states = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("states=(\\d+)").find(it)!!.groupValues[1].toInt() }
+        assertTrue(states.toString(), states.all { it and KeyState.Picked.state.toInt() != 0 })
         assertEquals("", h.field.text.toString())
     }
 

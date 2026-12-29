@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustShortcutCommands
 import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardPage
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
 import org.fcitx.fcitx5.android.input.editing.InputEditor
@@ -152,8 +153,13 @@ class KeyShortcutRunner(
             // BUTTONS' and own's
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
             KeyCommand.FilterKind, KeyCommand.Toolbar, KeyCommand.Panel,
+            KeyCommand.CursorLeft, KeyCommand.CursorRight, KeyCommand.CursorUp, KeyCommand.CursorDown,
+            KeyCommand.OneHanded, KeyCommand.KeySound, KeyCommand.KeyVibration, KeyCommand.VoiceBoard,
+            KeyCommand.Kaomoji, KeyCommand.ClipboardFavorites, KeyCommand.NewLine,
             // CommonKeyActionListener's, on the engine's thread
-            KeyCommand.Chaizi,
+            KeyCommand.Chaizi, KeyCommand.RepeatCommit, KeyCommand.Candidate2, KeyCommand.Candidate3, KeyCommand.DeleteWord,
+            KeyCommand.SwitchLanguage, KeyCommand.ImPinyin, KeyCommand.ImShuangpin, KeyCommand.ImWubi, KeyCommand.ImCangjie,
+            KeyCommand.ImZiranma, KeyCommand.ImErbi, KeyCommand.ImWubiPinyin, KeyCommand.ImStroke, KeyCommand.ImEnglish,
             // the field's commands are KeyShortcutCommands' own, never passed on
             KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
             KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
@@ -163,7 +169,21 @@ class KeyShortcutRunner(
         }
     }
 
-    private val own = mapOf(KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() }, KeyCommand.Panel to { panel() })
+    private val own = mapOf(
+        KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() }, KeyCommand.Panel to { panel() },
+        // as the toolbar's
+        KeyCommand.CursorLeft to { service.moveCharacter(right = false) },
+        KeyCommand.CursorRight to { service.moveCharacter(right = true) },
+        KeyCommand.CursorUp to { service.moveLine(up = true) }, KeyCommand.CursorDown to { service.moveLine(up = false) },
+        KeyCommand.Kaomoji to { windowManager.attachWindow(PickerWindow.Key.Emoticon) },
+        KeyCommand.ClipboardFavorites to { windowManager.attachWindow(ClipboardWindow(ClipboardPage.Favorites)) },
+        KeyCommand.NewLine to ::newLine,
+    )
+
+    // never Return's own, which may send
+    private fun newLine() {
+        if (service.newlineCommits()) service.newLineOverEngine() else service.say(R.string.new_line_not_here)
+    }
 
     // the bar's 调/笔 key, the page's and the lines on the keys all read it; said, as nothing else shows it with no page open
     private fun flipFilterKind() {
@@ -193,6 +213,10 @@ class KeyShortcutRunner(
             KeyCommand.Punctuation to ToolbarButton.Punctuation,
             KeyCommand.Handwriting to ToolbarButton.Handwriting,
             KeyCommand.Floating to ToolbarButton.Floating,
+            KeyCommand.OneHanded to ToolbarButton.OneHanded,
+            KeyCommand.KeySound to ToolbarButton.KeySound,
+            KeyCommand.KeyVibration to ToolbarButton.Vibration,
+            KeyCommand.VoiceBoard to ToolbarButton.VoiceBoard,
         )
 
         /** What was typed is typed again on the same alone, as the host does it. */

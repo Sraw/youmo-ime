@@ -1,4 +1,4 @@
-//! Kotlin `BarSample`: a few sample candidates drawn as a bar, for theme previews and the bar snapshots.
+//! A few sample candidates drawn as a bar, for theme previews and the bar snapshots.
 use super::bar_look::{BarLook, Base, LabelStyle};
 use super::faces;
 use super::measure::TextMeasurer;

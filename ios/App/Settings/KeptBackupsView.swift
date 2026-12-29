@@ -20,6 +20,7 @@ struct KeptBackupsView: View {
                 Button { asking = .revert(kept?.revertTime) } label: { SettingLabel(title: "退回恢复前", summary: "整份换回上次恢复前的样子") }
                     .disabled(kept?.canRevert != true)
                     .accessibilityIdentifier("revertRestore")
+                    .searched("learning_revert")
             }
             Section("备份") {
                 if let kept {
@@ -61,7 +62,7 @@ struct KeptBackupsView: View {
         switch asking {
         case .delete: return "删除"
         case .revert: return "退回恢复前"
-        default: return "从备份恢复"
+        default: return "恢复学到的词"
         }
     }
 

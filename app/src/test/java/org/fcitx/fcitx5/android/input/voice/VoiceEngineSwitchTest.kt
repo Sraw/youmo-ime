@@ -73,13 +73,6 @@ class VoiceEngineSwitchTest {
     }
 
     @Test
-    fun anEightSecondPartsTickWithinASecondStreams() {
-        assertEquals(null, VoiceFeature.streams(FunCalibration.State.NONE))
-        assertEquals(true, VoiceFeature.streams(FunCalibration.State(200.0, 100.0, 0.0, 1)))
-        assertEquals(false, VoiceFeature.streams(FunCalibration.State(200.0, 101.0, 0.0, 1)))
-    }
-
-    @Test
     fun theLicencesNameTheInstalledPacksModelsAndEitherWithoutOne() {
         fun names(engine: String?) = VoiceFeature.credits(context, engine).map { it.title }
         val xasr = context.getString(R.string.voice_model_credit)
