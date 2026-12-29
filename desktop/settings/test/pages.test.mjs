@@ -218,10 +218,17 @@ test('the characters a word is asked for of are had at once, and shown once the 
   // asked for again with the dialog open still: the last one is meant
   kept = '李雷';
   addTyped(app);
+  // and once more with nothing typed since: the engine has given them already
   kept = '';
+  addTyped(app);
   open = null;
   at.mock.timers.tick(1000);
   await settled();
-  assert.deepEqual([asked.length, went], [2, ['words']]);
+  assert.deepEqual([asked.length, went], [3, ['words']]);
   assert.ok(values.includes('李雷'), JSON.stringify(values));
+  // the page keeps none of them once they are in the dialog
+  values.length = 0;
+  addTyped(app);
+  await settled();
+  assert.deepEqual([went.length, values.filter(Boolean)], [2, []]);
 });
