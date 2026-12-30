@@ -884,7 +884,9 @@ function itself 7–300 ns.
   settings after each opening. 基础词库 (`manage/bases.rs`, over `typist`'s `base_dictionaries`): one change at a time, compiled
   on a thread of its own with the engine typing on what there was; the page asks `bases` for how far it is. A file
   is read on a thread too, `bases.file` answered at once and `bases.read` asked for how far that is and what it found, so that `cancel` is
-  heard meanwhile: the settings program asks one thing at a time. What a restore, another
+  heard meanwhile: the settings program asks one thing at a time. A pipe or a folder picked for a file is refused before it is
+  opened (`not_a_file`). `in_settings`, said by a settings program again and again while the user is in its window, makes every field
+  private until three seconds after the last: Linux', whose program a desktop may give another name. What a restore, another
   pack or an input method put on leaves to compile is begun by the loop itself, and the engine is told once two seconds passed
   without a key, as it reads the file through then. While it goes on nothing else moves those files (`bases.busy`). With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
   first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
