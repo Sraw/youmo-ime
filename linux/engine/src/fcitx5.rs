@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 use youmo_desk::manage::Answered;
 use youmo_wire::message::Look;
@@ -32,6 +32,8 @@ const THEME: &str = "Theme";
 const DARK_THEME: &str = "DarkTheme";
 const USE_DARK: &str = "UseDarkTheme";
 const WAIT: Duration = Duration::from_secs(5);
+// until one that was away, as it starts again, is told anew
+const AGAIN: Duration = Duration::from_secs(10);
 
 type Config = BTreeMap<String, String>;
 
@@ -53,7 +55,8 @@ impl Skin {
     /// `data`: the user's folder.
     pub fn new(data: &Path) -> Skin {
         let (to, from) = channel();
-        let work = Work { window: Bus, data: data.to_owned(), looks: Default::default() };
+        let mut work =
+            Work { window: Bus, data: data.to_owned(), looks: Default::default(), untold: false, again: AGAIN };
         std::thread::spawn(move || work.serve(&from));
         Skin(to)
     }
@@ -79,11 +82,27 @@ struct Work<W> {
     window: W,
     data: PathBuf,
     looks: [Look; 2],
+    // fcitx5 has the theme and not these looks yet
+    untold: bool,
+    again: Duration,
 }
 
 impl<W: Window> Work<W> {
-    fn serve(mut self, from: &Receiver<Said>) {
-        while let Ok(said) = from.recv() {
+    fn serve(&mut self, from: &Receiver<Said>) {
+        loop {
+            let said = if self.untold {
+                from.recv_timeout(self.again)
+            } else {
+                from.recv().map_err(|_| RecvTimeoutError::Disconnected)
+            };
+            let said = match said {
+                Ok(said) => said,
+                Err(RecvTimeoutError::Timeout) => {
+                    let _ = self.dressed(self.looks.clone());
+                    continue;
+                }
+                Err(RecvTimeoutError::Disconnected) => return,
+            };
             match said {
                 Said::Looks(looks) => {
                     if let Err(e) = self.dressed(looks) {
@@ -108,19 +127,28 @@ impl<W: Window> Work<W> {
     }
 
     fn dressed(&mut self, looks: [Look; 2]) -> Result<(), String> {
-        if self.looks == looks {
+        if self.looks == looks && !self.untold {
             return Ok(());
         }
         self.looks = looks;
+        let told = self.dress();
+        self.untold = told.is_err();
+        told
+    }
+
+    fn dress(&self) -> Result<(), String> {
         let Some(before) = self.before()? else { return Ok(()) };
+        let files = self.new_files();
         // as an engine starts nothing is new, and fcitx5 is not asked
-        if !self.write()? {
+        if files.is_empty() && !before.contains_key(FONT_NEXT) {
             return Ok(());
         }
+        // before they are written, which are new to the next engine too while fcitx5 is away
         let now = self.window.get()?;
         if !ours(&now) {
             return Ok(());
         }
+        write(files)?;
         // the user may have put one of the two away
         let both = [THEME, DARK_THEME].into_iter().filter(|key| has_ours(&now, key));
         let mut new: Config = both.map(|key| (key.into(), now[key].clone())).collect();
@@ -152,7 +180,7 @@ impl<W: Window> Work<W> {
     fn on(&mut self) -> Result<(), String> {
         let now = self.window.get()?;
         let before = self.before_of(&now)?;
-        self.write()?;
+        write(self.new_files())?;
         let mut new = Config::from([(THEME.into(), NAMES[0].into())]);
         // 5.0.21 has one theme
         if now.contains_key(DARK_THEME) {
@@ -200,23 +228,23 @@ impl<W: Window> Work<W> {
         put(&file, json!(before).to_string().as_bytes(), true).map_err(why)
     }
 
-    // whether any file is another than before
-    fn write(&self) -> Result<bool, String> {
-        let mut new = false;
+    // those of the themes that are not there as they are to be
+    fn new_files(&self) -> Vec<(PathBuf, Vec<u8>)> {
+        let mut new = Vec::new();
         for (i, look) in self.looks.iter().enumerate() {
             let dir = self.themes().join(NAMES[i]);
-            fs::create_dir_all(&dir).map_err(why)?;
-            for (name, bytes) in theme::files(look, TITLES[i]) {
-                let file = dir.join(name);
-                if fs::read(&file).is_ok_and(|there| there == bytes) {
-                    continue;
-                }
-                put(&file, &bytes, false).map_err(why)?;
-                new = true;
-            }
+            let all = theme::files(look, TITLES[i]).into_iter().map(|(name, bytes)| (dir.join(name), bytes));
+            new.extend(all.filter(|(file, bytes)| !fs::read(file).is_ok_and(|there| there == *bytes)));
         }
-        Ok(new)
+        new
     }
+}
+
+fn write(files: Vec<(PathBuf, Vec<u8>)>) -> Result<(), String> {
+    for (file, bytes) in files {
+        file.parent().map_or(Ok(()), fs::create_dir_all).and_then(|()| put(&file, &bytes, false)).map_err(why)?;
+    }
+    Ok(())
 }
 
 // whether the window has our theme, on a light desktop or a dark one
@@ -315,6 +343,8 @@ mod tests {
         Nothing,
         // told, it does it, and its answer comes too late
         Late,
+        // not there when it is asked this many times
+        Away(u32),
     }
 
     #[derive(Default)]
@@ -322,14 +352,20 @@ mod tests {
 
     impl Window for Fake {
         fn get(&self) -> Result<Config, String> {
-            Ok(self.0.borrow().clone())
+            match &mut *self.2.borrow_mut() {
+                Does::Away(left @ 1..) => {
+                    *left -= 1;
+                    Err("no such name".to_owned())
+                }
+                _ => Ok(self.0.borrow().clone()),
+            }
         }
         fn set(&self, some: &Config) -> Result<(), String> {
             *self.1.borrow_mut() += 1;
             let late = || Err("it took too long".to_owned());
             match *self.2.borrow() {
                 Does::Nothing => return late(),
-                Does::All | Does::Late => self.0.borrow_mut().extend(some.clone()),
+                Does::All | Does::Late | Does::Away(_) => self.0.borrow_mut().extend(some.clone()),
             }
             if let Does::Late = *self.2.borrow() { late() } else { Ok(()) }
         }
@@ -352,11 +388,8 @@ mod tests {
         let _ = fs::remove_dir_all(&top);
         fs::create_dir_all(top.join("youmo")).unwrap();
         let looks = [look(14, 0xffff_ffff), look(14, 0xff00_0000)];
-        Work {
-            window: Fake(RefCell::new(config(all)), RefCell::default(), RefCell::default()),
-            data: top.join("youmo"),
-            looks,
-        }
+        let window = Fake(RefCell::new(config(all)), RefCell::default(), RefCell::default());
+        Work { window, data: top.join("youmo"), looks, untold: false, again: Duration::from_millis(1) }
     }
 
     fn look(size: u16, paper: u32) -> Look {
@@ -430,6 +463,33 @@ mod tests {
             w.window.2.replace(Does::All);
             w.off().unwrap();
             assert_eq!((w.window.get().unwrap(), w.before()), (config(&NEW), Ok(None)));
+        }
+    }
+
+    #[test]
+    fn a_look_that_changed_while_fcitx5_was_away_is_told_when_it_is_there_again() {
+        let bigger = [look(20, 0xffff_0000), look(20, 0xff00_ff00)];
+        let mut w = work("away", &NEW);
+        w.on().unwrap();
+        w.window.2.replace(Does::Away(3));
+        let (to, from) = channel();
+        to.send(Said::Looks(bigger.clone())).unwrap();
+        let wait = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(500));
+            drop(to);
+        });
+        w.serve(&from);
+        wait.join().unwrap();
+        assert_eq!((w.window.get().unwrap()["Font"].as_str(), *w.window.1.borrow()), ("Noto Sans 15", 2));
+        // by the next engine, whether fcitx5 was away or did not answer
+        for (size, does) in [(24, Does::Away(1)), (28, Does::Nothing)] {
+            let bigger = [look(size, 0xffff_0000), look(size, 0xff00_ff00)];
+            w.window.2.replace(does);
+            assert!(w.dressed(bigger.clone()).is_err());
+            w.window.2.replace(Does::All);
+            (w.looks, w.untold) = Default::default();
+            w.dressed(bigger).unwrap();
+            assert_eq!(w.window.get().unwrap()["Font"], theme::font("Noto Sans", size));
         }
     }
 
