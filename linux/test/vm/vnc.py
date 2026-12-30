@@ -14,7 +14,7 @@ from PIL import Image
 STATE = os.environ.get("YOUMO_VM") or os.path.expanduser("~/.cache/youmo-linux-vm")
 # the Mac gives Alt_L on as its command key, and Meta_L as Alt
 KEYS = {"Return": 0xFF0D, "Tab": 0xFF09, "Escape": 0xFF1B, "space": 0x20, "End": 0xFF57, "Shift": 0xFFE1, "Ctrl": 0xFFE3,
-        "Alt": 0xFFE7, "Super": 0xFFEB, "Down": 0xFF54}
+        "Alt": 0xFFE7, "Super": 0xFFE9, "Down": 0xFF54}
 SHIFTED = '~!@#$%^&*()_+{}|:"<>?ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
 

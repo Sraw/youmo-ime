@@ -163,6 +163,9 @@ class Session:
             if "true" in desk(f"{shell}Get org.gnome.Shell OverviewActive"):
                 raise RuntimeError("the overview stays")
         screen.shot(f"{self.kind}-begun")
+        if self.kind == "gnomex11":
+            # fcitx5 asks for it before GNOME's part of it may start, and all that need it wait a minute and a half
+            until(lambda: perhaps("systemctl --user start xdg-desktop-portal; systemctl --user is-active xdg-desktop-portal") == "active", 150, 3)
 
     def there(self):
         return perhaps(f"pgrep -u test {self.program} || true")
@@ -355,7 +358,10 @@ def picked(session, line):
     screen.click(*session.icon)
     time.sleep(1.5)
     after = screen.shot(f"{session.kind}-menu")
-    left, top, end, bottom = parts(before, after)[0]
+    # the window in front may turn grey meanwhile
+    around = max(0, session.icon[0] - 300), 34, screen.size[0], screen.size[1]
+    left, top, end, bottom = max(parts(before.crop(around), after.crop(around)), key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    left, end, top, bottom = left + around[0], end + around[0], top + around[1], bottom + around[1]
     # of ten lines ours are the seventh and the eighth
     screen.click((left + end) // 2, top + (bottom - top) * (28 + 41 * (6 + line)) // 443)
     return True
@@ -550,8 +556,9 @@ def first(session):
     if session.gnome and guest('. /etc/os-release; echo "$ID $VERSION_ID"') == "ubuntu 26.04":
         commands.append(re.search(r"`(mkdir [^`]*/autostart/)`", page)[1])
     terminal(session)
-    time.sleep(5)
-    screen.type("cd ~/Downloads\n")
+    # slow the first time, and what is typed too early is lost
+    time.sleep(12)
+    screen.type("\ncd ~/Downloads\n")
     for command in commands:
         screen.type(command + "\n")
         if command.startswith("sudo"):
@@ -582,8 +589,16 @@ def first(session):
         time.sleep(3)
     if session.kind == "plasma":
         by_kwin(session)
-    # from the menu; the launcher is gone at once, and all of its unit would go with it
-    guest("systemd-run --user --quiet --collect -p KillMode=process gtk-launch youmo-settings")
+    if session.gnome:
+        # on X11 the shell puts in front only what the user began
+        screen.press("Super")
+        time.sleep(3)
+        screen.type("youmo")
+        time.sleep(3)
+        screen.press("Return")
+    else:
+        # the launcher is gone at once, and all of its unit would go with it
+        guest("systemd-run --user --quiet --collect -p KillMode=process gtk-launch youmo-settings")
     until(settings_pid, 20)
     time.sleep(6)
     screen.shot("first-page")
