@@ -24,7 +24,7 @@ tauri-build = { version = "=2.8.1", default-features = false, features = ["confi
 serde = "1"
 serde_json = "1"
 youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["settings"] }
-youmo-linux-common = { path = "../common" }
+youmo-linux-common = { path = "../common", features = ["fcitx5"] }
 youmo-scene = { path = "../../lib/engine-rs/scene" }
 youmo-settings = { package = "youmo-settings-win", path = "../../desktop/settings" }
 zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }

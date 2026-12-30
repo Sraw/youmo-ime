@@ -5,67 +5,39 @@ use serde_json::{Value as Json, json};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
-use zbus::blocking::{Connection, Proxy, connection::Builder};
-use zbus::zvariant::{DynamicType, OwnedValue, Value};
+use youmo_linux_common::fcitx5::Controller;
+pub use youmo_linux_common::fcitx5::{process, session};
+use zbus::blocking::Connection;
+use zbus::zvariant::{OwnedValue, Value};
 
 /// Our input method's name there, its file's in `addon/data`.
 const OURS: &str = "youmo";
-const NAME: &str = "org.fcitx.Fcitx5";
 const GLOBAL: &str = "fcitx://config/global";
 const SHIFTS: [&str; 2] = ["Shift_L", "Shift_R"];
-const WAIT: Duration = Duration::from_secs(5);
 
 type Group = (String, String, Vec<(String, String)>);
 type Tree = HashMap<String, OwnedValue>;
 // what a setting is, told with them and not read here
 type Described = Vec<(String, Vec<(String, String, String, OwnedValue, Tree)>)>;
 
-pub fn session() -> zbus::Result<Connection> {
-    Builder::session()?.method_timeout(WAIT).build()
-}
-
-// the bus's own word on who has fcitx5's name
-fn who<R>(bus: &Connection, what: &'static str) -> zbus::Result<R>
-where
-    R: for<'d> zbus::zvariant::DynamicDeserialize<'d>,
-{
-    Proxy::new(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")?.call(what, &NAME)
-}
-
-/// The number of the process that has fcitx5's name; None: none runs.
-pub fn process(bus: &Connection) -> Option<u32> {
-    who(bus, "GetConnectionUnixProcessID").ok()
-}
-
-pub struct Fcitx5(Proxy<'static>);
+pub struct Fcitx5(Controller);
 
 impl Fcitx5 {
     pub fn new(bus: &Connection) -> zbus::Result<Fcitx5> {
-        // By its number, which starts none: zbus's flag against that has no timeout, and one that hangs would hang us.
-        let owner: String = who(bus, "GetNameOwner")?;
-        Proxy::new(bus, owner, "/controller", "org.fcitx.Fcitx.Controller1").map(Fcitx5)
-    }
-
-    fn call<B, R>(&self, what: &'static str, body: &B) -> zbus::Result<R>
-    where
-        B: serde::ser::Serialize + DynamicType,
-        R: for<'d> zbus::zvariant::DynamicDeserialize<'d>,
-    {
-        self.0.call(what, body)
+        Controller::new(bus).map(Fcitx5)
     }
 
     /// Whether it has read our addon.
     pub fn knows_us(&self) -> zbus::Result<bool> {
         type All = Vec<(String, String, String, String, String, String, bool)>;
-        let all: All = self.call("AvailableInputMethods", &())?;
+        let all: All = self.0.call("AvailableInputMethods", &())?;
         Ok(all.iter().any(|m| m.0 == OURS))
     }
 
     /// The user's input methods in use now: the group's name, its keyboard layout, and each with its own.
     fn group(&self) -> zbus::Result<Group> {
-        let name: String = self.call("CurrentInputMethodGroup", &())?;
-        let (layout, all) = self.call("InputMethodGroupInfo", &name)?;
+        let name: String = self.0.call("CurrentInputMethodGroup", &())?;
+        let (layout, all) = self.0.call("InputMethodGroupInfo", &name)?;
         Ok((name, layout, all))
     }
 
@@ -78,14 +50,14 @@ impl Fcitx5 {
         let (name, layout, mut all) = self.group()?;
         if !all.iter().any(|m| m.0 == OURS) {
             all.push((OURS.into(), String::new()));
-            self.call::<_, ()>("SetInputMethodGroupInfo", &(name, layout, all))?;
+            self.0.call::<_, ()>("SetInputMethodGroupInfo", &(name, layout, all))?;
         }
         self.has_us()
     }
 
     // the keys that turn it to the plain keyboard and back
     fn keys(&self) -> zbus::Result<Keys> {
-        let (all, _): (OwnedValue, Described) = self.call("GetConfig", &GLOBAL)?;
+        let (all, _): (OwnedValue, Described) = self.0.call("GetConfig", &GLOBAL)?;
         let mut hotkey = tree(all).and_then(|mut t| tree(t.remove("Hotkey")?)).unwrap_or_default();
         Ok(TURNING.map(|name| {
             let keys = hotkey.remove(name).and_then(tree).unwrap_or_default().into_iter();
@@ -103,7 +75,7 @@ impl Fcitx5 {
         let hotkey: HashMap<&str, Value> =
             TURNING.into_iter().zip(keys).map(|(name, keys)| (name, Value::from(list(keys)))).collect();
         let all = HashMap::from([("Hotkey", Value::from(hotkey))]);
-        self.call("SetConfig", &(GLOBAL, Value::from(all)))
+        self.0.call("SetConfig", &(GLOBAL, Value::from(all)))
     }
 
     /// Whether a Shift tapped alone is left to the input method.
@@ -211,7 +183,7 @@ pub fn configure() -> Json {
     if program("fcitx5-config-qt").is_none() && !["systemsettings", "systemsettings5"].into_iter().any(of_kde) {
         return Json::Bool(false);
     }
-    asked(|fcitx5| fcitx5.call::<_, ()>("Configure", &()).map(|()| Json::Bool(true)))
+    asked(|fcitx5| fcitx5.0.call::<_, ()>("Configure", &()).map(|()| Json::Bool(true)))
 }
 
 /// Where `name` is among the user's programs.

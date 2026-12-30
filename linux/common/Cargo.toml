@@ -5,3 +5,13 @@ version.workspace = true
 edition = "2024"
 license = "LGPL-2.1-or-later"
 publish = false
+
+[features]
+# not in fcitx5's own process, where the addon has none of it
+fcitx5 = ["dep:zbus"]
+
+[dependencies]
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"], optional = true }
+
+[dev-dependencies]
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api", "p2p"] }

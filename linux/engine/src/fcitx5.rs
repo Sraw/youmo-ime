@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 use youmo_desk::manage::Answered;
+use youmo_linux_common::fcitx5::{Controller, session};
 use youmo_wire::message::Look;
-use zbus::blocking::{Proxy, connection::Builder};
 use zbus::zvariant::{OwnedValue, Value};
 
 /// What the settings program asks: whether the candidate window has the theme, or with `on` that it has it from now on.
@@ -30,7 +30,6 @@ const FONT_NEXT: &str = "Font.next";
 const THEME: &str = "Theme";
 const DARK_THEME: &str = "DarkTheme";
 const USE_DARK: &str = "UseDarkTheme";
-const WAIT: Duration = Duration::from_secs(5);
 // until one that was away, as it starts again, is told anew
 const AGAIN: Duration = Duration::from_secs(10);
 
@@ -321,13 +320,10 @@ const CLASSIC_UI: &str = "fcitx://config/addon/classicui";
 type Described = Vec<(String, Vec<(String, String, String, OwnedValue, HashMap<String, OwnedValue>)>)>;
 
 impl Bus {
-    fn ask<R>(&self, asked: impl FnOnce(&Proxy<'_>) -> zbus::Result<R>) -> Result<R, String> {
+    fn ask<R>(&self, asked: impl FnOnce(&Controller) -> zbus::Result<R>) -> Result<R, String> {
         let asked = || {
-            let bus = Builder::session()?.method_timeout(WAIT).build()?;
-            // by its number, which starts none: zbus's flag against that has no timeout
-            let all = Proxy::new(&bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")?;
-            let owner: String = all.call("GetNameOwner", &"org.fcitx.Fcitx5")?;
-            asked(&Proxy::new(&bus, owner, "/controller", "org.fcitx.Fcitx.Controller1")?)
+            let bus = session()?;
+            asked(&Controller::new(&bus)?)
         };
         asked().map_err(|e| e.to_string())
     }

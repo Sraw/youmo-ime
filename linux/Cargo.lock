@@ -4783,6 +4783,9 @@ dependencies = [
 [[package]]
 name = "youmo-linux-common"
 version = "0.8.1-test.1"
+dependencies = [
+ "zbus",
+]
 
 [[package]]
 name = "youmo-os-file"
