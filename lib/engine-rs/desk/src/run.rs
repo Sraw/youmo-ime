@@ -451,7 +451,8 @@ fn served(
     errors::listen();
     let start = Instant::now();
     let work = Work::new(system, setup, &mut note);
-    errors::take().into_iter().for_each(&mut note);
+    // not by `note`, which a release keeps nothing of
+    errors::take().into_iter().for_each(|e| system.failed(e));
     let mut work = work.inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
     let done = hears(&mut work, heard, &mut note);
@@ -461,7 +462,7 @@ fn served(
     if let Some(desk) = work.desk.filter(|_| done.is_ok()) {
         desk.close();
     }
-    errors::take().into_iter().for_each(note);
+    errors::take().into_iter().for_each(|e| system.failed(e));
     done
 }
 
@@ -473,7 +474,7 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
     let mut managers = 0_u32;
     // what was learned is written down then, and the next engine started is the other build's
     while !work.replaced.is_some_and(|at| work.rests() || at.elapsed() > LAST_WORD) {
-        errors::take().into_iter().for_each(&mut *note);
+        errors::take().into_iter().for_each(|e| system.failed(e));
         let next = if work.timing.is_some() {
             match heard.try_recv() {
                 Err(TryRecvError::Empty) => {

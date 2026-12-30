@@ -82,7 +82,10 @@ export function dialog(title, body, buttons) {
     document.body.append(el);
     el.showModal();
     // Enter does nothing that cannot be taken back
-    (el.querySelector('input, textarea') ?? made.findLast((b) => !b.classList.contains('danger'))).focus();
+    const at = el.querySelector('input, textarea') ?? made.findLast((b) => !b.classList.contains('danger'));
+    at.focus();
+    // a filled box is come to in front of its text; null or none: it has no cursor
+    if (at.selectionEnd != null) at.setSelectionRange(at.value.length, at.value.length);
   });
 }
 

@@ -43,6 +43,9 @@ impl System for Machine {
     fn note(&self, line: String) {
         NOTES.with_borrow_mut(|all| all.push(line));
     }
+    fn failed(&self, line: String) {
+        self.note(format!("failed: {line}"));
+    }
 }
 
 fn setup(data: &Path) -> Setup {
@@ -593,7 +596,7 @@ fn an_error_of_the_engines_is_written_down_and_not_what_it_quotes() {
         assert_eq!(serve(&Machine, setup(&data), &heard), Ok(()));
         let notes = NOTES.take();
         assert!(!notes.iter().any(|l| l.contains("nihao")), "{notes:?}");
-        notes.iter().any(|l| l == "Error: a test's")
+        notes.iter().any(|l| l == "failed: Error: a test's")
     });
     assert!(noted);
 }
@@ -611,7 +614,7 @@ fn an_error_told_before_an_engine_that_does_not_open_is_written_down() {
         assert!(serve(&Machine, setup(&data), &heard).is_err());
         let notes = NOTES.take();
         assert!(notes.iter().any(|l| l.starts_with("not opened: ")), "{notes:?}");
-        notes.iter().any(|l| l == "Error: a shut one's")
+        notes.iter().any(|l| l == "failed: Error: a shut one's")
     });
     assert!(noted);
 }

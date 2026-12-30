@@ -2299,15 +2299,20 @@ fn a_screen_reader_finds_the_candidates_and_the_chosen_one() {
 #[test]
 fn the_keyboard_on_the_screen_is_asked_to_be_the_chinese_one() {
     let p = Program::new();
-    // SAFETY: on the manager's thread; out parameters.
-    let (kind, layout) = unsafe {
-        let source: ITfFunctionProvider = p.manager.GetFunctionProvider(&crate::register::SERVICE).unwrap();
-        let asked = source.GetFunction(&GUID::zeroed(), &ITfFnGetPreferredTouchKeyboardLayout::IID).unwrap();
-        let (mut kind, layout) = (TKBLayoutType::default(), 0_u16);
-        asked.cast::<ITfFnGetPreferredTouchKeyboardLayout>().unwrap().GetLayout(&mut kind, &layout).unwrap();
-        (kind, std::ptr::read_volatile(&layout))
-    };
-    assert_eq!((kind, u32::from(layout)), (TKBLT_OPTIMIZED, TKBL_OPT_SIMPLIFIED_CHINESE_PINYIN));
+    // SAFETY: on the manager's thread.
+    let told = unsafe { p.manager.GetFunctionProvider(&crate::register::SERVICE) };
+    // the manager has it only while this input method is the user's
+    assert!(told.as_ref().map_or_else(|e| e.code() == TF_E_NOPROVIDER, |_| true), "{told:?}");
+    for source in [Some(crate::touch::provider()), told.ok()].into_iter().flatten() {
+        // SAFETY: as above; out parameters.
+        let (kind, layout) = unsafe {
+            let asked = source.GetFunction(&GUID::zeroed(), &ITfFnGetPreferredTouchKeyboardLayout::IID).unwrap();
+            let (mut kind, layout) = (TKBLayoutType::default(), 0_u16);
+            asked.cast::<ITfFnGetPreferredTouchKeyboardLayout>().unwrap().GetLayout(&mut kind, &layout).unwrap();
+            (kind, std::ptr::read_volatile(&layout))
+        };
+        assert_eq!((kind, u32::from(layout)), (TKBLT_OPTIMIZED, TKBL_OPT_SIMPLIFIED_CHINESE_PINYIN));
+    }
 }
 
 #[test]

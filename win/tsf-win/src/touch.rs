@@ -32,7 +32,7 @@ struct Prefers {
 
 /// Has Windows ask which layout the keyboard on the screen is to have; until [unadvise].
 pub fn advise(manager: &ITfThreadMgr, client: u32) -> Result<()> {
-    let provider: ITfFunctionProvider = Prefers { _alive: Alive::new() }.into();
+    let provider = provider();
     // SAFETY: let go in [unadvise].
     unsafe { manager.cast::<ITfSourceSingle>()?.AdviseSingleSink(client, &ITfFunctionProvider::IID, &provider) }
 }
@@ -42,6 +42,10 @@ pub fn unadvise(manager: &ITfThreadMgr, client: u32) {
     let _ = manager
         .cast::<ITfSourceSingle>()
         .and_then(|s| unsafe { s.UnadviseSingleSink(client, &ITfFunctionProvider::IID) });
+}
+
+pub fn provider() -> ITfFunctionProvider {
+    Prefers { _alive: Alive::new() }.into()
 }
 
 impl ITfFunctionProvider_Impl for Prefers_Impl {
