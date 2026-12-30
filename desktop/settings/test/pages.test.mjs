@@ -7,7 +7,7 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { removal, steps } from '../ui/pages/home.js';
+import { gone, removal, steps } from '../ui/pages/home.js';
 import { told } from '../ui/pages/common.js';
 import { told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -20,6 +20,16 @@ import { t } from '../ui/text.js';
 
 test('a system with its own place to uninstall from has none on the page', () => {
   for (const system of [{ platform: 'windows' }, { platform: 'macos', removable: false }]) assert.ok(!removal({ system }));
+});
+
+test('what could not be deleted is never said to be gone, and the words kept are not told to be deleted', () => {
+  assert.deepEqual(gone(true, null), [t('uninstalled_all')]);
+  assert.deepEqual(gone(false, null), [t('uninstalled_words')]);
+  assert.deepEqual(gone(true, '/x/Youmo'), [t('uninstalled_left', '/x/Youmo')]);
+  const [told, ...more] = gone(false, '/x/Youmo');
+  assert.deepEqual(more, []);
+  assert.notEqual(told, t('uninstalled_left', '/x/Youmo'));
+  for (const part of ['/x/Youmo', 'engine', 'host-data']) assert.ok(told.includes(part), part);
 });
 
 test('what a backup of a later version has besides is told of with no name', () => {
