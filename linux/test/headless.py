@@ -496,6 +496,14 @@ def a_word_is_added_from_what_was_just_typed_and_not_over_a_click(fc):
     same(adding(), t.text[at:], "the cursor elsewhere")
 
 
+@case()
+def fcitx5s_own_settings_lead_to_ours(fc):
+    for uri in "fcitx://config/addon/youmo", "fcitx://config/inputmethod/youmo":
+        _, described = fc.control("GetConfig", GLib.Variant("(s)", (uri,))).unpack()
+        said = [option for _, options in described for option in options]
+        same([(kind, more["External"]) for _, kind, _, _, more in said], [("External", "/usr/bin/youmo-settings")], uri)
+
+
 @case(config=NO_SHIFT)
 def the_trays_menu_adds_a_word_and_leaves_the_users_habits_out(fc):
     since = pages(fc)

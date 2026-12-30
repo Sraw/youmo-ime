@@ -1,6 +1,8 @@
 #include "door.h"
 #include "newer.h"
 
+#include <fcitx-config/configuration.h>
+#include <fcitx-config/option.h>
 #include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/utf8.h>
@@ -34,6 +36,9 @@ struct Context : InputContextProperty {
     explicit Context(uint32_t id) : id(id) {}
     const uint32_t id;
 };
+
+// All there is to set is in the settings program: fcitx5's own has a button that starts it.
+FCITX_CONFIGURATION(Settings, ExternalOption program{this, "Program", "幽默输入法设置", "/usr/bin/youmo-settings"};);
 
 class Youmo;
 class Page;
@@ -156,6 +161,8 @@ public:
     }
 
     ~Youmo() override { youmo_close(door_); }
+
+    const Configuration *getConfig() const override { return &settings_; }
 
     void keyEvent(const InputMethodEntry &, KeyEvent &event) override {
         auto *ic = event.inputContext();
@@ -363,6 +370,7 @@ private:
         ic->updateUserInterface(UserInterfaceComponent::InputPanel);
     }
 
+    const Settings settings_;
     Instance *const instance_;
     YoumoDoor *const door_;
     uint32_t last_ = 0;
