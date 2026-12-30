@@ -850,7 +850,7 @@ function itself 7–300 ns.
   clock set, or its input ended. It is looked at in a thread of its own and the orders are read in another, so a recognizer
   that hangs keeps nothing open. The engine's side (`desk`'s `voice::process`) starts, reads and watches it in threads too,
   and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
-  said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds is gone: the
+  said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds (five before the first) is gone: the
   talk ends with what was heard. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
   is opened only once the pack is there and has room; `--fake` makes words up. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it

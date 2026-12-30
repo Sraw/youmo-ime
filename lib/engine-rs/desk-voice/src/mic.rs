@@ -25,18 +25,21 @@ pub trait Device: Send {
     }
 }
 
-/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged.
+/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged after its first sound.
 pub struct Silence {
     pub stuck: bool,
     pub gone: bool,
 }
 
 impl Device for Silence {
-    fn open(&self, _: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         if self.stuck {
             loop {
                 std::thread::park();
             }
+        }
+        if self.gone {
+            to(&[0; 160]);
         }
         Ok(Box::new(()))
     }
@@ -162,7 +165,7 @@ impl Mic {
         match device.open(sink, &|| self.wanted(talk)) {
             Ok(open) => {
                 if device.sounds() {
-                    self.sound(talk);
+                    self.state().open.iter_mut().filter(|o| o.talk == talk).for_each(|o| o.guard.open(now_ms()));
                 }
                 if self.wanted(talk) {
                     tell(talk, &Said::Mic(true));

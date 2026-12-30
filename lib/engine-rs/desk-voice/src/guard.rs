@@ -11,6 +11,8 @@ pub const LONGEST_MS: u64 = 600_000;
 pub const LIFTED_MS: u64 = 1_000;
 /// An open microphone gave no sound at all this long: it was unplugged, or the system stopped it.
 pub const GONE_MS: u64 = 2_000;
+/// The same before its first sound: a Bluetooth headset takes a while to change over to its microphone.
+pub const FIRST_MS: u64 = 5_000;
 /// Between two looks: longer apart, the computer slept, or its clock was set.
 pub const SLEPT_MS: u64 = 3_000;
 
@@ -45,8 +47,8 @@ pub struct Guard {
     heard: u64,
     looked: u64,
     lifted: Option<u64>,
-    // since the microphone is open
-    sound: Option<u64>,
+    // the microphone is gone then, once it is open
+    gone: Option<u64>,
     // the words last heard
     tail: String,
     limits: Limits,
@@ -60,7 +62,7 @@ impl Guard {
             heard: now_ms,
             looked: now_ms,
             lifted: None,
-            sound: None,
+            gone: None,
             tail: String::new(),
             limits,
         }
@@ -74,9 +76,14 @@ impl Guard {
         self.lifted.get_or_insert(now_ms);
     }
 
-    /// It is open now, or gave sound, silence too.
+    /// The microphone is open, and may have given sound already.
+    pub fn open(&mut self, now_ms: u64) {
+        self.gone.get_or_insert(now_ms + FIRST_MS);
+    }
+
+    /// It gave sound, silence too.
     pub fn sound(&mut self, now_ms: u64) {
-        self.sound = Some(now_ms);
+        self.gone = Some(now_ms + GONE_MS);
     }
 
     /// The words not typed yet; told again at every step of what recognizes, the same ones are nothing new.
@@ -100,7 +107,7 @@ impl Guard {
             Some(Close::Unasked)
         } else if self.lifted.is_some_and(|l| since(l) >= LIFTED_MS) {
             Some(Close::Lifted)
-        } else if self.sound.is_some_and(|s| since(s) >= GONE_MS) {
+        } else if self.gone.is_some_and(|g| now_ms >= g) {
             Some(Close::Gone)
         } else if since(self.heard) >= self.limits.quiet {
             Some(Close::Quiet)
@@ -151,18 +158,28 @@ mod tests {
     #[test]
     fn one_that_gives_no_sound_any_more_is_gone_and_one_not_open_yet_is_waited_for() {
         let mut guard = Guard::new(0, Limits::default());
-        let mut look = |now, sound| {
+        let mut look = |now, told: Option<fn(&mut Guard, u64)>| {
             guard.asked(now);
-            if sound {
-                guard.sound(now);
-            }
+            told.into_iter().for_each(|told| told(&mut guard, now));
             guard.look(now)
         };
-        assert_eq!(look(2_500, false), None);
-        assert_eq!(look(5_000, true), None);
-        assert_eq!(look(6_900, true), None);
-        assert_eq!(look(8_899, false), None);
-        assert_eq!(look(8_900, false), Some(Close::Gone));
+        assert_eq!(look(2_500, None), None);
+        assert_eq!(look(5_000, Some(Guard::open)), None);
+        assert_eq!(look(7_400, None), None);
+        assert_eq!(look(9_900, Some(Guard::sound)), None);
+        // told of late
+        assert_eq!(look(9_950, Some(Guard::open)), None);
+        assert_eq!(look(11_899, None), None);
+        assert_eq!(look(11_900, None), Some(Close::Gone));
+
+        let mut guard = Guard::new(0, Limits::default());
+        guard.open(100);
+        for now in (0..5_100).step_by(500) {
+            guard.asked(now);
+            assert_eq!(guard.look(now), None, "{now}");
+        }
+        guard.asked(5_100);
+        assert_eq!(guard.look(5_100), Some(Close::Gone));
     }
 
     #[test]

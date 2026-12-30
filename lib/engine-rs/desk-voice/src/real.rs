@@ -30,7 +30,7 @@ pub struct Real {
     packs: PathBuf,
     // whose models were asked room for, and when they were last used
     fits: Option<(PackAt, u64)>,
-    // the pack was read through, or need not be, as far as this process goes
+    // the pack was read through, or need not be, since this process has it
     looked: bool,
     beats: u32,
     lifted: bool,
@@ -64,6 +64,7 @@ impl Talker for Real {
         // no talk has the files of one replaced open now
         if self.fits.as_ref().is_none_or(|(before, _)| *before != at) {
             pack::sweep(checker(), &self.packs);
+            self.looked = false;
         }
         // models still loaded have their room; the enhanced pack's are given up before this process is
         let fun = at.engine == Engine::Fun;
