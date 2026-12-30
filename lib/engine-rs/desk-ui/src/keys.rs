@@ -60,7 +60,11 @@ pub fn is_for_menu(key: &Key) -> bool {
 
 /// Whether the Alt held is of a shortcut with Ctrl or Shift once `key` is pressed, `before` it was.
 pub fn joins_alt(key: &Key, before: bool) -> bool {
-    let over = !is_alt(key.sym) && key.states & ALT != 0;
+    if is_alt(key.sym) {
+        // it goes on repeating after the other is let go
+        return key.states & (CTRL | SHIFT) != 0 || key.repeat && before;
+    }
+    let over = key.states & ALT != 0;
     over && (before || matches!(key.sym, 0xffe1..=0xffe4))
 }
 
@@ -146,6 +150,10 @@ mod tests {
         assert!(joins(0xffe3, ALT, false) && joins(0xffe1, ALT, false));
         assert!(joins('a' as i32, ALT | CTRL, true) && !joins('f' as i32, ALT, false));
         assert!(!joins(0xffe9, 0, true) && !joins(0xffe3, 0, true));
+        // the other way round: Ctrl or Shift is held as Alt goes down
+        assert!(joins(0xffe9, CTRL, false) && joins(0xffea, SHIFT, false));
+        let again = |before: bool| joins_alt(&Key { sym: 0xffe9, repeat: true, ..Key::default() }, before);
+        assert!(again(true) && !again(false), "Alt held on once the other is let go");
     }
 
     #[test]
