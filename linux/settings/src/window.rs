@@ -2,20 +2,24 @@
 
 use crate::alone::{Alone, Asked};
 use crate::{dark, files};
+use gtk::prelude::GtkSettingsExt;
 use gtk::prelude::GtkWindowExt;
 use serde_json::{Value as Json, json};
 use std::sync::mpsc::sync_channel;
+use std::sync::{Mutex, PoisonError};
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use youmo_settings::kinds;
 use youmo_settings_linux::engine::{self, Engine};
+use youmo_settings_linux::front::Front;
 use youmo_settings_linux::{checks, facts, fcitx5};
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
 const HOST: &str = "localhost";
 
-struct Began(&'static str);
+// the page asked for last, for a page that is not there to hear of it yet
+struct Began(Mutex<&'static str>);
 
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
@@ -28,19 +32,27 @@ fn ask(engine: State<'_, Engine>, request: Json) -> Json {
 
 /// The user picks a file in a dialog, and the engine is asked about it.
 #[tauri::command(async)]
-fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: String, date: String) -> Json {
+fn file(
+    engine: State<'_, Engine>,
+    front: State<'_, Front>,
+    window: WebviewWindow,
+    what: String,
+    title: String,
+    date: String,
+) -> Json {
     let Some(kind) = kinds::of(&what) else {
         return json!({"error": "asked"});
     };
+    let picks = front.picks();
     let (to, picked) = sync_channel(1);
     let over = window.clone();
     let dialog = move || drop(to.send(files::pick(over.gtk_window().ok().as_ref(), kind, &title, &date)));
     if window.run_on_main_thread(dialog).is_err() {
         return json!({"error": "io", "why": "no main thread"});
     }
-    let Some(at) = picked.recv().ok().flatten() else {
-        return json!({"cancelled": true});
-    };
+    let at = picked.recv().ok().flatten();
+    drop(picks);
+    let Some(at) = at else { return json!({"cancelled": true}) };
     let Some(at) = at.to_str() else {
         return json!({"error": "io", "why": format!("{} ?", at.display())});
     };
@@ -54,7 +66,7 @@ fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: S
 fn system(began: State<'_, Began>) -> Json {
     let mut said = checks::told(&facts::now());
     said["locale"] = locale().into();
-    said["page"] = began.0.into();
+    said["page"] = (*began.0.lock().unwrap_or_else(PoisonError::into_inner)).into();
     said["build"] = env!("CARGO_PKG_VERSION").into();
     said["diag"] = false.into();
     said["platform"] = "linux".into();
@@ -72,10 +84,9 @@ fn enable() -> bool {
     fcitx5::asked(|f| f.add_us().map(Json::Bool)) == true
 }
 
-/// fcitx5's own settings.
 #[tauri::command(async)]
-fn languages() -> bool {
-    fcitx5::asked(|f| f.configure().map(|()| Json::Bool(true))) == true
+fn languages() -> Json {
+    fcitx5::configure()
 }
 
 #[tauri::command(async)]
@@ -89,9 +100,16 @@ fn shift(ours: Option<bool>) -> Json {
 }
 
 pub fn run(engine: Engine, page: &'static str, alone: Alone) {
+    type_through_fcitx5();
     let built = tauri::Builder::default()
         .manage(engine)
-        .manage(Began(page))
+        .manage(Front::new(engine::tells()))
+        .manage(Began(Mutex::new(page)))
+        .on_window_event(|window, event| {
+            if let WindowEvent::Focused(is) = event {
+                window.state::<Front>().focused(*is);
+            }
+        })
         .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages, keyboard, shift])
         .setup(|app| {
             dark::follow(app.handle());
@@ -107,6 +125,18 @@ pub fn run(engine: Engine, page: &'static str, alone: Alone) {
     if let Err(e) = built {
         eprintln!("youmo-settings: no window: {e}");
         std::process::exit(1);
+    }
+}
+
+// By its own module, where GTK has it: under GNOME's name for every program fcitx5 would not know this one. GTK goes on
+// as before without the module.
+fn type_through_fcitx5() {
+    let chosen = std::env::var_os("GTK_IM_MODULE").is_some_and(|v| !v.is_empty());
+    if !chosen
+        && fcitx5::session().ok().as_ref().and_then(fcitx5::process).is_some()
+        && let Some(settings) = gtk::Settings::default()
+    {
+        settings.set_gtk_im_module(Some("fcitx"));
     }
 }
 
@@ -137,6 +167,7 @@ fn open(app: &AppHandle) -> tauri::Result<()> {
 
 // asked for by another start of this program
 fn show(app: &AppHandle, asked: &Asked) {
+    *app.state::<Began>().0.lock().unwrap_or_else(PoisonError::into_inner) = asked.page;
     let Some(window) = app.get_webview_window(MAIN) else {
         return;
     };

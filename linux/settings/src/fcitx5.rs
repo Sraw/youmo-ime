@@ -3,7 +3,8 @@
 
 use serde_json::{Value as Json, json};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::Duration;
 use zbus::blocking::{Connection, Proxy, connection::Builder};
 use zbus::proxy::MethodFlags;
@@ -74,65 +75,104 @@ impl Fcitx5 {
         self.has_us()
     }
 
-    /// Its own settings program.
-    pub fn configure(&self) -> zbus::Result<()> {
-        self.call("Configure", &())
+    // the keys that turn it to the plain keyboard and back
+    fn keys(&self) -> zbus::Result<Keys> {
+        let (all, _): (OwnedValue, Described) = self.call("GetConfig", &GLOBAL)?;
+        let mut hotkey = tree(all).and_then(|mut t| tree(t.remove("Hotkey")?)).unwrap_or_default();
+        Ok(TURNING.map(|name| {
+            let keys = hotkey.remove(name).and_then(tree).unwrap_or_default().into_iter();
+            let mut keys: Vec<(u32, String)> =
+                keys.filter_map(|(at, key)| Some((at.parse().ok()?, key.try_into().ok()?))).collect();
+            keys.sort();
+            keys.into_iter().map(|k| k.1).collect()
+        }))
     }
 
-    // the keys that turn it to the plain keyboard and back
-    fn turning(&self) -> zbus::Result<Vec<String>> {
-        let (all, _): (OwnedValue, Described) = self.call("GetConfig", &GLOBAL)?;
-        let keys = tree(all).and_then(|mut t| tree(t.remove("Hotkey")?)).and_then(|mut t| tree(t.remove(ALT)?));
-        let mut keys: Vec<(u32, String)> = keys
-            .unwrap_or_default()
-            .into_iter()
-            .filter_map(|(at, key)| Some((at.parse().ok()?, key.try_into().ok()?)))
-            .collect();
-        keys.sort();
-        Ok(keys.into_iter().map(|k| k.1).collect())
+    fn set_keys(&self, keys: Keys) -> zbus::Result<()> {
+        let list = |keys: Vec<String>| -> HashMap<String, Value> {
+            keys.into_iter().enumerate().map(|(at, key)| (at.to_string(), Value::from(key))).collect()
+        };
+        let hotkey: HashMap<&str, Value> =
+            TURNING.into_iter().zip(keys).map(|(name, keys)| (name, Value::from(list(keys)))).collect();
+        let all = HashMap::from([("Hotkey", Value::from(hotkey))]);
+        self.call("SetConfig", &(GLOBAL, Value::from(all)))
     }
 
     /// Whether a Shift tapped alone is left to the input method.
     pub fn shift_is_ours(&self) -> zbus::Result<bool> {
-        Ok(!self.turning()?.iter().any(|k| is_shift(k)))
+        Ok(!self.keys()?.iter().flatten().any(|k| is_shift(k)))
     }
 
-    pub fn give_shift(&self, ours: bool) -> zbus::Result<()> {
-        let keys = with_shift(self.turning()?, !ours);
-        let keys: HashMap<String, Value> =
-            keys.into_iter().enumerate().map(|(at, key)| (at.to_string(), Value::from(key))).collect();
-        let hotkey = HashMap::from([(ALT, Value::from(keys))]);
-        let all = HashMap::from([("Hotkey", Value::from(hotkey))]);
-        self.call("SetConfig", &(GLOBAL, Value::from(all)))
+    /// `before`: the file that has what was taken, while it is.
+    pub fn give_shift(&self, ours: bool, before: Option<&Path>) -> zbus::Result<()> {
+        let keys = self.keys()?;
+        if ours {
+            let (keys, taken) = without_shift(keys);
+            if taken.iter().flatten().next().is_none() {
+                return Ok(());
+            }
+            // one that cannot be written gives back fcitx5's own choice, and no more
+            if let Some(at) = before {
+                let _ = std::fs::write(at, json!(taken).to_string());
+            }
+            return self.set_keys(keys);
+        }
+        let taken = before.and_then(|at| serde_json::from_slice(&std::fs::read(at).ok()?).ok());
+        self.set_keys(with_shift(keys, taken.unwrap_or_default()))?;
+        if let Some(at) = before {
+            let _ = std::fs::remove_file(at);
+        }
+        Ok(())
     }
 }
 
-const ALT: &str = "AltTriggerKeys";
+// as in TURNING
+type Keys = [Vec<String>; 2];
+const TURNING: [&str; 2] = ["TriggerKeys", "AltTriggerKeys"];
+const TRIGGER: &str = "Control+space";
+// in the user's folder; there only while the Shift is ours
+const BEFORE: &str = "fcitx5-shift.json";
 
 fn tree(value: OwnedValue) -> Option<Tree> {
     value.try_into().ok()
 }
 
-// "Shift_L", or "Shift+Shift_L" as an older one writes it
+// "Shift_L", or "Shift+Shift_L" as an older one writes it; tapped with another key held it is no tap of ours
 fn is_shift(key: &str) -> bool {
-    key.rsplit('+').next().is_some_and(|last| SHIFTS.contains(&last))
+    SHIFTS.contains(&key.strip_prefix("Shift+").unwrap_or(key))
 }
 
-// the left one is what fcitx5 has where nobody chose
-fn with_shift(mut keys: Vec<String>, theirs: bool) -> Vec<String> {
-    if !theirs {
-        keys.retain(|k| !is_shift(k));
-    } else if !keys.iter().any(|k| is_shift(k)) {
-        keys.insert(0, SHIFTS[0].into());
+// and the Shifts taken from them
+fn without_shift(keys: Keys) -> (Keys, Keys) {
+    type Parted = (Vec<String>, Vec<String>);
+    let parted = keys.map(|k| -> Parted { k.into_iter().partition(|k| is_shift(k)) });
+    let [(taken, mut turns), (taken_alone, alone)] = parted;
+    if turns.is_empty() && !taken.is_empty() {
+        // no key would be left to turn it on with
+        turns.push(TRIGGER.into());
     }
-    keys
+    ([turns, alone], [taken, taken_alone])
+}
+
+fn with_shift(keys: Keys, mut taken: Keys) -> Keys {
+    if keys.iter().chain(&taken).flatten().all(|k| !is_shift(k)) {
+        // what fcitx5 has where nobody chose
+        taken[1].push(SHIFTS[0].into());
+    }
+    let mut taken = taken.into_iter();
+    keys.map(|keys| {
+        let mut all = taken.next().unwrap_or_default();
+        let more = keys.into_iter().filter(|k| !all.contains(k)).collect::<Vec<_>>();
+        all.extend(more);
+        all
+    })
 }
 
 /// What the page asks of fcitx5 by itself, `ours` null where it only asks.
 pub fn shift(ours: Option<bool>) -> Json {
     asked(|fcitx5| {
         if let Some(ours) = ours {
-            fcitx5.give_shift(ours)?;
+            fcitx5.give_shift(ours, youmo_linux_common::data().map(|d| d.join(BEFORE)).as_deref())?;
         }
         Ok(json!({"ours": fcitx5.shift_is_ours()?}))
     })
@@ -142,6 +182,18 @@ pub fn asked(what: impl FnOnce(&Fcitx5) -> zbus::Result<Json>) -> Json {
     session()
         .and_then(|bus| what(&Fcitx5::new(&bus)?))
         .unwrap_or_else(|e| json!({"error": "fcitx5", "why": e.to_string()}))
+}
+
+/// fcitx5's own settings, opened; false where no program for them is installed, which fcitx5 does not tell.
+pub fn configure() -> Json {
+    let of_kde = |name: &str| {
+        let list = program(name).and_then(|at| Command::new(at).arg("--list").output().ok());
+        list.is_some_and(|said| String::from_utf8_lossy(&said.stdout).contains("kcm_fcitx5"))
+    };
+    if program("fcitx5-config-qt").is_none() && !["systemsettings", "systemsettings5"].into_iter().any(of_kde) {
+        return Json::Bool(false);
+    }
+    asked(|fcitx5| fcitx5.call::<_, ()>("Configure", &()).map(|()| Json::Bool(true)))
 }
 
 /// Where `name` is among the user's programs.
@@ -156,11 +208,27 @@ mod tests {
 
     #[test]
     fn the_shift_goes_and_comes_back_and_other_keys_stay() {
-        let keys = |all: &[&str]| all.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>();
-        assert_eq!(with_shift(keys(&["Shift_L", "Control+grave"]), false), ["Control+grave"]);
-        assert_eq!(with_shift(keys(&["Shift+Shift_L", "Shift+Shift_R"]), false), [""; 0]);
-        assert_eq!(with_shift(keys(&["Control+grave"]), true), ["Shift_L", "Control+grave"]);
-        assert_eq!(with_shift(keys(&["Shift_R"]), true), ["Shift_R"]);
-        assert_eq!(with_shift(keys(&["Control+Shift_L", "Shift+space"]), false), ["Shift+space"]);
+        let own = |all: &[&str]| all.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>();
+        let keys = |turns: &[&str], alone: &[&str]| [own(turns), own(alone)];
+        for (before, ours) in [
+            (keys(&["Control+space"], &["Shift_L", "Control+grave"]), keys(&["Control+space"], &["Control+grave"])),
+            (keys(&["Control+space"], &["Shift+Shift_L", "Shift+Shift_R"]), keys(&["Control+space"], &[])),
+            (keys(&["Shift_R", "Zenkaku_Hankaku"], &["Shift_L"]), keys(&["Zenkaku_Hankaku"], &[])),
+        ] {
+            let (left, taken) = without_shift(before.clone());
+            assert_eq!(left, ours);
+            assert_eq!(with_shift(left, taken), before);
+        }
+        let (left, taken) = without_shift(keys(&["Shift_L"], &[]));
+        assert_eq!(left, keys(&["Control+space"], &[]), "one is left to turn it on");
+        assert_eq!(with_shift(left, taken), keys(&["Shift_L", "Control+space"], &[]));
+        // what was there before is not known
+        assert_eq!(
+            with_shift(keys(&[], &["Control+grave"]), Keys::default()),
+            keys(&[], &["Shift_L", "Control+grave"])
+        );
+        assert_eq!(with_shift(keys(&[], &["Shift_R"]), Keys::default()), keys(&[], &["Shift_R"]));
+        let held = keys(&["Control+Shift_L"], &["Shift+space"]);
+        assert_eq!(without_shift(held.clone()), (held, Keys::default()), "none is a Shift alone");
     }
 }

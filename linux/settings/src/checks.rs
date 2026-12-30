@@ -30,10 +30,10 @@ pub struct Facts {
     pub version: Option<[u32; 3]>,
     /// Our addon's files are there.
     pub addon: bool,
-    /// The fcitx5 that runs has read them.
-    pub known: bool,
-    /// The user has the input method on.
-    pub on: bool,
+    /// The fcitx5 that runs has read them; None: it did not answer.
+    pub known: Option<bool>,
+    /// The user has the input method on; None as before.
+    pub on: Option<bool>,
     /// KDE has fcitx5 type.
     pub keyboard: bool,
     pub plasma: Option<[u32; 3]>,
@@ -98,10 +98,11 @@ pub fn troubles(f: &Facts) -> Vec<Trouble> {
     }
     match (f.known, f.on) {
         // restarted by itself it is no more the one that KWin lets type
-        (false, _) if f.kde => all.push(said("relogin")),
-        (false, _) => all.push(by("restart", Some("fcitx5 -rd"))),
-        (true, false) => all.push(said("off")),
-        (true, true) => {}
+        (Some(false), _) if f.kde => all.push(said("relogin")),
+        (Some(false), _) => all.push(by("restart", Some("fcitx5 -rd"))),
+        (None, _) | (_, None) => all.push(said("silent")),
+        (_, Some(false)) => all.push(said("off")),
+        (_, Some(true)) => {}
     }
     all
 }
@@ -157,8 +158,8 @@ mod tests {
         fcitx5: Fcitx5::Runs,
         version: Some([5, 1, 12]),
         addon: true,
-        known: true,
-        on: true,
+        known: Some(true),
+        on: Some(true),
         keyboard: false,
         plasma: None,
         kimpanel: None,
@@ -183,16 +184,18 @@ mod tests {
         let kde = Facts { kde: true, keyboard: true, ..WELL };
         for (f, is) in [
             // what is behind it is not known yet, and not told
-            (Facts { fcitx5: Fcitx5::Absent, addon: false, known: false, on: false, ..WELL }, "none"),
-            (Facts { fcitx5: Fcitx5::Flatpak, known: false, on: false, ..WELL }, "flatpak"),
-            (Facts { addon: false, known: false, on: false, ..WELL }, "addon"),
-            (Facts { fcitx5: Fcitx5::Stopped, known: false, on: false, ..WELL }, "stopped"),
+            (Facts { fcitx5: Fcitx5::Absent, addon: false, known: Some(false), on: Some(false), ..WELL }, "none"),
+            (Facts { fcitx5: Fcitx5::Flatpak, known: Some(false), on: Some(false), ..WELL }, "flatpak"),
+            (Facts { addon: false, known: Some(false), on: Some(false), ..WELL }, "addon"),
+            (Facts { fcitx5: Fcitx5::Stopped, known: Some(false), on: Some(false), ..WELL }, "stopped"),
             (Facts { fcitx5: Fcitx5::Stopped, packages: Packages::Pacman, ..WELL }, "stopped_bare"),
             (Facts { fcitx5: Fcitx5::Stopped, keyboard: false, ..kde.clone() }, "keyboard"),
             (Facts { keyboard: false, ..kde.clone() }, "keyboard"),
-            (Facts { known: false, on: false, ..WELL }, "restart"),
-            (Facts { known: false, on: false, ..kde }, "relogin"),
-            (Facts { on: false, ..WELL }, "off"),
+            (Facts { known: Some(false), on: Some(false), ..WELL }, "restart"),
+            (Facts { known: Some(false), on: Some(false), ..kde }, "relogin"),
+            (Facts { on: Some(false), ..WELL }, "off"),
+            (Facts { known: None, on: None, ..WELL }, "silent"),
+            (Facts { on: None, ..WELL }, "silent"),
         ] {
             assert_eq!(names(&f), [is], "{f:?}");
             assert_eq!(told(&f)["enabled"], false, "{is}");
@@ -208,7 +211,7 @@ mod tests {
         assert_eq!(names(&Facts { version: Some([5, 1, 8]), ..neon }), [""; 0]);
         assert_eq!(names(&Facts { version: Some([5, 0, 20]), ..WELL }), ["old"]);
         assert_eq!(names(&Facts { version: Some(OLDEST), ..WELL }), [""; 0]);
-        let gnome = Facts { gnome: true, kimpanel: Some(false), on: false, ..WELL };
+        let gnome = Facts { gnome: true, kimpanel: Some(false), on: Some(false), ..WELL };
         assert_eq!((names(&gnome), told(&gnome)["enabled"].as_bool()), (vec!["kimpanel", "off"], Some(false)));
     }
 }

@@ -3,10 +3,13 @@
 In a container: see README.md."""
 import json
 import os
+import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 import field as f
 import headless as h
@@ -23,13 +26,14 @@ OWN = ("setting\tdesk_", "file\tclipboard/favorites.json\t")
 class Program:
     """The settings program's own way to the engine and to fcitx5, a line a request."""
 
-    def __init__(self, env):
-        self.process = subprocess.Popen([f"{TOOLS}/ask"], env={**os.environ, **env}, stdin=subprocess.PIPE,
+    def __init__(self, env, program=f"{TOOLS}/ask"):
+        self.process = subprocess.Popen([program], env={**os.environ, **env}, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, text=True)
 
     def ask(self, **what):
         self.process.stdin.write(json.dumps(what) + "\n")
         self.process.stdin.flush()
+        holds(select.select([self.process.stdout], [], [], 180)[0], f"{what}: no answer")
         return json.loads(self.process.stdout.readline())
 
     def ok(self, **what):
@@ -121,6 +125,11 @@ def each_thing_that_is_wrong_is_said_by_itself(fc):
         same(names(told(fc.where)), ["addon"])
     finally:
         os.rename(addon + ".away", addon)
+    os.kill(fc.process.pid, signal.SIGSTOP)
+    try:
+        same(names(told(fc.where)), ["silent"], "it runs and says nothing")
+    finally:
+        os.kill(fc.process.pid, signal.SIGCONT)
     same(names(told(fc.where)), [], "all as it was")
 
 
@@ -153,22 +162,46 @@ def versions_that_do_not_go_together_are_told_of(fc):
 
 
 @case()
+def its_own_settings_are_said_not_to_be_installed_where_they_are_not(fc):
+    one = Program({**fc.where, "PATH": programs(f"{fc.home}/none")})
+    same(one.ask(do="languages"), False)
+    one.close()
+    one = Program({**fc.where, "PATH": programs(f"{fc.home}/bin", **{"fcitx5-config-qt": "none"})})
+    same(one.ask(do="languages"), True)
+    one.close()
+
+
+@case()
 def it_is_switched_on_behind_what_the_user_has(fc):
+    t = fc.field(h.SHOWS)
     group = fc.control("CurrentInputMethodGroup")[0]
+    # where fcitx5's own pinyin is not installed, another keyboard
+    theirs = "pinyin" if any(m[0] == "pinyin" for m in fc.control("AvailableInputMethods")[0]) else "keyboard-de"
 
     def there():
         return [name for name, _ in fc.control("InputMethodGroupInfo", f.GLib.Variant("(s)", (group,)))[1]]
 
-    fc.control("SetInputMethodGroupInfo", f.GLib.Variant("(ssa(ss))", (group, "us", [("keyboard-us", ""), ("pinyin", "")])))
+    fc.control("SetInputMethodGroupInfo", f.GLib.Variant("(ssa(ss))", (group, "us", [("keyboard-us", ""), (theirs, "")])))
     before = there()
+    same(before, ["keyboard-us", theirs])
     one = Program(fc.where)
     same(one.wrong(), ["off"])
     same(one.ask(do="enable"), True)
     same((there(), one.wrong()), ([*before, "youmo"], []))
     same((one.ask(do="enable"), there()), (True, [*before, "youmo"]), "once")
     one.close()
-    fc.control("SetCurrentIM", f.GLib.Variant("(s)", ("youmo",)))
-    t = fc.field(h.SHOWS)
+    # as the page says: Ctrl held, and space until it is ours
+    fc.control("Deactivate")
+    same(t.im(), "keyboard-us")
+    t.key(f.CONTROL_L)
+    seen = []
+    while "youmo" not in seen and len(seen) < 6:
+        t.tap(ord(" "), f.CONTROL)
+        seen.append(t.im())
+    t.key(f.CONTROL_L, f.CONTROL, up=True)
+    print("    ", *seen)
+    same((seen[0], t.im()), (theirs, "youmo"), "theirs comes first")
+    t.get_ready()
     t.type("nihao ")
     same(t.text, "你好")
 
@@ -190,7 +223,124 @@ def a_shift_is_given_over_and_back(fc):
     one.close()
 
 
+BOTH = "[Hotkey]\n[Hotkey/TriggerKeys]\n0=Shift_R\n[Hotkey/AltTriggerKeys]\n0=Shift_L\n1=Shift_R\n"
+
+
+@case(config=BOTH)
+def each_shift_comes_back_to_where_it_was(fc):
+    def keys():
+        hotkey = fc.control("GetConfig", f.GLib.Variant("(s)", ("fcitx://config/global",))).unpack()[0]["Hotkey"]
+        return [[k.split("+")[-1] for _, k in sorted((hotkey.get(name) or {}).items())] for name in ("TriggerKeys", "AltTriggerKeys")]
+
+    before = keys()
+    same(before, [["Shift_R"], ["Shift_L", "Shift_R"]])
+    one = Program(fc.where)
+    same(one.ok(do="shift"), {"ours": False})
+    same(one.ok(do="shift", ours=True), {"ours": True})
+    same(keys(), [["space"], []], "one is left to turn it on with")
+    one.close()
+    # by another window, another day
+    one = Program(fc.where)
+    same(one.ok(do="shift", ours=False), {"ours": False})
+    same(keys(), [["Shift_R", "space"], ["Shift_L", "Shift_R"]])
+    one.close()
+
+
+@case(config="[Hotkey]\nAltTriggerKeys=\n[Hotkey/TriggerKeys]\n0=Shift_L\n")
+def a_shift_that_turns_fcitx5_on_is_not_ours(fc):
+    one = Program(fc.where)
+    same(one.ok(do="shift"), {"ours": False})
+    one.close()
+
+
 # ---- the engine
+
+
+@case()
+def an_engine_killed_while_the_settings_are_open_is_started_for_the_next_question(fc):
+    one = Program(fc.where)
+    one.ok(do="state")
+    before = f.pids()
+    f.kill_engine()
+    one.ok(do="state")
+    holds(f.pids() and f.pids() != before, (before, f.pids()))
+    one.close()
+
+
+@case()
+def an_engine_killed_over_a_question_is_told_of_and_the_next_is_answered(fc):
+    one = Program(fc.where)
+    one.ok(do="state")
+    # held as it reads the file, so that the question is there and the answer is not
+    for pid in f.pids():
+        os.kill(pid, signal.SIGSTOP)
+    with open(f"{fc.home}/words.txt", "w") as out:
+        out.write("ni 你 1\n")
+    one.process.stdin.write(json.dumps({"do": "words.file", "file": f"{fc.home}/words.txt"}) + "\n")
+    one.process.stdin.flush()
+    f.pump(0.5)
+    f.kill_engine()
+    same(json.loads(one.process.stdout.readline()), {"error": "lost"})
+    one.ok(do="state")
+    one.close()
+
+
+@case()
+def a_settings_program_that_was_replaced_says_so_and_starts_no_engine(fc):
+    # its own copy: the others run the one there
+    own = f"{fc.home}/ask"
+    shutil.copy(f"{TOOLS}/ask", own)
+    one = Program(fc.where, own)
+    one.ok(do="state")
+    shutil.copy(f"{TOOLS}/ask", own + ".new")
+    os.rename(own + ".new", own)
+    one.ok(do="state")
+    fc.stop()
+    f.kill_engine()
+    same(one.ask(do="state"), {"error": "replaced"})
+    same(f.pids(), [])
+    one.close()
+
+
+@case()
+def what_is_typed_in_the_settings_window_is_not_learned_whatever_the_program_is_called(fc):
+    fc.field().call("FocusOut")
+    t = fc.field(h.SHOWS, "gnome-shell")
+    f.pump(1.5)
+    one = Program(fc.where)
+    before = fc.learned()
+    for _ in range(2):
+        one.ok(**{"do": "in_settings", "is": True})
+        h.teach(t)
+    f.pump(2.5)
+    same(fc.learned() == before, True, "in the window")
+    # a window that is gone says nothing more
+    f.pump(3)
+    h.teach(t)
+    holds(f.wait(lambda: fc.learned() != before, 5), "another program of that name teaches")
+    one.close()
+
+
+@case()
+def a_pipe_is_no_file(fc):
+    os.mkfifo(f"{fc.home}/pipe")
+    one = Program(fc.where)
+    for do in "pack.file", "words.file", "quick.file", "backup.file", "theme.file":
+        began = time.monotonic()
+        same(one.ask(do=do, file=f"{fc.home}/pipe"), {"error": "not_a_file"}, do)
+        holds(time.monotonic() - began < 2, "it waited")
+    one.close()
+
+
+@case(pack=False)
+def a_data_folder_that_cannot_be_is_why_no_engine_starts(fc):
+    f.kill_engine()
+    shutil.rmtree(fc.data)
+    open(fc.data, "w").close()
+    one = Program(fc.where)
+    said = one.ask(do="state")
+    same((said["error"], said["code"]), ("not_started", "Folder"), said)
+    one.close()
 
 
 @case()
@@ -199,7 +349,8 @@ def an_engine_that_cannot_be_started_is_told_of_with_why(fc):
     one = Program(fc.where)
     shutil.move(f.ENGINE, f.ENGINE + ".away")
     try:
-        same(one.ask(do="state")["error"], "not_started")
+        said = one.ask(do="state")
+        same((said["error"], said["code"], "youmo" in said["why"]), ("not_started", "unsaid", True), said)
     finally:
         shutil.move(f.ENGINE + ".away", f.ENGINE)
     holds("error" not in one.ask(do="state"), "started once it is there")

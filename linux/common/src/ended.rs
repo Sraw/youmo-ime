@@ -31,11 +31,16 @@ pub fn forget(run: &Path) {
     let _ = fs::remove_file(run.join(FILE));
 }
 
-/// What the user is to be told of it.
-pub fn told(run: &Path) -> Option<&'static str> {
+/// Its name of those in [SAID].
+pub fn why(run: &Path) -> Option<&'static str> {
     let mut why = String::new();
     fs::File::open(run.join(FILE)).ok()?.take(32).read_to_string(&mut why).ok()?;
-    said(&why)
+    SAID.iter().find(|(name, _)| *name == why).map(|(name, _)| *name)
+}
+
+/// What the user is to be told of it.
+pub fn told(run: &Path) -> Option<&'static str> {
+    said(why(run)?)
 }
 
 pub fn said(why: &str) -> Option<&'static str> {
@@ -53,6 +58,7 @@ mod tests {
         assert_eq!(told(&run), None);
         tell(&run, "Folder").unwrap();
         tell(&run, "NoLocks").unwrap();
+        assert_eq!(why(&run), Some("NoLocks"));
         assert!(told(&run).unwrap().contains("网络盘"));
         tell(&run, "another").unwrap();
         assert_eq!(told(&run), None);

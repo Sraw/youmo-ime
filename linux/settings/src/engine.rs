@@ -2,6 +2,7 @@
 
 use crate::fcitx5::program;
 use serde_json::{Value as Json, json};
+use std::path::PathBuf;
 use std::time::Duration;
 use youmo_desk_socket::folder;
 use youmo_desk_socket::watch::Own;
@@ -16,23 +17,37 @@ const WAIT: Duration = Duration::from_secs(20);
 /// None with it: why no engine can be asked, in its own way of saying what is wrong.
 pub struct Engine(Result<Door, Json>);
 
+// to be made as the program begins: later another build may have its file
+fn door(start: impl FnOnce(PathBuf) -> Start) -> Result<Door, Json> {
+    let own = Own::new().map_err(|e| json!({"error": "io", "why": e.to_string()}))?;
+    let run = folder::runtime().map_err(|_| json!({"error": "no_session"}))?;
+    let data = data().ok_or_else(|| json!({"error": "no_session"}))?;
+    Ok(Door::new(data, run.clone(), APP_VERSION, own, start(run)))
+}
+
+/// Tells the engine whether the user is in this program's window: the one that is there, as one just started holds
+/// nothing typed. Over a connection of its own, as a question on the other may take long.
+pub fn tells() -> impl Fn(bool) + Send + 'static {
+    let door = door(|_| Box::new(|| Err(json!({"error": "no_process"}))));
+    move |is| {
+        if let Ok(door) = &door {
+            door.ask(&json!({"do": "in_settings", "is": is}));
+        }
+    }
+}
+
 impl Engine {
-    /// To be made as the program begins: later another build may have its file.
+    /// To be made as the program begins.
     pub fn new() -> Engine {
-        let own = Own::new().map_err(|e| json!({"error": "io", "why": e.to_string()}));
-        Engine(own.and_then(|own| {
-            let run = folder::runtime().map_err(|_| json!({"error": "no_session"}))?;
-            let data = data().ok_or_else(|| json!({"error": "no_session"}))?;
-            let there = run.clone();
-            let start: Start = Box::new(move || {
-                ended::forget(&there);
-                started().map_err(|why| match (why, ended::told(&there)) {
-                    (_, Some(said)) => json!({"error": "not_started", "why": said}),
+        Engine(door(|run| {
+            Box::new(move || {
+                ended::forget(&run);
+                started().map_err(|why| match (why, ended::why(&run)) {
+                    (_, Some(code)) => json!({"error": "not_started", "code": code}),
                     (Why::Unknown, _) => json!({"error": "not_installed"}),
-                    (Why::Other(why), _) => json!({"error": "not_started", "why": why}),
+                    (Why::Other(why), _) => json!({"error": "not_started", "code": "unsaid", "why": why}),
                 })
-            });
-            Ok(Door::new(data, run, APP_VERSION, own, start))
+            })
         }))
     }
 

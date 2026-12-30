@@ -26,6 +26,11 @@ fn main() {
         // SAFETY: no other thread yet.
         unsafe { std::env::set_var(SLOWER, "1") };
     }
+    // tao would panic for want of one
+    if gtk::init().is_err() {
+        eprintln!("youmo-settings: 打不开设置窗口：没有显示器，或者连不上（看 WAYLAND_DISPLAY 和 DISPLAY）");
+        std::process::exit(1);
+    }
     let engine = youmo_settings_linux::engine::Engine::new();
     let asked = std::env::args().nth(1);
     let page = alone::page(asked.as_deref().unwrap_or_default());

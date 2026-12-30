@@ -4,3 +4,4 @@ pub mod checks;
 pub mod engine;
 pub mod facts;
 pub mod fcitx5;
+pub mod front;
