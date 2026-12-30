@@ -71,6 +71,12 @@ impl Ports for Dialer {
         }
     }
 
+    // a test's engine, in a program just copied to a busy machine, may be held up for longer than a key waits
+    #[cfg(test)]
+    fn first_ms(&self) -> u64 {
+        5_000
+    }
+
     fn dialled(&mut self) -> Option<Outcome> {
         self.dialled.lock().unwrap_or_else(PoisonError::into_inner).take()
     }

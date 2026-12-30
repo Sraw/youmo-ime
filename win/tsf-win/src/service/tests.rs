@@ -1145,6 +1145,8 @@ fn a_field_not_read_yet_has_its_keys_itself_as_it_may_be_a_passwords() {
         p.types("h ");
         assert_eq!(p.field.text(), "nih ");
         p.types("a ");
+        let up = p.service.link.borrow().as_ref().is_some_and(Link::is_up);
+        assert!(up, "the engine was given up: {:?}", p.engine.model().heard);
         let secret = scope == IS_PASSWORD;
         assert_eq!(p.engine.fields().last().unwrap().1, message::Field { secret, ..message::Field::default() });
         assert_eq!((heard_a_key(&p), p.field.text().as_str()), (!secret, if secret { "nih a " } else { "nih A" }));
