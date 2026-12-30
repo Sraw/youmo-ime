@@ -47,7 +47,10 @@ home=/home/test
 case $1 in
   containers)
     apt_alone
-    quiet apt-get install -y docker.io gpg
+    quiet apt-get install -y docker.io gpg libarchive-tools
+    # containerd's own store has each image twice, packed and not
+    mkdir -p /etc/docker
+    echo '{"features": {"containerd-snapshotter": false}}' >/etc/docker/daemon.json
     # the user's, who is there by ssh already
     mkdir -p /etc/systemd/system/docker.socket.d
     printf '[Socket]\nSocketGroup=test\n' >/etc/systemd/system/docker.socket.d/youmo.conf
@@ -56,9 +59,10 @@ case $1 in
     systemctl start docker.socket docker.service
     ;;
   arch-files)
-    ! docker image inspect youmo-linux:archarm >/dev/null 2>&1 || exit 0
     signed "$2"
-    quiet docker import "$2" youmo-linux:archarm
+    # no kernel is run of it, and they are most of it
+    bsdtar --numeric-owner --exclude './usr/lib/firmware/*' --exclude './usr/lib/modules/*' --exclude './boot/*' -cf - "@$2" |
+      docker import - youmo-linux:archarm >/dev/null
     rm -f "$2" "$2.sig"
     ;;
   containers-away)

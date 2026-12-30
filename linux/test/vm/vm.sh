@@ -45,6 +45,7 @@ guard() {
 
 # what is asked of its docker goes through the one connection
 containers() {
+  ssh -F conf -O cancel -L "$YOUMO_VM/docker.sock:/run/docker.sock" guest 2>/dev/null || true
   rm -f docker.sock
   ssh -F conf -O forward -L "$YOUMO_VM/docker.sock:/run/docker.sock" guest
 }

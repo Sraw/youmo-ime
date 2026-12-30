@@ -11,6 +11,8 @@ if [ -n "${CHECK:-}" ]; then
   cargo clippy -q --locked --all-targets --all-features -- -D warnings
   cargo test -q --locked --all-features >/tmp/tests.log 2>&1 || { tail -40 /tmp/tests.log; exit 1; }
   grep -E '^test result' /tmp/tests.log
+  # gigabytes, and nothing below is made of it
+  rm -rf "$CARGO_TARGET_DIR/debug"
 fi
 made=$CARGO_TARGET_DIR/release
 

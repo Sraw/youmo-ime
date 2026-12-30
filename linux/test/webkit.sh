@@ -48,7 +48,7 @@ case $1-$ID in
     mkdir -p "$kept"
     # two versions of one do not go in together
     rm -f "$kept"/*.rpm
-    quiet dnf install -y --setopt=install_weak_deps=False --downloadonly --destdir "$kept" \
+    quiet dnf download -y --setopt=install_weak_deps=False --resolve --destdir "$kept" \
       webkit2gtk4.1 xorg-x11-server-Xvfb xdotool rpm-build
     ;;
   fetch-*) debs -d "${lacks[@]}" ;;

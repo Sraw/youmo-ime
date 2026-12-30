@@ -39,10 +39,12 @@ if [ "$from" = compile ]; then
   # there last of all it makes
   if [ ! -f "$made/compiled" ]; then
     "$vm" containers
-    # shellcheck source=/dev/null
-    of=$(. "$here/systems/arch.sh" && basename "$files")
-    for x in "" .sig; do "$vm" ssh "cat >$of$x" <"$IMAGES/$of$x"; done
-    inside arch-files "/home/test/$of"
+    if ! "$vm" ssh 'docker image inspect youmo-linux:archarm' >/dev/null 2>&1; then
+      # shellcheck source=/dev/null
+      of=$(. "$here/systems/arch.sh" && basename "$files")
+      for x in "" .sig; do "$vm" ssh "cat >$of$x" <"$IMAGES/$of$x"; done
+      inside arch-files "/home/test/$of"
+    fi
     export YOUMO_LINUX_HOST=vm
     for image in deb12 fedora44 arch; do
       "$here/../box.sh" build $image
