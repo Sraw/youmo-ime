@@ -4,6 +4,7 @@
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/option.h>
 #include <fcitx-utils/dbus/bus.h>
+#include <fcitx-utils/event.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/utf8.h>
 #include <fcitx/action.h>
@@ -111,6 +112,10 @@ Text composition(const std::string &shown, uint32_t cursor, TextFormatFlags form
     return text;
 }
 
+// The menu's lines, where no engine answered: how often and how long they are asked for again.
+constexpr uint64_t ASK_AGAIN_US = 500'000;
+constexpr int ASKED_MOST = 20;
+
 // The bus starts it, once for all who ask, and answers when it is there or has ended.
 bool startEngine() {
     // longer than the engine waits for one that is leaving
@@ -203,6 +208,7 @@ public:
     void activate(const InputMethodEntry &, InputContextEvent &event) override {
         auto *ic = event.inputContext();
         focus(ic);
+        asked_ = 0;
         tray(ic);
     }
 
@@ -341,6 +347,13 @@ private:
         const auto *lines = youmo_menu(door_, &count);
         known_ = lines != nullptr;
         chinese_ = youmo_chinese(door_);
+        if (known_) {
+            told_ = count;
+            asked_ = 0;
+        } else {
+            // the engine is starting, and nothing may be typed before the menu is looked at
+            askAgain();
+        }
         for (size_t i = lines_.size(); i < count; i++) {
             lines_.push_back(std::make_unique<Line>(this));
             lines_.back()->registerAction("youmo-" + std::to_string(i), &instance_->userInterfaceManager());
@@ -353,9 +366,30 @@ private:
             line.label = lines[i].label;
             line.checked = lines[i].checked;
             line.setCheckable(lines[i].checkable);
-            area.addAction(StatusGroup::InputMethod, &line);
+        }
+        for (size_t i = 0; i < told_; i++) {
+            area.addAction(StatusGroup::InputMethod, lines_[i].get());
         }
         ic->updateUserInterface(UserInterfaceComponent::StatusArea);
+    }
+
+    void askAgain() {
+        if (++asked_ > ASKED_MOST) {
+            return;
+        }
+        if (again_) {
+            again_->setNextInterval(ASK_AGAIN_US);
+            again_->setOneShot();
+            return;
+        }
+        again_ = instance_->eventLoop().addTimeEvent(
+            CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + ASK_AGAIN_US, 0, [this](EventSourceTime *, uint64_t) {
+                auto *ic = instance_->mostRecentInputContext();
+                if (!known_ && ic != nullptr && instance_->inputMethodEngine(ic) == this) {
+                    tray(ic);
+                }
+                return true;
+            });
     }
 
     // Takes the composition off the field; with `keep` its letters go in.
@@ -379,6 +413,10 @@ private:
     std::vector<std::unique_ptr<Line>> lines_;
     // as the tray was last told
     bool known_ = false, chinese_ = true;
+    // the lines last told, and how often they were asked for since
+    size_t told_ = 0;
+    int asked_ = 0;
+    std::unique_ptr<EventSourceTime> again_;
     FactoryFor<Context> contexts_;
     std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;
 };

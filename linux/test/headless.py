@@ -1030,6 +1030,28 @@ def the_menu_under_the_icon_is_the_engines(fc):
         tray.close()
 
 
+@case()
+def the_menu_has_its_lines_though_the_engine_is_only_starting_and_nothing_is_typed(fc):
+    tray = f.Tray()
+    try:
+        holds(f.wait(lambda: tray.item), "no icon")
+        # as after the login, the engine told of by nobody yet
+        fields = [fc.field()]
+        holds(f.wait(lambda: "设置…" in tray.menu()), "no lines at first")
+        f.kill_engine()
+        fields.append(fc.field())
+        # one may be looking at them
+        holds("设置…" in tray.menu(), "gone with the engine")
+        holds(f.wait(f.pids), "none was started")
+        f.pump(1)
+        tray.click("繁體")
+        same(tray.menu()["繁體"][0], True)
+        tray.click("繁體")
+        same(tray.menu()["繁體"][0], False)
+    finally:
+        tray.close()
+
+
 @case(files={"config/fcitx5/conf/classicui.conf": 'Theme=default\nFont="Noto Sans 11"\n'})
 def fcitx5s_theme_changes_where_it_is_asked_for_and_changes_back(fc):
     themes = f"{fc.home}/data/fcitx5/themes"
