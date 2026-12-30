@@ -11,6 +11,20 @@ use zbus::zvariant::OwnedValue;
 
 const FLATPAK: &str = "org.fcitx.Fcitx5";
 const ADDON: &str = "fcitx5/addon/youmo.conf";
+const LIBRARIES: [&str; 3] = ["usr/lib", "usr/lib64", "usr/lib/x86_64-linux-gnu"];
+// each toolkit by its library, and where fcitx5's module for it may be
+const TOOLKITS: [(&str, &[&str], &[&str]); 2] = [
+    ("GTK", &["libgtk-3.so.0"], &["gtk-3.0/3.0.0/immodules/im-fcitx5.so"]),
+    (
+        "Qt",
+        &["libQt5Gui.so.5", "libQt6Gui.so.6"],
+        &[
+            "qt/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
+            "qt5/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
+            "qt6/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
+        ],
+    ),
+];
 
 pub fn now() -> Facts {
     let var = |name| std::env::var(name).unwrap_or_default();
@@ -42,6 +56,8 @@ pub fn now() -> Facts {
         keyboard: kde && keyboard(),
         plasma: if kde { version_of("plasmashell") } else { None },
         kimpanel: bus.as_ref().filter(|_| gnome).and_then(kimpanel),
+        // on X11 nothing else brings what is typed to them
+        lacks: if wayland || var("DISPLAY").is_empty() { Vec::new() } else { lacks(Path::new("/")) },
     }
 }
 
@@ -115,6 +131,11 @@ fn types(kwinrc: &str) -> Option<String> {
     found
 }
 
+fn lacks(root: &Path) -> Vec<&'static str> {
+    let any = |files: &[&str]| LIBRARIES.iter().any(|dir| files.iter().any(|f| root.join(dir).join(f).exists()));
+    TOOLKITS.iter().filter(|(_, library, module)| any(library) && !any(module)).map(|(name, ..)| *name).collect()
+}
+
 fn kimpanel(bus: &Connection) -> Option<bool> {
     let shell = Proxy::new(bus, "org.gnome.Shell", "/org/gnome/Shell", "org.gnome.Shell.Extensions").ok()?;
     let about: HashMap<String, OwnedValue> = shell.call("GetExtensionInfo", &"kimpanel@kde.org").ok()?;
@@ -150,5 +171,27 @@ mod tests {
         assert_eq!(types(set).as_deref(), Some("/usr/share/applications/org.fcitx.Fcitx5.desktop"));
         assert_eq!(types("[Wayland]\nInputMethod=\n").as_deref(), Some(""));
         assert_eq!(types("[Wayland]\nVirtualKeyboardEnabled=true\n[Xwayland]\nInputMethod=x\n"), None);
+    }
+
+    #[test]
+    fn a_toolkit_lacks_its_module_only_where_the_toolkit_is() {
+        let root = std::env::temp_dir().join(format!("youmo-lacks-{}", std::process::id()));
+        let put = |at: &str| {
+            let at = root.join(at);
+            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+            std::fs::write(at, "").unwrap();
+        };
+        let mut said = vec![lacks(&root)];
+        for at in [
+            "usr/lib/x86_64-linux-gnu/libgtk-3.so.0",
+            "usr/lib64/libQt6Gui.so.6",
+            "usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/immodules/im-fcitx5.so",
+            "usr/lib64/qt6/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
+        ] {
+            put(at);
+            said.push(lacks(&root));
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(said, [vec![], vec!["GTK"], vec!["GTK", "Qt"], vec!["Qt"], vec![]]);
     }
 }

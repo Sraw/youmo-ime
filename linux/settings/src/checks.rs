@@ -39,6 +39,8 @@ pub struct Facts {
     pub plasma: Option<[u32; 3]>,
     /// GNOME's extension that draws the candidates; None: GNOME does not say.
     pub kimpanel: Option<bool>,
+    /// The toolkits whose programs fcitx5 has no module for, where they need one.
+    pub lacks: Vec<&'static str>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -54,7 +56,7 @@ const OLDEST: [u32; 3] = [5, 0, 21];
 const PLASMA: ([u32; 3], [u32; 3]) = ([5, 1, 7], [6, 7, 0]);
 
 // typing goes on with these
-const NOTES: [&str; 3] = ["old", "plasma", "kimpanel"];
+const NOTES: [&str; 4] = ["old", "plasma", "kimpanel", "modules"];
 
 fn said(is: &'static str) -> Trouble {
     Trouble { is, args: Vec::new(), command: None }
@@ -95,6 +97,11 @@ pub fn troubles(f: &Facts) -> Vec<Trouble> {
     }
     if f.gnome && f.kimpanel == Some(false) {
         all.push(said("kimpanel"));
+    }
+    if !f.lacks.is_empty()
+        && let Some(command) = modules(f.packages)
+    {
+        all.push(Trouble { args: vec![f.lacks.join("/")], ..by("modules", Some(command)) });
     }
     match (f.known, f.on) {
         // restarted by itself it is no more the one that KWin lets type
@@ -139,6 +146,18 @@ fn replace(packages: Packages) -> Option<&'static str> {
     }
 }
 
+fn modules(packages: Packages) -> Option<&'static str> {
+    match packages {
+        Packages::Apt => Some(
+            "sudo apt install fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-frontend-qt6 \
+             im-config && im-config -n fcitx5",
+        ),
+        Packages::Dnf => Some("sudo dnf install fcitx5-gtk fcitx5-qt"),
+        Packages::Pacman => Some("sudo pacman -S fcitx5-gtk fcitx5-qt"),
+        Packages::Other => None,
+    }
+}
+
 fn autostart(packages: Packages) -> Option<&'static str> {
     match packages {
         Packages::Apt => Some("im-config -n fcitx5"),
@@ -163,6 +182,7 @@ mod tests {
         keyboard: false,
         plasma: None,
         kimpanel: None,
+        lacks: Vec::new(),
     };
 
     fn names(f: &Facts) -> Vec<&'static str> {
@@ -213,5 +233,10 @@ mod tests {
         assert_eq!(names(&Facts { version: Some(OLDEST), ..WELL }), [""; 0]);
         let gnome = Facts { gnome: true, kimpanel: Some(false), on: Some(false), ..WELL };
         assert_eq!((names(&gnome), told(&gnome)["enabled"].as_bool()), (vec!["kimpanel", "off"], Some(false)));
+        let arch = Facts { packages: Packages::Pacman, lacks: vec!["GTK", "Qt"], ..WELL };
+        assert_eq!((names(&arch), told(&arch)["enabled"].as_bool()), (vec!["modules"], Some(true)));
+        assert_eq!(told(&arch)["troubles"][0]["args"], json!(["GTK/Qt"]));
+        // where they are kept is not known there
+        assert_eq!(names(&Facts { packages: Packages::Other, ..arch }), [""; 0]);
     }
 }
