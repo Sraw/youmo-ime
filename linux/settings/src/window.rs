@@ -119,16 +119,20 @@ pub fn run(engine: Engine, page: &'static str, alone: Alone) {
     }
 }
 
-// By its own module, where GTK has it: under GNOME's name for every program fcitx5 would not know this one. GTK goes on
-// as before without the module.
+// By its own module, where GTK has it: under GNOME's name for every program fcitx5 would not know this one.
 fn type_through_fcitx5() {
     let chosen = std::env::var_os("GTK_IM_MODULE").is_some_and(|v| !v.is_empty());
     if !chosen
         && fcitx5::session().ok().as_ref().and_then(fcitx5::process).is_some()
         && let Some(settings) = gtk::Settings::default()
     {
-        settings.set_gtk_im_module(Some("fcitx"));
+        settings.set_gtk_im_module(Some(&fcitx_before(settings.gtk_im_module().as_deref())));
     }
+}
+
+/// GTK's list of modules, of which it takes the first it has: on Wayland its own way is named in there alone.
+fn fcitx_before(those: Option<&str>) -> String {
+    those.filter(|m| !m.is_empty()).map_or_else(|| "fcitx".into(), |m| format!("fcitx:{m}"))
 }
 
 fn open(app: &AppHandle) -> tauri::Result<()> {
@@ -173,4 +177,16 @@ fn show(app: &AppHandle, asked: &Asked) {
     let _ = window.set_focus();
     // an open dialog of the page's keeps it where it is
     let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('page', {{detail: '{}'}}))", asked.page));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fcitx_before;
+
+    #[test]
+    fn what_gtk_would_take_stays_behind_fcitx5s() {
+        assert_eq!(fcitx_before(Some("wayland")), "fcitx:wayland");
+        assert_eq!(fcitx_before(Some("")), "fcitx");
+        assert_eq!(fcitx_before(None), "fcitx");
+    }
 }
