@@ -16,6 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
+use youmo_settings::kinds;
 use youmo_win_common::label;
 
 const MAIN: &str = "main";
@@ -32,7 +33,7 @@ struct Began(&'static str);
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
 fn ask(engine: State<'_, Engine>, request: Json) -> Json {
-    if files::names_one(&request) {
+    if kinds::names_one(&request) {
         return json!({"error": "asked"});
     }
     engine.ask(&request)

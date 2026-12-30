@@ -4083,6 +4083,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-desk-socket"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "youmo-os-file",
+ "youmo-wire",
+]
+
+[[package]]
 name = "youmo-desk-ui"
 version = "0.1.0"
 dependencies = [
@@ -4210,6 +4220,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "windows 0.101.0",
+ "youmo-desk-socket",
  "youmo-engine-kernel",
  "youmo-win-common",
  "youmo-wire",

@@ -5,6 +5,8 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+/// In the data folder.
+pub const DATA_LOCK: &str = "data.lock";
 /// An engine that is leaving writes what was learned first.
 pub const WAIT: Duration = Duration::from_secs(10);
 const AGAIN: Duration = Duration::from_millis(100);

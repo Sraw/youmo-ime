@@ -22,7 +22,7 @@ test('every text asked for by name is there', () => {
 });
 
 test('every own text is used', () => {
-  const built = [...code.matchAll(/`([a-z_]+)\$\{/g)].map((m) => m[1]);
+  const built = [...code.matchAll(/`([a-z\d_]+)\$\{/g)].map((m) => m[1]);
   const ends = [...code.matchAll(/\}(_[a-z_]+)`/g)].map((m) => m[1]);
   const used = (n) => new RegExp(`(?<![\\w.])${n.replace('.', '\\.')}(?!\\w)`).test(code) || built.some((b) => n.startsWith(b)) || ends.some((e) => n.endsWith(e));
   assert.deepEqual(Object.keys(OWN).filter((n) => !used(n)), []);
