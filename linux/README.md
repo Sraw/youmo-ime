@@ -38,7 +38,7 @@ None needs a screen: each runs in a container of `test/images/`, one at a time, 
 | Our own window under GNOME, which names no program; WebKitGTK as above | `BUILT=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 gnome.py settings` |
 | GNOME; `EXTRA=<checkout of gnome-shell-extension-kimpanel, named kimpanel>` for the candidate window | `BUILT=… EXTRA=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 gnome.py` |
 | KWin, which starts fcitx5 itself | `BUILT=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 kde.py` |
-| The packages made, into `<results>/packages/first`; put in, the text pack taken in by their window, typed with, changed for later ones and taken out on each system. What the systems lack for it is fetched once, by `packages.sh fetch` | `ENGINE_DATA=… ../packaging/packages.sh build <results>`, then `../packaging/packages.sh check <results> [<image>...]` |
+| The packages made, into `<results>/packages/first`; put in, the text pack taken in by their window, typed with, changed for later ones and taken out on each system. What the systems lack for it is fetched once, by `packages.sh fetch`, in the `vm` alone: on the server only `deb12`, `ubuntu2604` and `arch` have it | `ENGINE_DATA=… ../packaging/packages.sh build <results>`, then `../packaging/packages.sh check <results> [<image>...]` |
 | The same put in by the very commands of `docs/linux.md`, over the network, where there is no fcitx5: Debian, Ubuntu, Fedora, Arch, openSUSE and Manjaro as they are given out (`told.sh`); in the `vm` alone | `../packaging/packages.sh told <results> [<system>...]` |
 | X11 programs by XIM and GTK 2's module | `BUILT=… ./in-box.sh deb12 300 <results> dbus-run-session -- python3 x11.py` |
 
@@ -47,7 +47,7 @@ each file of `test/vm/systems/` (its image, its desktops' packages, its sessions
 in, and has `cases.py` type in them by the machine's screen, first as `docs/linux.md` says: the candidates' place at 100% and
 200% in GTK, Qt, Firefox and a terminal, Shift and Ctrl+Space, what the engine copies, the settings' window, its dialog and
 dark, the engine killed and changed for a later one with the settings open, out and in again; where SELinux enforces, what it
-refused. The machine takes 20 GB of disk, the first 30, and up to 6 cores and 8 GB of memory; one of macOS may run beside it. `vm.sh delete` ends it, before which there is no other.
+refused. The machine takes 20 GB of disk, the first 30, and up to 6 cores and 8 GB of memory; one of macOS may run beside it. It is stopped when the Mac has less than 20 GB of disk left. `vm.sh delete` ends it, before which there is no other.
 
 `IMAGES=<folder> test/vm/vm.sh fetch <system>`, then
 `IMAGES=… ENGINE_DATA=… PYTHON=<one with Pillow> test/vm/all.sh <system> <text pack> <results>`

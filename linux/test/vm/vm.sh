@@ -3,7 +3,8 @@
 # says in which order.
 #   vm.sh fetch <system>       its image into $IMAGES, checked against its makers' own list; <system>: a file of systems/
 #   vm.sh create <system>      of that image: as large as its file says at most
-#   vm.sh up | down | delete   up: with what the Mac has to spare, 4 to 6 cores and 4 to 8 GB
+#   vm.sh up | down | delete   up: with what the Mac has to spare, 4 to 6 cores and 4 to 8 GB, till
+#                              the Mac has less than 20 GB of disk
 #   vm.sh containers           docker in it, for ../box.sh (YOUMO_LINUX_HOST=vm)
 #   vm.sh ssh <command>        as its user, who may do all by sudo
 # The state (keys, the password, the address of its screen) is in $YOUMO_VM, by default ~/.cache/youmo-linux-vm.
@@ -30,6 +31,17 @@ alone() {
 
 # <least> <most> <what there is>
 between() { echo $(($3 < $1 ? $1 : $3 > $2 ? $2 : $3)); }
+
+# Its disk grows as it is written to: it is shut down before the Mac has less than 20 GB, whoever else took them.
+guard() {
+  while tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; do
+    if [ "$(df -g "$HOME" | awk 'END {print $4}')" -lt 20 ]; then
+      echo "$(date +%T) under 20 GB free on the Mac: stopped" | tee stopped
+      tart stop $name
+    fi
+    sleep 15
+  done
+}
 
 # what is asked of its docker goes through the one connection
 containers() {
@@ -138,6 +150,9 @@ END
       tart set $name --cpu "$(between 4 6 $cores)" --memory "$(between 4096 8192 $((spare - 4096)))"
       (nohup sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart run --no-graphics \
         --vnc-experimental --no-audio --no-clipboard --no-usb-accessories --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
+      rm -f stopped
+      sleep 5
+      (nohup "$here/vm.sh" guard >guard.log 2>&1 </dev/null &)
     fi
     if [ -f installer ]; then
       sleep 5
@@ -160,6 +175,7 @@ END
     ! machine 'test -S /run/docker.sock' || containers
     machine 'uname -mr; nproc; free -m | grep Mem; df -h / | tail -1'
     ;;
+  guard) guard ;;
   containers)
     machine 'sudo bash -s containers' <"$here/guest.sh"
     containers

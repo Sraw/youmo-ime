@@ -57,8 +57,8 @@ case $what in
     fi
     case ${CACHE:-} in
       rw)
-        # the one that is compiled in
-        [ "$host" != vm ] && [ "$image" != youmo-linux:deb12 ] || net=bridge
+        [ "$host" = vm ] || [ "$image" = youmo-linux:deb12 ] || { echo "not agreed for $host: it compiles nothing" >&2; exit 2; }
+        net=bridge
         for of in cargo target; do
           "${docker[@]}" volume create --label youmo-linux=1 "youmo-linux-$of" </dev/null >/dev/null
           volumes+=(-v "youmo-linux-$of:/cache/$of")
