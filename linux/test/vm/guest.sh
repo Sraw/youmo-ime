@@ -82,6 +82,8 @@ case $1 in
     for of in proc sys dev; do mount --rbind /$of /new/$of; done
     rm -f /new/etc/resolv.conf
     cp -L /etc/resolv.conf /new/etc/resolv.conf
+    # it looks for the disk under it, of which a folder has none
+    sed -i 's/^CheckSpace/#CheckSpace/' /new/etc/pacman.conf
     quiet chroot /new pacman-key --init
     quiet chroot /new pacman-key --populate archlinuxarm
     quiet chroot /new pacman -Syu --noconfirm --needed sudo python cloud-guest-utils
@@ -104,7 +106,8 @@ menuentry arch {
 }
 END
     cp -a /usr/lib/grub/. /new/boot/grub/ 2>/dev/null || true
-    for of in proc sys dev; do umount -R /new/$of; done
+    # pacman's keys have a process of theirs in there still
+    for of in proc sys dev; do umount -lR /new/$of; done
     cp /usr/bin/busybox /new/busybox
     # shellcheck disable=SC2016
     exec /new/busybox sh -c '
@@ -169,8 +172,15 @@ END
       echo '{"position": "bottom", "height": 30, "modules-right": ["tray"]}' >$home/.config/waybar/config
       { grep -v '^ *swaybar_command\|^bar {' /etc/sway/config | sed '/^    position top/,/^}/d'
         printf 'exec %s\nexec fcitx5 -d\nexec waybar\n' "$says"; } >$home/.config/sway/config
-      printf 'monitor=,preferred,auto,1\nexec-once=%s\nexec-once=fcitx5 -d\nexec-once=waybar\nanimations {\n enabled=false\n}\n' \
-        "$says" >$home/.config/hypr/hyprland.conf
+      cat >$home/.config/hypr/hyprland.lua <<END
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+hl.config({ animations = { enabled = false }, misc = { force_default_wallpaper = 0, disable_hyprland_logo = true } })
+hl.on("hyprland.start", function ()
+  hl.exec_cmd("$says")
+  hl.exec_cmd("fcitx5 -d")
+  hl.exec_cmd("waybar")
+end)
+END
     fi
     chown -R test:test $home/.config
     ;;

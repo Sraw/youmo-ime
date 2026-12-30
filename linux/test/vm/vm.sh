@@ -153,6 +153,7 @@ Host guest
   IdentityFile "$YOUMO_VM/key"
   IdentitiesOnly yes
   StrictHostKeyChecking accept-new
+  ServerAliveInterval 15
   UserKnownHostsFile "$YOUMO_VM/known"
   LogLevel ERROR
   ControlPath "$YOUMO_VM/ssh"

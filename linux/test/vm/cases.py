@@ -37,7 +37,7 @@ SESSIONS = {
     "cinnamon": ("cinnamon", True, "cinnamon-session-quit --logout --no-prompt", "gnome"),
     "xfce": ("xfce4-panel", True, "xfce4-session-logout --logout", "xfce"),
     "sway": ("waybar", False, "swaymsg exit", "foot"),
-    "hyprland": ("waybar", False, "hyprctl dispatch exit", "foot"),
+    "hyprland": ("waybar", False, "hyprctl dispatch 'hl.dsp.exit()'", "foot"),
     "deepin": ("dde-shell", True, "dbus-send --session --dest=org.deepin.dde.SessionManager1 "
                "/org/deepin/dde/SessionManager1 org.deepin.dde.SessionManager1.RequestLogout", "deepin"),
     "ukui": ("ukui-panel", True, "ukui-session-tools --logout", "mate"),
@@ -204,7 +204,7 @@ class Session:
         elif self.kind == "sway":
             desk(f"swaymsg 'output * scale {scale}'")
         elif self.kind == "hyprland":
-            desk(f"hyprctl keyword monitor ,preferred,auto,{scale}")
+            desk(f"""hyprctl eval 'hl.monitor({{ output = "", mode = "preferred", position = "auto", scale = {scale} }})'""")
         elif self.kind == "xfce":
             desk(f"xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -n -t int -s {scale}")
         elif self.kind == "plasmax11":
@@ -225,6 +225,9 @@ class Session:
         if self.kind == "cinnamon":
             desk(f"gsettings set org.x.apps.portal color-scheme prefer-{word}")
         time.sleep(3)
+        # on sway a window that nothing happens to stays as it was
+        screen.press("Shift", "Shift")
+        time.sleep(1)
 
 
 def terminal(session, *command):
