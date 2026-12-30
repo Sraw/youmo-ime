@@ -680,6 +680,7 @@ def menu_alone(session):
     stop("window")
     guest("pkill -9 -x youmo-engine")
     opened("gtk4")
+    on()
     look(f"{session.kind}, no engine: the menu's 设置… opens them", picked(session, 1) and until(settings_pid, 20))
     guest("pkill -x youmo-settings; true")
     stop("window")
