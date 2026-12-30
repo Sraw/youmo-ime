@@ -47,6 +47,11 @@ pub trait Ports {
     fn refused(&self) -> bool {
         false
     }
+    /// How long a key of an engine that keeps up may wait: more than [FIRST_MS] only where a test's own engine may be
+    /// held up by the machine for longer.
+    fn first_ms(&self) -> u64 {
+        FIRST_MS
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -91,7 +96,7 @@ pub struct Link<P: Ports> {
     // calls given up since it last kept up, and the answers in time after the last of them
     given_up: u32,
     answered: u32,
-    // when a call waited FIRST_MS for nothing, until an answer comes in time; a pipe that broke says nothing of the next
+    // when a call waited its first_ms for nothing, until an answer comes in time; a pipe that broke says nothing of the next
     // engine's pace
     missed_at: Option<u64>,
     redial_at: u64,
@@ -148,7 +153,7 @@ impl<P: Ports> Link<P> {
         matches!(self.state, State::Up(_))
     }
 
-    /// The engine's answer, within [FIRST_MS], or [CALL_MS] just after a miss; None: the key is the program's, and so are
+    /// The engine's answer, within [Ports::first_ms], or [CALL_MS] just after a miss; None: the key is the program's, and so are
     /// the ones after it until [Link::settle] has a connection again. Not for what is not answered ([Link::tell]).
     pub fn call(&mut self, request: Request) -> Option<Reply> {
         debug_assert!(request.answered());
@@ -184,7 +189,7 @@ impl<P: Ports> Link<P> {
     fn waits(&self) -> u64 {
         match self.missed_at {
             Some(at) if self.ports.now_ms().saturating_sub(at) < SHORT_FOR_MS => CALL_MS,
-            _ => FIRST_MS,
+            _ => self.ports.first_ms(),
         }
     }
 
@@ -192,7 +197,7 @@ impl<P: Ports> Link<P> {
         let now = self.ports.now_ms();
         if answered {
             self.missed_at = None;
-        } else if most == FIRST_MS && now.saturating_sub(since) + TICK_MS >= most {
+        } else if most == self.ports.first_ms() && now.saturating_sub(since) + TICK_MS >= most {
             self.missed_at = Some(now);
         }
     }
@@ -252,6 +257,7 @@ mod tests {
         dials: Vec<u64>,
         dialled: VecDeque<bool>,
         refuses: bool,
+        first: Option<u64>,
     }
 
     #[derive(Clone)]
@@ -319,6 +325,9 @@ mod tests {
         }
         fn refused(&self) -> bool {
             self.0.borrow().refuses
+        }
+        fn first_ms(&self) -> u64 {
+            self.0.borrow().first.unwrap_or(FIRST_MS)
         }
     }
 
@@ -413,6 +422,20 @@ mod tests {
         assert!(link.call(would(2)).is_none() && !link.is_up());
         let e = w.borrow().sent[0].clone();
         assert_eq!(e.expires_ms, FIRST_MS, "the engine is told when the key is given up");
+    }
+
+    #[test]
+    fn a_platform_that_waits_longer_is_answered_later_and_after_a_miss_waits_as_briefly_as_any() {
+        let (w, mut link) = up();
+        w.borrow_mut().first = Some(5_000);
+        w.borrow_mut().script.extend([Act::Late(5_000), Act::Never, Act::Late(CALL_MS + 1)]);
+        assert!(link.call(would(1)).is_some());
+        assert!(link.call(would(2)).is_none());
+        assert_eq!(w.borrow().now, 10_000);
+        w.borrow_mut().dialled.push_back(true);
+        assert!(link.settle().is_some());
+        assert!(link.call(would(3)).is_none());
+        assert_eq!(w.borrow().now, 10_000 + CALL_MS, "just after a miss");
     }
 
     #[test]
