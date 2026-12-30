@@ -474,7 +474,9 @@ impl<P: Ports> Typing<P> {
                 MacShown { put: if spoken { preedit } else { letters(&preedit) }, ..MacShown::default() }
             }
         };
-        Some(MacShown { put: left + &done.put, same: was == says(&self.shown), ..done })
+        // one there for a while from now on is shown anew, as that begins its time
+        let same = was == says(&self.shown) && done.passes_ms == 0;
+        Some(MacShown { put: left + &done.put, same, ..done })
     }
 
     fn menu(&mut self) -> Vec<MenuLine> {
@@ -1431,6 +1433,16 @@ mod tests {
         let shown = t.speak(None).unwrap();
         assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.again_ms), ("hello w", "", None));
         assert_eq!(t.speak(None), None);
+    }
+
+    #[test]
+    fn why_a_talk_ended_is_there_as_long_as_any_notice_once_nothing_more_is_asked() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        let shown = talks(&desk, &mut t, Shown { tip: "why".into(), ..talk("", Some((1, "今天，"))) });
+        assert_eq!((shown.window, shown.passes_ms, shown.again_ms), (true, 0, Some(100)));
+        let shown = talks(&desk, &mut t, Shown { tip: "why".into(), chinese: true, ..Shown::default() });
+        assert_eq!((shown.passes_ms, shown.again_ms, shown.same), (mac_notice_ms(), None, false));
     }
 
     #[test]

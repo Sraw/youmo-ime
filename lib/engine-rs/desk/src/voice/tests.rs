@@ -26,6 +26,8 @@ struct Inside {
     asked: u64,
     mic: bool,
     begun: u32,
+    // told in the next talk in place of any words, all at once
+    instead: Vec<Said>,
 }
 
 #[derive(Clone, Default)]
@@ -53,8 +55,16 @@ impl Speech for Listens {
             i.mic = false;
             i.talk.iter_mut().for_each(|t| t.1.lift(unasked));
         }
+        if i.talk.is_none() {
+            return Vec::new();
+        }
+        let instead = std::mem::take(&mut i.instead);
         let Some((talk, fake)) = &mut i.talk else { return Vec::new() };
         let talk = *talk;
+        if !instead.is_empty() {
+            (i.talk, i.mic) = (None, false);
+            return instead.into_iter().map(|s| (talk, s)).collect();
+        }
         fake.said(now_ms).into_iter().map(|s| (talk, s)).collect()
     }
 }
@@ -144,9 +154,7 @@ impl Room {
         }
         self.fields[at] += &shown.commit;
         self.marked.clone_from(&shown.preedit);
-        if !shown.tip.is_empty() {
-            self.tip.clone_from(&shown.tip);
-        }
+        self.tip.clone_from(&shown.tip);
         Some(shown)
     }
 
@@ -323,6 +331,23 @@ fn a_click_or_a_key_in_a_held_talk_keeps_what_was_heard() {
         assert!(!r.mic());
         r.pass(1_000);
         assert!(r.text().starts_with(&shown) && r.marked.is_empty(), "{click} {}", r.text());
+    }
+}
+
+#[test]
+fn why_a_talk_ended_stays_while_the_key_is_let_go_and_words_are_taken_and_goes_with_the_next_key() {
+    for words in [None, Some("一")] {
+        let mut r = Room::new(&format!("voice-why-{}", words.is_some()));
+        let why = "没有找到麦克风";
+        r.listens.0.borrow_mut().instead =
+            words.map(|w| Said::Piece(w.into())).into_iter().chain([Said::Over(why.into())]).collect();
+        r.hold(800);
+        assert_eq!((r.tip.as_str(), r.text()), (why, words.unwrap_or_default()));
+        r.key(VOICE, true);
+        r.pass(500);
+        assert_eq!(r.tip, why);
+        r.key(KEY, false);
+        assert_eq!(r.tip, "");
     }
 }
 

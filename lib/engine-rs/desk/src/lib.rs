@@ -555,8 +555,11 @@ impl Desk {
         if !self.holds(id) {
             return Some(self.elsewhere());
         }
-        // a notice stays while the keys it came by are held and let go
-        let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
+        // a notice stays while the keys it came by are held and let go, and while a talk's words are fetched
+        let stays = match &e.request {
+            Request::Key { key, .. } => key.up || key.repeat,
+            other => matches!(other, Request::Voice(_)),
+        };
         self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
         let types = matches!(e.request, Request::Key { .. } | Request::Pick { .. } | Request::Turn { .. });
         if let Some((notice, _)) = self.notice.filter(|_| types && self.tip.is_empty() && !self.kind().secret) {
@@ -646,6 +649,7 @@ impl Desk {
             && let (Some(voice), Some(field)) = (&mut self.voice, self.focus)
         {
             voice.told(field, &mut shown, self.now_ms);
+            self.tip.clone_from(&shown.tip);
         }
         shown.aux.extend(self.tabs());
         shown.highlighted = shown.highlighted.map(|first| self.lit().map_or(first, |at| at as u32));
