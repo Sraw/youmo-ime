@@ -1,5 +1,5 @@
 #!/bin/bash
-# What youmo-voice recognizes with on macOS, mac/build/voice/libyoumo_voice.dylib, which it opens from beside itself:
+# What youmo-voice recognizes with on macOS, mac/build/voice/libyoumo_voice.a, linked into it:
 # sherpa-onnx's C door, Fun-ASR's runtime and the polish tagger behind harmony/voice/door.h's one table, on an
 # onnxruntime of the same source and operators as HarmonyOS's (harmony/tools/build-ort.sh). Some 5 minutes from nothing;
 # a second run builds what changed. The work stays in mac/build/voice (3 GB).
@@ -89,16 +89,7 @@ make funasr funasr-core
 clang++ -std=c++17 -Os -arch arm64 $flags -Wall -Wextra -Werror -isystem "$work/lib/include" \
   -I"$repo/lib/sherpa-onnx/src/main/cpp" -I"$repo/lib/funasr/src/main/cpp" -c "$repo/harmony/voice/door.cpp" -o "$work/door.o"
 llama=$work/funasr/_deps/llama_cpp-build
-clang++ -dynamiclib -arch arm64 -install_name @rpath/libyoumo_voice.dylib -Wl,-dead_strip \
-  -Wl,-alias,_youmo_voice_door_table,_youmo_voice_door -Wl,-exported_symbol,_youmo_voice_door -o "$work/libyoumo_voice.dylib" "$work/door.o" \
-  "$work"/sherpa/lib/*.a "$work/funasr/libfunasr-core.a" "$llama/src/libllama.a" "$llama"/ggml/src/libggml*.a \
-  "$work/lib/libonnxruntime.a" -framework Foundation -framework Accelerate
-strip -x "$work/libyoumo_voice.dylib"
-# the promise in PRIVACY.md: what listens reaches no network
-if otool -L "$work/libyoumo_voice.dylib" | grep -i network || strings "$work/libyoumo_voice.dylib" | grep -i "events.data.microsoft"; then
-  echo "libyoumo_voice.dylib could reach the network" >&2
-  exit 1
-fi
-nm -gU "$work/libyoumo_voice.dylib" | grep -q _youmo_voice_door || { echo "libyoumo_voice.dylib has no door" >&2; exit 1; }
-command ls -l "$work/libyoumo_voice.dylib"
+libtool -static -no_warning_for_no_symbols -o "$work/libyoumo_voice.a" "$work/door.o" "$work"/sherpa/lib/*.a \
+  "$work/funasr/libfunasr-core.a" "$llama/src/libllama.a" "$llama"/ggml/src/libggml*.a "$work/lib/libonnxruntime.a"
+command ls -l "$work/libyoumo_voice.a"
 cp "$silero" "$work/silero_vad.ort"

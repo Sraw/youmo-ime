@@ -2,7 +2,7 @@
 //! (harmony/voice/door.h): sherpa-onnx's streaming recognizer and silero, Fun-ASR-Nano, the polish tagger. Settings
 //! as Android's `VoiceEngine`, `FunEngine` and `VoicePolisher`.
 
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -154,13 +154,6 @@ struct Door {
 
 const DOOR_VERSION: u32 = 2;
 
-unsafe extern "C" {
-    fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
-    fn dlsym(lib: *mut c_void, name: *const c_char) -> *mut c_void;
-    fn dlerror() -> *const c_char;
-}
-const RTLD_NOW: c_int = 2;
-
 fn text(p: *const c_char) -> String {
     // SAFETY: NUL-terminated by the library, read before its next call
     if p.is_null() { String::new() } else { unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned() }
@@ -170,25 +163,14 @@ fn said(why: &[c_char]) -> String {
     text(why.as_ptr())
 }
 
-/// The voice library's table: loaded at the first talk and kept, a failure tried again at the next.
+/// The voice library's table: found at the first talk and kept, a failure tried again at the next.
 fn door() -> Result<&'static Door, String> {
     static DOOR: OnceLock<&'static Door> = OnceLock::new();
     if let Some(d) = DOOR.get() {
         return Ok(d);
     }
     // SAFETY: the table is door.h's, static in the library, which is never unloaded
-    let d = unsafe {
-        let lib = dlopen(crate::voice_library().as_ptr(), RTLD_NOW);
-        if lib.is_null() {
-            return Err(format!("the voice library: {}", text(dlerror())));
-        }
-        let table = dlsym(lib, c"youmo_voice_door".as_ptr());
-        if table.is_null() {
-            return Err("the voice library: no youmo_voice_door".into());
-        }
-        let get = std::mem::transmute::<*mut c_void, unsafe extern "C" fn() -> *const Door>(table);
-        &*get()
-    };
+    let d = unsafe { &*crate::voice_door()?.cast::<Door>() };
     if d.version != DOOR_VERSION || (d.size as usize) < size_of::<Door>() {
         return Err(format!("the voice library's table {} of {} bytes", d.version, d.size));
     }

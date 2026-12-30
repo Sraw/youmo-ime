@@ -77,7 +77,7 @@ lend() {
 
 info() { sed -e "s/@VERSION@/$YOUMO_VERSION/" -e "s/@BUILD@/$YOUMO_BUILD/" -e "s/@SHOWN@/$YOUMO_SHOWN/" "$MAC/App/$1"; }
 
-# <folder>: the process that listens, for made-up words
+# <folder>: the process that listens; with YOUMO_VOICE_NATIVE it can recognize
 voice() {
   . "$repo/tools/rust.sh"
   (
@@ -99,10 +99,15 @@ app() {
     '') ;;
     fake) voice "$to/Contents/MacOS" ;;
     real)
-      voice "$to/Contents/MacOS"
-      { cp "$OUT/voice/libyoumo_voice.dylib" "$to/Contents/MacOS/" && cp "$OUT/voice/silero_vad.ort" "$to/Contents/Resources/"; } ||
-        { echo "mac/tools/build-voice.sh makes them" >&2; exit 1; }
-      codesign --force --sign - "$to/Contents/MacOS/libyoumo_voice.dylib"
+      [ -f "$OUT/voice/libyoumo_voice.a" ] || { echo "no recognizers: mac/tools/build-voice.sh" >&2; exit 1; }
+      YOUMO_VOICE_NATIVE=$OUT/voice voice "$to/Contents/MacOS"
+      cp "$OUT/voice/silero_vad.ort" "$to/Contents/Resources/"
+      # the promise in PRIVACY.md: what listens reaches no network
+      if otool -L "$to/Contents/MacOS/youmo-voice" | grep -i network ||
+        strings "$to/Contents/MacOS/youmo-voice" | grep -i "events.data.microsoft"; then
+        echo "youmo-voice could reach the network" >&2
+        exit 1
+      fi
       codesign --force --sign - --options runtime --entitlements "$MAC/App/Voice.entitlements" "$to/Contents/MacOS/youmo-voice"
       ;;
     *) echo "VOICE is real or fake" >&2; exit 2 ;;

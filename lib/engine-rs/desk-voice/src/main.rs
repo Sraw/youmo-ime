@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `youmo-voice --packs=<dir>`: what is said into the microphone, recognized with the voice pack there; the recognizers'
-//! library lies beside the program, silero there or in the app's Resources. With `--import=<file>` it puts that pack
+//! `youmo-voice --packs=<dir>`: what is said into the microphone, recognized with the voice pack there; silero lies
+//! beside the program or in the app's Resources. With `--import=<file>` it puts that pack
 //! there. `youmo-voice --fake`: made-up words and no microphone.
 //!
 //! What closes the microphone is in no thread that recognizes, nor in the one that opens it: the orders are read in one,
@@ -54,10 +54,18 @@ use driver::*;
 /// What the phones' driver has of its crate.
 #[cfg(unix)]
 mod driver {
-    pub(crate) fn voice_library() -> std::ffi::CString {
-        let name = if cfg!(target_os = "macos") { "libyoumo_voice.dylib" } else { "libyoumo_voice.so" };
-        let beside = std::env::current_exe().unwrap_or_default().with_file_name(name);
-        std::ffi::CString::new(beside.into_os_string().into_encoded_bytes()).unwrap_or_default()
+    /// In the program itself: macOS loads no library into one that is not signed by the same developer.
+    pub(crate) fn voice_door() -> Result<*const std::ffi::c_void, String> {
+        #[cfg(voice_native)]
+        {
+            unsafe extern "C" {
+                fn youmo_voice_door_table() -> *const std::ffi::c_void;
+            }
+            // SAFETY: door.h's
+            Ok(unsafe { youmo_voice_door_table() })
+        }
+        #[cfg(not(voice_native))]
+        Err("built without YOUMO_VOICE_NATIVE".into())
     }
 
     /// The engine reads none of it: for a terminal.
