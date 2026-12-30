@@ -1110,3 +1110,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   2. 记事本里按 Ctrl+空格，再按一次。
 - **预期**：1 每次上屏的都是 `你`，右下角一直是「中」。2 变成「英」，再变回「中」。
 - **Rust**：youmo-tip 的 `service::tests::the_systems_switch_says_nothing_of_the_user_where_nothing_is_typed_in`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。
+
+### HK-W126 [P0] Windows：真的重启电脑，终端的中文标点还是上次切的
+- **前提**：B0-Windows（用安装包装的）；拼音；Windows Terminal。
+- **操作**：
+  1. 在终端里按 `Ctrl+.`，打 `ni` 空格 `,`；看 `%LOCALAPPDATA%\Youmo\host-config\conf\punctuation.conf`。
+  2. 重启 Windows（不是只结束引擎，也不是注销）。登录后右下角不是幽默的图标就按 `Win+空格`；在终端里打 `ni` 空格 `,`。
+  3. 用「中」的菜单点 **中文标点** 切回去，再重启一次，再打。把一个终端放进「启动」文件夹，让它比引擎先开，在它里面也打。
+- **预期**：每次切换后文件里 `EnabledInTerminal` 跟着变；重启后和重启前一样，先开的那个终端里也一样。
+- **Rust**：youmo-kept 的 `confs::tests::one_held_open_without_sharing_is_read_and_written_once_it_is_let_go`（只在 Windows 上）。
