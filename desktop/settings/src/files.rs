@@ -26,7 +26,7 @@ pub fn pick(
     Some(match show(owner, kind, title, date) {
         Ok(Some(path)) => Ok(json!({"do": kind.ask, "path": path})),
         Ok(None) => Err(json!({"cancelled": true})),
-        Err(e) => Err(json!({"error": "io", "why": e.to_string()})),
+        Err(e) => Err(json!({"error": "io", "why": e.to_string(), "kind": format!("{:?}", e.kind())})),
     })
 }
 

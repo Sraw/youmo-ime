@@ -5,7 +5,7 @@ use crate::home::{PHRASES, put};
 use serde_json::{Value as Json, json};
 use std::path::Path;
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase};
-use youmo_typist::phrases::{MAX_PHRASES, import_phrases};
+use youmo_typist::phrases::{MAX_PHRASES, PhraseImport, import_phrases};
 use youmo_typist::typist::{PhraseLine, is_phrase_key, phrases_of, phrases_text};
 use youmo_typist::word_files::MAX_TEXT;
 
@@ -39,6 +39,10 @@ fn quick_line(j: &Json) -> Option<QuickPhrase> {
     let content = j["content"].as_str()?.to_owned();
     let variables = j["variables"] == true;
     Some(QuickPhrase { key: part("key"), content, note: part("note"), folder: part("folder"), variables })
+}
+
+fn phrases_told(made: &PhraseImport) -> Json {
+    json!({"added": made.added.len(), "over": made.over, "most": MAX_PHRASES})
 }
 
 fn quick_told(made: &ImportedPhrases) -> Json {
@@ -88,10 +92,7 @@ impl Manager {
             Ok(text) => phrases_of(&text),
             Err(e) => return Answered::Now(Fail::from(e).json()),
         };
-        self.picked(ask, Picked::Phrases, MAX_TEXT, move |bytes| {
-            let made = import_phrases(&all, bytes)?;
-            Ok(json!({"added": made.added.len(), "over": made.over, "most": MAX_PHRASES}))
-        })
+        self.picked(ask, Picked::Phrases, MAX_TEXT, move |bytes| Ok(phrases_told(&import_phrases(&all, bytes)?)))
     }
 
     pub(super) fn phrases_import(&mut self, at: &mut Here, ask: &Json) -> Done {
@@ -99,10 +100,10 @@ impl Manager {
         let before = at.home.text(PHRASES)?;
         let mut all = phrases_of(&before);
         let made = import_phrases(&all, &bytes)?;
-        let added = made.added.len();
+        let told = phrases_told(&made);
         all.extend(made.added);
         at.changed(PHRASES, &before, &phrases_text(&all))?;
-        Ok(json!({"added": added}))
+        Ok(told)
     }
 
     pub(super) fn phrases_export(&self, at: &Here, ask: &Json) -> Done {

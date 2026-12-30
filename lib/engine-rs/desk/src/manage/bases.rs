@@ -5,6 +5,7 @@ use super::{Answered, Done, Fail, Here, Manager, What, answer, fail, open_file, 
 use crate::settings::Settings;
 use serde_json::{Value as Json, json};
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::sync_channel;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -91,6 +92,14 @@ fn refused(r: Refusal, name: &str) -> Fail {
     }
 }
 
+// An import undone but for its file, which would not go, is told in Chinese and by no system's error.
+fn not_imported(r: Refusal, name: &str) -> Fail {
+    match r {
+        Refusal::Io(e) if e.kind() == ErrorKind::Other => Fail::with("bases.left", json!({"name": name})),
+        r => refused(r, name),
+    }
+}
+
 fn found(name: &str, d: &Detected) -> Json {
     let charset = match d.charset {
         Charset::Utf8 => None,
@@ -138,7 +147,7 @@ fn changed(all: &Dictionaries, base: Option<&Base>, work: &ImportWork, change: C
             return match done {
                 Ok(()) => (Some(json!({"imported": name, "words": words})), true),
                 Err(Refusal::Cancelled) => (None, true),
-                Err(r) => (Some(refused(r, &name).json()), true),
+                Err(r) => (Some(not_imported(r, &name).json()), true),
             };
         }
         Change::Owed { asked } => {
@@ -372,4 +381,17 @@ fn named(ask: &Json) -> Result<String, Fail> {
     let name = text(ask, "name")?;
     let ours = dictionary_name(&format!("{name}.txt")).as_deref() == Some(name);
     if ours { Ok(name.to_owned()) } else { Err(fail("gone")) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io;
+
+    #[test]
+    fn an_import_whose_file_would_not_go_has_a_name_and_a_disk_its_own_error() {
+        let said = |e| not_imported(Refusal::Io(e), "mine").json();
+        assert_eq!(said(io::Error::other("它还在")), json!({"error": "bases.left", "name": "mine"}));
+        assert_eq!(said(io::Error::from(ErrorKind::PermissionDenied))["error"], "io");
+    }
 }

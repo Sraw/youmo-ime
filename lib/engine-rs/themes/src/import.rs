@@ -96,6 +96,7 @@ pub struct Opened {
     pub dark: bool,
     /// author, version, licence and format, a line each
     pub info: String,
+    pub info_english: String,
     pub preview: Option<String>,
     /// the user has one of this name
     pub replaces: bool,
@@ -282,7 +283,8 @@ fn opened(
         id,
         light: theme.variants.0,
         dark: theme.variants.1,
-        info: said::info(&theme),
+        info: said::info(said::Lang::Chinese, &theme),
+        info_english: said::info(said::Lang::English, &theme),
         preview: theme.meta.as_ref().and_then(|m| m.preview.clone()),
         picture: pictures.iter().any(|p| p.is_some()),
         drawn_still: pictures.into_iter().flatten().any(|p| p.animated && !plays(&staged.join(&p.src))),

@@ -295,7 +295,7 @@ fn a_disk_that_takes_nothing_leaves_the_settings_as_they_were() {
     mode(0o555);
     let said = e.ask(json!({"do": "settings.set", "values": {"PageSize": 5}}));
     mode(0o755);
-    assert_eq!(said["error"], json!("io"));
+    assert_eq!([&said["error"], &said["kind"]], ["io", "PermissionDenied"]);
     assert_eq!(fs::read(root.join("settings.json")).unwrap(), before);
     assert_eq!(e.is("PageSize"), json!(9));
     e.close();
@@ -385,7 +385,7 @@ fn a_file_of_phrases_is_counted_added_and_written_as_it_was_read() {
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([one]), "not yet");
     assert_eq!(e.error(json!({"do": "quick.import", "token": told["token"]})), "gone", "read for another thing");
     let token = read(&mut e)["token"].clone();
-    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token}))["added"], json!(1));
+    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token})), json!({"added": 1, "over": 0, "most": 5_000}));
     assert_eq!(e.error(json!({"do": "phrases.import", "token": token})), "gone");
     assert_eq!(typed(&mut e, "dy")[0], "第一行\n第二行", "typed at once");
     assert_eq!(list(&e.ok(json!({"do": "phrases"})), "key"), ["dy", "dz"]);
@@ -406,7 +406,7 @@ fn a_file_of_phrases_is_counted_added_and_written_as_it_was_read() {
     assert_eq!(sorted(&back), sorted(&there), "one turned off too");
 
     fs::write(&file, b"\xff\xd8\xff\xe0\0\x10JFIF").unwrap();
-    assert_eq!(e.error(json!({"do": "phrases.file", "path": file})), "failed");
+    assert_eq!(e.error(json!({"do": "phrases.file", "path": file})), "not_text");
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], back);
     e.close();
 }
@@ -1246,6 +1246,10 @@ fn a_file_of_common_words_is_counted_before_it_is_laid_over_the_list() {
         (vec!["你泥".into(), "亭乩".into()], &json!(["泥"]))
     );
     assert_eq!(e.error(json!({"do": "common.import", "token": read["token"], "sure": true})), "gone");
+    fs::write(&file, "x 尼\n".repeat(20_001)).unwrap();
+    let read = e.ok(json!({"do": "common.file", "path": file}));
+    let said = e.ask(json!({"do": "common.import", "token": read["token"]}));
+    assert_eq!(said, json!({"error": "common.too_long", "most": 20_000}));
     e.close();
 }
 
@@ -1472,6 +1476,20 @@ fn a_dictionary_imported_is_typed_turned_off_and_deleted() {
     e.compiled();
     assert_eq!(e.bases(), json!([]));
     assert!(!typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+}
+
+#[test]
+fn a_theme_is_told_of_in_both_languages_and_a_picture_among_phrases_by_name() {
+    let han = |s: &Json| s.as_str().unwrap().chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c));
+    let root = scratch("manage-said");
+    let mut e = Engine::open(&root);
+    let photo = root.join("photo.txt");
+    fs::write(&photo, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").unwrap();
+    assert_eq!(e.error(json!({"do": "phrases.file", "path": photo})), "not_text");
+    let said = e.ask(json!({"do": "theme.file", "path": photo}));
+    assert_eq!(said["error"], "theme.refused");
+    assert!(han(&said["said"]) && !han(&said["said_english"]), "{said}");
     e.close();
 }
 
