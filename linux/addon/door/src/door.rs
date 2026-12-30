@@ -163,7 +163,9 @@ impl<P: Ports> Door<P> {
     /// The lines of the tray's menu. None: no engine answers.
     pub fn menu(&mut self) -> Option<Vec<MenuLine>> {
         self.settled(false);
-        match self.link.call(Request::Menu)?.answer {
+        let reply = self.link.call(Request::Menu);
+        self.stood();
+        match reply?.answer {
             Answer::Menu(lines) => Some(lines),
             _ => None,
         }
@@ -303,12 +305,19 @@ impl<P: Ports> Door<P> {
                 // the engine knows what it put in, and the program has not told of it yet
                 self.before = None;
             }
-            if self.met.is_some_and(|since| self.link.ports.now_ms() >= since + SERVED_MS) {
-                self.met = None;
-                self.starts.served();
-            }
         }
+        self.stood();
         shown
+    }
+
+    // Asked as the engine is found gone too: one that is only updated may have had no key since it was met.
+    fn stood(&mut self) {
+        if self.met.is_some_and(|since| self.link.ports.now_ms() >= since + SERVED_MS) {
+            self.met = None;
+            self.starts.served();
+        } else if !self.link.is_up() {
+            self.met = None;
+        }
     }
 }
 
@@ -674,6 +683,28 @@ mod tests {
         starts.met();
         starts.try_one(|| true, || None);
         assert_eq!(starts.trouble(), None);
+    }
+
+    #[test]
+    fn an_engine_that_was_there_for_long_with_nothing_typed_is_one_that_stays_too() {
+        for (stood, tried, by_menu) in
+            [(SERVED_MS - 1, false, false), (SERVED_MS, true, false), (SERVED_MS, true, true)]
+        {
+            let (world, mut door, starts) = door(true);
+            door.focus(1, PLAIN);
+            (0..3).for_each(|_| starts.try_one(|| true, || None));
+            letter(&mut door, 'n');
+            *world.borrow_mut() = World { up: false, now: stood, ..World::default() };
+            // found gone by whatever is asked first
+            if by_menu {
+                assert!(door.menu().is_none());
+            } else {
+                assert_eq!(letter(&mut door, 'i'), None);
+            }
+            let mut again = false;
+            starts.try_one(|| std::mem::replace(&mut again, true), || None);
+            assert_eq!(again, tried, "{stood}");
+        }
     }
 
     #[test]

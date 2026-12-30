@@ -436,12 +436,11 @@ def given(session):
 def survives(session, how, ends):
     # fcitx5 takes no line of its menu while the field that was typed in last is gone with its program
     guest("pkill -x youmo-settings; true")
-    # an engine that did not serve for a minute counts as one that fell, and the third is the last
+    # an engine that was not there for a minute counts as one that fell, and the third is the last
     opened("gtk4")
     on()
     screen.type("ni ")
     time.sleep(62)
-    screen.type("ni ")
     stop("window")
     settings(session)
     look(f"{session.kind}, {how}: a field of the settings", to_a_field())
