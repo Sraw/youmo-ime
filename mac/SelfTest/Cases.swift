@@ -100,7 +100,7 @@ private let typingCases: [Case] = [
         equal(c.put("nihao "), "你好", "typed with again")
     },
     Case(name: "crash", ends: { code, lines, ended in
-        guard code == 1, let last = lines.last, last.1.hasPrefix("crashed") else { return false }
+        guard code == 0, let last = lines.last, last.1.hasPrefix("crashed") else { return false }
         return ended - last.0 < 1
     }) { c in
         c.up()
@@ -165,8 +165,8 @@ private let typingCases: [Case] = [
         let told = (try? String(contentsOfFile: said, encoding: .utf8)) ?? ""
         check(told.contains("panicked at") && !told.contains("hao"), "said: \(told)")
     },
-    // the process ends with an engine that ended in the middle of a word
-    Case(name: "exit", ends: { code, lines, _ in code == 1 && lines.last?.1 == "put ni" }) { c in
+    // the process ends with an engine that ended in the middle of a word, and not as one that died
+    Case(name: "exit", ends: { code, lines, _ in code == 0 && lines.last?.1 == "put ni" }) { c in
         c.up()
         c.wait(61)
         c.field.onInsert = { say("put \($0)") }
