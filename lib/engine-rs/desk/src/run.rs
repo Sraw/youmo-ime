@@ -6,7 +6,8 @@ use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
 use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
-use crate::{Desk, Shortcuts, errors};
+use crate::voice::{Process, Voice};
+use crate::{Desk, Shortcuts, errors, voice};
 use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
 use std::collections::HashMap;
@@ -71,6 +72,7 @@ type Note<'a> = dyn FnMut(String) + 'a;
 // the engine with where it keeps things, and what is still to do for it between keys
 struct Work<'a> {
     system: &'a dyn System,
+    computer: Computer,
     home: Home,
     manager: Manager,
     // None while no pack opens, the programs then told so by `blank`
@@ -111,6 +113,7 @@ impl<'a> Work<'a> {
             About { version: APP_VERSION.into(), notes: system.notes(), which: Shortcuts::Shift, free: system.free() };
         let mut work = Work {
             system,
+            computer,
             why: "",
             home,
             manager: Manager::new(about),
@@ -214,6 +217,11 @@ impl<'a> Work<'a> {
         if let Some(desk) = &mut self.desk {
             desk.set_look(self.look.clone());
             desk.set_clipboard(self.system.clipboard());
+            if let Some(listener) = self.system.listener().filter(|_| !desk.has_voice()) {
+                let key = voice::default_key(self.computer);
+                desk.set_voice(Some(Voice::new(key, Box::new(Process::new(listener)), self.system.now_ms())));
+            }
+            desk.set_taps(!self.system.reads_aloud());
         }
     }
 
@@ -336,6 +344,9 @@ impl<'a> Work<'a> {
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
+        if let Some(desk) = &mut self.desk {
+            desk.set_taps(!self.system.reads_aloud());
+        }
         self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()));
         if self.looked.is_some_and(|at| at.elapsed() < LOOK) {
             return Ok(());

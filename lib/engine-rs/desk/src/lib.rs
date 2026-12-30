@@ -691,6 +691,17 @@ impl Desk {
         self.voice = voice;
     }
 
+    pub fn has_voice(&self) -> bool {
+        self.voice.is_some()
+    }
+
+    /// Whether a tap of the voice key begins a talk; held, it always does.
+    pub fn set_taps(&mut self, taps: bool) {
+        if let Some(voice) = &mut self.voice {
+            voice.set_taps(taps);
+        }
+    }
+
     // whether the text service in whose field the user is knows of talks, and may have one there
     fn hears_voice(&self) -> bool {
         let id = self.focus.map(|f| f.0);
