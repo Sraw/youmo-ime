@@ -834,7 +834,7 @@ function itself 7–300 ns.
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
 - Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
-  program has it: macOS in an app built with `VOICE=fake` or `mic`, for trying alone). `desk`'s `voice` is the talk: the
+  program has it: macOS in an app built with `VOICE=fake` or `real`). `desk`'s `voice` is the talk: the
   voice key (`desk_voice_key`, by `voice::key`: right Ctrl, on a Mac right Option, another, or none; the settings page has
   the line only where the engine can listen) held for 250 ms listens until it is let go and only then puts all of it in; a
   tap listens until the next and puts each sentence in as it is said. The key itself always reaches the program, and with
@@ -850,7 +850,11 @@ function itself 7–300 ns.
   clock set, or its input ended. It is looked at in a thread of its own and the orders are read in another, so a recognizer
   that hangs keeps nothing open. The engine's side (`desk`'s `voice::process`) starts, reads and watches it in threads too,
   and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
-  said its last words fifteen after the lift. Its words are made up as yet (`--fake`).
+  said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds is gone: the
+  talk ends with what was heard. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
+  is opened only once the pack is there and has room; `--fake` makes words up. The settings page puts the voice pack in
+  (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
+  replaced goes at the next talk, by `youmo-voice`, which alone has its files open.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
   window's content (`page`), what goes into the field (`reply`, `spaces`, `voice`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says

@@ -7,7 +7,7 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS, voiceKeys } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { gone, made, removal, steps } from '../ui/pages/home.js';
+import { gone, made, removal, steps, voicePack } from '../ui/pages/home.js';
 import { bring as bringCommon, done, told } from '../ui/pages/common.js';
 import { bring, told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -359,4 +359,21 @@ test('the characters a word is asked for of are had at once, and shown once the 
   addTyped(app);
   await settled();
   assert.deepEqual([went.length, values.filter(Boolean)], [2, []]);
+});
+
+test('the voice pack has a row where this program can listen, with what it is and what is wrong with it', () => {
+  const texts = [];
+  globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
+  const told = (voice_pack) => {
+    texts.length = 0;
+    return voicePack({ state: { voice_pack } }) && texts.filter((text) => text !== t('voice_pack_import') && text !== t('pack_voice')).join();
+  };
+  assert.equal(told(null), null);
+  assert.ok(told({ is: 'missing' }).includes('CC BY-NC-SA'));
+  assert.ok(told({ is: 'ready', version: 4, bytes: 177_000_000, enhanced: false }).startsWith(t('pack_voice_basic_long')));
+  assert.ok(told({ is: 'ready', version: 1, bytes: 561_000_000, enhanced: true }).startsWith(t('pack_voice_fun_long')));
+  for (const is of ['old', 'new', 'damaged']) assert.ok(told({ is, version: 2 }).includes('2'), is);
+  assert.equal(why(new Failed({ error: 'pack.older', version: 2, voice: true })), t('e_pack.older_voice', 2));
+  assert.equal(why(new Failed({ error: 'pack.older', version: 2, voice: false })), t('e_pack.older', 2));
+  assert.notEqual(why(new Failed({ error: 'pack.cpu' })), t('learning_try_again'));
 });

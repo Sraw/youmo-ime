@@ -12,7 +12,7 @@ use youmo_voice::run::{Engine, RunConfig};
 use youmo_voice::writing::VoiceWriting;
 
 use crate::talker::{Did, Talker};
-use crate::voice::{Answer, FUN_KEEP_MS, PackAt, Press, Start, Turn, Voice, pack};
+use crate::voice::{Answer, FUN_KEEP_MS, PackAt, Press, Start, Turn, Voice, pack, pack::State};
 use crate::voice_models::PackLoader;
 use crate::{Heard, voice_room};
 
@@ -30,6 +30,8 @@ pub struct Real {
     packs: PathBuf,
     // whose models were asked room for, and when they were last used
     fits: Option<(PackAt, u64)>,
+    // the pack was read through, or need not be, as far as this process goes
+    looked: bool,
     beats: u32,
     lifted: bool,
     // silence given up to here, in place of a microphone that is closed
@@ -43,14 +45,26 @@ impl Real {
             let _ = news.send(Heard::News);
         });
         let voice = Voice::new(Arc::new(PackLoader { silero }), notify, &voice_room::ROOM);
-        Real { voice, packs, fits: None, beats: 0, lifted: false, silent: None }
+        Real { voice, packs, fits: None, looked: false, beats: 0, lifted: false, silent: None }
     }
 }
 
 impl Talker for Real {
     fn begin(&mut self, now_ms: u64) -> Result<(), String> {
-        let at = pack::installed(youmo_pack::built::checker(), &self.packs)
-            .ok_or("还没有语音包：在设置的「资源包」里导入")?;
+        let checker = youmo_pack::built::checker;
+        let Some(at) = pack::installed(checker(), &self.packs) else {
+            return Err(match pack::state(checker(), &self.packs) {
+                State::NeedsUpdate { .. } => "语音包太旧：在设置的首页导入新的",
+                State::NeedsNewerApp { .. } => "语音包是给更新版用的：请先更新幽默输入法",
+                State::Damaged { .. } => "语音包已损坏：在设置的首页重新导入",
+                State::Missing | State::Ready { .. } => "还没有语音包：在设置的首页导入",
+            }
+            .into());
+        };
+        // no talk has the files of one replaced open now
+        if self.fits.as_ref().is_none_or(|(before, _)| *before != at) {
+            pack::sweep(checker(), &self.packs);
+        }
         // models still loaded have their room; the enhanced pack's are given up before this process is
         let fun = at.engine == Engine::Fun;
         let loaded = |(pack, used): &(PackAt, u64)| *pack == at && (!fun || now_ms.saturating_sub(*used) < FUN_KEEP_MS);
@@ -101,6 +115,10 @@ impl Talker for Real {
         }
         let mut out = Vec::new();
         for turn in self.voice.turn(&mut |_| Answer::None) {
+            if matches!(turn, Turn::End(_)) && !std::mem::replace(&mut self.looked, true) {
+                let packs = self.packs.clone();
+                std::thread::spawn(move || pack::verify(youmo_pack::built::checker(), &packs, true));
+            }
             match turn {
                 Turn::Status(status) => out.push(Did::Say(Said::Status(status.into()))),
                 Turn::Compose { typed, composing } => {

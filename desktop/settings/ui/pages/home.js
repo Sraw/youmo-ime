@@ -7,6 +7,7 @@ import { checks } from './fcitx5.js';
 export async function importPack(app) {
   const read = await askFile('pack.file', t('pack_import_text'), t('pack_checking'));
   if (!read) return;
+  if (read.voice) return importVoicePack(read);
   if (read.now !== null && read.now !== undefined && app.state.open) {
     const about = t(read.version < read.now ? 'pack_confirm_older' : 'pack_confirm_now', read.version, read.now);
     if (!await confirm(t('pack_confirm', read.version), about, t('pack_replace'))) {
@@ -16,6 +17,37 @@ export async function importPack(app) {
   }
   await waiting(t('pack_opening'), ask('pack.use', { token: read.token }));
   return t('pack_done', read.version);
+}
+
+const voiceName = (it) => t(it.enhanced ? 'pack_voice_fun_long' : 'pack_voice_basic_long');
+
+async function importVoicePack(read) {
+  const { now } = read;
+  if (now) {
+    const about = now.enhanced === read.enhanced ? t('voice_pack_older', read.version, now.version)
+      : t('pack_replace_engine', voiceName(read), voiceName(now), now.version, megabytes(now.bytes), megabytes(read.bytes));
+    if (!await confirm(t('voice_pack_confirm', voiceName(read)), about, t('pack_replace'))) {
+      await ask('cancel');
+      return;
+    }
+  }
+  const done = await waiting(t('voice_pack_importing'), ask('pack.voice', { token: read.token }));
+  return t(done.same ? 'voice_pack_same' : 'voice_pack_done', voiceName(done), done.version);
+}
+
+/** The voice pack's state in words; none where this program cannot listen. */
+export function voicePack(app) {
+  const it = app.state.voice_pack;
+  if (!it) return null;
+  const said = {
+    missing: () => `${t('pack_status_missing')}\n${t('voice_pack_use')}`,
+    old: () => t('e_pack.older_voice', it.version),
+    new: () => t('pack_status_needs_app', it.version),
+    damaged: () => t('pack_status_damaged', it.version),
+    ready: () => `${voiceName(it)}，${t('pack_status_ready_sized', it.version, megabytes(it.bytes))}`,
+  }[it.is]();
+  return row({ title: t('pack_voice'), summary: said, mark: { ready: 'ok', missing: undefined, old: 'err', new: 'err', damaged: 'err' }[it.is] },
+    button(t('voice_pack_import'), () => app.does(() => importPack(app)), '', { 'data-id': 'voice_pack' }));
 }
 
 function pack(app) {
@@ -99,7 +131,7 @@ export async function home(app) {
   return [
     h('h1', {}, t('app')),
     h('p', { class: 'lead' }, t('home_lead')),
-    section(t('home_state'), pack(app), service(app), troubles(app)),
+    section(t('home_state'), pack(app), voicePack(app), service(app), troubles(app)),
     steps(app),
     section(t('try_it'), h('div', { class: 'row' }, h('textarea', { rows: 3, placeholder: t('try_here'), 'aria-label': t('try_it'), 'data-id': 'try', spellcheck: 'false' }))),
     section(t('about'),

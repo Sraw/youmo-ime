@@ -9,6 +9,7 @@ mod common;
 mod dress;
 mod phrases;
 mod rare;
+mod voice_pack;
 mod words;
 
 use crate::home::{Home, Seen};
@@ -179,6 +180,8 @@ enum What {
     Codes(PathBuf, AuxImported),
     /// and whether it is there by this reading alone
     Pack(PathBuf, bool),
+    /// a voice pack, open: macOS's settings program deletes its copy as soon as this is answered. None once put in
+    Voice(Option<fs::File>),
     Words {
         file: PathBuf,
         name: String,
@@ -201,7 +204,7 @@ impl What {
     fn give_up(self) {
         match self {
             What::Pack(path, true) => _ = fs::remove_file(path),
-            What::Pack(..) | What::Read(..) => {}
+            What::Pack(..) | What::Read(..) | What::Voice(_) => {}
             What::Codes(file, _) | What::Words { file, .. } | What::Base { file, .. } => _ = fs::remove_file(file),
             What::Theme(opened, themes) => youmo_themes::give_up(&themes, &opened.dir),
             What::Backup { roots, owner } => youmo_backup::discard(&roots, &owner),
@@ -351,6 +354,7 @@ impl Manager {
         let done = match what {
             // it reads the user's file, and for long
             "pack.file" => return self.pack_file(at, ask),
+            "pack.voice" => return self.voice_use(at, ask),
             "words.file" => return self.words_file(at, ask),
             "theme.file" => return self.theme_file(at, ask),
             "backup.file" => return self.backup_file(at, ask),
@@ -539,9 +543,11 @@ impl Manager {
             Status::NeedsNewerApp(m) => json!({"is": "new", "version": m.version}),
             Status::Damaged(m) => json!({"is": "damaged", "version": m.version}),
         };
+        let voice = self.about.voice.then(|| voice_pack::state(at.home.checker(), &at.home.packs()));
         json!({
             "version": self.about.version,
             "pack": pack,
+            "voice_pack": voice,
             "open": at.desk.is_some(),
             "keeps": at.desk.as_ref().is_some_and(|d| d.typist().keeps()),
             "kept_aside": at.desk.as_mut().is_some_and(Desk::kept_aside),
@@ -611,13 +617,13 @@ impl Manager {
             Err(f) => return Answered::Now(f.json()),
         };
         let (checker, dir, opens) = (at.home.checker().clone(), at.home.packs(), at.desk.is_some());
-        let free = self.about.free;
+        let (free, voice) = (self.about.free, self.about.voice);
         self.stage(move || {
             is_file(&path)?;
-            let checking = checker.begin(&path).map_err(|r| refused(&checker, r))?;
+            let checking = checker.begin(&path).map_err(|r| refused(&checker, r, voice))?;
             let new = checking.manifest().clone();
             if new.kind != PackKind::Text {
-                return Err(fail("pack.voice"));
+                return if voice { voice_pack::read(&checker, &dir, &path, &new) } else { Err(fail("pack.voice")) };
             }
             let now = match packs::status(&checker, &dir) {
                 Status::Ready(m) | Status::NeedsUpdate(m) | Status::NeedsNewerApp(m) | Status::Damaged(m) => Some(m),
@@ -631,7 +637,7 @@ impl Manager {
             if let Some(free) = free(&dir).filter(|f| *f < need) {
                 return Err(Fail::with("pack.no_room", json!({"need": need, "free": free})));
             }
-            let to = packs::take(checking, &dir).map_err(|r| refused(&checker, r))?;
+            let to = packs::take(checking, &dir).map_err(|r| refused(&checker, r, voice))?;
             let said = json!({"version": new.version, "now": now.map(|m| m.version)});
             Ok((What::Pack(to, !same), said))
         })
@@ -676,15 +682,16 @@ fn kind(d: &SettingDef) -> Json {
     }
 }
 
-fn refused(checker: &Checker, r: Refusal) -> Fail {
+// `voice`: a voice pack is of use here
+fn refused(checker: &Checker, r: Refusal, voice: bool) -> Fail {
     match r {
         Refusal::NotAPack(_) => fail("pack.not_a_pack"),
         Refusal::BadSignature(_) => fail("pack.signature"),
         Refusal::BadFile(file) => Fail::with("pack.damaged", json!({"file": file})),
-        Refusal::Incompatible(m) if m.kind != PackKind::Text => fail("pack.voice"),
+        Refusal::Incompatible(m) if m.kind != PackKind::Text && !voice => fail("pack.voice"),
         Refusal::Incompatible(m) => {
             let name = if matches!(checker.judge(&m), Status::NeedsNewerApp(_)) { "pack.newer" } else { "pack.older" };
-            Fail::with(name, json!({"version": m.version}))
+            Fail::with(name, json!({"version": m.version, "voice": m.kind == PackKind::Voice}))
         }
         Refusal::NoSpace { need, free } => Fail::with("pack.no_room", json!({"need": need, "free": free})),
         Refusal::Unreadable(why) => Fail::with("pack.unreadable", json!({"why": why})),

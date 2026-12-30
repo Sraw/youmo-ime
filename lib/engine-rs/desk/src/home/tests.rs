@@ -16,6 +16,19 @@ pub(crate) fn checker() -> Checker {
     Checker::new(vec![SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes()], requirements()).unwrap()
 }
 
+/// A signed voice pack, of what its engine cannot read.
+pub(crate) fn voice_pack(engine: &str, version: i32, format: i32, more: &[u8]) -> Vec<u8> {
+    let file = ("voice/model.onnx", more);
+    let manifest = format!(
+        r#"{{"pack":"voice","engine":"{engine}","version":{version},"format":{format},"key":"test","files":[{{"path":"{}","size":{},"sha256":"{}"}}]}}"#,
+        file.0,
+        more.len(),
+        hex(&Sha256::digest(more))
+    );
+    let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+    stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), file])
+}
+
 // a signed text pack; `more`: a file that only tells one from another
 pub(crate) fn pack(version: i32, more: &[u8]) -> Vec<u8> {
     pack_by(test_seed(), version, more)
