@@ -80,3 +80,5 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 ## 数据在哪
 
 都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
+
+用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/third-party.txt`（Arch 上在 `/usr/share/licenses/youmo-bin/`）。

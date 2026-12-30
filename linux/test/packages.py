@@ -121,7 +121,7 @@ def types(fc):
 
 
 @case()
-def nothing_is_missing_and_everything_is_in_its_place(fc):
+def nothing_is_missing_and_everything_is_in_its_place(_fc):
     all_ = ours()
     for at in all_:
         kept = os.stat(at)
@@ -138,7 +138,15 @@ def nothing_is_missing_and_everything_is_in_its_place(fc):
     # the name of its window on Wayland is the program's
     holds(f"/usr/share/applications/{entry['Exec']}.desktop" in all_, all_)
     holds(any(at.endswith(f"/apps/{entry['Icon']}.png") for at in all_), entry["Icon"])
-    holds(types(fc), "你好")
+    notices = open(next(at for at in all_ if at.endswith("/third-party.txt")), encoding="utf-8").read()
+    holds(all(name in notices for name in ("tauri:", "zbus:", "Permission is hereby granted")), "the licences")
+
+
+@case()
+def nihao_typed_gives_chinese(fc):
+    t = fc.field(SHOWS)
+    t.type("nihao ")
+    same(t.text, "你好")
 
 
 @case()

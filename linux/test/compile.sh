@@ -23,7 +23,7 @@ cp "$top/app/src/main/host-assets/pkgdata/unicode/charselectdata" "$top/app/src/
   "$share/share/"
 # what the crates read outside their own folders
 read=(app/packs.properties app/pack-keys app/src/main/host-assets/pkgdata app/src/main/res/raw
-  app/src/main/res/values-zh-rCN/strings.xml app/src/main/res/mipmap-{m,h,xh,xxxh}dpi/ic_launcher.png LICENSE
+  app/src/main/res/values-zh-rCN/strings.xml app/src/main/res/mipmap-{m,h,xh,xxxh}dpi/ic_launcher.png app/licenses LICENSE
   desktop/settings win/Cargo.toml win/common
   lib/keyboard-scene/src/commonMain/layouts lib/keyboard-scene/src/commonMain/themes)
 # the times are the files' own, by which cargo knows what is new: of one checkout, so each has a place of its own

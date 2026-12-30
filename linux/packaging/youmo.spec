@@ -40,6 +40,7 @@ chmod -R u=rwX,go=rX %{buildroot}
 %{_datadir}/icons/hicolor/*/apps/youmo.png
 %{_prefix}/lib/systemd/user/youmo-engine.service
 %license %{_datadir}/doc/youmo/copyright
+%license %{_datadir}/doc/youmo/third-party.txt
 
 %files -n fcitx5-youmo
 %{_libdir}/fcitx5/youmo.so

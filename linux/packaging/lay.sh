@@ -21,6 +21,9 @@ for of in mdpi:48 hdpi:72 xhdpi:96 xxxhdpi:192; do
   install -Dm644 "$top/app/src/main/res/mipmap-${of%:*}/ic_launcher.png" "$to/usr/share/icons/hicolor/$size/apps/youmo.png"
 done
 install -Dm644 "$top/LICENSE" "$to/usr/share/doc/youmo/copyright"
+# of both packages' programs: the other is never without this one
+python3 "$top/app/licenses/licenses.py" linux "$to/usr/share/doc/youmo/third-party.txt" "$(rustc -vV | sed -n 's/^host: //p')"
+chmod 644 "$to/usr/share/doc/youmo/third-party.txt"
 
 to=$out/fcitx5-youmo
 install -Dm644 "$addon" "$to/addon/youmo.so"

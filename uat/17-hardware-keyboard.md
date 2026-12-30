@@ -1431,4 +1431,4 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：每个系统（Debian 12、13，Ubuntu 24.04、26.04，deepin 25，Fedora，Arch）一次，有 fcitx5。
 - **操作**：装 `youmo` 和 `fcitx5-youmo`，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
 - **预期**：不缺库；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；卸载后系统里没有留下文件，引擎退出，学到的词还在；再装上接着用。单装 `youmo` 不会带进 fcitx5。
-- **容器**：`packages.py` 的六条，每个系统各一遍（`linux/packaging/packages.sh check`）。
+- **容器**：`packages.py` 的七条，每个系统各一遍（`linux/packaging/packages.sh check`）。

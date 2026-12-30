@@ -18,8 +18,9 @@ sha256sums=(@SUM_YOUMO@
 
 _put() {
   bsdtar -xOf "$srcdir/$1_${_deb}_amd64.deb" 'data.tar*' | bsdtar -xf - -C "$pkgdir"
-  install -Dm644 "$pkgdir/usr/share/doc/$1/copyright" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-  rm -r "$pkgdir/usr/share/doc"
+  mkdir "$pkgdir/usr/share/licenses"
+  mv "$pkgdir/usr/share/doc/$1" "$pkgdir/usr/share/licenses/$pkgname"
+  rmdir "$pkgdir/usr/share/doc"
 }
 
 package_youmo-bin() {
