@@ -155,7 +155,7 @@ fn licenses() -> Json {
 
 #[tauri::command(async)]
 fn download(from: String) -> Json {
-    downloads::open(&from, |at| system::open_in_front(at.as_ref()))
+    downloads::open(&from, system::browse)
 }
 
 #[tauri::command(async)]

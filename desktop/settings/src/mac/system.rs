@@ -2,6 +2,7 @@
 
 use objc2::rc::Retained;
 use objc2::{AnyThread, MainThreadMarker, msg_send};
+use objc2_app_kit::NSWorkspace;
 use objc2_core_foundation::{CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType};
 use objc2_foundation::{
     NSAppleScript, NSAppleScriptErrorMessage, NSAppleScriptErrorNumber, NSBundle, NSDictionary,
@@ -281,9 +282,18 @@ pub fn open(what: &[&OsStr]) -> Result<(), String> {
     opens(Command::new("/usr/bin/open").arg("-g").args(what))
 }
 
-/// A file as a click on it in the Finder would, an address in the user's browser.
+/// As a click on it in the Finder would.
 pub fn open_in_front(what: &OsStr) -> Result<(), String> {
     opens(Command::new("/usr/bin/open").arg(what))
+}
+
+/// In the user's browser.
+pub fn browse(address: &str) -> Result<(), String> {
+    let url = NSURL::URLWithString(&NSString::from_str(address)).ok_or("not an address")?;
+    let opened = NSWorkspace::sharedWorkspace().openURL(&url);
+    opened
+        .then_some(())
+        .ok_or_else(|| "macOS opened no browser".into())
 }
 
 fn opens(what: &mut Command) -> Result<(), String> {
