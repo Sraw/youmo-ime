@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 import field as f
-from screen import ACTIVE, OUT, fields, look, run, settle, start, told
+from screen import ACTIVE, OUT, fields, holds, look, run, settle, start, told
 
 os.environ.update(DISPLAY=":7", XMODIFIERS="@im=fcitx", LANG="zh_CN.UTF-8", LC_ALL="zh_CN.UTF-8")
 GTK2 = """
@@ -69,13 +69,13 @@ for module in "xim", "fcitx":
     settle(0.5)
     if module == "xim":
         key("Return")
-        look("xterm left in the middle of nihao", repr(open("/tmp/xterm").read()))
+        holds("xterm left in the middle of nihao", open("/tmp/xterm").read(), "你nihao")
     run("xdotool", "search", "--name", "gtk2", "windowactivate", "--sync")
     key("Return")
     try:
         gtk.wait(5)
     except subprocess.TimeoutExpired:
         gtk.kill()
-    look(f"gtk2-{module} left in the middle of nihao", open(f"{OUT}/gtk2-{module}.out").read().strip())
+    holds(f"gtk2-{module} left in the middle of nihao", open(f"{OUT}/gtk2-{module}.out").read(), "你nihao")
 open(f"{OUT}/fcitx.log", "w").write(fc.log())
 fc.close()

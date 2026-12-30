@@ -31,6 +31,10 @@ def look(what, *seen):
     print(f"{what}:", *seen, flush=True)
 
 
+def holds(what, got, wanted):
+    look(what, "ok" if wanted in got else "WRONG", repr(got[:120]))
+
+
 def fields(fcitx):
     """fcitx5's own account of its fields: frontend, capabilities, program."""
     return [line.strip() for line in fcitx.control("DebugInfo")[0].splitlines() if "IC [" in line]

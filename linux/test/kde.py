@@ -6,7 +6,7 @@ import shutil
 import subprocess
 
 import field as f
-from screen import ACTIVE, OUT, copied, fields, look, pasted, run, settle, start, told
+from screen import ACTIVE, OUT, copied, fields, holds, look, pasted, run, settle, start, told
 
 os.environ.update(XDG_RUNTIME_DIR="/tmp/run", XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="KDE", LANG="C.UTF-8",
                   LIBGL_ALWAYS_SOFTWARE="1", KWIN_WAYLAND_NO_PERMISSION_CHECKS="1")
@@ -52,7 +52,7 @@ shoot("kde-typing")
 key(" ")
 key("\n")
 settle(1)
-look("gtk4 got", repr(open(f"{OUT}/zenity.out").read()), "exit", zenity.poll())
+holds("gtk4 got", open(f"{OUT}/zenity.out").read(), "你好")
 look("letters the engine had", sum(c.startswith("key") for c in fc.calls()))
 copied()
 pasted(lambda: (run("/tmp/fake-keys", "29+47"), settle(), key("\n")))

@@ -68,7 +68,7 @@ def taught(fc, what, before, should):
     """Whether what was typed since `before` left something in the user's folder."""
     settle(2.5)
     does = fc.learned() != before
-    look(f"{what} teaches", does, "" if does == should else "WRONG")
+    look(f"{what} teaches", does, "ok" if does == should else "WRONG")
 
 
 def shoot(name):

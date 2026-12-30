@@ -38,6 +38,6 @@ container at a time, by `test/box.sh`, which has the limits.
 | KWin, which starts fcitx5 itself | `BUILT=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 kde.py` |
 | X11 programs by XIM and GTK 2's module | `BUILT=… ./in-box.sh deb12 300 <results> dbus-run-session -- python3 x11.py` |
 
-`headless.py`, `settings.py`, `look.py`, `pages.py`, `window.py` and `gnome.py settings` fail by themselves; the other sessions print what they saw, to be read. `direct.rs` gives the engine a script of
+`headless.py`, `settings.py`, `look.py`, `pages.py`, `window.py` and `gnome.py settings` fail by themselves; the other sessions end well whatever they saw: a line with `WRONG` is what failed, and the rest is to be read. `direct.rs` gives the engine a script of
 keys with no fcitx5 between, to hold what comes through it to; `tap.py` stands between the two and writes down what the
 addon says; `refuses.py` is an engine of another protocol. `IM=pinyin` types with fcitx5's own pinyin instead: what goes wrong there too is not the addon's.

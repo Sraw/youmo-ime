@@ -10,7 +10,7 @@ import sys
 from gi.repository import Gio, GLib
 
 import field as f
-from screen import ACTIVE, OUT, copied, fields, look, pasted, run, settle, start, told
+from screen import ACTIVE, OUT, copied, fields, holds, look, pasted, run, settle, start, told
 
 os.environ.update(XDG_RUNTIME_DIR="/tmp/run", XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="GNOME", LANG="C.UTF-8",
                   XDG_SESSION_DESKTOP="gnome", LIBGL_ALWAYS_SOFTWARE="1", GSETTINGS_BACKEND="keyfile",
@@ -129,7 +129,7 @@ shoot("gnome-typing")
 key(" ")
 key("\n")
 settle(1)
-look("gtk4 got", repr(open(f"{OUT}/zenity.out").read()), "exit", zenity.poll())
+holds("gtk4 got", open(f"{OUT}/zenity.out").read(), "你好")
 look("letters the engine had", sum(c.startswith("key") for c in fc.calls()))
 copied()
 pasted(paste)
