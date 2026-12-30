@@ -548,8 +548,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W38 [P1] Windows：Ctrl+Shift+\ 打开快速输入，Unicode 的两组键
 - **前提**：B0-Windows。
-- **操作**：按住 Ctrl+Shift+\ 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；再按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格（在 Edge 里也做一遍）。
-- **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
+- **操作**：按住 Ctrl+Shift+\ 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；再按 Ctrl+Alt+Shift+U，按 d e g r e e，按回车；再按 Ctrl+Alt+Shift+U，按 d e g r e e 空格 c（在 Edge 里也做一遍）。
+- **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，回车上屏它；第二次空格加进要找的字，只剩名字里两个词都有的（「℃」一类）。
 
 ### HK-W39 [P1] Windows：放进文字包，好的换上，坏的不换
 - **前提**：B0-Windows。
@@ -1054,8 +1054,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   2. 打一个词，右键「中」点 **加词…**；取消后不打字再点一次。
   3. 打一个词、按 `Backspace`、再打几个字母不选字，按 `Ctrl+Alt+Shift+A`。
   4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键；打一个词，点到别处，不打字就按快捷键。在读不到前文的地方（以管理员身份运行的记事本）把点到别处的两样再做一遍。打开「联想下一个词」，打一个词，双击候选窗的空处，再在一个候选上按下、滑到窗外松开，按数字选；打开屏幕键盘（`osk.exe`），只用鼠标点它，打两个词，按数字选联想，再点它的 `Ctrl+Alt+Shift+A`。把加词改成 `Shift+空格`、`Shift+Delete`，各按一次。
-  5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框。
-- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词，点完没打字的是空的，管理员的记事本里也一样。双击候选窗、按下再滑开以后，联想的词还在，数字照样选。屏幕键盘上点的键和真键盘一样：词连着，联想能用数字选。加词改成 `Shift+空格` 或 `Shift+Delete` 也到最前面。5 都回到最前面；对话框关掉后出「添加词」。
+  5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框；关掉设置窗口后马上按一次；按住 `Ctrl+Alt+Shift+A` 两秒再放开。
+  6. 打开「联想下一个词」，在资源管理器的地址栏或「运行」的框里打一个词，按快捷键。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词，点完没打字的是空的，管理员的记事本里也一样。双击候选窗、按下再滑开以后，联想的词还在，数字照样选。屏幕键盘上点的键和真键盘一样：词连着，联想能用数字选。加词改成 `Shift+空格` 或 `Shift+Delete` 也到最前面。5 都到最前面，记事本的菜单不打开；对话框关掉后出「添加词」。6 框里有刚打的字。
 - **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`、`tests::a_click_told_of_as_a_key_of_no_name_parts_two_words`；youmo-tip 的 `service::tests::a_click_between_two_words_is_told_once_where_no_text_is_read_too`、`service::tests::a_click_in_the_middle_of_a_code_leaves_it_to_the_program`。
 
 ### HK-W120 [P1] Windows：分两段选出来的词，打过两次第三次直接出来

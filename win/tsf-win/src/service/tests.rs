@@ -43,6 +43,7 @@ pub static NOTHINGS: AtomicU32 = AtomicU32::new(0);
 
 thread_local! {
     static OVER: Cell<bool> = const { Cell::new(true) };
+    pub static REFUSED: Cell<bool> = const { Cell::new(false) };
     pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
     static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
 }
@@ -70,6 +71,8 @@ fn is_shortcut(key: &Key) -> bool {
 struct Model {
     // the shortcuts heard, whether each press was a repeat, and the NOTHINGS sent by then
     shortcuts: Vec<(u16, bool, u32)>,
+    // none of them is taken
+    deaf: bool,
     code: String,
     cursor: usize,
     english: bool,
@@ -137,7 +140,7 @@ impl Model {
                 self.clear();
                 Answer::Welcome { proto: 1, version: "t".into(), chinese: !self.english, notes: false }
             }
-            Request::WouldTake { key, .. } if is_shortcut(key) => Answer::Would(true),
+            Request::WouldTake { key, .. } if is_shortcut(key) => Answer::Would(!self.deaf),
             Request::WouldTake { key, .. } => Answer::Would(self.would(key) || Some(key.sym) == self.leaves),
             Request::Key { key, .. } if is_shortcut(key) => {
                 self.shortcuts.push((key.vk, key.repeat, NOTHINGS.load(Ordering::Relaxed)));
@@ -768,41 +771,105 @@ fn letters_compose_and_a_space_commits() {
     assert!(p.service.field().is_some_and(|f| !f.text.composing()));
 }
 
+const ADD: u16 = 0x41;
+
+fn held(down: &[VIRTUAL_KEY]) {
+    let mut keys = [0; 256];
+    for key in down {
+        keys[usize::from(key.0)] = 0x80;
+    }
+    // SAFETY: this thread's own state.
+    unsafe { SetKeyboardState(&keys).unwrap() };
+}
+
+impl Program {
+    // the user's shortcuts with Alt, read again as the field is come to again
+    fn keeps(&self, keys: &[HeldKey]) {
+        HELD_KEYS.set(keys.to_vec());
+        self.service.focus(Some(&self.context), true);
+    }
+
+    // Ctrl+Alt+Shift+A, its toggle so after it
+    fn adds(&self, toggled: bool) -> bool {
+        TOGGLED.set(toggled.then_some(ADD).into_iter().collect());
+        held(&[VK_SHIFT, VK_CONTROL, VK_MENU]);
+        let keys: ITfKeyEventSink = self.service.to_interface();
+        let id = kept_id(HeldKey::new(true, true, ADD));
+        // SAFETY: on the service's thread.
+        let taken = unsafe { keys.OnPreservedKey(&self.context, &id) }.unwrap().as_bool();
+        // what was sent comes while they are held or after
+        self.press(NOTHING.0.into());
+        held(&[]);
+        self.press(NOTHING.0.into());
+        taken
+    }
+}
+
+fn adding() -> Program {
+    let p = Program::new();
+    REFUSED.set(false);
+    p.keeps(&[HeldKey::new(true, true, ADD)]);
+    NOTHINGS.store(0, Ordering::Relaxed);
+    p
+}
+
 #[test]
 fn a_shortcut_with_alt_is_heard_from_a_program_that_tells_of_no_such_key() {
-    let p = Program::new();
-    let keys: ITfKeyEventSink = p.service.to_interface();
-    let (a, n) = (HeldKey::new(true, true, 0x41), HeldKey::new(true, false, 0x4e));
-    let again = |all: &[HeldKey]| {
-        HELD_KEYS.set(all.to_vec());
-        p.service.focus(Some(&p.context), true);
-    };
-    again(&[a]);
-    let press = |toggled: bool| {
-        TOGGLED.set(toggled.then_some(0x41).into_iter().collect());
-        let mut held = [0; 256];
-        for key in [VK_SHIFT, VK_CONTROL, VK_MENU] {
-            held[usize::from(key.0)] = 0x80;
-        }
-        // SAFETY: this thread's own state.
-        unsafe { SetKeyboardState(&held).unwrap() };
-        // SAFETY: on the service's thread.
-        let taken = unsafe { keys.OnPreservedKey(&p.context, &kept_id(a)) }.unwrap().as_bool();
-        // SAFETY: as above.
-        unsafe { SetKeyboardState(&[0; 256]).unwrap() };
-        taken
-    };
-    // pressed and held, and pressed again
-    NOTHINGS.store(0, Ordering::Relaxed);
-    assert!([true, true, false].map(press).iter().all(|&taken| taken));
-    assert_eq!(p.engine.model().shortcuts, [(0x41, false, 1), (0x41, true, 2), (0x41, false, 3)]);
-    again(&[n]);
-    p.press(usize::from(NOTHING.0));
+    let p = adding();
+    // pressed and held, and pressed again: a key held would take the leave to the front back each time
+    assert!([true, true, false].map(|on| p.adds(on)).iter().all(|&taken| taken));
+    assert_eq!(p.engine.model().shortcuts, [(ADD, false, 1), (ADD, true, 1), (ADD, false, 2)]);
     assert!(p.engine.model().heard.iter().all(|r| !matches!(r, Request::Seen { key, .. } if key.vk == NOTHING.0)));
-    assert!(!press(true), "the user set another");
-    // TSF keeps keys for a text service it activated itself, which this is not
+    let n = HeldKey::new(true, false, 0x4e);
+    p.keeps(&[n]);
+    assert!(!p.adds(true), "the user set another");
     assert_eq!(*p.service.kept.borrow(), [n]);
     HELD_KEYS.take();
+}
+
+#[test]
+fn a_shortcut_with_alt_that_is_not_taken_opens_no_menu_either() {
+    let p = adding();
+    p.engine.model().deaf = true;
+    assert!(!p.adds(true));
+    assert_eq!(NOTHINGS.load(Ordering::Relaxed), 1);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn a_shortcut_with_alt_after_its_letter_was_typed_is_no_repeat() {
+    let p = adding();
+    assert!(p.adds(true));
+    p.press(ADD.into());
+    assert!(p.adds(true));
+    assert_eq!(p.engine.model().shortcuts.iter().map(|s| s.1).collect::<Vec<_>>(), [false, false]);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn a_shortcut_with_alt_that_was_refused_is_asked_for_again() {
+    let p = Program::new();
+    let add = HeldKey::new(true, true, ADD);
+    REFUSED.set(true);
+    p.keeps(&[add]);
+    assert!(p.service.kept.borrow().is_empty());
+    REFUSED.set(false);
+    p.keeps(&[add]);
+    assert_eq!(*p.service.kept.borrow(), [add]);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn an_alt_with_ctrl_held_leaves_the_words_that_may_follow() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("nih ");
+    assert!(p.service.window_visible());
+    held(&[VK_CONTROL]);
+    p.press(VK_MENU.0.into());
+    held(&[]);
+    assert!(p.service.window_visible());
+    assert!(!p.engine.model().heard.iter().any(|r| matches!(r, Request::Reset { .. })));
 }
 
 #[test]

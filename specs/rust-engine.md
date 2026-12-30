@@ -856,6 +856,9 @@ function itself 7–300 ns.
   a password's or private field nor in a terminal (`win/common`'s `program.rs`), and a program that took over 10 ms to tell
   it is not asked for a minute, one that took over 100 ms not for an hour, one run as administrator not at all. A click since the last key, seen by the button's own state (`desk-ui`'s `clicks.rs`; a double click is not, nor a tap of a finger or a pen, which may turn no button), is
   told as a key of no name (`Request::Seen`), with that key and not at the click, as what was typed before it is no part of the next word. One on our own window is none, nor one with the mouse over another window than the one typed in as the key comes, as a keyboard on the screen is worked by clicks.
+  The user's shortcuts with Alt, which Windows 11's Notepad and the browsers tell a text service nothing of, are asked of TSF
+  by name (`PreserveKey`; the engine writes them to `HKCU`, `held_keys.rs`): the program never gets one, taken or not, so a
+  key no keyboard has is sent, or it would open its menu at Alt's release. Those with the right Alt are left alone.
   Before a key that may be a shortcut or pick quick input's ＋添加 (`keys::may_open`) the engine is let bring the settings to the front, as only the program the user is in can let it. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
   read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
   what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and

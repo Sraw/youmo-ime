@@ -95,6 +95,14 @@ fn held_keys_now() -> Option<Vec<HeldKey>> {
     held_keys::read()
 }
 
+fn preserved(ask: impl FnOnce() -> Result<()>) -> bool {
+    // TSF keeps keys for a text service it activated itself, which a test's is not
+    #[cfg(test)]
+    return ask().is_ok() || !tests::REFUSED.get();
+    #[cfg(not(test))]
+    ask().inspect_err(|e| youmo_win_common::diag::note(|| format!("a shortcut not kept: {e}"))).is_ok()
+}
+
 // Turns over at each press of the key, and not at its repeats.
 fn toggled(vk: u16) -> bool {
     #[cfg(test)]
@@ -1027,7 +1035,7 @@ impl TextService_Impl {
     // Alt goes to the program's menu, which in Edge is told to nobody; of it Edge gives here only that it is let go.
     fn leaves_what_is_offered(&self, key: &Key, up: bool) -> bool {
         let follows = |shown: &Shown| !shown.candidates.is_empty() && shown.aux.is_empty() && predicts(shown);
-        (!up && keys::acts(key.sym)) || (keys::is_alt(key.sym) && follows(&self.shown.borrow()))
+        (!up && keys::acts(key.sym)) || (keys::is_for_menu(key) && follows(&self.shown.borrow()))
     }
 
     // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates
@@ -1086,7 +1094,8 @@ impl TextService_Impl {
             }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
-                engine::may_open();
+                let leave = engine::may_open();
+                self.note(|| format!("the engine's leave to the front: {leave:?}"));
             }
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
@@ -1106,6 +1115,16 @@ impl TextService_Impl {
             Ok(typed.is_some_and(|c| self.type_in(c)))
         };
         Ok(guard(key).unwrap_or(false).into())
+    }
+
+    // A key pressed with no Alt: the kept one pressed after it is no repeat, whatever its toggle says. Our own comes between
+    // two repeats.
+    fn parted(&self, w: WPARAM) {
+        // SAFETY: a plain question.
+        let alt = unsafe { GetKeyState(VK_MENU.0.into()) } < 0;
+        if !alt && w.0 != usize::from(NOTHING.0) {
+            self.kept_last.take();
+        }
     }
 
     // The key is the program's, and the engine was not told: a letter begins a word that goes on there, and any other ends it.
@@ -1174,7 +1193,6 @@ impl TextService_Impl {
         }
         let _ = touch::advise(manager, client);
         self.link.replace(Some(Link::new(Dialer::new())));
-        self.focus(self.focused_context().as_ref(), false);
         Ok(())
     }
 
@@ -1194,18 +1212,19 @@ impl TextService_Impl {
         else {
             return;
         };
-        let was = self.kept.replace(now.clone());
+        let was = self.kept.take();
         let told = |k: &HeldKey| (kept_id(*k), TF_PRESERVEDKEY { uVKey: k.vk.into(), uModifiers: k.held });
         for (id, key) in was.iter().filter(|k| !now.contains(k)).map(told) {
             // SAFETY: as long as the call.
             let _ = unsafe { keys.UnpreserveKey(&id, &key) };
         }
-        for (id, key) in now.iter().filter(|k| !was.contains(k)).map(told) {
+        // one refused is asked for again at the next field
+        let kept = now.into_iter().filter(|k| {
+            let (id, key) = told(k);
             // SAFETY: as above.
-            if let Err(e) = unsafe { keys.PreserveKey(client, &id, &key, &[]) } {
-                self.note(|| format!("not kept: {key:?} {e}"));
-            }
-        }
+            was.contains(k) || preserved(|| unsafe { keys.PreserveKey(client, &id, &key, &[]) })
+        });
+        self.kept.replace(kept.collect());
     }
 
     // the field TSF has in focus on this thread
@@ -1267,6 +1286,9 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
             let manager = manager.ok().map_err(|_| E_INVALIDARG)?;
             let began = Instant::now();
             let on = self.turn_on(manager, client).and_then(|()| self.take_keys(manager, client));
+            if on.is_ok() {
+                self.focus(self.focused_context().as_ref(), false);
+            }
             youmo_win_common::diag::note(|| format!("activated in {} us: {on:?}", began.elapsed().as_micros()));
             on.inspect_err(|_| self.turn_off())
         })
@@ -1279,6 +1301,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     }
 
     fn OnTestKeyDown(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.parted(w);
         self.would_take(context, w, l, false)
     }
 
@@ -1287,6 +1310,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     }
 
     fn OnKeyDown(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.parted(w);
         self.key(context, w, l, false)
     }
 
@@ -1295,25 +1319,31 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     }
 
     fn OnPreservedKey(&self, context: Ref<ITfContext>, id: *const GUID) -> Result<BOOL> {
-        // SAFETY: TSF's own, for this call.
-        let id = unsafe { id.as_ref() };
-        let Some(vk) = id.and_then(|id| self.kept.borrow().iter().find(|k| kept_id(**k) == *id).map(|k| k.vk)) else {
-            return Ok(false.into());
-        };
-        // SAFETY: a plain question.
-        let scan = unsafe { MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC) };
-        // TSF does not say whether the key is held; its toggle turns over with each press and not with its repeats
-        let (press, now) = ((vk, toggled(vk)), Instant::now());
-        let before = self.kept_last.replace(Some((press, now)));
-        let repeat = before.is_some_and(|(p, at)| p == press && now - at < REPEATS_WITHIN);
-        let (w, l) = (WPARAM(vk.into()), LPARAM((scan << 16 | u32::from(repeat) << 30 | 1) as isize));
-        let context = context.cloned();
-        if !self.would_take(context.as_ref().into(), w, l, false)?.as_bool() {
-            return Ok(false.into());
-        }
-        // before the key: any press takes the leave to open the settings in front back
-        types_nothing();
-        self.key(context.as_ref().into(), w, l, false)
+        guard(|| {
+            // SAFETY: TSF's own, for this call.
+            let id = unsafe { id.as_ref() };
+            let Some(vk) = id.and_then(|id| self.kept.borrow().iter().find(|k| kept_id(**k) == *id).map(|k| k.vk))
+            else {
+                return Ok(false.into());
+            };
+            // SAFETY: a plain question.
+            let scan = unsafe { MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC) };
+            // TSF does not say whether the key is held; its toggle turns over with each press and not with its repeats
+            let (press, now) = ((vk, toggled(vk)), Instant::now());
+            let before = self.kept_last.replace(Some((press, now)));
+            let repeat = before.is_some_and(|(p, at)| p == press && now - at < REPEATS_WITHIN);
+            let (w, l) = (WPARAM(vk.into()), LPARAM((scan << 16 | u32::from(repeat) << 30 | 1) as isize));
+            let context = context.cloned();
+            // Taken or not, as the program has not seen it. Before the key: any press takes the leave to open the settings
+            // in front back.
+            if !repeat {
+                types_nothing();
+            }
+            let would = self.would_take(context.as_ref().into(), w, l, false)?.as_bool();
+            let taken = would && self.key(context.as_ref().into(), w, l, false)?.as_bool();
+            self.note(|| format!("a kept shortcut: repeat {repeat}, would {would}, taken {taken}"));
+            Ok(taken.into())
+        })
     }
 }
 

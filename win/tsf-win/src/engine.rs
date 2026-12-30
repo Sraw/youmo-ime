@@ -83,11 +83,11 @@ impl Ports for Dialer {
 }
 
 /// Lets the engine bring the settings to the front, as only the program the user is in can.
-pub fn may_open() {
-    if let Some(place) = Place::read(Door::Typing) {
+pub fn may_open() -> Option<Result<()>> {
+    Place::read(Door::Typing).map(|place| {
         // SAFETY: a process's number.
-        let _ = unsafe { AllowSetForegroundWindow(place.process) };
-    }
+        unsafe { AllowSetForegroundWindow(place.process) }
+    })
 }
 
 // The engine's pipe, started if there is none.
