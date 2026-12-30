@@ -4,6 +4,7 @@
 #   webkit.sh dev     deb12: to compile with, fetched where they are not there yet
 #   webkit.sh fetch   to run with, on another system: CACHE=rw ./box.sh run arch 900 bash -s fetch <webkit.sh
 #   webkit.sh run     to run with, no network
+# Fedora and Arch have with it what their packages are made by.
 set -euo pipefail
 . /etc/os-release
 case $ID in
@@ -31,10 +32,15 @@ case $1-$ID in
     day=$(grep -oE '^\[[0-9]{4}-[0-9]{2}-[0-9]{2}' /var/log/pacman.log | tail -1 | tr -d '[' | tr - /)
     echo "Server = https://archive.archlinux.org/repos/$day/\$repo/os/\$arch" >/etc/pacman.d/mirrorlist
     mkdir -p "$kept"
-    quiet pacman -Syw --noconfirm --cachedir "$kept" webkit2gtk-4.1
+    quiet pacman -Syw --noconfirm --cachedir "$kept" webkit2gtk-4.1 fakeroot
+    ;;
+  fetch-fedora)
+    mkdir -p "$kept"
+    quiet dnf install -y --setopt=install_weak_deps=False --downloadonly --destdir "$kept" webkit2gtk4.1 rpm-build
     ;;
   fetch-*) debs -d libwebkit2gtk-4.1-0 ;;
   run-arch) quiet pacman -U --noconfirm --needed "$kept"/*.pkg.tar.zst ;;
+  run-fedora) quiet dnf install -y --setopt=install_weak_deps=False --disablerepo='*' "$kept"/*.rpm ;;
   run-*)
     quiet apt-get -qq install "${on[@]}" --no-download -o "Dir::State::lists=$kept/lists" -o Debug::NoLocking=1 \
       libwebkit2gtk-4.1-0

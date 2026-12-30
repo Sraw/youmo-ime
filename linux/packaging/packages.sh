@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# The packages, from this checkout, in containers (../README.md): what is to be given out is in <results>/packages/first.
+#   packages.sh build <results>             Debian's, Fedora's and Arch's, and SHA256SUMS; ENGINE_DATA as for compile.sh
+#   packages.sh check <results> [<image>…]  put in, typed with, changed for later ones and taken out (test/packages.py)
+#   packages.sh fetch [<image>…]            once: what each system lacks for that
+# default: every image.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+test=$here/../test
+what=$1
+shift
+results=
+[ "$what" = fetch ] || { results=$(mkdir -p "$1" && cd "$1" && pwd) && shift; }
+images=("$@")
+[ $# -gt 0 ] || images=(deb12 debian13 ubuntu2404 ubuntu2604 deepin25 fedora44 arch)
+send=$(mktemp -d)
+trap 'rm -rf "$send"' EXIT
+
+# <image> <what of each version> <seconds> <where to> <command>: with those files, in linux/extra/packages
+inside() {
+  local image=$1 seconds=$3 to=$4 of
+  rm -rf "$send/packages"
+  for of in first again next; do
+    mkdir -p "$send/packages/$of"
+    # shellcheck disable=SC2086
+    (cd "$results/packages/$of" && cp $2 "$send/packages/$of/")
+  done
+  cp "$here"/others.sh "$here"/youmo.spec "$here"/PKGBUILD.in "$results/packages/next/ask" "$send/packages/"
+  BUILT=$results/built.tar EXTRA=$send/packages "$test/in-box.sh" "$image" "$seconds" "$to" "${@:5}"
+}
+
+case $what in
+  fetch)
+    for image in "${images[@]}"; do
+      [ "$image" = deb12 ] || CACHE=rw "$test/box.sh" run "$image" 900 bash -s fetch <"$test/webkit.sh"
+    done
+    ;;
+  build)
+    rm -rf "$results/packages"
+    PACKAGES=1 "$test/compile.sh" "$results"
+    for image in fedora44 arch; do
+      inside "$image" "version laid.tar *.deb" 900 "$results/$image" \
+        bash -c './webkit.sh run && ../extra/packages/others.sh ../extra/packages'
+      cp -R "$results/$image/packages/." "$results/packages/"
+    done
+    cd "$results/packages/first"
+    shasum -a 256 *.deb *.rpm *.pkg.tar.* | tee SHA256SUMS
+    ;;
+  check)
+    bad=0
+    for image in "${images[@]}"; do
+      case $image in fedora*) kind='*.rpm' ;; arch) kind='*.pkg.tar.*' ;; *) kind='*.deb' ;; esac
+      echo "== $image"
+      inside "$image" "$kind" 1200 "$results/check-$image" dbus-run-session -- python3 packages.py || { bad=1 && echo "$image: FAILED"; }
+    done
+    exit $bad
+    ;;
+  *) echo "fetch, build or check" >&2; exit 2 ;;
+esac

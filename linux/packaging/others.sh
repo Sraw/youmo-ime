@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Inside a container of Fedora or Arch, by packages.sh: its packages of each version there, beside Debian's; into /out.
+#   others.sh <the folder with first, again, next>
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$1"
+. /etc/os-release
+for of in first again next; do
+  version=$(cat $of/version) to=/out/packages/$of
+  mkdir -p "$to"
+  case $ID in
+    fedora)
+      laid=$(mktemp -d) made=${version/-/\~}
+      tar --no-same-owner -C "$laid" -xf $of/laid.tar
+      rpmbuild -bb --define "laid $laid" --define "made $made" --define "_rpmdir /tmp/rpm-$of" "$here/youmo.spec" \
+        >/tmp/rpm.log 2>&1 || { tail -30 /tmp/rpm.log; exit 1; }
+      cp /tmp/rpm-$of/*/*.rpm "$to/"
+      ;;
+    arch)
+      sum() { sha256sum "$of/$1_${version}_amd64.deb" | cut -d' ' -f1; }
+      sed -e "s/@PKGVER@/${version/-/}/; s/@VERSION@/$version/; s/@SUM_YOUMO@/$(sum youmo)/" \
+        -e "s/@SUM_FCITX5@/$(sum fcitx5-youmo)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
+      dir=$(mktemp -d)
+      cp "$to/PKGBUILD" $of/*.deb "$dir/"
+      chown -R nobody "$dir"
+      # not as root, which makepkg refuses; what it depends on is looked at as it is installed
+      (cd "$dir" && runuser -u nobody -- env HOME="$dir" makepkg --nodeps >makepkg.log 2>&1) || { tail -30 "$dir/makepkg.log"; exit 1; }
+      cp "$dir"/*.pkg.tar.* "$to/"
+      ;;
+  esac
+done

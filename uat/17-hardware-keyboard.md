@@ -1426,3 +1426,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：杀掉引擎，接着在设置里点保存；再在读一个文件时杀；再换成新版本的包。
 - **预期**：窗口还在，打的字还在；保存成功（引擎自己又起来）；读文件时说引擎重新启动了、再试一次；换了版本后说刚更新过、再打开一次。引擎起不来时说原因，不会每隔几秒再起一次。
 - **容器**：`an_engine_killed_while_the_settings_are_open_is_started_for_the_next_question`、`an_engine_killed_over_a_question_is_told_of_and_the_next_is_answered`、`a_settings_program_that_was_replaced_says_so_and_starts_no_engine`、`a_data_folder_that_cannot_be_is_why_no_engine_starts`；从托盘打开的窗口留得住，要有 systemd 的用户会话才看得到。
+
+### HK-L56 [P0] Linux：两个包装上、升级、卸载、再装
+- **前提**：每个系统（Debian 12、13，Ubuntu 24.04、26.04，deepin 25，Fedora，Arch）一次，有 fcitx5。
+- **操作**：装 `youmo` 和 `fcitx5-youmo`，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
+- **预期**：不缺库；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；卸载后系统里没有留下文件，引擎退出，学到的词还在；再装上接着用。单装 `youmo` 不会带进 fcitx5。
+- **容器**：`packages.py` 的六条，每个系统各一遍（`linux/packaging/packages.sh check`）。

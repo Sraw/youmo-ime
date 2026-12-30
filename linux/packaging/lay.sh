@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The files of the packages, a folder a package, where every system has them; but for the addon, whose place is each
+# system's own: it is fcitx5-youmo/addon.
+#   lay.sh <what cargo made> <youmo.so> <the engine's data> <out>
+set -euo pipefail
+made=$1 addon=$2 data=$3 out=$4
+top=$(cd "$(dirname "$0")/../.." && pwd)
+linux=$top/linux
+rm -rf "$out"
+
+to=$out/youmo
+install -Ds "$made/youmo-engine" -t "$to/usr/libexec/youmo"
+install -Ds "$made/youmo-settings" -t "$to/usr/bin"
+install -Dm644 "$linux"/engine/data/*.Engine.service -t "$to/usr/share/dbus-1/services"
+install -Dm644 "$linux/engine/data/youmo-engine.service" -t "$to/usr/lib/systemd/user"
+install -Dm644 "$data"/* -t "$to/usr/share/youmo"
+install -Dm644 "$linux/packaging/youmo-settings.desktop" -t "$to/usr/share/applications"
+# 144 is no size of the icon theme's
+for of in mdpi:48 hdpi:72 xhdpi:96 xxxhdpi:192; do
+  size=${of#*:}x${of#*:}
+  install -Dm644 "$top/app/src/main/res/mipmap-${of%:*}/ic_launcher.png" "$to/usr/share/icons/hicolor/$size/apps/youmo.png"
+done
+install -Dm644 "$top/LICENSE" "$to/usr/share/doc/youmo/copyright"
+
+to=$out/fcitx5-youmo
+install -Dm644 "$addon" "$to/addon/youmo.so"
+strip --strip-debug "$to/addon/youmo.so"
+install -Dm644 "$linux/addon/data/addon.conf" "$to/usr/share/fcitx5/addon/youmo.conf"
+install -Dm644 "$linux/addon/data/inputmethod.conf" "$to/usr/share/fcitx5/inputmethod/youmo.conf"
+install -Dm644 "$linux"/addon/data/icons/*.svg -t "$to/usr/share/icons/hicolor/scalable/apps"
+install -Dm644 "$top/LICENSE" "$to/usr/share/doc/fcitx5-youmo/copyright"
