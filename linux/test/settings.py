@@ -242,7 +242,7 @@ def each_shift_comes_back_to_where_it_was(fc):
     # by another window, another day
     one = Program(fc.where)
     same(one.ok(do="shift", ours=False), {"ours": False})
-    same(keys(), [["Shift_R", "space"], ["Shift_L", "Shift_R"]])
+    same(keys(), before, "and the one we left goes")
     one.close()
 
 

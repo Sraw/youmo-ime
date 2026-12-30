@@ -107,18 +107,19 @@ impl Fcitx5 {
     pub fn give_shift(&self, ours: bool, before: Option<&Path>) -> zbus::Result<()> {
         let keys = self.keys()?;
         if ours {
-            let (keys, taken) = without_shift(keys);
-            if taken.iter().flatten().next().is_none() {
+            let (keys, mut taken) = without_shift(keys);
+            if taken.0.iter().flatten().next().is_none() {
                 return Ok(());
             }
+            // taken once already, and given to fcitx5 again in its own settings
+            taken.1 |= had(before).1;
             // one that cannot be written gives back fcitx5's own choice, and no more
             if let Some(at) = before {
                 let _ = std::fs::write(at, json!(taken).to_string());
             }
             return self.set_keys(keys);
         }
-        let taken = before.and_then(|at| serde_json::from_slice(&std::fs::read(at).ok()?).ok());
-        self.set_keys(with_shift(keys, taken.unwrap_or_default()))?;
+        self.set_keys(with_shift(keys, had(before)))?;
         if let Some(at) = before {
             let _ = std::fs::remove_file(at);
         }
@@ -128,6 +129,8 @@ impl Fcitx5 {
 
 // as in TURNING
 type Keys = [Vec<String>; 2];
+// the Shifts taken, and whether TRIGGER came in their place
+type Taken = (Keys, bool);
 const TURNING: [&str; 2] = ["TriggerKeys", "AltTriggerKeys"];
 const TRIGGER: &str = "Control+space";
 // in the user's folder; there only while the Shift is ours
@@ -142,19 +145,26 @@ fn is_shift(key: &str) -> bool {
     SHIFTS.contains(&key.strip_prefix("Shift+").unwrap_or(key))
 }
 
-// and the Shifts taken from them
-fn without_shift(keys: Keys) -> (Keys, Keys) {
+fn had(before: Option<&Path>) -> Taken {
+    before.and_then(|at| serde_json::from_slice(&std::fs::read(at).ok()?).ok()).unwrap_or_default()
+}
+
+fn without_shift(keys: Keys) -> (Keys, Taken) {
     type Parted = (Vec<String>, Vec<String>);
     let parted = keys.map(|k| -> Parted { k.into_iter().partition(|k| is_shift(k)) });
     let [(taken, mut turns), (taken_alone, alone)] = parted;
-    if turns.is_empty() && !taken.is_empty() {
-        // no key would be left to turn it on with
+    // no key would be left to turn it on with
+    let none = turns.is_empty() && !taken.is_empty();
+    if none {
         turns.push(TRIGGER.into());
     }
-    ([turns, alone], [taken, taken_alone])
+    ([turns, alone], ([taken, taken_alone], none))
 }
 
-fn with_shift(keys: Keys, mut taken: Keys) -> Keys {
+fn with_shift(mut keys: Keys, (mut taken, added): Taken) -> Keys {
+    if added {
+        keys[0].retain(|k| k != TRIGGER);
+    }
     if keys.iter().chain(&taken).flatten().all(|k| !is_shift(k)) {
         // what fcitx5 has where nobody chose
         taken[1].push(SHIFTS[0].into());
@@ -221,14 +231,19 @@ mod tests {
         }
         let (left, taken) = without_shift(keys(&["Shift_L"], &[]));
         assert_eq!(left, keys(&["Control+space"], &[]), "one is left to turn it on");
-        assert_eq!(with_shift(left, taken), keys(&["Shift_L", "Control+space"], &[]));
+        assert_eq!(with_shift(left, taken.clone()), keys(&["Shift_L"], &[]), "and goes again");
+        assert_eq!(
+            with_shift(keys(&["Control+space", "Hangul"], &[]), taken),
+            keys(&["Shift_L", "Hangul"], &[]),
+            "but for what the user put there since"
+        );
         // what was there before is not known
         assert_eq!(
-            with_shift(keys(&[], &["Control+grave"]), Keys::default()),
+            with_shift(keys(&[], &["Control+grave"]), Taken::default()),
             keys(&[], &["Shift_L", "Control+grave"])
         );
-        assert_eq!(with_shift(keys(&[], &["Shift_R"]), Keys::default()), keys(&[], &["Shift_R"]));
+        assert_eq!(with_shift(keys(&[], &["Shift_R"]), Taken::default()), keys(&[], &["Shift_R"]));
         let held = keys(&["Control+Shift_L"], &["Shift+space"]);
-        assert_eq!(without_shift(held.clone()), (held, Keys::default()), "none is a Shift alone");
+        assert_eq!(without_shift(held.clone()), (held, Taken::default()), "none is a Shift alone");
     }
 }

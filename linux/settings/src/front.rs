@@ -10,13 +10,13 @@ const AGAIN: Duration = Duration::from_millis(250);
 #[derive(Default)]
 struct There {
     focused: bool,
-    // file dialogs open: windows that are not this program's own where the desktop has them
-    picks: usize,
+    // with a files' dialog open: whether the user is in it, or in the window under it. `focused` stands still meanwhile.
+    dialog: Option<bool>,
 }
 
 impl There {
     fn is(&self) -> bool {
-        self.focused || self.picks > 0
+        self.dialog.unwrap_or(self.focused)
     }
 }
 
@@ -24,7 +24,8 @@ type Shared = Arc<(Mutex<There>, Condvar)>;
 
 pub struct Front(Shared);
 
-pub struct Picks(Shared);
+/// A files' dialog, open until this is dropped.
+pub struct Dialog(Shared);
 
 fn lock(shared: &Shared) -> MutexGuard<'_, There> {
     shared.0.lock().unwrap_or_else(PoisonError::into_inner)
@@ -59,16 +60,22 @@ impl Front {
         change(&self.0, |t| t.focused = is);
     }
 
-    /// Until it is dropped the user picks a file.
-    pub fn picks(&self) -> Picks {
-        change(&self.0, |t| t.picks += 1);
-        Picks(self.0.clone())
+    pub fn dialog(&self) -> Dialog {
+        let dialog = Dialog(self.0.clone());
+        dialog.focused(true);
+        dialog
     }
 }
 
-impl Drop for Picks {
+impl Dialog {
+    pub fn focused(&self, is: bool) {
+        change(&self.0, |t| t.dialog = Some(is));
+    }
+}
+
+impl Drop for Dialog {
     fn drop(&mut self) {
-        change(&self.0, |t| t.picks -= 1);
+        change(&self.0, |t| t.dialog = None);
     }
 }
 
@@ -78,7 +85,7 @@ mod tests {
     use std::sync::mpsc::channel;
 
     #[test]
-    fn it_is_said_again_and_again_in_the_window_and_over_a_files_dialog_and_once_outside() {
+    fn it_is_said_again_and_again_in_the_window_and_in_a_files_dialog_and_once_outside() {
         let (to, said) = channel();
         let front = Front::new(move |is| {
             let _ = to.send(is);
@@ -86,14 +93,27 @@ mod tests {
         let next = || said.recv_timeout(Duration::from_secs(10)).unwrap();
         front.focused(true);
         assert!(next() && next() && next());
-        let picks = front.picks();
+        let outside = |what: &str| {
+            // but for those on their way
+            assert!((0..9).any(|_| !next()), "said on {what}");
+            assert!(said.recv_timeout(AGAIN * 2).is_err(), "nothing goes on {what}");
+        };
+        let dialog = front.dialog();
         front.focused(false);
         // more than were on their way
         assert!((0..4).all(|_| next()), "the dialog has the focus");
-        drop(picks);
-        while next() {}
-        assert!(said.recv_timeout(AGAIN * 2).is_err(), "nothing goes on outside");
+        dialog.focused(false);
+        outside("in another program over an open dialog");
+        dialog.focused(true);
+        assert!(next());
+        drop(dialog);
+        outside("outside");
         front.focused(true);
+        assert!(next());
+        let dialog = front.dialog();
+        dialog.focused(false);
+        outside("where the window has not heard that it lost the focus");
+        drop(dialog);
         assert!(next());
     }
 }

@@ -1,5 +1,5 @@
 //! The settings program. The page in its window asks the engine's process for everything: this one opens no engine,
-//! writes none of the user's data, and connects to nothing but the session's bus and the engine's socket.
+//! writes nothing of the user's but which keys fcitx5 is to have back, and connects to nothing but the session's bus and the engine's socket.
 //!
 //! `youmo-settings [home|quick|add]`: the page to begin with; a second one brings the first to the front and ends.
 

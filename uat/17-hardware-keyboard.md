@@ -1400,7 +1400,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-L51 [P1] Linux：在设置里启用，把 Shift 交给幽默
 - **前提**：装好 fcitx5 和 fcitx5-youmo，当前输入法里没有幽默。
 - **操作**：首页点 **启用**；按住 Ctrl 连按空格，换到幽默后打字（只有幽默一个时按一次就是）；快捷键页打开「单按 Shift 由幽默管」，按左 Shift；再关掉。
-- **预期**：幽默加在原来那些后面，原来的不动；打开后左 Shift 切中英文、输入法不变，关掉后又由 fcitx5 切到键盘，原来左右都归它的，两个都还回去；Shift 设成 fcitx5 的「切换启用/禁用」时，这一项显示关着。没装 fcitx5-configtool 时点「fcitx5 设置」，说没有装。
+- **预期**：幽默加在原来那些后面，原来的不动；打开后左 Shift 切中英文、输入法不变，关掉后又由 fcitx5 切到键盘，原来左右都归它的，两个都还回去；原来只有 Shift 能开关 fcitx5 的，打开时换上的 Ctrl+空格 关掉后又没有了；Shift 设成 fcitx5 的「切换启用/禁用」时，这一项显示关着。没装 fcitx5-configtool 时点「fcitx5 设置」，说没有装。
 - **容器**：`it_is_switched_on_behind_what_the_user_has`、`a_shift_is_given_over_and_back`、`each_shift_comes_back_to_where_it_was`、`a_shift_that_turns_fcitx5_on_is_not_ours`、`its_own_settings_are_said_not_to_be_installed_where_they_are_not`。
 
 ### HK-L52 [P1] Linux：设置窗口只有一个，每页都能看
@@ -1417,8 +1417,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-L54 [P0] Linux：在设置窗口里打的字不学
 - **前提**：KDE、GNOME（Wayland）、sway 各一次；GNOME 上装和不装 fcitx5 的 GTK 3 模块各一次。
-- **操作**：在首页「试打」里打 shishi，选第三个词，两遍；在文件对话框里也打几个字；再到别的程序里打 shishi。
-- **预期**：那个词没有提前，学习记录的文件不变；离开设置 3 秒后，别的程序里照常学。
+- **操作**：在首页「试打」里打 shishi，选第三个词，两遍；在文件对话框里也打几个字；对话框开着时到别的程序里打 shishi，关掉设置后马上再打一次。
+- **预期**：在设置和对话框里打的，那个词没有提前，学习记录的文件不变；在别的程序里打的照常学。
 - **容器**：`what_is_typed_in_the_settings_window_is_not_learned_whatever_the_program_is_called`；`window.py`；`gnome.py settings`。
 
 ### HK-L55 [P1] Linux：设置开着时引擎退出、更新

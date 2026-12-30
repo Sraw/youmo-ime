@@ -6,10 +6,9 @@ use gtk::prelude::GtkSettingsExt;
 use gtk::prelude::GtkWindowExt;
 use serde_json::{Value as Json, json};
 use std::sync::mpsc::sync_channel;
-use std::sync::{Mutex, PoisonError};
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
-use youmo_settings::kinds;
+use youmo_settings::{first::First, kinds};
 use youmo_settings_linux::engine::{self, Engine};
 use youmo_settings_linux::front::Front;
 use youmo_settings_linux::{checks, facts, fcitx5};
@@ -17,9 +16,6 @@ use youmo_settings_linux::{checks, facts, fcitx5};
 const MAIN: &str = "main";
 // where Tauri serves the page from
 const HOST: &str = "localhost";
-
-// the page asked for last, for a page that is not there to hear of it yet
-struct Began(Mutex<&'static str>);
 
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
@@ -32,26 +28,21 @@ fn ask(engine: State<'_, Engine>, request: Json) -> Json {
 
 /// The user picks a file in a dialog, and the engine is asked about it.
 #[tauri::command(async)]
-fn file(
-    engine: State<'_, Engine>,
-    front: State<'_, Front>,
-    window: WebviewWindow,
-    what: String,
-    title: String,
-    date: String,
-) -> Json {
+fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: String, date: String) -> Json {
     let Some(kind) = kinds::of(&what) else {
         return json!({"error": "asked"});
     };
-    let picks = front.picks();
     let (to, picked) = sync_channel(1);
     let over = window.clone();
-    let dialog = move || drop(to.send(files::pick(over.gtk_window().ok().as_ref(), kind, &title, &date)));
+    let dialog = move || {
+        let there = over.state::<Front>().dialog();
+        let at = files::pick(over.gtk_window().ok().as_ref(), kind, &title, &date, there);
+        let _ = to.send(at);
+    };
     if window.run_on_main_thread(dialog).is_err() {
         return json!({"error": "io", "why": "no main thread"});
     }
     let at = picked.recv().ok().flatten();
-    drop(picks);
     let Some(at) = at else { return json!({"cancelled": true}) };
     let Some(at) = at.to_str() else {
         return json!({"error": "io", "why": format!("{} ?", at.display())});
@@ -63,10 +54,10 @@ fn file(
 
 /// What the system has of the input method and lacks, and this program's own state.
 #[tauri::command(async)]
-fn system(began: State<'_, Began>) -> Json {
+fn system(first: State<'_, First>) -> Json {
     let mut said = checks::told(&facts::now());
     said["locale"] = locale().into();
-    said["page"] = (*began.0.lock().unwrap_or_else(PoisonError::into_inner)).into();
+    said["page"] = first.page().into();
     said["build"] = env!("CARGO_PKG_VERSION").into();
     said["diag"] = false.into();
     said["platform"] = "linux".into();
@@ -104,7 +95,7 @@ pub fn run(engine: Engine, page: &'static str, alone: Alone) {
     let built = tauri::Builder::default()
         .manage(engine)
         .manage(Front::new(engine::tells()))
-        .manage(Began(Mutex::new(page)))
+        .manage(First::new(page))
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(is) = event {
                 window.state::<Front>().focused(*is);
@@ -167,7 +158,7 @@ fn open(app: &AppHandle) -> tauri::Result<()> {
 
 // asked for by another start of this program
 fn show(app: &AppHandle, asked: &Asked) {
-    *app.state::<Began>().0.lock().unwrap_or_else(PoisonError::into_inner) = asked.page;
+    app.state::<First>().is(asked.page);
     let Some(window) = app.get_webview_window(MAIN) else {
         return;
     };

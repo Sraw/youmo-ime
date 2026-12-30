@@ -99,6 +99,23 @@ def typed_in(fc, name, **env):
     return program
 
 
+def elsewhere(fc):
+    """Another program, with the dialog left open."""
+    dialog = next((w["id"] for w in ours() if w["focused"]), None)
+    right("the dialog has the focus", dialog is not None)
+    other = sway.opened(["zenity", "--entry", "--text=GTK 4"], "zenity", "zenity")
+    fc.control("Activate")
+    settle(1)
+    before = fc.learned()
+    teach()
+    settle(2.5)
+    right("learned in another program meanwhile", fc.learned() != before)
+    other.terminate()
+    other.wait(10)
+    run("swaymsg", f"[con_id={dialog}] focus")
+    settle(1)
+
+
 def picks(fc, tabs, path, name):
     """The button that many Tabs on pressed, and `path` given to the dialog that comes."""
     tab(tabs)
@@ -107,6 +124,7 @@ def picks(fc, tabs, path, name):
     settle(1)
     # an open dialog has a place for a path from the first / on; a new file's name is one
     if name == "open":
+        elsewhere(fc)
         sway.key("/")
     # else the path would be typed in Chinese
     fc.control("Deactivate")
