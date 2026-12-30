@@ -3,6 +3,7 @@
 
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::io;
 use std::os::unix::net::UnixListener;
@@ -18,7 +19,8 @@ use youmo_desk_socket::admin;
 use youmo_desk_socket::dial::{Dialler, to_engine};
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::folder::{ADMIN, TYPING};
-use youmo_desk_socket::serve::{self, DATA_LOCK, FAILED, LEFT, Sockets, TAKEN};
+use youmo_desk_socket::lock::DATA_LOCK;
+use youmo_desk_socket::serve::{self, FAILED, LEFT, Sockets, TAKEN};
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::{free, now_ms, offset_ms};
 use youmo_desk_socket::watch::Own;
@@ -459,6 +461,26 @@ fn a_session_with_sockets_of_its_own_types_with_the_engine_the_user_has() {
         assert!(Socket::reach(&place.run(), &place.data_dir(), TYPING).is_err(), "{bad}");
     }
     assert!(engine.ended(Duration::ZERO).is_none());
+}
+
+#[test]
+fn an_engine_asked_to_leave_has_its_time_to_whatever_the_wait_for_it_was() {
+    let place = Place::new();
+    let engine: Mutex<Option<Engine>> = Mutex::default();
+    let (from, up) = (Instant::now(), Cell::new(None));
+    // its process runs with no engine yet, then with one of another version, then with none again
+    let start = || {
+        let mut engine = engine.lock().unwrap();
+        if engine.is_none() && from.elapsed() > Duration::from_millis(1_500) {
+            *engine = Some(place.start());
+            up.set(Some(Instant::now()));
+        }
+        admin::Start::Runs
+    };
+    let own = Own::new().unwrap();
+    let fault = admin::connect(&place.run(), &place.data_dir(), "another", &own, start).err();
+    assert_eq!(fault, Some(admin::Fault::Mute));
+    assert!(up.get().unwrap().elapsed() > Duration::from_secs(3), "{:?}", up.get().unwrap().elapsed());
 }
 
 #[test]

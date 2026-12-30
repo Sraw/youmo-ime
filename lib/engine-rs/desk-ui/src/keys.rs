@@ -69,8 +69,13 @@ pub fn acts(sym: i32) -> bool {
     !matches!(sym, 0xffe1..=0xffee | OTHER)
 }
 
-pub fn is_alt(sym: i32) -> bool {
+fn is_alt(sym: i32) -> bool {
     matches!(sym, 0xffe9 | 0xffea)
+}
+
+/// Whether the key is an Alt on its way to the program's menu, and not to a shortcut with Ctrl or Shift.
+pub fn is_for_menu(key: &Key) -> bool {
+    is_alt(key.sym) && key.states & (CTRL | SHIFT) == 0
 }
 
 /// Whether the key types a character that its layout says.
@@ -136,6 +141,17 @@ mod tests {
         assert_eq!(sym_of(0x41, Some('ф')), 0x100_0444);
         assert_eq!(sym_of(0xdd, None), OTHER);
         assert_eq!(sym_of(0x20, None), ' ' as i32);
+    }
+
+    #[test]
+    fn an_alt_with_ctrl_or_shift_held_is_not_on_its_way_to_a_menu() {
+        let for_menu = |key: u16, held: Held| {
+            let (sym, states) = read(key, false, false, held, None).unwrap();
+            is_for_menu(&Key { sym, states, ..Key::default() })
+        };
+        assert!(for_menu(0xa4, NONE));
+        assert!(!for_menu(0xa4, Held { ctrl: true, ..NONE }) && !for_menu(0xa4, Held { shift: true, ..NONE }));
+        assert!(!for_menu(0xa2, NONE));
     }
 
     #[test]
