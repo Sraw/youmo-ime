@@ -104,7 +104,7 @@ private let typingCases: [Case] = [
         equal(c.put("nihao "), "你好", "typed with again")
     },
     Case(name: "crash", ends: { code, lines, ended in
-        guard code == 1, let last = lines.last, last.1.hasPrefix("crashed") else { return false }
+        guard code == 0, let last = lines.last, last.1.hasPrefix("crashed") else { return false }
         return ended - last.0 < 1
     }) { c in
         c.up()
@@ -169,8 +169,8 @@ private let typingCases: [Case] = [
         let told = (try? String(contentsOfFile: said, encoding: .utf8)) ?? ""
         check(told.contains("panicked at") && !told.contains("hao"), "said: \(told)")
     },
-    // the process ends with an engine that ended in the middle of a word
-    Case(name: "exit", ends: { code, lines, _ in code == 1 && lines.last?.1 == "put ni" }) { c in
+    // the process ends with an engine that ended in the middle of a word, and not as one that died
+    Case(name: "exit", ends: { code, lines, _ in code == 0 && lines.last?.1 == "put ni" }) { c in
         c.up()
         c.wait(61)
         c.field.onInsert = { say("put \($0)") }
@@ -221,7 +221,7 @@ private let typingCases: [Case] = [
         equal(first.text, "ni", "the first has its own letters")
         equal(second.marked, "hao", "the second is typed in still")
         let again = FakeField()
-        again.name = "second"
+        again.marked = "hao"
         YoumoController().activateServer(again)
         YoumoController().deactivateServer(again)
         c.wait(0.5)
@@ -301,6 +301,13 @@ private let typingCases: [Case] = [
         equal(c.field.marked, "ni", "Shift+Delete forgets, and stays")
         c.hands.tap(escape)
         check(c.hands.tap(forward, .shift), "with nothing composed it is the program's")
+        c.settings(#"{"Prediction": true}"#)
+        c.hands.type("nihao ")
+        check(c.window.shown, "words that may follow")
+        c.hands.tap(Hands.none, [.control, .option, .shift])
+        check(c.window.shown, "Option held for a shortcut leaves them")
+        c.hands.tap(Hands.none, .option)
+        check(!c.window.shown, "alone it goes to the program's menu")
     },
     Case(name: "layouts") { c in
         c.up()
@@ -446,11 +453,11 @@ private let typingCases: [Case] = [
             c.hands.tap(escape)
             c.hands.type("nihao")
             defer { c.hands.tap(escape) }
-            let image = c.view.image(), (first, second) = (c.laid.parts[0], c.laid.parts[1])
+            let image = c.picture.image(), (first, second) = (c.laid.parts[0], c.laid.parts[1])
             // the second is not chosen, and no word is in its corner
             return [(second.left + 3, second.top + 3), (first.left + 4, (first.top + first.bottom) / 2)].map { x, y in
                 var rgb = [Int](repeating: 0, count: 4)
-                image.getPixel(&rgb, atX: Int(x + c.view.start.x), y: Int(y + c.view.start.y))
+                image.getPixel(&rgb, atX: Int(x + c.picture.start.x), y: Int(y + c.picture.start.y))
                 return String(format: "%02x%02x%02x", rgb[0], rgb[1], rgb[2])
             }
         }
@@ -471,7 +478,7 @@ private let typingCases: [Case] = [
             c.hands.tap(escape)
             c.hands.type(code)
             defer { c.hands.tap(escape) }
-            texts = c.view.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
+            texts = c.picture.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
             return c.laid
         }
         func items(_ w: MacWindow) -> [MacPart] { w.parts.filter { if case .item = $0.what { true } else { false } } }
@@ -544,8 +551,7 @@ private let typingCases: [Case] = [
                 for (x, y) in [(a.x, a.y), (a.x + a.width - 1, a.y), (a.x, a.y + a.height - 18), (a.x + a.width - 1, a.y + a.height - 18), (a.x + 400, a.y + 400)] {
                     c.field.caret = NSRect(x: x, y: y, width: 1, height: 18)
                     c.hands.type("nihao")
-                    // the shadow may be cut off
-                    let m = c.laid.margin / screen.scale, own = c.window.panel!.frame.insetBy(dx: m, dy: m)
+                    let own = c.window.panel!.frame
                     let of = NSRect(x: screen.room.x, y: screen.room.y, width: screen.room.width, height: screen.room.height)
                     check(of.insetBy(dx: -1, dy: -1).contains(own), "screen \(n), \(x) \(y): \(own)")
                     check(!own.insetBy(dx: 1, dy: 1).intersects(c.field.caret), "the line is seen: \(own)")

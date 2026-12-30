@@ -1123,7 +1123,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-M05 [P1] macOS：打到一半点别处，留下的是字母
 - **前提**：备忘录，两个窗口。
 - **操作**：打 nihao，点同一个框里编码以外的地方，打 hao 空格；再打 nihao，点另一个窗口。
-- **预期**：编码以字母 `nihao` 留在原来的框里，没有空格，只有一份；候选窗收起；点完接着打的是「好」。
+- **预期**：编码以字母 `nihao` 留在原来的框里，只有一份（点的是同一个框里的别处时是 `ni hao`，文本框自己收的，苹果的拼音也这样）；候选窗收起；点完接着打的是「好」，点的是另一个框时进那个框。
 - **自测**：`click`、`fields`；外壳的 `testAClickOutOfTheCompositionPutsItIn`、`testAFieldLeftHasItsLettersAndTheNextBeginsAnew`；ffi-mac 的 `a_composition_the_system_ends_goes_in_without_its_spaces_and_its_word_goes_on_in_the_program`。
 
 ### HK-M06 [P0] macOS：法文、德文、Dvorak 键盘按布局打
@@ -1145,9 +1145,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **自测**：`learns`。
 
 ### HK-M09 [P0] macOS：别的程序开着安全输入、认不出的程序里：能打，不学
-- **前提**：后台的 Safari 停在密码框；一个没有标识的程序。
+- **前提**：Safari 停在密码框，再换到别的程序；一个没有标识的程序；一个在后面占着安全输入不放的程序。
 - **操作**：在备忘录和那个程序里各打 yishi 选几遍。
-- **预期**：照常上屏中文；学习文件一个字节没变。
+- **预期**：Safari 离开时就放开了，照常上屏中文；没有标识的程序里也是，不学。有程序占着不放时是字母，没有候选，也不学：系统只说最前面的程序占着，分不出是不是真的密码框。
 - **自测**：`secure-behind`、`unknown`。
 
 ### HK-M10 [P1] macOS：双拼、五笔 86 和 98、仓颉
@@ -1206,9 +1206,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M19 [P1] macOS：点候选上屏，点箭头、滚轮、触控板翻页
 - **前提**：备忘录；鼠标和触控板。
-- **操作**：打 nihao，点右箭头、左箭头；滚轮下一格、上两格；触控板两指滑一下；点第 2 个候选；再打 nihao，双击第 1 个；再打，在第 1 个上按下，拖到第 2 个上松开。
-- **预期**：翻过去、翻回来；第一页再往前没反应；触控板松手后不接着翻；点的那个上屏，备忘录不丢焦点；双击只上屏一次；拖开了什么也不选。
-- **自测**：`mouse`；外壳的 `testAClickIsForWhatItWentDownAndCameUpOn`、`testTheSecondClickOfTwoIsForOneMorePageAlone`、`testANotchOfTheWheelIsAPageAndOnATrackpadAWay`、`testAClickOnACandidatePutsItInTheFieldTypedIn`；ffi-mac 的 `the_mouse_asks_for_what_is_there`。
+- **操作**：打 nihao，点右箭头、左箭头；滚轮下一格、上两格；触控板两指滑一下；点第 2 个候选；再打 nihao，双击第 1 个；再打，在第 1 个上按下，拖到第 2 个上松开；再打，点候选窗外面那圈阴影下面的一行字。
+- **预期**：翻过去、翻回来；第一页再往前没反应；触控板松手后不接着翻；点的那个上屏，备忘录不丢焦点；双击只上屏一次；拖开了什么也不选；点阴影就是点那行字，光标过去。
+- **自测**：`mouse`；外壳的 `testAClickIsForWhatItWentDownAndCameUpOn`、`testTheMouseIsTheCardsAloneAndTheShadowsTheProgramsUnderIt`、`testTheSecondClickOfTwoIsForOneMorePageAlone`、`testANotchOfTheWheelIsAPageAndOnATrackpadAWay`、`testAClickOnACandidatePutsItInTheFieldTypedIn`；ffi-mac 的 `the_mouse_asks_for_what_is_there`。
 
 ### HK-M20 [P1] macOS：右键点候选出它的卡片，Esc 或再右键收起
 - **前提**：备忘录。
@@ -1218,9 +1218,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M21 [P0] macOS：候选窗在屏幕四角、第二块屏幕上都整个看得见，不挡正在打的那一行
 - **前提**：两块屏幕，程序坞在下面、在左边、自动隐藏各来一次；一个报不出光标位置的程序。
-- **操作**：在每块屏幕的四角、中间和紧挨着程序坞的地方各打 nihao；在报不出位置的程序里打 ni。
-- **预期**：窗整个在光标那块屏幕里，不在程序坞和菜单栏下面，在那一行的下面或上面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
-- **自测**：`corners`；ffi-mac 的 `the_window_has_the_room_the_dock_leaves_of_the_lines_screen`。
+- **操作**：在每块屏幕的四角、中间和紧挨着程序坞的地方各打 nihao；在报不出位置的程序里打 ni；打一句很长的拼音，长到框里换行。
+- **预期**：窗整个在光标那块屏幕里，不在程序坞和菜单栏下面，在那一行的下面或上面，编码换了行就在它所有行的外面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
+- **自测**：`corners`；外壳的 `testAWordOverTwoLinesHasTheWindowBesideBoth`；ffi-mac 的 `the_window_has_the_room_the_dock_leaves_of_the_lines_screen`。
 
 ### HK-M22 [P1] macOS：旁白读候选和选中的那个
 - **前提**：旁白开着，备忘录。

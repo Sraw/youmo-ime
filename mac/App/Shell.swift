@@ -10,12 +10,21 @@ final class Shell {
     let window: CandidateWindow
 
     private struct Typing {
+        let program: String
+        // the field's name, and that of the client it has now
+        let name: String
+        var own: String
         // the last one given for it: macOS may make another at any key, and the older ones reach nothing
         var client: Client
         var kind: MacField
         // the text underlined in the program
         var marked = ""
+        var cursor = 0
         var caret: Area?
+        // it was asked for before anything was marked
+        var looked = false
+        // let go with a word in it, which the engine takes to have been ended by the program
+        var cut = false
         // the window was above the line of this composition
         var over = false
     }
@@ -24,6 +33,8 @@ final class Shell {
     private(set) var failed: String?
     private var told: String?
     private var inserting = false
+    // the last key, or the last click known of
+    private var acted: Int64 = 0
     // it stays while the user types on
     private var telling = false
     private var lines: [MacMenuLine] = []
@@ -45,6 +56,15 @@ final class Shell {
         guard let engine, let key = macKey(press: press) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
+        moved(client)
+        acted = max(acted, around.now())
+        // Spotlight tells where the line is only while nothing is marked
+        if typing?.looked == false, !key.up, !press.modifier {
+            let caret = Self.line(client)
+            guard isCurrent(client), around.kind(client) == typing?.kind else { return false }
+            typing?.looked = true
+            if macSpot(caret: caret, last: nil, window: nil, displays: around.displays()) != nil { typing?.caret = caret }
+        }
         var before: String?
         if typing?.kind == Self.readable, engine.reads(key: key) {
             before = around.before(client)
@@ -60,28 +80,61 @@ final class Shell {
     }
 
     func entered(_ client: Client) {
-        act(fields.entered(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? ""), client)
+        let program = client.bundleIdentifier() ?? "", own = around.name(client)
+        // macOS may make a client anew in the middle of a word: another field would have nothing marked
+        if let typing, typing.own != own, typing.program == program, !typing.marked.isEmpty,
+           client.markedRange().length == typing.marked.utf16.count, self.typing?.own == typing.own {
+            self.typing?.own = own
+        }
+        act(fields.entered(program: program, name: name(own)), client, program, own)
         typing?.client = client
+        if let engine, typing?.cut == true {
+            typing?.cut = false
+            let shown = engine.clicked()
+            if changes(shown) { show(shown, client) }
+        }
     }
 
-    /// The window stays until the field is known to be left: a session may end and begin again at every key.
+    /// The session of a field may end and begin again: it is known to be left only once it does not come back.
     func letGo(_ client: Client) {
-        guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "",
+        guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: name(around.name(client)),
                                       nowMs: around.now()) else { return }
+        // once another field has the keyboard, letters put in here would take it from that one
+        if typing?.marked.isEmpty == false {
+            putIn(client)
+            typing?.cut = true
+        }
         around.after(Double(wait) / 1000) { [weak self] in
             guard let self else { return }
             act(fields.passed(nowMs: around.now()), nil)
         }
     }
 
+    // the field a client is of; the one its field had before is of none
+    private func name(_ own: String) -> String {
+        guard let typing else { return own }
+        return typing.own == own ? typing.name : typing.name == own ? own + "-" : own
+    }
+
     /// The system or the program ends the composition: it goes in as the letters typed. Of a field left it comes late.
     func finish(_ client: Client) {
-        if !inserting, isCurrent(client) { close(client) }
+        guard !inserting, isCurrent(client) else { return }
+        close(client)
+        moved(client)
     }
 
     // macOS runs an activation, which may be another field's, inside the wait for any answer of a client's
     private func isCurrent(_ client: Client) -> Bool {
-        fields.isCurrent(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "")
+        fields.isCurrent(program: client.bundleIdentifier() ?? "", name: name(around.name(client)))
+    }
+
+    // A text view tells of no click, and macOS ends the composition for one as for anything else: a click since the last
+    // key moved the cursor, and what is typed next is a new word
+    private func moved(_ client: Client) {
+        guard let engine, typing?.marked.isEmpty == true, around.clickedAt() > acted else { return }
+        acted = around.now()
+        let shown = engine.clicked()
+        if changes(shown) { show(shown, client) }
     }
 
     private func close(_ client: Client) {
@@ -118,11 +171,13 @@ final class Shell {
             if !inside.boolValue { close(client) }
         }
         guard let engine, let here = typing?.client else { return }
+        acted = around.now()
         let shown = engine.clicked()
         if changes(shown) { show(shown, here) }
     }
 
     private func did(_ did: MacDid) {
+        acted = around.now()
         guard let client = typing?.client else { return }
         let kind = typing?.kind
         look(again: client)
@@ -131,7 +186,7 @@ final class Shell {
         show(shown, client)
     }
 
-    private func act(_ acts: [Act], _ client: Client?) {
+    private func act(_ acts: [Act], _ client: Client?, _ program: String = "", _ own: String = "") {
         for act in acts {
             switch act {
             case .leave:
@@ -141,7 +196,7 @@ final class Shell {
             case let .enter(field):
                 guard let client else { continue }
                 let kind = around.kind(client)
-                typing = Typing(client: client, kind: kind)
+                typing = Typing(program: program, name: name(own), own: own, client: client, kind: kind)
                 engine?.focus(field: field, kind: kind)
             }
         }
@@ -166,6 +221,7 @@ final class Shell {
         // letters not underlined yet are there where the field is left from inside an insertion
         let left = letters.isEmpty ? typing?.marked ?? "" : letters
         if !left.isEmpty { insert(left, client) }
+        typing?.looked = false
         hide()
     }
 
@@ -182,6 +238,7 @@ final class Shell {
     }
 
     private func show(_ shown: MacShown, _ client: Client) {
+        let composed = typing?.marked.isEmpty == false
         if !shown.put.isEmpty {
             insert(shown.put, client)
             guard isCurrent(client) else { return }
@@ -190,8 +247,11 @@ final class Shell {
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
             let text = NSAttributedString(string: shown.preedit, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
             typing?.marked = shown.preedit
+            typing?.cursor = Int(shown.cursor)
             client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
         }
+        // the next word may be elsewhere
+        if composed, shown.preedit.isEmpty { typing?.looked = false }
         guard shown.window else { return telling ? () : hide() }
         place(client) { [typing, measure, engine] line, screen, scale in
             engine?.window(line: line, width: screen.width, height: screen.height, scale: scale, over: typing?.over ?? false, measure: measure)
@@ -234,14 +294,27 @@ final class Shell {
         }
     }
 
-    private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
+    private static func line(_ client: Client, at index: Int = 0) -> Area {
         var line = NSRect.zero
-        _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
+        _ = client.attributes(forCharacterIndex: index, lineHeightRectangle: &line)
+        return Area(line)
+    }
+
+    /// From the line what is composed begins in to the one its cursor is in, where the field broke it.
+    private func lines(_ client: Client) -> Area {
+        let first = Self.line(client)
+        guard let typing, typing.cursor > 1, !typing.marked.isEmpty else { return first }
+        let last = Self.line(client, at: typing.cursor - 1), down = first.y - last.y
+        guard last.height > 0, down >= first.height / 2, down <= 10 * first.height else { return first }
+        return Area(x: first.x, y: last.y, width: first.width, height: down + first.height)
+    }
+
+    private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
+        let caret = lines(client)
         let level = Int(client.windowLevel())
         // after the last wait: another field may be entered in one, or what is composed ended
         guard isCurrent(client) else { return }
         let displays = around.displays()
-        let caret = Area(line)
         // believed: on some screen by itself
         let sure = macSpot(caret: caret, last: nil, window: nil, displays: displays)
         if sure != nil { typing?.caret = caret }
@@ -305,7 +378,29 @@ class Around {
         return NSPasteboard.general.setString(text, forType: .string)
     }
 
+    private static var names = 0
+    private static var named: UInt8 = 0
+
+    /// `uniqueClientIdentifierString` is another one at every call: the object alone is a field's own, by a number it
+    /// carries, as another object may come to be where it was.
+    func name(_ client: Client) -> String {
+        if let name = objc_getAssociatedObject(client, &Self.named) as? String { return name }
+        Self.names += 1
+        let name = String(Self.names)
+        objc_setAssociatedObject(client, &Self.named, name, .OBJC_ASSOCIATION_RETAIN)
+        return name
+    }
+
     func now() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+
+    /// When a button of the mouse last went down, in any program.
+    func clickedAt() -> Int64 {
+        let since = [CGEventType.leftMouseDown, .rightMouseDown].map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) }
+        return now() - Self.ms(ago: since.min()!)
+    }
+
+    /// Of a button never pressed it may be told as any number there is.
+    static func ms(ago seconds: Double) -> Int64 { seconds < 1e9 ? Int64(seconds * 1000) : 1_000_000_000_000 }
 
     func after(_ seconds: Double, _ work: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)

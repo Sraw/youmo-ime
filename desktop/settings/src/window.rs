@@ -12,12 +12,12 @@ use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
-    IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT,
-    MESSAGEBOX_STYLE, MessageBoxW,
+    GA_ROOTOWNER, GetAncestor, GetForegroundWindow, IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK,
+    MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
 use youmo_settings::kinds;
-use youmo_win_common::label;
+use youmo_win_common::{diag, label};
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
@@ -27,6 +27,8 @@ const BROWSER_PAGE: &str = "https://developer.microsoft.com/microsoft-edge/webvi
 const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
     --disable-background-networking --disable-component-update --disable-domain-reliability --no-pings \
     --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
+
+const LOOK_AGAIN: Duration = Duration::from_millis(300);
 
 struct Began(&'static str);
 
@@ -165,7 +167,7 @@ fn open(app: &AppHandle, data: PathBuf) -> tauri::Result<()> {
         .on_page_load(|window, load| {
             if load.event() == PageLoadEvent::Finished {
                 let _ = window.show();
-                let _ = window.set_focus();
+                to_front(&window);
             }
         })
         .data_directory(data);
@@ -184,16 +186,43 @@ fn open(app: &AppHandle, data: PathBuf) -> tauri::Result<()> {
 }
 
 // asked for by another start of this program, `page` one of [crate::alone::PAGES]
-fn show(app: &AppHandle, page: &'static str) {
-    let Some(window) = app.get_webview_window(MAIN) else {
-        return;
+fn show(app: &AppHandle, page: &'static str) -> bool {
+    let window = app.get_webview_window(MAIN);
+    diag::note(|| format!("asked for {page}, a window: {}", window.is_some()));
+    let Some(window) = window else {
+        return false;
     };
     let _ = window.unminimize();
-    let _ = window.set_focus();
+    to_front(&window);
     // an open dialog of the page's keeps it where it is
     let _ = window.eval(format!(
         "window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"
     ));
+    true
+}
+
+// or a dialog of its own
+fn in_front(window: &WebviewWindow) -> bool {
+    // SAFETY: plain questions.
+    let front = unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) };
+    window.hwnd().is_ok_and(|own| own.0 == front.0)
+}
+
+// Asked for twice: any key pressed since this program was let come to the front takes the leave back, a held one's
+// repeats too.
+fn to_front(window: &WebviewWindow) {
+    let _ = window.set_focus();
+    let window = window.clone();
+    std::thread::spawn(move || {
+        sleep(LOOK_AGAIN);
+        let at_once = in_front(&window);
+        if !at_once {
+            let _ = window.set_focus();
+            sleep(LOOK_AGAIN);
+        }
+        let now = in_front(&window);
+        diag::note(|| format!("in front at once: {at_once}, now: {now}"));
+    });
 }
 
 // Windows 10 may lack WebView2. This program connects to nothing, so the user's own browser fetches it.

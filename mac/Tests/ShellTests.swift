@@ -49,19 +49,83 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.first, "focus 1")
     }
 
-    func testASessionEndedAndBegunAtEveryKeyLosesNothing() {
-        for c in "nihao" {
-            YoumoController().activateServer(field)
-            _ = type(String(c))
+    func testASessionEndedAndBegunAgainIsTheSameField() {
+        for _ in 0..<3 {
+            _ = type("nihao ")
             YoumoController().deactivateServer(field)
             around.pass(40)
-            XCTAssertTrue(shell.window.shown)
+            YoumoController().activateServer(field)
         }
-        XCTAssertEqual(field.marked, "nihao")
-        _ = type(" ")
         around.pass(1000)
-        XCTAssertEqual(field.text, "你好")
+        XCTAssertEqual(field.text, "你好你好你好")
         XCTAssertEqual(engine.said.filter { !$0.hasPrefix("key") }, ["focus 1"])
+    }
+
+    func testASessionEndedInTheMiddleOfAWordAndBegunAgainIsHeardOn() {
+        _ = type("ni")
+        YoumoController().deactivateServer(field)
+        around.pass(5)
+        YoumoController().activateServer(field)
+        XCTAssertEqual(type("hao "), [true, true, true, true])
+        XCTAssertEqual(field.text, "ni你好")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 1)
+        XCTAssertEqual(engine.said.filter { $0.hasPrefix("focus") }, ["focus 1"])
+    }
+
+    func testAMouseNeverClickedIsLongAgo() {
+        for since in [Double.infinity, .greatestFiniteMagnitude, .nan] { XCTAssertEqual(Around.ms(ago: since), 1_000_000_000_000) }
+        XCTAssertEqual(Around.ms(ago: 1.5), 1500)
+    }
+
+    func testAnObjectWhereAnotherWasIsAnotherField() {
+        let real = Around()
+        XCTAssertEqual(real.name(field), real.name(field))
+        var names = Set<String>()
+        for _ in 0..<200 { autoreleasepool { _ = names.insert(real.name(FakeField())) } }
+        XCTAssertEqual(names.count, 200)
+    }
+
+    func testAFieldEnteredAsAnotherIsAskedWhatIsMarkedIsNotTakenForIt() {
+        _ = type("ni")
+        let anew = FakeField(), other = FakeField()
+        anew.marked = "ni"
+        anew.during = { [unowned anew] in
+            guard $0 == "marked" else { return }
+            anew.during = { _ in }
+            YoumoController().activateServer(other)
+        }
+        YoumoController().activateServer(anew)
+        XCTAssertEqual(engine.said.filter { $0.hasPrefix("focus") }, ["focus 1", "focus 2", "focus 3"])
+    }
+
+    // later it would take the keyboard back from the field entered
+    func testAFieldLetGoHasItsLettersAtOnce() {
+        _ = type("ni")
+        YoumoController().deactivateServer(field)
+        XCTAssertEqual(field.said.last, "insert ni")
+        XCTAssertFalse(shell.window.shown)
+        let (other, said) = (FakeField(), field.said)
+        YoumoController().activateServer(other)
+        _ = type("hao ", in: other)
+        around.pass(1000)
+        XCTAssertEqual(field.said, said)
+        XCTAssertEqual(other.text, "你好")
+    }
+
+    func testAClickNoProgramTellsOfBeginsANewWord() {
+        _ = type("ni")
+        (around.time, around.click) = (500, 400)
+        YoumoController().commitComposition(field)
+        XCTAssertEqual(engine.said.suffix(2), ["finish", "clicked"])
+        around.time = 600
+        _ = type("ni ")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 1, "told of once")
+        (around.time, around.click) = (900, 800)
+        _ = type("n")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 2, "with nothing composed too")
+        (around.time, around.click) = (1200, 1100)
+        _ = type("i")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 2, "what is composed goes on")
     }
 
     func testAFieldLeftHasItsLettersAndTheNextBeginsAnew() {
@@ -168,11 +232,14 @@ final class ShellTests: XCTestCase {
         let other = FakeField()
         other.name = "other"
         once { YoumoController().activateServer(other) }
+        // the rest of a word ended is the program's
+        _ = engine.clicked()
         _ = type("ni")
         YoumoController().commitComposition(field)
         XCTAssertEqual(field.text, "nini")
         // the rest of what is composed stays, where a part of it went in
         once { [field] in YoumoController().commitComposition(field) }
+        _ = engine.clicked()
         _ = type("nihao")
         engine.part = true
         _ = type(" ")
@@ -186,11 +253,56 @@ final class ShellTests: XCTestCase {
     func testAFieldsLettersGoToTheClientItHasNow() {
         _ = type("ni")
         let again = FakeField()
+        again.marked = "ni"
         YoumoController().activateServer(again)
+        YoumoController().deactivateServer(field)
+        around.pass(1000)
+        XCTAssertEqual(field.text + again.text, "", "the one it had before is let go late")
         YoumoController().deactivateServer(again)
         around.pass(1000)
         XCTAssertEqual(field.text, "")
         XCTAssertEqual(again.text, "ni")
+    }
+
+    func testAnotherFieldOfTheSameProgramGetsNothingOfTheFirst() {
+        _ = type("ni")
+        let other = FakeField()
+        YoumoController().deactivateServer(field)
+        YoumoController().activateServer(other)
+        _ = type("hao", in: other)
+        XCTAssertEqual(field.text, "ni")
+        XCTAssertEqual(other.marked, "hao")
+    }
+
+    func testAFieldThatTellsItsLineOnlyWhileNothingIsMarkedHasTheWindowThere() {
+        field.shy = true
+        field.caret = NSRect(x: 498, y: 730, width: 1, height: 38)
+        _ = type("ni")
+        XCTAssertEqual(engine.asked?.0.left, 498 * 2)
+        XCTAssertEqual(around.listed, 0)
+    }
+
+    func testTheNextWordOfAFieldThatTellsItsLineThenAloneHasTheWindowWhereItIsNow() {
+        field.shy = true
+        field.caret = NSRect(x: 498, y: 730, width: 1, height: 38)
+        _ = type("nihao ")
+        field.caret.origin.x = 560
+        _ = type("ni")
+        XCTAssertEqual(engine.asked?.0.left, 560 * 2)
+    }
+
+    func testAWordOverTwoLinesHasTheWindowBesideBoth() {
+        field.wraps = (3, NSRect(x: 100, y: 478, width: 1, height: 18))
+        _ = type("nih")
+        XCTAssertEqual(engine.asked?.line, Spot(display: 0, left: 600, top: 928, right: 602, bottom: 964))
+        _ = type("a")
+        XCTAssertEqual(engine.asked?.line, Spot(display: 0, left: 600, top: 928, right: 602, bottom: 1008))
+        // some tell of the character after as of none, or of one far away
+        for other in [NSRect.zero, NSRect(x: 0, y: 0, width: 1, height: 18), NSRect(x: 0, y: 900, width: 1, height: 18)] {
+            field.wraps?.line = other
+            _ = type("o")
+            XCTAssertEqual(engine.asked?.line, Spot(display: 0, left: 600, top: 928, right: 602, bottom: 964), "\(other)")
+        }
     }
 
     func testAProcessThatIsNoProgramOfItsOwnIsNoneThatIsBehind() {
@@ -254,7 +366,7 @@ final class ShellTests: XCTestCase {
         let panel = try XCTUnwrap(shell.window.panel)
         XCTAssertTrue(shell.window.shown)
         // 673 by 66 px at 600, 972, with 16 px round it
-        XCTAssertEqual(panel.frame, NSRect(x: 292, y: 982 - (972 - 16 + 98) / 2, width: 353, height: 49))
+        XCTAssertEqual(shell.window.picture?.frame, NSRect(x: 292, y: 982 - (972 - 16 + 98) / 2, width: 353, height: 49))
         XCTAssertEqual(panel.level.rawValue, 26)
         field.caret = .zero
         _ = type("i")
@@ -373,7 +485,7 @@ final class ShellTests: XCTestCase {
 
     // macOS runs an activation inside the wait for a program's answer
     func testAnotherFieldEnteredWhileAProgramIsWaitedForGetsNothingOfTheKey() {
-        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", true, "n"), ("level", true, "n")] {
+        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", false, ""), ("level", true, "n")] {
             let (one, other) = (timed("com.apple.Notes"), timed("com.apple.Safari"))
             (one.name, other.name) = ("one \(call)", "other \(call)")
             one.during = {
@@ -436,9 +548,12 @@ final class ShellTests: XCTestCase {
     }
 
     func testACompositionEndedInsideTheLastWaitLeavesNoWindow() {
-        for call in ["line", "level"] {
+        // the first key of a word asks for the line by itself
+        for (call, last) in [("line", 2), ("level", 1)] {
+            var asked = 0
             field.during = { [field] in
-                guard $0 == call else { return }
+                asked += $0 == call ? 1 : 0
+                guard $0 == call, asked == last else { return }
                 field.during = { _ in }
                 YoumoController().commitComposition(field)
             }

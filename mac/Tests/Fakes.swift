@@ -7,10 +7,13 @@ class FakeField: NSObject, IMKTextInput {
     private static func onMain() { precondition(Thread.isMainThread, "a client called off the main thread") }
 
     var program: String? = "com.apple.TextEdit"
+    /// Another one is another field in the same object.
     var name = "field"
     var text = "", marked = ""
     var said: [String] = []
     var caret = NSRect(x: 300, y: 500, width: 1, height: 18)
+    /// It tells where its cursor is only while nothing is marked, as Spotlight does.
+    var shy = false
     var insideMarked = false
     /// What macOS does inside the wait for the program's answer, by the name of the call; an activation comes there too.
     var during: (String) -> Void = { _ in }
@@ -47,6 +50,8 @@ class FakeField: NSObject, IMKTextInput {
     }
     func markedRange() -> NSRange {
         Self.onMain()
+        during("marked")
+        if marked.isEmpty { return NSRange(location: NSNotFound, length: NSNotFound) }
         return NSRange(location: text.utf16.count, length: marked.utf16.count)
     }
     /// The program tells its text, all of it whatever is asked for where `tells` is more than the range.
@@ -73,9 +78,11 @@ class FakeField: NSObject, IMKTextInput {
         inMarkedRange?.pointee = ObjCBool(insideMarked)
         return 0
     }
-    func attributes(forCharacterIndex _: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
+    /// The character of what is marked that the field's next line begins with, and that line.
+    var wraps: (at: Int, line: NSRect)?
+    func attributes(forCharacterIndex index: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
         Self.onMain()
-        lineHeightRectangle?.pointee = caret
+        lineHeightRectangle?.pointee = marked.isEmpty || !shy ? wraps.map { index >= $0.at ? $0.line : caret } ?? caret : .zero
         during("line")
         return [:]
     }
@@ -109,8 +116,8 @@ class FakeField: NSObject, IMKTextInput {
     }
     func uniqueClientIdentifierString() -> String! {
         Self.onMain()
-        during("name")
-        return name
+        // as macOS 27 has it
+        return UUID().uuidString
     }
     func string(from _: NSRange, actualRange _: NSRangePointer!) -> String! {
         Self.onMain()
@@ -128,7 +135,7 @@ extension Display {
     init(area: Area, scale: Double) { self.init(area: area, room: area, scale: scale) }
 }
 
-extension CandidateView {
+extension PictureView {
     /// Its own drawing, as its window would have it.
     func image() -> NSBitmapImageRep {
         let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(bounds.width * scale), pixelsHigh: Int(bounds.height * scale), bitsPerSample: 8,
@@ -138,10 +145,12 @@ extension CandidateView {
         cacheDisplay(in: bounds, to: image)
         return image
     }
+}
 
-    /// The middle of `what`; else the shadow.
+extension CandidateView {
+    /// The middle of `what`; else where nothing is.
     func mouse(_ type: NSEvent.EventType, _ what: MacTarget?, flags: NSEvent.ModifierFlags = [], count: Int = 1) {
-        var at = NSPoint(x: 1, y: 1)
+        var at = NSPoint(x: bounds.maxX - 1, y: bounds.maxY - 1)
         if let part = laid?.parts.first(where: { $0.what == what }) {
             at = NSPoint(x: (start.x + (part.left + part.right) / 2) / scale, y: (start.y + (part.top + part.bottom) / 2) / scale)
         } else { precondition(what == nil, "no \(what!)") }
@@ -172,6 +181,8 @@ extension CandidateView {
 final class FakeEngine: Engine {
     var composed = ""
     var chinese = true
+    /// The rest of a word that was ended is the program's, until something else is heard.
+    private var unheard = false
     var answers = true
     var said: [String] = []
     var laid: MacWindow?
@@ -187,14 +198,19 @@ final class FakeEngine: Engine {
     }
 
     func key(key: MacKey, before: String?) -> MacShown {
-        guard answers else { return shown(put: finish()) }
+        guard answers else {
+            defer { unheard = false }
+            return shown(put: finish())
+        }
         said.append("key \(key.sym)")
         if reads(key: key) { self.before.append(before) }
         if key.sym == 0xFFE1, key.up {
             chinese.toggle()
             return shown(window: tips, passing: tips)
         }
-        let plain = !key.up && key.states == 0
+        let plain = !key.up && key.states == 0, letter = (0x61...0x7A).contains(key.sym)
+        if !key.up, !letter { unheard = false }
+        if unheard, letter { return shown() }
         if chinese, plain, (0x61...0x7A).contains(key.sym) {
             composed.unicodeScalars.append(Unicode.Scalar(UInt32(key.sym))!)
             return shown(taken: true, window: true)
@@ -215,17 +231,20 @@ final class FakeEngine: Engine {
 
     func focus(field: UInt32?, kind: MacField) {
         composed = ""
+        unheard = false
         said.append("focus \(field.map(String.init) ?? "none")\(kind.secret ? " secret" : "")\(kind.private ? " private" : "")")
     }
 
     func finish() -> String {
         defer { composed = "" }
+        unheard = unheard || !composed.isEmpty
         if !composed.isEmpty { said.append("finish") }
         return composed
     }
 
     func clicked() -> MacShown {
         said.append("clicked")
+        unheard = false
         return shown(window: !composed.isEmpty)
     }
 
@@ -265,6 +284,9 @@ final class FakeAround: Around {
     var ended = false
 
     override func quit() { ended = true }
+    override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
+    var click: Int64 = -1
+    override func clickedAt() -> Int64 { click }
     override func now() -> Int64 { time }
     override func after(_ seconds: Double, _ work: @escaping () -> Void) { waiting.append((time + Int64(seconds * 1000), work)) }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }

@@ -14,6 +14,9 @@ final class Machine: Around {
         return true
     }
 
+    override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
+    var click: Int64 = -1
+    override func clickedAt() -> Int64 { click }
     override func quit() { quits += 1 }
     override func displays() -> [Display] { screens }
     override func holder() -> Holder { held }
@@ -29,6 +32,7 @@ final class Child {
     /// What was said to a screen reader.
     var said: [String] = []
     var view: CandidateView { window.panel!.contentView as! CandidateView }
+    var picture: PictureView { window.picture!.contentView as! PictureView }
     var laid: MacWindow { view.laid! }
     var field: FakeField { hands.field }
 

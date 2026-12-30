@@ -14,7 +14,7 @@ final class WindowTests: XCTestCase {
 
     /// The view's own drawing, as its window would have it.
     private func drawn() -> NSBitmapImageRep {
-        let view = CandidateView()
+        let view = PictureView()
         view.scene = scene
         view.start = NSPoint(x: Self.margin, y: Self.margin)
         view.scale = 2
@@ -78,10 +78,28 @@ final class WindowTests: XCTestCase {
         window.order = { _, _ in }
         let laid = MacWindow(scene: Data(), left: 601, top: 973, margin: 16, over: false)
         window.show(scene, laid, on: Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2), over: 0)
-        let panel = try XCTUnwrap(window.panel), view = try XCTUnwrap(panel.contentView as? CandidateView)
+        let panel = try XCTUnwrap(window.picture), view = try XCTUnwrap(panel.contentView as? PictureView)
         XCTAssertEqual(panel.frame, NSRect(x: 292, y: 454, width: 353, height: 50))
         XCTAssertEqual(panel.frame.minX * 2 + view.start.x, 601)
         XCTAssertEqual((982 - panel.frame.maxY) * 2 + view.start.y, 973)
+    }
+
+    func testTheMouseIsTheCardsAloneAndTheShadowsTheProgramsUnderIt() throws {
+        _ = try up()
+        let window = try XCTUnwrap(keep.last), panel = try XCTUnwrap(window.panel), picture = try XCTUnwrap(window.picture)
+        XCTAssertTrue(picture.ignoresMouseEvents)
+        XCTAssertFalse(panel.ignoresMouseEvents)
+        XCTAssertEqual(panel.frame, NSRect(x: 300, y: 462, width: 337, height: 34))
+        XCTAssertTrue(picture.frame.contains(panel.frame))
+    }
+
+    func testAppKitHasNothingToTellSpotlightOf() throws {
+        _ = try up()
+        let window = try XCTUnwrap(keep.last)
+        for one in [window.panel, window.picture] {
+            XCTAssertEqual(one?.isExcludedFromWindowsMenu, true)
+            XCTAssertEqual(one?.title, "")
+        }
     }
 
     func testThePanelTakesNoFocusAndComesOverAFullScreen() throws {
@@ -92,7 +110,7 @@ final class WindowTests: XCTestCase {
         let laid = MacWindow(scene: Data(), left: 10, top: 10, margin: 16, over: false)
         window.show(scene, laid, on: Display(area: Area(x: 0, y: 0, width: 800, height: 600), scale: 1), over: 3)
         let panel = try XCTUnwrap(window.panel)
-        XCTAssertEqual(ordered, [true])
+        XCTAssertEqual(ordered, [true, true])
         XCTAssertFalse(panel.canBecomeKey || panel.canBecomeMain || panel.hasShadow || panel.isOpaque)
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
         XCTAssertTrue(panel.collectionBehavior.isSuperset(of: [.canJoinAllSpaces, .fullScreenAuxiliary]))
@@ -133,7 +151,7 @@ final class WindowTests: XCTestCase {
         view.click(nil)
         view.click(nil, right: true)
         view.click(.next, right: true)
-        XCTAssertEqual(did, [], "dragged, in the shadow, and an arrow with the other button")
+        XCTAssertEqual(did, [], "dragged, beside them, and an arrow with the other button")
         // the page it went down on is gone
         view.mouse(.leftMouseDown, .item(at: 0))
         view.laid?.page = 8
@@ -163,7 +181,7 @@ final class WindowTests: XCTestCase {
         view.mouse(.leftMouseDown, .item(at: 0))
         view.roll(-39, precise: true)
         window.hide()
-        XCTAssertNil(view.scene)
+        XCTAssertNil((window.picture?.contentView as? PictureView)?.scene)
         XCTAssertEqual(view.accessibilityChildren()?.count, 0)
         XCTAssertNil(view.accessibilityLabel())
         var did: [MacDid] = []
