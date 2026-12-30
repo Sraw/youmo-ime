@@ -1111,6 +1111,17 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 每次上屏的都是 `你`，右下角一直是「中」。2 变成「英」，再变回「中」。
 - **Rust**：youmo-tip 的 `service::tests::the_systems_switch_says_nothing_of_the_user_where_nothing_is_typed_in`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。
 
+### HK-W127 [P0] Windows：gVim 里 Shift 切到「英」以后还能切回来
+- **前提**：B0-Windows；拼音；装好 gVim。
+- **操作**：
+  1. gVim 里按 `i`，打 `ni` 空格；按 Shift，打 `ok`；再按 Shift，打 `hao` 空格。
+  2. 按 Esc，再按 `i`，打 `ni` 空格。
+  3. 按 Shift 到「英」，按 Esc，再按 `i`，打 `ok`。
+  4. 按 Ctrl+空格，打 `ni` 空格；再按 Ctrl+空格，打 `ok`；再按一次，打 `ni` 空格。
+  5. 在记事本里把第 1、4 步再做一遍。
+- **预期**：1 上屏 `你ok好`，右下角的「中」「英」跟着变。2 还是「中」，上屏 `你`；按 Esc 以后 `j`、`k` 这些命令键是 gVim 的。3 还是「英」，`ok` 直接进去。4 依次是「中」「英」「中」。5 一样。
+- **Rust**：youmo-tip 的 `switch::tests`、`service::tests::a_program_closes_the_switch_and_opens_it_again_as_it_was_and_ctrl_space_turns_it_over`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。
+
 ### HK-W126 [P0] Windows：真的重启电脑，终端的中文标点还是上次切的
 - **前提**：B0-Windows（用安装包装的）；拼音；Windows Terminal。
 - **操作**：

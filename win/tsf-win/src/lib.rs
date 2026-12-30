@@ -30,6 +30,7 @@ mod register;
 mod scope;
 #[cfg(windows)]
 mod service;
+mod switch;
 #[cfg(windows)]
 mod text;
 #[cfg(windows)]

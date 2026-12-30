@@ -10,7 +10,7 @@ use crate::list::List;
 use crate::menu;
 use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
-use crate::open::Open;
+use crate::open::{self, Open};
 use crate::scope::{self, Read, Told};
 use crate::text::Text;
 use crate::touch::{self, Pane};
@@ -1016,14 +1016,17 @@ impl TextService_Impl {
         else {
             return;
         };
-        if let Some(chinese) = open.is().filter(|c| *c != shown) {
+        if let Some(is) = open.turned() {
             let theirs = self.greeted.get() && self.field().is_some();
             // the engine's log has none of what is said before it greets
             youmo_win_common::diag::note(|| {
-                format!("the system's switch turned: chinese {chinese}, in a field {theirs}")
+                format!("the system's switch turned: open {is}, in a field {theirs}, chinese {shown}")
             });
             if theirs {
-                self.turn(chinese);
+                let chinese = open.says(is, open::by_keys(), shown);
+                if chinese != shown {
+                    self.turn(chinese);
+                }
             }
         }
     }

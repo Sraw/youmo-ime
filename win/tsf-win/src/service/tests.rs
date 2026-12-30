@@ -19,7 +19,7 @@ use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern, IUIAutomationSelectionItemPattern,
     TreeScope_Children, UIA_InvokePatternId, UIA_SelectionItemPatternId,
 };
-use windows::Win32::UI::Input::KeyboardAndMouse::{SetKeyboardState, VK_CONTROL, VK_MENU, VK_SHIFT};
+use windows::Win32::UI::Input::KeyboardAndMouse::{SetKeyboardState, VK_CONTROL, VK_MENU, VK_SHIFT, VK_SPACE};
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, EnumThreadWindows, GetWindowRect, HTCLIENT, HTTRANSPARENT,
@@ -1629,9 +1629,10 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     let at = POINT::default();
     // SAFETY: as above.
     unsafe { mode.OnClick(TF_LBI_CLK_LEFT, at, std::ptr::null()).unwrap() };
-    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 1, "ni"), "{:?}", state());
+    // left open: gVim gives no key on while it is closed
+    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 1, 1, "ni"), "{:?}", state());
     // SAFETY: as above.
-    unsafe { open.SetValue(p.client, &VARIANT::from(1)).unwrap() };
+    unsafe { mode.OnClick(TF_LBI_CLK_LEFT, at, std::ptr::null()).unwrap() };
     assert_eq!((p.mode().as_str(), is(), turns()), ("中", 1, 2), "{:?}", state());
     p.types("ha");
     // SAFETY: as above.
@@ -1642,6 +1643,55 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     unsafe { mode.OnClick(TF_LBI_CLK_RIGHT, at, std::ptr::null()).unwrap() };
     // what comes after is Windows' own: at the thread's first window, the menu's, it may turn the switch on
     assert_eq!(p.engine.model().heard[before], Request::Menu);
+}
+
+// gVim closes it at Esc and opens it again where text goes in; Ctrl+Space closes it too, in 英 that is open as well
+#[test]
+fn a_program_closes_the_switch_and_opens_it_again_as_it_was_and_ctrl_space_turns_it_over() {
+    let p = Program::new();
+    // SAFETY: on the service's thread.
+    let (open, conversion) = unsafe {
+        let all: ITfCompartmentMgr = p.manager.cast().unwrap();
+        let of = |id| all.GetCompartment(id).unwrap();
+        (of(&GUID_COMPARTMENT_KEYBOARD_OPENCLOSE), of(&GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION))
+    };
+    // SAFETY: as above.
+    let set = |v: i32| unsafe { open.SetValue(p.client, &VARIANT::from(v)).unwrap() };
+    // SAFETY: as above.
+    let of = |c: &ITfCompartment| unsafe { i32::try_from(&c.GetValue().unwrap()).unwrap() };
+    let now = || (p.mode(), of(&open), of(&conversion) & TF_CONVERSIONMODE_NATIVE as i32);
+    let is = |mode: &str, open: i32, native: i32| (mode.to_string(), open, native);
+    // nothing can be set while a change is told of: it is a little after
+    let settles = |expected: (String, i32, i32), why: &str| {
+        for _ in 0..100 {
+            pump();
+            if now() == expected {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(now(), expected, "{why}");
+    };
+    held(&[]);
+    for (chinese, mode) in [(true, "中"), (false, "英")] {
+        p.service.turn(chinese);
+        settles(is(mode, 1, chinese.into()), "ours");
+        set(0);
+        settles(is("英", 0, 0), &format!("closed as the program has it, from {mode}"));
+        p.service.focus(Some(&p.context), true);
+        settles(is("英", 0, 0), "and left closed");
+        set(1);
+        settles(is(mode, 1, chinese.into()), &format!("opened again in {mode}"));
+    }
+    held(&[VK_CONTROL, VK_SPACE]);
+    set(0);
+    assert_eq!(p.mode(), "中");
+    settles(is("中", 1, 1), "over from 英");
+    set(0);
+    settles(is("英", 0, 0), "closed by the user");
+    set(1);
+    settles(is("中", 1, 1), "opened by the user");
+    held(&[]);
 }
 
 // Windows turns a new thread's switch off by itself, as a file dialog's, before anything is typed in there

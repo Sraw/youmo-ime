@@ -864,7 +864,9 @@ function itself 7–300 ns.
   what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
   no window stays over one whose keys are the program's. The system's open and close switch, which
   Ctrl+Space turns, is 中 and 英, the icon by the clock the same, and each is set from the engine's answer (`open.rs`,
-  `mode.rs`). Windows turns the switch of a new thread off by itself, as a file dialog's, before anything there has the focus: so it is
+  `mode.rs`). Our own 英 takes only NATIVE out of the conversion mode and leaves the switch open, as gVim passes on no key,
+  Shift included, while it is closed. One a program closes is 英 and stays closed, and its opening goes back to what was
+  typed in before; Ctrl+Space, told by its keys held at the change, turns 中 and 英 over (`switch.rs`). Windows turns the switch of a new thread off by itself, as a file dialog's, before anything there has the focus: so it is
   the user's only in a field, once the engine has greeted. Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
   The candidates are told to the program first, and the window is there only where it does not show them itself, as a game
   does (`list.rs`); it is under the code, or with none typed (the words that may follow, a notice) under the cursor. What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
