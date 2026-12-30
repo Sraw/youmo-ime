@@ -37,6 +37,8 @@ export const keyboard = () => call('keyboard');
 export const shift = async (ours = null) => given(await call('shift', { ours }));
 export const remove = async (wordsStay) => given(await call('remove', { wordsStay }));
 export const quit = () => call('quit');
+/** The file of what the program holds of others', in the system's own reader. */
+export const licenses = async () => given(await call('licenses'));
 export const diagnosis = async () => given(await call('diagnosis'));
 
 /** What is wrong with a common word, by the engine's name for it. */

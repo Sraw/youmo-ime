@@ -50,6 +50,18 @@ impl Engine {
         e
     }
 
+    // a restore or an undo that cannot be finished
+    fn till_it_can_be_given_up(mut self, root: &Path) -> Engine {
+        for _ in 0..10 {
+            if self.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] == json!(true) {
+                return self;
+            }
+            self.close();
+            self = Engine::open(root);
+        }
+        panic!("never to be given up");
+    }
+
     fn hear(&mut self, ask: Json) -> Answered {
         let Engine { home, desk, manager } = self;
         let answered = manager.hear(&mut Here { home, desk, offset_ms: 0 }, &ask);
@@ -233,10 +245,7 @@ fn a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be() 
         };
         stuck(&mut e);
         assert_eq!(e.error(json!({"do": "backup.abandon"})), "backup.busy", "not after one failure");
-        while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
-            e.close();
-            e = Engine::open(&root);
-        }
+        e = e.till_it_can_be_given_up(&root);
         fs::remove_dir(&block).unwrap();
         let said = e.ok(json!({"do": "backup.abandon"}));
         assert!(said["restore"]["pending"].is_null(), "{said}");
@@ -268,10 +277,7 @@ fn giving_up_a_restore_that_went_through_meanwhile_says_so_and_changes_nothing()
     fs::create_dir(&block).unwrap();
     let read = e.ok(json!({"do": "backup.file", "path": theirs}));
     e.ok(json!({"do": "backup.restore", "token": read["token"]}));
-    while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
-        e.close();
-        e = Engine::open(&root);
-    }
+    e = e.till_it_can_be_given_up(&root);
     // the page is still as it was made before this
     fs::remove_dir(&block).unwrap();
     e.close();
@@ -585,10 +591,7 @@ fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_given_up() {
     fs::create_dir(root.join("settings.json.new")).unwrap();
     let read = e.ok(json!({"do": "backup.file", "path": theirs}));
     e.ok(json!({"do": "backup.restore", "token": read["token"]}));
-    while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
-        e.close();
-        e = Engine::open(&root);
-    }
+    e = e.till_it_can_be_given_up(&root);
     let block = marks(&root).with_extension("conf.new");
     fs::create_dir(&block).unwrap();
     let typist = &mut e.desk.as_mut().unwrap().typist;
