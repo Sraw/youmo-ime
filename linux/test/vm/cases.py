@@ -147,6 +147,7 @@ class Session:
         if not until(self.there, 120, 2):
             screen.shot(f"{self.kind}-never-up")
             raise RuntimeError(f"{self.kind} is not up: {perhaps('sudo journalctl -u youmo-session -n 5 -o cat')}")
+        screen.told_secret = False
         wanted = "x11" if self.x11 else "wayland"
         is_ = guest("loginctl show-user test -p Display --value | xargs loginctl show-session -p Type --value")
         if is_ != wanted:

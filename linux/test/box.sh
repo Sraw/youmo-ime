@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # One image built, or one command run in one, on the home server, within what was agreed for it: one container at a time,
-# half the cores and none of the fast ones, no swap, no port, no directory of the server's, no network but where it is said below.
+# half the cores and none of the fast ones, no swap, no port, no directory of the server's, no network but for compiling.
 #   box.sh build <image>                       from images/<image>.Dockerfile
-#   box.sh run <image> <seconds> <command>     standard input is the command's; MEMORY=3g. <image>: one of ours, or a
-#                                              system as it is given out, with its tag (debian:12)
+#   box.sh run <image> <seconds> <command>     standard input is the command's; MEMORY=3g
 # For run, CACHE=rw: compiling, with the network and the two volumes of what cargo fetched and made; CACHE=ro: with what
-# it made to read, at /cache/target. NET=bridge: with the network, the house's too, for what puts packages in from it; a system
-# that was not there before is taken away again after.
+# it made to read, at /cache/target.
 set -euo pipefail
 cd "$(dirname "$0")"
 host=${YOUMO_LINUX_HOST:-sraw-server}
@@ -35,8 +33,7 @@ case $what in
   run)
     seconds=$3
     shift 3
-    net=${NET:-none}
-    case $image in *:*) ;; *) image=youmo-linux:$image ;; esac
+    net=none
     volumes=()
     case ${CACHE:-} in
       rw)
@@ -48,14 +45,9 @@ case $what in
         ;;
       ro) volumes=(-v youmo-linux-target:/cache/target:ro) ;;
     esac
-    had=ours
-    case $image in *:*) [[ $image == youmo-linux:* ]] || had=$(docker --context "$host" image ls -q "$image" </dev/null) ;; esac
-    code=0
     timeout $((seconds + 30)) docker --context "$host" run --rm -i --init --label youmo-linux=1 --name youmo-linux \
       --network "$net" "${limits[@]}" ${volumes[@]+"${volumes[@]}"} --pids-limit 1000 --shm-size 512m --security-opt no-new-privileges \
-      "$image" timeout -k 5 "$seconds" "$@" || code=$?
-    [ -n "$had" ] || timeout 60 docker --context "$host" image rm "$image" </dev/null >/dev/null 2>&1 || true
-    exit $code
+      "youmo-linux:$image" timeout -k 5 "$seconds" "$@"
     ;;
   *) echo "build or run" >&2; exit 2 ;;
 esac

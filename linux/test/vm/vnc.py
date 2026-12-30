@@ -21,7 +21,7 @@ class Screen:
     """The machine's, by RFB: its keys are a keyboard's to the desktop."""
 
     def __init__(self, out="."):
-        self.out = out
+        self.out, self.told_secret = out, False
         with open(f"{STATE}/screen") as at:
             password, host, port = re.match(r"vnc://:(.*)@(.*):(\d+)", at.read().strip()).groups()
         self.socket = socket.create_connection((host, int(port)), 10)
@@ -72,7 +72,8 @@ class Screen:
                     continue
                 picture.paste(Image.frombuffer("RGB", (w, h), self._read(w * h * 4), "raw", "BGRX", 0, 1), (x, y))
                 got += w * h
-        if name:
+        # what was typed may stand there to be read, in a field of another kind than it was meant for
+        if name and not self.told_secret:
             picture.save(f"{self.out}/{name}.png")
         return picture
 
@@ -99,6 +100,8 @@ class Screen:
             time.sleep(0.1)
 
     def secret(self):
+        """The password; no picture is kept from here on till told_secret is taken back."""
+        self.told_secret = True
         with open(f"{STATE}/password") as password:
             self.type(password.read().strip())
 
