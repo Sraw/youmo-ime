@@ -385,6 +385,11 @@ impl Typist {
         Ok(MenuDone { reply, said: said.to_string(), undo: NO_UNDO, copy: None })
     }
 
+    /// Whether [undo_act](Self::undo_act) of [token] can still be done, for a 撤销 that stays on offer while the user types.
+    pub fn undo_holds(&self, token: i64) -> Result<bool, String> {
+        self.engine.undo_holds(&self.time(), token).map_err(|e| describe(&e))
+    }
+
     // [op] in the input method typed with, and what is shown after
     fn learn(&mut self, op: RsLearningOp) -> Result<(RsLearningResult, Reply), String> {
         let time = self.time();
