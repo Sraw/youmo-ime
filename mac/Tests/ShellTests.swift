@@ -774,6 +774,24 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(asked, before + 1)
     }
 
+    func testAFieldAfterATalkIsHeardOnAsAnyOther() {
+        engine.spoken = Array(repeating: says("", "今"), count: 20)
+        voiceKey(down: true)
+        around.pass(90)
+        YoumoController().deactivateServer(field)
+        for _ in 0..<5 { around.pass(100) }
+        let next = FakeField()
+        next.name = "next"
+        engine.spoken = []
+        YoumoController().activateServer(next)
+        _ = type("ni", in: next)
+        let before = engine.said.filter { $0 == "clicked" }.count
+        YoumoController().deactivateServer(next)
+        around.pass(5)
+        YoumoController().activateServer(next)
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, before + 1)
+    }
+
     func testSecureInputEndsATalkWithNothingMore() {
         engine.spoken = [says("", "")] + Array(repeating: says("天气"), count: 20)
         voiceKey(down: true)

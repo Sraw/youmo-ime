@@ -21,14 +21,21 @@ const AGAIN_MS: u32 = 100;
 /// Words not yet in the field wait this long for a text service that asks no more.
 const FORGET_MS: u64 = 10_000;
 
-/// The voice key where the user set no other: the only place it is written.
-pub fn default_key(computer: Computer) -> i32 {
+/// The voice key by `desk_voice_key`, a keysym; 0: none. The defaults are written here alone.
+pub fn key(computer: Computer, set: &str) -> i32 {
     const CTRL_R: i32 = 0xffe4;
     const ALT_R: i32 = 0xffea;
-    match computer {
-        Computer::Windows | Computer::Linux => CTRL_R,
+    const SUPER_R: i32 = 0xffec;
+    let mac = computer == Computer::Mac;
+    match set {
+        "None" => 0,
+        "RightCtrl" => CTRL_R,
+        "RightAlt" => ALT_R,
+        // Windows' own key where it is no Mac's
+        "RightCommand" if mac => SUPER_R,
         // no Mac has a right Control; this is its right Option
-        Computer::Mac => ALT_R,
+        _ if mac => ALT_R,
+        _ => CTRL_R,
     }
 }
 
@@ -145,6 +152,12 @@ impl Voice {
             pieces: VecDeque::new(),
             put: false,
             left: HashMap::new(),
+        }
+    }
+
+    pub fn set_key(&mut self, key: i32) {
+        if self.key != key {
+            (self.key, self.pressed) = (key, None);
         }
     }
 
@@ -377,7 +390,8 @@ impl Voice {
     pub(crate) fn told(&mut self, field: Field, shown: &mut Shown, now_ms: u64) {
         if let Some(pressed) = self.pressed.as_ref().filter(|p| p.field == field) {
             let left = HOLD_MS.saturating_sub(now_ms.saturating_sub(pressed.since));
-            shown.voice.get_or_insert_default().again_ms = (left as u32).max(1);
+            let voice = shown.voice.get_or_insert_default();
+            (voice.again_ms, voice.key) = ((left as u32).max(1), self.key);
         }
         let acknowledged = std::mem::take(&mut self.put);
         let mut lasts = false;
@@ -399,6 +413,7 @@ impl Voice {
             return;
         }
         let voice = shown.voice.get_or_insert_default();
+        voice.key = self.key;
         voice.spoken = lasts && !shown.preedit.is_empty();
         // one after another without a wait, but not to a program that takes none
         voice.again_ms = if piece.is_some() && acknowledged { 1 } else { AGAIN_MS };

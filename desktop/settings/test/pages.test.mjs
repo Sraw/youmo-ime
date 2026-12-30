@@ -5,7 +5,7 @@ import test from 'node:test';
 import { afterDialogs } from '../ui/dom.js';
 import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
-import { PAIRS } from '../ui/pages/keys.js';
+import { PAIRS, voiceKeys } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { gone, made, removal, steps } from '../ui/pages/home.js';
 import { bring as bringCommon, done, told } from '../ui/pages/common.js';
@@ -114,7 +114,7 @@ test('a page left hears no more keys for a shortcut', async () => {
   });
   const parts = [];
   globalThis.document = { createElement: () => parts[parts.push(part()) - 1] };
-  await keys({ is: () => '', does: () => {} });
+  await keys({ state: {}, is: () => '', does: () => {} });
   parts.find((p) => p.text === t('key_change')).on.click();
   assert.equal(listening.size, 1, 'waits for the key pressed next');
   leave();
@@ -257,6 +257,14 @@ test('the pairs that turn the page are the setting\'s', () => {
   const schema = readFileSync(new URL('../../../lib/engine-rs/settings/export/settings/schema.json', import.meta.url), 'utf8');
   const def = JSON.parse(schema.match(/^\{"key":"desk_page_keys".*\}/m)[0]);
   assert.deepEqual(Object.keys(PAIRS), def.values ?? def.choices ?? def.names);
+});
+
+test('the keys to speak by are the setting\'s, on each computer', () => {
+  const schema = readFileSync(new URL('../../../lib/engine-rs/settings/export/settings/schema.json', import.meta.url), 'utf8');
+  const { values } = JSON.parse(schema.match(/^\{"key":"desk_voice_key".*\}/m)[0]);
+  const of = (platform) => [...voiceKeys(platform).map(([value]) => value), 'None'];
+  for (const platform of ['windows', 'macos', 'linux']) assert.deepEqual(of(platform).filter((v) => !values.includes(v)), [], platform);
+  assert.deepEqual(values.filter((v) => !of('macos').includes(v)), ['RightAlt'], 'a Mac\'s default');
 });
 
 test('every step of an import and every refusal of a file has its words', () => {

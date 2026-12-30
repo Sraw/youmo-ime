@@ -58,7 +58,8 @@ impl State {
                 (self.talk, self.last, self.begun) = (Some(talk), talk, false);
                 (self.answer_by, self.shut_by, self.finish_by) = (None, None, None);
             }
-            Order::Asked if self.begun => {
+            // over, it answers no more
+            Order::Asked if self.begun && self.talk.is_some() => {
                 self.answer_by.get_or_insert(hangs);
                 // it closes by itself where nobody asks again
                 if self.shut_by.is_some() && self.finish_by.is_none() {

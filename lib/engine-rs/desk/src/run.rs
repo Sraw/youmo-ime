@@ -109,8 +109,13 @@ impl<'a> Work<'a> {
         if let Ok(ahead) = home.pack() {
             std::thread::spawn(move || fetch(&ahead));
         }
-        let about =
-            About { version: APP_VERSION.into(), notes: system.notes(), which: Shortcuts::Shift, free: system.free() };
+        let about = About {
+            version: APP_VERSION.into(),
+            notes: system.notes(),
+            which: Shortcuts::Shift,
+            voice: system.listener().is_some(),
+            free: system.free(),
+        };
         let mut work = Work {
             system,
             computer,
@@ -218,13 +223,13 @@ impl<'a> Work<'a> {
             desk.set_look(self.look.clone());
             desk.set_clipboard(self.system.clipboard());
             if let Some(listener) = self.system.listener().filter(|_| !desk.has_voice()) {
-                let key = voice::default_key(self.computer);
                 desk.set_voice(Some(Voice::new(
-                    key,
+                    0,
                     Box::new(Process::new(listener, Limits::default())),
                     self.system.now_ms(),
                 )));
             }
+            desk.set_voice_key(voice::key(self.computer, &self.settings.voice_key));
             desk.set_taps(!self.system.reads_aloud());
         }
     }
@@ -323,7 +328,9 @@ impl<'a> Work<'a> {
         let rests = self.rests();
         let files = self.desk.as_ref().and_then(|_| self.home.follows_in(now, rests));
         let settings = self.home.settings_in(now).filter(|_| rests);
-        typed.into_iter().chain(files.into_iter().chain(settings).map(|left| left.max(LOOK))).min()
+        // nobody else forgets a talk nobody asks after
+        let talk = self.desk.as_ref().filter(|d| d.talks()).map(|_| LOOK);
+        typed.into_iter().chain(talk).chain(files.into_iter().chain(settings).map(|left| left.max(LOOK))).min()
     }
 
     // the host's settings files, after what may have changed them
@@ -348,7 +355,10 @@ impl<'a> Work<'a> {
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
-        self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()));
+        if let Some(desk) = &mut self.desk {
+            desk.typed_left(Instant::now());
+            desk.hear_voice(self.system.now_ms());
+        }
         if self.looked.is_some_and(|at| at.elapsed() < LOOK) {
             return Ok(());
         }
@@ -603,7 +613,6 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
     Ok(())
 }
 
-// what turned the mode, with nothing of what is typed
 // Windows' text service is in the program itself: the process is known, which any program that says otherwise is not.
 fn by_its_process(request: &mut Request) {
     if let Request::Focus { field, .. } | Request::Voice(VoiceAsk { field, .. }) = request {
@@ -611,6 +620,7 @@ fn by_its_process(request: &mut Request) {
     }
 }
 
+// what turned the mode, with nothing of what is typed
 fn turns(request: &Request) -> &'static str {
     match request {
         Request::Key { .. } => "a key",

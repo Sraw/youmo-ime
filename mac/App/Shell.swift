@@ -240,6 +240,7 @@ final class Shell {
                 guard let client else { continue }
                 let kind = around.kind(client)
                 typing = Typing(program: program, name: name(own), own: own, client: client, kind: kind)
+                talking = false
                 engine?.focus(field: field, kind: kind)
             }
         }

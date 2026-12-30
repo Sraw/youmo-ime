@@ -10,7 +10,7 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use youmo_board::candidate_window::{Target, window};
 use youmo_desk::system::{Computer, Ended, Front, Setup, System};
-use youmo_desk::voice::{Listener, default_key};
+use youmo_desk::voice::Listener;
 use youmo_desk_socket::dial::Dialler;
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::inside::{self, End};
@@ -447,6 +447,7 @@ impl<P: Ports> Typing<P> {
         let ask = self.talk.ask(self.told_field(), down);
         let says = |s: &Shown| (s.aux.clone(), s.tip.clone(), page::on_show(s));
         let was = says(&self.shown);
+        let spoken = self.talk.spoken();
         let done = match self.link.call(Request::Voice(ask)).map(|r| r.answer) {
             Some(Answer::Shown(shown)) => self.apply(shown),
             _ if self.talk.missed(self.link.ports.now_ms()) => MacShown {
@@ -456,7 +457,10 @@ impl<P: Ports> Typing<P> {
                 again_ms: self.talk.again_ms(),
                 ..MacShown::default()
             },
-            _ => MacShown { put: std::mem::take(&mut self.shown).preedit, ..MacShown::default() },
+            _ => {
+                let preedit = std::mem::take(&mut self.shown).preedit;
+                MacShown { put: if spoken { preedit } else { letters(&preedit) }, ..MacShown::default() }
+            }
         };
         Some(MacShown { put: left + &done.put, same: was == says(&self.shown), ..done })
     }
@@ -581,7 +585,8 @@ impl MacEngine {
             if wheeled {
                 typing.talk.wheeled();
             }
-            typing.speak(crate::keys::held(default_key(Computer::Mac), flags))
+            let down = crate::keys::held(typing.talk.key(), flags);
+            typing.speak(down)
         })
         .unwrap_or_else(|| Some(self.broke(None)))
     }
@@ -782,7 +787,8 @@ impl System for Machine {
             return None;
         }
         let program = std::env::current_exe().ok()?.with_file_name("youmo-voice");
-        Some(Listener { program, args: vec!["--fake".to_owned()] })
+        // the app may have been built again without it
+        program.is_file().then(|| Listener { program, args: vec!["--fake".to_owned()] })
     }
     fn failed(&self, line: String) {
         self.host.note(line);
@@ -1281,7 +1287,7 @@ mod tests {
 
     fn talk(preedit: &str, piece: Option<(u32, &str)>) -> Shown {
         let piece = piece.map(|(number, text)| message::Piece { talk: 1, number, text: text.into() });
-        let voice = message::Voice { again_ms: 100, spoken: !preedit.is_empty(), piece };
+        let voice = message::Voice { again_ms: 100, key: 0xffea, spoken: !preedit.is_empty(), piece };
         Shown { chinese: true, preedit: preedit.into(), voice: Some(Box::new(voice)), ..Shown::default() }
     }
 
@@ -1332,6 +1338,18 @@ mod tests {
         let shown = t.speak(None).unwrap();
         assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.again_ms), ("hello w", "", None));
         assert_eq!(t.speak(None), None);
+    }
+
+    #[test]
+    fn letters_typed_while_a_piece_waits_are_left_without_the_spaces_between_their_syllables() {
+        let (desk, mut t) = typing();
+        let mut shown = talk("ni hao", None);
+        shown.voice.as_mut().unwrap().spoken = false;
+        talks(&desk, &mut t, shown);
+        desk.0.borrow_mut().there = false;
+        t.speak(None);
+        desk.0.borrow_mut().now += 6_000;
+        assert_eq!(t.speak(None).unwrap().put, "nihao");
     }
 
     #[test]

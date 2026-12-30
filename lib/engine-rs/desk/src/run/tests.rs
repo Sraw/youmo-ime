@@ -620,11 +620,11 @@ fn an_error_told_before_an_engine_that_does_not_open_is_written_down() {
     assert!(noted);
 }
 
-struct Listens;
+struct Listens(std::cell::Cell<u64>);
 
 impl System for Listens {
     fn now_ms(&self) -> u64 {
-        0
+        self.0.get()
     }
     fn front(&self) -> Front {
         Front::Whoever
@@ -651,7 +651,7 @@ impl System for Listens {
 
 #[test]
 fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment() {
-    for (system, has) in [(&Listens as &dyn System, true), (&Machine, false)] {
+    for (system, has) in [(&Listens(0.into()) as &dyn System, true), (&Machine, false)] {
         let data = scratch(if has { "engine-voice" } else { "engine-no-voice" });
         let file = data.join("a.youmopack");
         std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
@@ -678,4 +678,36 @@ fn no_program_of_windows_says_itself_what_it_is() {
         };
         assert_eq!(told, Field { program: Program::Untold, ..field });
     }
+}
+
+#[test]
+fn a_talk_nobody_asks_after_keeps_the_engine_from_its_rest_for_ten_seconds() {
+    let data = scratch("engine-voice-rests");
+    std::fs::write(data.join("a.youmopack"), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let system = Listens(0.into());
+    let mut work = Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
+    let mut ask = |ask: Json| {
+        let (reply, answer) = channel();
+        work.asked(&ask, &reply, &mut |_| {}).unwrap();
+        said(answer.recv().unwrap())
+    };
+    let read = ask(json!({"do": "pack.file", "path": data.join("a.youmopack")}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    assert!(work.rests());
+    let desk = work.desk.as_mut().unwrap();
+    let key = Key { sym: 0xffe4, ..Key::default() };
+    for (seq, request) in [
+        Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() },
+        Request::Focus { context: Some(1), field: Field::default() },
+        Request::Key { context: 1, key },
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        desk.hear(1, false, &Envelope { seq: seq as u64 + 1, expires_ms: 1_000, request }, 0, |_| true);
+    }
+    assert!(!work.rests());
+    system.0.set(10_000);
+    work.look(Duration::ZERO, &mut |_| {}).unwrap();
+    assert!(work.rests());
 }

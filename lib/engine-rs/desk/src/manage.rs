@@ -63,6 +63,8 @@ pub struct About {
     pub version: String,
     pub notes: bool,
     pub which: Shortcuts,
+    /// It can listen to a talk.
+    pub voice: bool,
     /// The bytes left for `path`'s files; none where it cannot be told.
     pub free: fn(&Path) -> Option<u64>,
 }
@@ -543,6 +545,7 @@ impl Manager {
             "open": at.desk.is_some(),
             "keeps": at.desk.as_ref().is_some_and(|d| d.typist().keeps()),
             "kept_aside": at.desk.as_mut().is_some_and(Desk::kept_aside),
+            "voice": self.about.voice,
             "settings_read": at.home.stored().is_ok(),
             "busy": self.busy(),
             "restore": self.restores(at),

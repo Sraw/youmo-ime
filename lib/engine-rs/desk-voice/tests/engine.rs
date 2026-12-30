@@ -158,6 +158,21 @@ fn last_words_that_never_come_are_waited_for_only_so_long() {
 
 #[test]
 #[cfg(unix)]
+fn one_asked_once_more_after_its_talk_is_over_is_left_running() {
+    let limits = Limits { hangs: Duration::from_millis(300), ..Limits::default() };
+    let ends = r#"echo '{"talk":1,"mic":false}'; echo '{"talk":1,"over":""}'; exec sleep 60"#;
+    let (mut it, mut p) = Script::new("over", &format!("{OPENS}; {ends}"), limits);
+    p.order(Order::Begin(1), 0);
+    assert!(it.lives());
+    std::thread::sleep(Duration::from_millis(200));
+    p.order(Order::Asked, 0);
+    std::thread::sleep(Duration::from_millis(900));
+    assert!(it.lives());
+    assert_eq!(p.said(0).last(), Some(&(1, Said::Over(String::new()))));
+}
+
+#[test]
+#[cfg(unix)]
 fn one_put_away_in_order_is_left_running() {
     let limits = Limits { hangs: Duration::from_millis(300), finish: Duration::from_millis(1_500) };
     let real = format!("exec '{}' --fake", env!("CARGO_BIN_EXE_youmo-voice"));

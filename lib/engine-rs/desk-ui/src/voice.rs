@@ -12,6 +12,7 @@ const GIVE_UP_MS: u64 = 5_000;
 #[derive(Debug, Default)]
 pub struct Talk {
     again_ms: Option<u32>,
+    key: i32,
     // characters of the composition where it is a talk's, else 0
     spoken: u32,
     put: Option<(u32, u32)>,
@@ -28,7 +29,8 @@ pub struct Talk {
 
 impl Talk {
     /// An answer came, to [Talk::ask] or anything else. What goes into the field ahead of all else in it; [Talk::put] once
-    /// it is there. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
+    /// it is there; where the program refuses it, nothing is to be underlined either: what is left of that is taken to
+    /// come after the piece. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
     pub fn heard(&mut self, shown: &mut Shown) -> Option<Piece> {
         self.missed = None;
         let Some(voice) = &shown.voice else {
@@ -42,7 +44,7 @@ impl Talk {
         }
         self.fresh = !self.asked && (self.fresh || self.again_ms.is_none());
         self.asked = false;
-        self.again_ms = Some(voice.again_ms);
+        (self.again_ms, self.key) = (Some(voice.again_ms), voice.key);
         if early {
             self.spoken = 0;
             if voice.spoken {
@@ -80,6 +82,11 @@ impl Talk {
     /// The next [Talk::ask] is due after this; None: there is no talk.
     pub fn again_ms(&self) -> Option<u32> {
         self.again_ms
+    }
+
+    /// The voice key's keysym, while there is a talk or it is down.
+    pub fn key(&self) -> i32 {
+        self.key
     }
 
     /// Whether the composition is a talk's, whose spaces are its own and stay when it is left in the field.

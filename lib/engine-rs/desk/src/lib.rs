@@ -346,9 +346,7 @@ impl Desk {
         client.last = e.seq;
         let id = client.id;
         self.now_ms = now_ms;
-        if let Some(voice) = &mut self.voice {
-            voice.turn(now_ms);
-        }
+        self.hear_voice(now_ms);
         if let Request::Before { context, text } = &e.request {
             // of a field left since it is nobody's, and takes no field from another
             if self.focus == Some((id, *context)) {
@@ -699,8 +697,22 @@ impl Desk {
         self.voice.as_ref().is_some_and(Voice::talks)
     }
 
+    /// What was said since, and what is to be forgotten by now.
+    pub(crate) fn hear_voice(&mut self, now_ms: u64) {
+        if let Some(voice) = &mut self.voice {
+            voice.turn(now_ms);
+        }
+    }
+
     pub fn has_voice(&self) -> bool {
         self.voice.is_some()
+    }
+
+    /// A keysym; 0: none.
+    pub fn set_voice_key(&mut self, key: i32) {
+        if let Some(voice) = &mut self.voice {
+            voice.set_key(key);
+        }
     }
 
     /// Whether a tap of the voice key begins a talk; held, it always does.

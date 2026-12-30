@@ -23,7 +23,7 @@ impl Engine {
 
     fn with(root: &Path, free: fn(&Path) -> Option<u64>) -> Engine {
         let home = Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap();
-        let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, free };
+        let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, voice: false, free };
         let mut e = Engine { home, desk: None, manager: Manager::new(about) };
         let Engine { home, desk, manager } = &mut e;
         let _ = manager.start(&mut Here { home, desk, offset_ms: 0 });

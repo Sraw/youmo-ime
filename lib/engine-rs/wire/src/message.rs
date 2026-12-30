@@ -333,6 +333,8 @@ pub const VOICE_PROTO: u16 = 9;
 pub struct Voice {
     /// The next [Request::Voice] is due after this long.
     pub again_ms: u32,
+    /// The voice key, a keysym: whether it is down is [VoiceAsk::down].
+    pub key: i32,
     /// [Shown::preedit] is words said, whose spaces are their own.
     pub spoken: bool,
     /// Goes into the field before `commit`, once, and is given again until [VoiceAsk::put] tells of it.
@@ -772,6 +774,7 @@ impl Reply {
                 // nothing where there is no talk, as an older text service reads no further
                 if let Some(voice) = &s.voice {
                     w.u32(voice.again_ms);
+                    w.u32(voice.key as u32);
                     w.bool(voice.spoken);
                     w.bool(voice.piece.is_some());
                     if let Some(piece) = &voice.piece {
@@ -832,10 +835,10 @@ impl Reply {
                     voice: if r.0.is_empty() {
                         None
                     } else {
-                        let (again_ms, spoken) = (r.u32()?, r.bool()?);
+                        let (again_ms, key, spoken) = (r.u32()?, r.u32()? as i32, r.bool()?);
                         let piece = |r: &mut Reader| Some(Piece { talk: r.u32()?, number: r.u32()?, text: r.text()? });
                         let piece = if r.bool()? { Some(piece(&mut r)?) } else { None };
-                        Some(Box::new(Voice { again_ms, spoken, piece }))
+                        Some(Box::new(Voice { again_ms, key, spoken, piece }))
                     },
                 }),
                 4 => Answer::Menu(r.list(|r| {
@@ -952,6 +955,7 @@ mod tests {
                 preedit: "hello world".into(),
                 voice: Some(Box::new(Voice {
                     again_ms: 100,
+                    key: 0xffe4,
                     spoken: true,
                     piece: Some(Piece { talk: 2, number: 3, text: "你好，".into() }),
                 })),
