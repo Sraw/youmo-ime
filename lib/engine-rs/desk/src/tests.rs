@@ -2352,6 +2352,23 @@ fn a_word_is_added_from_the_characters_just_typed() {
     r.shown(1, Request::Focus { context: None, field: Kind::default() });
     r.shown(1, Request::MenuPick { context: None, id: ADD_WORD.into() });
     assert_eq!((r.desk.opens_settings(), r.desk.take_to_add()), (Some(ADD_WORD), last));
+    // the program made its field anew as it had it back from the menu, as Windows 11's Notepad does; once, and not for keys
+    r.shown(1, told(2, false, false));
+    let last = word_in(&mut r, 2, "ni ");
+    let from_menu = |r: &mut Room, context: u32| {
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+        r.shown(1, told(context, false, false));
+        r.shown(1, Request::MenuPick { context: Some(context), id: ADD_WORD.into() });
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        r.desk.take_to_add()
+    };
+    assert_eq!(from_menu(&mut r, 3), last);
+    assert!(r.hello(2, 2));
+    r.shown(2, told(1, false, true));
+    assert_eq!(from_menu(&mut r, 4), "", "the settings had the focus since");
+    word_in(&mut r, 4, "ni ");
+    r.shown(1, told(5, false, false));
+    assert_eq!(asked_in(&mut r, 5).1, "");
     // another key of the program's, a long text, another field and one that is not to be learned from
     r.shown(1, told(1, false, false));
     word(&mut r, "ni ");
@@ -2395,7 +2412,9 @@ fn the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them(
     r.shown(1, Request::Focus { context: None, field: Kind::default() });
     assert!(kept(&mut r));
     r.shown(1, told(2, false, false));
-    assert!(!kept(&mut r), "another field");
+    assert!(kept(&mut r), "another field, which may be the same made anew");
+    r.tap(2, 0xff51);
+    assert!(!kept(&mut r), "a key there");
     types(&mut r, 1);
     r.shown(1, told(1, true, false));
     assert!(!kept(&mut r), "a password");

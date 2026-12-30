@@ -71,6 +71,8 @@ pub(crate) struct Just {
     field: Option<(u64, u32)>,
     text: Vec<char>,
     since: Option<Instant>,
+    // of the program's field before this one, till a key in this one
+    elsewhere: Vec<char>,
     asked: Option<Asked>,
 }
 
@@ -103,6 +105,7 @@ impl Just {
 
     // The page's own field may have the focus before the page asks: what is asked goes once another is typed in.
     fn typed(&mut self, field: Option<(u64, u32)>) {
+        self.elsewhere.clear();
         self.asked.take_if(|a| a.field != field);
     }
 
@@ -115,8 +118,19 @@ impl Just {
 
     /// `field` is typed in now.
     pub(crate) fn entered(&mut self, field: (u64, u32)) {
-        if self.field != Some(field) {
-            self.text.clear();
+        if self.field.is_none_or(|f| f.0 != field.0) {
+            self.elsewhere.clear();
+        }
+        if self.field != Some(field) && !self.text.is_empty() {
+            self.elsewhere = std::mem::take(&mut self.text);
+        }
+    }
+
+    /// A menu that took the focus acts for `field`, which the program may have made anew as it had it back.
+    pub(crate) fn menu_picked(&mut self, field: Option<(u64, u32)>) {
+        if !self.elsewhere.is_empty() {
+            self.text = std::mem::take(&mut self.elsewhere);
+            self.field = field;
         }
     }
 
@@ -124,18 +138,20 @@ impl Just {
     pub(crate) fn gone(&mut self, id: u64) {
         self.asked.take_if(|a| a.field.is_some_and(|f| f.0 == id));
         if self.field.is_some_and(|f| f.0 == id) {
-            self.text.clear();
+            self.ends();
         }
     }
 
     /// A field nothing may be known of is typed in now.
     pub(crate) fn private(&mut self) {
         self.asked = None;
+        self.elsewhere.clear();
     }
 
     /// What goes on is typed elsewhere, or as something else.
     pub(crate) fn ends(&mut self) {
         self.text.clear();
+        self.elsewhere.clear();
     }
 
     /// What was typed in `field`, with none held in the one there was last, is what a word is asked for of.
@@ -152,9 +168,9 @@ impl Just {
     /// How long the first of the two is kept still, each forgotten here once that is over; None: there is nothing.
     pub(crate) fn left(&mut self, now: Instant) -> Option<Duration> {
         let left = |since| JUST_FOR.checked_sub(now.saturating_duration_since(since)).filter(|l| !l.is_zero());
-        let text = self.since.filter(|_| !self.text.is_empty()).and_then(left);
+        let text = self.since.filter(|_| !(self.text.is_empty() && self.elsewhere.is_empty())).and_then(left);
         if text.is_none() {
-            self.text.clear();
+            self.ends();
         }
         self.asked.take_if(|a| left(a.since).is_none());
         text.into_iter().chain(self.asked.as_ref().and_then(|a| left(a.since))).min()

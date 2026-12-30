@@ -786,7 +786,7 @@ function itself 7–300 ns.
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
   the system's here; Shift+Space with nothing typed turns full width; Ctrl+Alt+Shift+A,
-  as 加词… in the menu, has the settings opened at `add`, over whose page the characters just typed are put (`before.rs`' `Just`: eight at most, in memory,
+  as 加词… in the menu, has the settings opened at `add`, over whose page the characters just typed are put (`before.rs`' `Just`: eight at most, in memory, for the menu also from the program's field before, as Windows 11's Notepad makes its own anew when the menu gives the focus back,
   none where nothing is learned, gone with another field, a cursor put elsewhere, 清空 or five minutes, given to the page once by `words.typed`, kept for it as long, till another field or a private one is typed in, or a secret one entered: the page's own is private on Windows and may have the focus first, and asks as it hears of it, before a dialog open there is closed); and over the candidates of what is typed (`on_list`) ↑ ↓ Tab
   move the highlight, `;` `'` pick the second and third and `desk_page_keys`' pair turns the page, each only where the session does not
   read the key as code (`Engines::reads_next`). The highlight is the desk's own, over the engine's page: a mark or a code that puts in the
