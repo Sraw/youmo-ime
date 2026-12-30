@@ -1,0 +1,18 @@
+[package]
+name = "youmo-desk-voice"
+description = "The process that listens for the desktop platforms: it records, recognizes, and ends when nobody speaks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "youmo-voice"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = "1"

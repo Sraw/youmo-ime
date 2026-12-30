@@ -1,0 +1,109 @@
+//! When the microphone closes whatever else happens: no microphone stays on with nobody there. The process that has it
+//! open counts for itself, so that a program, a text service or an engine that hangs closes it too.
+
+/// Nobody asked for the words this long: the program hangs, its field is gone, the screen is locked, the line is cut.
+pub const ASKED_MS: u64 = 1_000;
+/// Nothing new was heard this long, as on the phones.
+pub const QUIET_MS: u64 = 60_000;
+/// The longest talk: with a television on it is never quiet.
+pub const LONGEST_MS: u64 = 600_000;
+/// Between two looks: longer apart, the computer slept.
+pub const SLEPT_MS: u64 = 3_000;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Close {
+    Unasked,
+    Quiet,
+    Long,
+    Slept,
+}
+
+/// Of one talk, from the microphone's opening. The clock goes on while the computer sleeps.
+#[derive(Clone, Copy, Debug)]
+pub struct Guard {
+    began: u64,
+    asked: u64,
+    heard: u64,
+    looked: u64,
+}
+
+impl Guard {
+    pub fn new(now_ms: u64) -> Guard {
+        Guard { began: now_ms, asked: now_ms, heard: now_ms, looked: now_ms }
+    }
+
+    pub fn asked(&mut self, now_ms: u64) {
+        self.asked = now_ms;
+    }
+
+    /// Words that were not there before.
+    pub fn heard(&mut self, now_ms: u64) {
+        self.heard = now_ms;
+    }
+
+    /// Whether it closes now; looked at several times a second.
+    pub fn look(&mut self, now_ms: u64) -> Option<Close> {
+        let since = |then: u64| now_ms.saturating_sub(then);
+        let slept = since(self.looked) >= SLEPT_MS;
+        self.looked = now_ms;
+        // first: all the others have run out too, with a night between
+        if slept {
+            Some(Close::Slept)
+        } else if since(self.asked) >= ASKED_MS {
+            Some(Close::Unasked)
+        } else if since(self.heard) >= QUIET_MS {
+            Some(Close::Quiet)
+        } else if since(self.began) >= LONGEST_MS {
+            Some(Close::Long)
+        } else {
+            None
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // looked at every 100 ms; `asks` and `hears` say whether it was asked, or something heard, then
+    fn closes(asks: impl Fn(u64) -> bool, hears: impl Fn(u64) -> bool) -> (u64, Close) {
+        let mut guard = Guard::new(0);
+        for now in (100..=2 * LONGEST_MS).step_by(100) {
+            if asks(now) {
+                guard.asked(now);
+            }
+            if hears(now) {
+                guard.heard(now);
+            }
+            if let Some(why) = guard.look(now) {
+                return (now, why);
+            }
+        }
+        panic!("the microphone never closed")
+    }
+
+    #[test]
+    fn a_second_with_nobody_asking_closes_it_however_much_is_heard() {
+        assert_eq!(closes(|t| t <= 5_000, |_| true), (6_000, Close::Unasked));
+    }
+
+    #[test]
+    fn a_quiet_minute_closes_it() {
+        assert_eq!(closes(|_| true, |t| t <= 7_000), (67_000, Close::Quiet));
+    }
+
+    #[test]
+    fn a_talk_that_is_never_quiet_ends_after_ten_minutes() {
+        assert_eq!(closes(|_| true, |_| true), (LONGEST_MS, Close::Long));
+    }
+
+    #[test]
+    fn it_does_not_go_on_after_the_computer_slept() {
+        let mut guard = Guard::new(0);
+        assert_eq!(guard.look(100), None);
+        // the text service asks at once on waking
+        guard.asked(8 * 3_600_000);
+        guard.heard(8 * 3_600_000);
+        assert_eq!(guard.look(8 * 3_600_000), Some(Close::Slept));
+    }
+}
