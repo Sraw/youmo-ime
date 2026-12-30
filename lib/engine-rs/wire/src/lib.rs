@@ -8,7 +8,7 @@ pub mod long;
 pub mod message;
 
 /// The messages' version; an engine also hears older ones ([speaks]).
-pub const PROTO: u16 = 8;
+pub const PROTO: u16 = 9;
 
 // the oldest whose messages this build reads: none before was given out
 const OLDEST: u16 = 3;
@@ -23,9 +23,9 @@ pub fn speaks(proto: u16) -> bool {
 mod tests {
     #[test]
     fn the_engine_hears_every_test_versions_text_service_and_an_older_engine_refuses_this_one() {
-        // 3: 0.8.0-test.2, 4: test.3 and test.4, 5: test.5 and test.6, 6: given to nobody, has no Before, 7: 0.8.1's test versions, no Field::of; what an engine reads as no message ends the connection
-        assert!((3..=8).all(super::speaks));
-        assert!(!super::speaks(2) && !super::speaks(9));
-        assert_eq!(super::PROTO, 8);
+        // 3: 0.8.0-test.2, 4: test.3 and test.4, 5: test.5 and test.6, 6: given to nobody, has no Before, 7: 0.8.1's test versions, no Field::of, 8: no Voice; what an engine reads as no message ends the connection
+        assert!((3..=9).all(super::speaks));
+        assert!(!super::speaks(2) && !super::speaks(10));
+        assert_eq!(super::PROTO, 9);
     }
 }
