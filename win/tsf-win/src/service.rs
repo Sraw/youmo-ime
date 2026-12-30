@@ -80,7 +80,7 @@ fn types_nothing() {
         INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki } }
     };
     #[cfg(test)]
-    tests::NOTHINGS.set(tests::NOTHINGS.get() + 1);
+    tests::NOTHINGS.fetch_add(1, Ordering::Relaxed);
     if cfg!(not(test)) {
         // SAFETY: whole inputs, with their size.
         unsafe { SendInput(&[input(KEYBD_EVENT_FLAGS(0)), input(KEYEVENTF_KEYUP)], size_of::<INPUT>() as i32) };
@@ -1311,11 +1311,9 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         if !self.would_take(context.as_ref().into(), w, l, false)?.as_bool() {
             return Ok(false.into());
         }
-        let taken = self.key(context.as_ref().into(), w, l, false)?;
-        if taken.as_bool() {
-            types_nothing();
-        }
-        Ok(taken)
+        // before the key: any press takes the leave to open the settings in front back
+        types_nothing();
+        self.key(context.as_ref().into(), w, l, false)
     }
 }
 

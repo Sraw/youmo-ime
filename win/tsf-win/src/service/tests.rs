@@ -38,11 +38,11 @@ use youmo_wire::message::{BEFORE_MOST, Candidate, Card, Envelope, Look, Row};
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 static MADE: AtomicU32 = AtomicU32::new(0);
+// the keys of no keyboard sent, so that a program does not take an Alt for one alone
+pub static NOTHINGS: AtomicU32 = AtomicU32::new(0);
 
 thread_local! {
     static OVER: Cell<bool> = const { Cell::new(true) };
-    // the keys of no keyboard sent, so that a program does not take an Alt for one alone
-    pub static NOTHINGS: Cell<u32> = const { Cell::new(0) };
     pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
     static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
 }
@@ -68,8 +68,8 @@ fn is_shortcut(key: &Key) -> bool {
 // Letters make a code, its syllables two letters each; a space commits it in capitals, Escape drops it.
 #[derive(Default)]
 struct Model {
-    // the shortcuts heard, and whether each press was a repeat
-    shortcuts: Vec<(u16, bool)>,
+    // the shortcuts heard, whether each press was a repeat, and the NOTHINGS sent by then
+    shortcuts: Vec<(u16, bool, u32)>,
     code: String,
     cursor: usize,
     english: bool,
@@ -140,7 +140,7 @@ impl Model {
             Request::WouldTake { key, .. } if is_shortcut(key) => Answer::Would(true),
             Request::WouldTake { key, .. } => Answer::Would(self.would(key) || Some(key.sym) == self.leaves),
             Request::Key { key, .. } if is_shortcut(key) => {
-                self.shortcuts.push((key.vk, key.repeat));
+                self.shortcuts.push((key.vk, key.repeat, NOTHINGS.load(Ordering::Relaxed)));
                 Answer::Shown(Shown { taken: true, ..self.shown() })
             }
             Request::Key { key, .. } => {
@@ -793,10 +793,10 @@ fn a_shortcut_with_alt_is_heard_from_a_program_that_tells_of_no_such_key() {
         taken
     };
     // pressed and held, and pressed again
+    NOTHINGS.store(0, Ordering::Relaxed);
     assert!([true, true, false].map(press).iter().all(|&taken| taken));
-    assert_eq!(p.engine.model().shortcuts, [(0x41, false), (0x41, true), (0x41, false)]);
+    assert_eq!(p.engine.model().shortcuts, [(0x41, false, 1), (0x41, true, 2), (0x41, false, 3)]);
     again(&[n]);
-    assert_eq!(NOTHINGS.get(), 3);
     p.press(usize::from(NOTHING.0));
     assert!(p.engine.model().heard.iter().all(|r| !matches!(r, Request::Seen { key, .. } if key.vk == NOTHING.0)));
     assert!(!press(true), "the user set another");
