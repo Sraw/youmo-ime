@@ -164,6 +164,8 @@ LangString Twice ${ZH} "另一个安装程序还开着，或者装不进 Program
 LangString Twice ${EN} "Another installer is still open, or Program Files cannot be written. Nothing was changed."
 LangString Failed ${ZH} "没有装好，原来的样子没有变。请再运行一次安装程序；还不行就重启电脑后再试。$\n$\n（错误代码 0x$1）"
 LangString Failed ${EN} "It was not installed, and what was there before is as it was. Run the installer again; if that does not help, restart the computer first.$\n$\n(Error 0x$1)"
+LangString Astray ${ZH} "没有装：安装程序刚建好的文件夹不见了，或者被换掉了。请再运行一次安装程序。原来的样子没有变。"
+LangString Astray ${EN} "Not installed: the folder the installer had just made is gone or was replaced. Run the installer again. What was there before is as it was."
 LangString NoScheduler ${ZH} "没有装：Windows 的「任务计划程序」没有在运行，输入法要靠它启动。打开「服务」，把 Task Scheduler 设成自动并启动（或者重启电脑），再运行一次安装程序。没有改动任何东西。"
 LangString NoScheduler ${EN} "Not installed: Windows' Task Scheduler is not running, and the input method is started by it. Start the Task Scheduler service (or restart the computer), then run the installer again. Nothing was changed."
 LangString Below ${ZH} "这台电脑上装过更新的版本，它留下的东西这个旧版本读不了（或者那个版本修好了这里的问题）。请装 $2 或更新的版本。没有改动任何东西。"
@@ -408,6 +410,18 @@ FunctionEnd
 Section
   ${If} $Said == ""
     Call prepare
+  ${EndIf}
+  ; whatever $Place holds, files go only into the folder youmo-setup has made for this build
+  ${WordFind} $INSTDIR "\" "-1" $1
+  ReadRegStr $2 HKLM "SOFTWARE\Youmo\Builds\$1" "Place"
+  ${If} $2 == ""
+  ${OrIf} $Place != $2
+  ${OrIfNot} ${FileExists} "$2\files.txt"
+    StrCpy $Place $2
+    Call letGo
+    MessageBox MB_OK|MB_ICONSTOP "$(Astray)" /SD IDOK
+    SetErrorLevel 1
+    Quit
   ${EndIf}
   SetDetailsPrint textonly
   DetailPrint "$(Copying)"
