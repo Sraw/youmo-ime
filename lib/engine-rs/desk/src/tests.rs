@@ -2657,6 +2657,80 @@ fn what_was_done_to_a_candidate_is_taken_back_from_the_next_card() {
 }
 
 #[test]
+fn what_was_done_to_a_candidate_is_taken_back_after_its_word_was_typed_again() {
+    use youmo_typist::typist::ItemList;
+    for (name, asks) in [("固定首位", None), ("往后排", None), ("屏蔽", Some("确定屏蔽"))] {
+        let mut r = Room::new("card-undo-typed");
+        r.shown(1, told(7, false, false));
+        let index = if name == "往后排" { 0 } else { 1 };
+        let word = r.typed(7, "shi").candidates[index].text.clone();
+        let mut card = held(&mut r, index as u32, &word);
+        if asks.is_some() {
+            let line = row(&card, name);
+            card = *r.choose(line).card.unwrap();
+        }
+        let done = r.choose(row(&card, asks.unwrap_or(name))).tip;
+        let kept = |r: &Room| {
+            let of = |what| r.desk.typist.list_items(what).unwrap().len();
+            (
+                of(ItemList::Pins),
+                of(ItemList::Demoted),
+                r.desk.typist.user_words(youmo_typist::typist::WordKind::Blocked).unwrap().len(),
+            )
+        };
+        assert_ne!(kept(&r), (0, 0, 0), "{name}");
+        // what is first now, the word itself where it is pinned, and a word more
+        assert_ne!(r.tap(7, KeySyms::SPACE).commit, "", "{name}");
+        r.typed(7, "ni");
+        assert_ne!(r.tap(7, KeySyms::SPACE).commit, "", "{name}");
+        let other = r.typed(7, "hao").candidates[0].text.clone();
+        let card = held(&mut r, 0, &other);
+        let undo = card.rows.last().unwrap();
+        assert_eq!((undo.text.as_str(), &undo.comment), ("撤销", &done), "{name}");
+        assert_eq!(r.choose(undo.id.unwrap()).tip, "", "{name}");
+        assert_eq!(kept(&r), (0, 0, 0), "{name}");
+        r.tap(7, KeySyms::ESCAPE);
+        assert!(r.typed(7, "shi").candidates.iter().any(|c| c.text == word), "{name}");
+    }
+}
+
+#[test]
+fn a_word_deleted_from_its_card_comes_back_after_more_was_typed() {
+    let mut r = Room::new("card-undo-deleted");
+    r.shown(1, told(7, false, false));
+    let word = "诗狮";
+    r.desk.typist.put_word(word, "shi shi", false).unwrap();
+    let at = |r: &mut Room| {
+        r.tap(7, KeySyms::ESCAPE);
+        r.typed(7, "shishi").candidates.iter().position(|c| c.text == word)
+    };
+    let index = at(&mut r).unwrap() as u32;
+    let card = held(&mut r, index, word);
+    r.choose(row(&card, "删除"));
+    assert_eq!(at(&mut r), None);
+    assert_ne!(r.tap(7, KeySyms::SPACE).commit, "");
+    let first = r.typed(7, "ni").candidates[0].text.clone();
+    let card = held(&mut r, 0, &first);
+    assert_eq!(r.choose(row(&card, "撤销")).tip, "");
+    assert!(at(&mut r).is_some());
+}
+
+#[test]
+fn what_can_no_longer_be_taken_back_is_not_offered() {
+    use youmo_typist::typist::ItemList;
+    let mut r = Room::new("card-undo-gone");
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "shi").candidates[1].text.clone();
+    let card = held(&mut r, 1, &word);
+    r.choose(row(&card, "固定首位"));
+    let pins = r.desk.typist.list_items(ItemList::Pins).unwrap();
+    assert_eq!(r.desk.typist.remove_items(ItemList::Pins, &pins).unwrap(), 1);
+    r.tap(7, KeySyms::ESCAPE);
+    let first = r.typed(7, "ni").candidates[0].text.clone();
+    assert!(held(&mut r, 0, &first).rows.iter().all(|r| r.text != "撤销"), "unpinned in the settings since");
+}
+
+#[test]
 fn the_report_of_a_candidate_is_copied_where_there_is_a_clipboard() {
     static PUT: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     let mut r = Room::new("card-copy");
