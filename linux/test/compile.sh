@@ -3,14 +3,15 @@
 # the packages will put them, the addon's place apart, which is each system's own.
 #   compile.sh <results>          CHECK=1: clippy and the unit tests too, on Linux; PACKAGES=1: <results>/packages too
 # ENGINE_DATA: where `./gradlew :app:assembleDebug` made what the engine has beside the text pack (default this
-# checkout's app/build/generated). PACK=<text pack>: put into the volume, for the tests to type with; once.
+# checkout's app/build/generated). BOX: what runs it elsewhere (vm/box.sh). PACK=<text pack>: put into the volume, for the tests to type with; once.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 top=$(cd "$here/../.." && pwd)
 out=$1
 mkdir -p "$out"
+box=${BOX:-$here/box.sh}
 if [ -n "${PACK:-}" ]; then
-  CACHE=rw "$here/box.sh" run deb12 900 sh -c 'mkdir -p /cache/target/pack && cat >/cache/target/pack/text.youmopack' <"$PACK"
+  CACHE=rw "$box" run deb12 900 sh -c 'mkdir -p /cache/target/pack && cat >/cache/target/pack/text.youmopack' <"$PACK"
 fi
 share=$(mktemp -d)
 trap 'rm -rf "$share"' EXIT
@@ -33,7 +34,7 @@ seconds=3000
 # two at once and last in line for the disk: a link's writes held up all else on that machine
 COPYFILE_DISABLE=1 tar --no-xattrs --exclude target --exclude lib/engine-rs/parity --exclude 'lib/engine-rs/*.png' \
   -cf - -C "$top" lib/engine-rs linux "${read[@]}" -C "$share" share |
-  CACHE=rw MEMORY=4g "$here/box.sh" run deb12 "$seconds" bash -c "
+  CACHE=rw MEMORY=4g "$box" run deb12 "$seconds" bash -c "
     mkdir -p $work /out && cd $work && tar -xf - && CHECK=${CHECK:-} PACKAGES=${PACKAGES:-} CARGO_BUILD_JOBS=2 ionice -c3 nice -n 19 linux/test/make.sh /out >/out/said 2>&1 || echo failed >>/out/said
     tar -C /out -cf - ." | tar -C "$out" -xf -
 cat "$out/said"

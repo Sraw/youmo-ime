@@ -41,6 +41,15 @@ container at a time, by `test/box.sh`, which has the limits.
 | The same put in by the very commands of `docs/linux.md`, over the network, where there is no fcitx5: Debian, Fedora and Arch as they are given out (`told.sh`) | `../packaging/packages.sh told <results> [<system>...]` |
 | X11 programs by XIM and GTK 2's module | `BUILT=… ./in-box.sh deb12 300 <results> dbus-run-session -- python3 x11.py` |
 
+What needs a whole desktop with systemd is looked at in one Linux machine on a Mac, by Tart: `test/vm/`. `all.sh` makes it of
+Ubuntu's own cloud image, compiles the packages for arm64 in a Debian 12 inside it, puts GNOME and Plasma in, and has
+`cases.py` type in them by the machine's screen, first as `docs/linux.md` says: the candidates' place at 100% and 200% in GTK,
+Qt, Firefox and a terminal, Shift and Ctrl+Space, what the engine copies, the settings' window, its dialog and dark, the
+engine killed and changed for a later one with the settings open, out and in again; on GNOME (Wayland) and Plasma (Wayland
+and X11). It takes 20 GB of disk and 6 GB of memory; `vm.sh delete` ends it.
+
+`ENGINE_DATA=… PYTHON=<one with Pillow> test/vm/all.sh <ubuntu-26.04-server-cloudimg-arm64.img> <text pack> <results>`
+
 `headless.py`, `settings.py`, `packages.py`, `look.py`, `pages.py`, `window.py` and `gnome.py settings` fail by themselves; the other sessions end well whatever they saw: a line with `WRONG` is what failed, and the rest is to be read. `direct.rs` gives the engine a script of
 keys with no fcitx5 between, to hold what comes through it to; `tap.py` stands between the two and writes down what the
 addon says; `refuses.py` is an engine of another protocol. `IM=pinyin` types with fcitx5's own pinyin instead: what goes wrong there too is not the addon's.
