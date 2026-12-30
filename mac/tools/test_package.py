@@ -122,6 +122,7 @@ echo "$(basename "$0") $*" >> "$SAID"
 case "$(basename "$0") $1" in
   "security find-identity") cat "$KEYCHAIN" ;;
   "xcrun --sdk") while [ "$1" != -o ]; do shift; done; echo 1 > "$2" ;;
+  "python3 "*try-package.py) [ -z "$UNFIT" ] || exit 1 ;;
   "python3 "*) [ -z "$BAD" ] || exit 1 ;;
   "xcrun notarytool") echo "  status: ${APPLE:-Accepted} for %s" ;;
   "productsign --timestamp") echo "signing with identity \\"Developer ID Installer: %s\\""; [ -z "$FAILS" ] || exit 1; cp "${@:4:1}" "${@:5:1}" ;;
@@ -156,13 +157,13 @@ class Script(unittest.TestCase):
             at.write_text(STUB)
             at.chmod(0o755)
 
-    def package(self, *args, has=HASHES, fails="", **env):
+    def package(self, *args, has=HASHES, fails="", tried="--untried", **env):
         lines = [f'  {i}) {h} "{kind}: {WHO}"' for i, (kind, h) in enumerate(has.items(), 1)]
         (self.dir / "keychain").write_text("\n".join(lines) + "\n")
         (self.dir / "said").write_text("")
         env = {"PATH": f"{self.dir}/bin:{os.environ['PATH']}", "HOME": os.environ["HOME"], "KEYCHAIN": str(self.dir / "keychain"),
                "SAID": str(self.dir / "said"), "FAILS": fails, **env}
-        done = subprocess.run(["mac/tools/package.sh", "--built", "--test", "3", *args], cwd=self.tree, env=env, capture_output=True, text=True)
+        done = subprocess.run(["mac/tools/package.sh", "--built", "--test", "3", *tried.split(), *args], cwd=self.tree, env=env, capture_output=True, text=True)
         self.assertNotIn("Somebody", done.stdout + done.stderr)
         self.assertNotIn("TEAM123456", done.stdout + done.stderr)
         return done.returncode, done.stdout + done.stderr, (self.dir / "said").read_text()
@@ -172,6 +173,26 @@ class Script(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn(f"youmo-mac-{self.version}-arm64.pkg", out)
         self.assertNotRegex(said, "productsign|notarytool|find-identity")
+
+    def test_one_is_tried_before_it_is_left_or_said_to_be_for_nobody(self):
+        code, out, said = self.package(tried="")
+        self.assertNotEqual(code, 0)
+        self.assertIn("--try", out)
+        (self.dir / "pack").write_text("1")
+        code, out, said = self.package(tried=f"--try {self.dir}/pack")
+        self.assertNotEqual(code, 0)
+        self.assertIn("YOUMO_VM", out)
+        (self.dir / "guest.pw").write_text("1")
+        code, out, said = self.package(tried=f"--try {self.dir}/pack", YOUMO_VM=str(self.dir))
+        self.assertEqual(code, 0, out)
+        self.assertRegex(said, rf"(?s)check-package.py .*try-package.py \S*/youmo-mac-{re.escape(self.version)}-arm64.pkg {self.dir}/pack")
+        self.assertNotIn("not tried", out)
+        code, out, said = self.package(tried=f"--try {self.dir}/pack", YOUMO_VM=str(self.dir), UNFIT="1")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(list((self.tree / "mac/build/package").glob("*.pkg")), [])
+        code, out, said = self.package()
+        self.assertIn("not tried", out)
+        self.assertNotIn("try-package", said)
 
     def test_signed_with_the_two_given_and_sent_to_apple_where_asked(self):
         given = ["--sign", "--app-identity", f"Developer ID Application: {WHO}", "--installer-identity", "C" * 40]

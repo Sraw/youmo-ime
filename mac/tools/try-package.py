@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tries a package as its user would, in a virtual Mac made for it and deleted at the end: try-package.py <pkg> <text pack> [--keep].
-Every package made is tried so before anybody gets it: the self-tests type on fields of their own, and one that passed them all
+package.sh tries every package so before anybody gets it: the self-tests type on fields of their own, and one that passed them all
 typed no Chinese in a real one. By docs/macos.md: opened as from a browser, let through in Privacy & Security, installed; out
-and in again; the pack imported and the input method added by the settings program's first page; nihao in Notes and TextEdit.
+and in again, as the settings program's first page says; there the pack imported and the input method turned on; nihao in Notes
+and TextEdit, by ours and with no error in the system's log.
 It sees the screen by VNC, reads it with Vision and has the mouse and the keys; ssh is for copying in and looking after.
 YOUMO_VM: a folder with `key` (ssh) and `guest.pw`, those of the user `test` of the machine cloned (YOUMO_VM_FROM, else
 youmo-clean, of tart's; macOS in English). Neither is ever printed. macOS runs two virtual machines at once, no more.
@@ -78,8 +79,9 @@ class Screen:
                 self.connect()
         else:
             raise Failed("the virtual machine shows no picture")
-        self.shots += 1
-        out = self.folder / f"{self.shots:03}{'-' + name if name else ''}.bmp"
+        # one to read is of no use after it, and there are hundreds
+        self.shots += bool(name)
+        out = self.folder / (f"{self.shots:03}-{name}.bmp" if name else "now.bmp")
         head = struct.pack("<2sIHHIIiiHHIIiiII", b"BM", 54 + len(pixels), 0, 0, 54, 40, self.w, -self.h, 1, 32, 0, len(pixels), 0, 0, 0, 0)
         out.write_bytes(head + pixels)
         return out
@@ -248,11 +250,16 @@ class Guest:
 
 
 def install(guest, pkg):
-    """As docs/macos.md says. One that macOS lets through at once needs none of the first part."""
+    """As docs/macos.md says; whether macOS stopped it, as it does one with no signature."""
     s = guest.screen
+    signed = subprocess.run(["pkgutil", "--check-signature", pkg], capture_output=True).returncode == 0
     # it ends only once the question is answered
     guest.says(f"open ~/Downloads/{pkg.name} > /dev/null 2>&1 &")
-    if s.wait("Done|Continue", 60) and s.find(".*Not Opened"):
+    s.wait("Done|Continue", 60)
+    stopped = bool(s.find(".*Not Opened"))
+    if not stopped and not signed:
+        raise Failed("macOS did not stop a package with no signature: what docs/macos.md says of that was not tried")
+    if stopped:
         s.press("Done")
         guest.says("open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security'")
         s.press("Open An.way")
@@ -270,6 +277,7 @@ def install(guest, pkg):
     s.press("Close")
     s.press("Keep")
     guest.says("osascript -e 'quit app \"System Settings\"' || true")
+    return stopped
 
 
 def logout(guest):
@@ -281,7 +289,7 @@ def logout(guest):
 
 
 def set_up(guest, pack):
-    """The first page of the settings program: the pack, and the input method added."""
+    """The first page of the settings program: the pack, and the input method turned on."""
     s = guest.screen
     guest.says("open -a 幽默输入法设置")
     s.press("Import the text pack", 60)
@@ -294,16 +302,9 @@ def set_up(guest, pack):
     s.press("Open")
     s.wait("Imported.*", 120)
     s.press("Enable Input Method")
-    s.press("Edit.*", 60, within=(s.w // 2, s.h // 2, s.w, s.h * 6 // 10))
-    x, y = s.wait("Done")
-    # the + of the list on the left has no name
-    s.click((x - 570, y + 22))
-    s.press("Chinese, Simplified")
-    s.press("幽默输入法", within=(s.w * 45 // 100, 0, s.w * 7 // 10, s.h))
-    s.press("Add")
-    # the list has it now, and is wider
-    s.wait("Use the Caps Lock key.*")
-    s.press("Done")
+    s.press("Allow", 60)
+    # the list has it now
+    s.wait("ABC and .*")
     guest.says("osascript -e 'quit app \"System Settings\"' || true")
 
 
@@ -328,6 +329,12 @@ def typed(guest, keys):
     return guest.says("pbpaste")
 
 
+def errors(guest):
+    """What the input method wrote of itself in the system's log: errors alone. One it ended by leaves no crash report."""
+    said = guest.says(f"/usr/bin/log show --last 30m --style compact --predicate 'subsystem == \"{SOURCE}\"'")
+    return [line for line in said.splitlines() if f"[{SOURCE}" in line]
+
+
 def try_it(guest, pkg, pack):
     say = lambda what: print(f"{time.strftime('%H:%M:%S')} {what}", flush=True)
     s = guest.screen
@@ -336,15 +343,20 @@ def try_it(guest, pkg, pack):
     guest.copy(pkg, pack)
     # as Safari leaves it on what it downloads, by which Gatekeeper asks
     guest.says(f"xattr -w com.apple.quarantine \"0083;$(printf %x $(date +%s));Safari;$(uuidgen)\" ~/Downloads/{pkg.name}")
-    install(guest, pkg)
+    stopped = install(guest, pkg)
     owners = guest.says("stat -f %Su '/Library/Input Methods/幽默输入法.app' /Applications/幽默输入法设置.app").split()
     if owners != ["root", "root"]:
         raise Failed(f"the two apps are of {owners}")
-    say("installed")
+    say(f"installed; macOS {'stopped it first' if stopped else 'let it through at once'}")
+    guest.says("open -a 幽默输入法设置")
+    s.wait(".*Just installed: log out.*", 60)
+    if s.find("Enable Input Method"):
+        raise Failed("it can be turned on before the user has logged in again")
+    say("the settings program says to log out")
     logout(guest)
     say("logged out and in")
     set_up(guest, pack)
-    say("the pack imported, the input method added")
+    say("the pack imported, the input method turned on")
     guest.says("open -a TextEdit")
     time.sleep(5)
     s.tap("cmd+n")
@@ -362,6 +374,9 @@ def try_it(guest, pkg, pack):
         s.shot(name)
         say(f"{name}: nihao gives {said!r}")
         wrong += [name] if said.strip() != "你好" else []
+    if SOURCE not in guest.says("defaults read com.apple.HIToolbox AppleSelectedInputSources"):
+        wrong.append("another input method typed")
+    wrong += errors(guest)
     if guest.says("ls /Library/Logs/DiagnosticReports ~/Library/Logs/DiagnosticReports | grep -ci youmo || true") != "0":
         wrong.append("a crash report")
     if wrong:

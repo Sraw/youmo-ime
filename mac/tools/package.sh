@@ -2,7 +2,9 @@
 # The macOS installer, from the tree checked out: mac/build/package/youmo-mac-<version>-arm64.pkg, checked
 # (check-package.py), its path and SHA-256 printed. It lays the two apps beside where they go, and mac/Installer/postinstall
 # puts them in use. Nothing is installed here: look inside with pkgutil --expand-full.
-#   mac/tools/package.sh [--test <n>] [--sign] [--notarise] [--built]
+#   mac/tools/package.sh --try <text pack> | --untried [--test <n>] [--sign] [--notarise] [--built]
+# --try: the package made is tried in a virtual Mac with that pack (try-package.py, which has what it needs), and one that
+#   fails is not left. --untried: it is not, and is for nobody else.
 # --test: <version>-test.<n>, n under 1000, as Windows' (win/tools/package.sh); without it a release, whose number is above
 #   each of its tests'.
 # --built: the two apps as mac/build has them already, which have to be of the same version.
@@ -13,7 +15,6 @@
 #   `xcrun notarytool store-credentials`. The package goes to Apple.
 # The certificates' names are a person's: none is printed, and none belongs in this repository.
 # ENGINE_DATA: as mac/tools/build.sh.
-# Before anybody gets it: mac/tools/try-package.py.
 set -euo pipefail
 MAC=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$MAC/.." && pwd)
@@ -24,17 +25,19 @@ usage() { sed -n '5p' "$0" >&2; exit 2; }
 refuse() { echo "$1" >&2; exit 1; }
 
 export TEST=
-sign='' notarise='' built=''
+sign='' notarise='' built='' pack='' untried=''
 app=${YOUMO_APP_IDENTITY:-} installer=${YOUMO_INSTALLER_IDENTITY:-} profile=${YOUMO_NOTARY_PROFILE:-}
 while [ $# -gt 0 ]; do
   case $1 in
     --sign) sign=1; shift; continue ;;
     --notarise) notarise=1; shift; continue ;;
     --built) built=1; shift; continue ;;
+    --untried) untried=1; shift; continue ;;
   esac
   [ $# -ge 2 ] || usage
   case $1 in
     --test) TEST=$2; [[ $TEST =~ ^[1-9][0-9]{0,2}$ ]] || refuse "--test takes a number from 1 to 999" ;;
+    --try) pack=$2 ;;
     --app-identity) app=$2 ;;
     --installer-identity) installer=$2 ;;
     --notary-profile) profile=$2 ;;
@@ -42,6 +45,11 @@ while [ $# -gt 0 ]; do
   esac
   shift 2
 done
+[ -n "$pack" ] || [ -n "$untried" ] || refuse "give --try <text pack>, or --untried for one that nobody else gets"
+if [ -n "$pack" ]; then
+  [ -f "$pack" ] || refuse "no text pack at $pack"
+  [ -f "${YOUMO_VM:-}/guest.pw" ] || refuse "--try needs YOUMO_VM: see mac/tools/try-package.py"
+fi
 
 # <kind> <name or hash> <option> <variable>: sets hash and name to the certificate's
 certificate() {
@@ -132,8 +140,10 @@ if [ -n "$notarise" ]; then
   quietly xcrun stapler staple "$to"
   check --notarised
 fi
+[ -z "$pack" ] || python3 "$MAC/tools/try-package.py" "$to" "$pack" >&2 || refuse "it failed in the virtual Mac"
 mv "$to" "$OUT/"
 to=$OUT/${to##*/}
 rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unchecked"
 (cd "$OUT" && shasum -a 256 "${to##*/}")
+[ -n "$pack" ] || echo "not tried in a virtual Mac: for nobody else" >&2
 echo "$to"
