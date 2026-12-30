@@ -23,4 +23,5 @@ COPYFILE_DISABLE=1 tar --no-xattrs -C "$send" -cf - linux | CACHE=ro "$here/box.
     test/install.sh built.tar && cd test && $command; echo \"exit \$?\"; } >/out/said 2>&1
   tar -C /out -cf - ." | tar -C "$out" -xf -
 grep -v "^dbus-daemon" "$out/said"
-tail -1 "$out/said" | grep -qx 'exit 0'
+# a desktop's helpers may complain after it that the bus is gone
+[ "$(grep -xE 'exit [0-9]+' "$out/said" | tail -1)" = "exit 0" ]
