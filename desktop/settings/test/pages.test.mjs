@@ -276,11 +276,20 @@ test('the characters a word is asked for of are had at once, and shown once the 
   at.mock.timers.enable({ apis: ['setInterval'] });
   let open = {};
   const values = [];
-  const part = () => ({
-    setAttribute() {}, append() {}, addEventListener() {}, showModal() {}, focus() {},
-    querySelector() { return this; },
-    set value(v) { values.push(v); },
-  });
+  // a filled box has its cursor in front till it is moved
+  const boxes = [];
+  const part = (tag) => {
+    const made = {
+      text: '', selectionEnd: tag === 'input' ? 0 : undefined,
+      setAttribute() {}, append() {}, addEventListener() {}, showModal() {}, focus() {},
+      querySelector: () => boxes.at(-2),
+      setSelectionRange(from, to) { made.selected = [from, to]; },
+      get value() { return made.text; },
+      set value(v) { made.text = v; values.push(v); },
+    };
+    if (tag === 'input') boxes.push(made);
+    return made;
+  };
   globalThis.document = { querySelector: () => open, createElement: part, body: part() };
   const asked = [];
   // given once, and gone with what is typed in the open dialog
@@ -307,6 +316,8 @@ test('the characters a word is asked for of are had at once, and shown once the 
   await settled();
   assert.deepEqual([asked.length, went], [3, ['words']]);
   assert.ok(values.includes('李雷'), JSON.stringify(values));
+  const word = boxes.at(-2);
+  assert.deepEqual([word.text, word.selected], ['李雷', [2, 2]], 'the cursor after the word, to type on or delete');
   // the page keeps none of them once they are in the dialog
   values.length = 0;
   addTyped(app);
