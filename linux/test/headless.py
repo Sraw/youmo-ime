@@ -450,7 +450,8 @@ def the_highlight_goes_by_the_arrows_and_tab_and_pages_by_a_pair_of_their_own(fc
     t.type(" ")
     same(t.text, first[2])
     t.type("shi]")
-    same(t.text[-1], "】", "a mark by default")
+    same((t.text, "】" in str(t.candidates)), (first[2] + first[0], True), "a mark by default, to pick from")
+    t.tap(f.ESCAPE)
     fc.ask(**{"do": "settings.set", "values": {"desk_page_keys": "Brackets"}})
     t.type("shi")
     first = words(t)
@@ -468,6 +469,8 @@ def a_word_is_added_from_what_was_just_typed_and_not_over_a_click(fc):
     keys = f.CONTROL | f.ALT | f.SHIFT
 
     def adding():
+        # the engine starts it no more often
+        time.sleep(1.1)
         holds(t.tap(ord("A"), keys), "not ours")
         same(since(), ["add"])
         return fc.ask(do="words.typed")["text"]

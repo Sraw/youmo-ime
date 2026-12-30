@@ -121,7 +121,9 @@ class Fcitx:
         if settings:
             self.set(settings)
         self.where = {"XDG_CONFIG_HOME": f"{self.home}/config", "XDG_DATA_HOME": f"{self.home}/data",
-                      "XDG_STATE_HOME": f"{self.home}/state", "XDG_RUNTIME_DIR": run, **(env or {})}
+                      "XDG_STATE_HOME": f"{self.home}/state", "XDG_RUNTIME_DIR": run,
+                      # as a desktop tells the bus
+                      **{k: os.environ[k] for k in ("DISPLAY", "WAYLAND_DISPLAY") if k in os.environ}, **(env or {})}
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         # for what the bus starts, the engine
         self.bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",

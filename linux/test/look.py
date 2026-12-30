@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """fcitx5's window by our themes, in a sway without a screen: each picture's colours are the ones the phones' theme files
-name. Then the menu of a candidate, by its right button. The argument is the scale. BREAK=<#rrggbb>: a colour the words
+name. Then the menu of a candidate, by its right button: one put first, that taken back, its report copied and pasted. The
+argument is the scale. BREAK=<#rrggbb>: a colour the words
 are painted with in place of the theme's, to see the check fail."""
 import os
 import re
@@ -91,6 +92,8 @@ def ink(shot, left, right, top, bottom, ground):
 # where in a cell of two characters its number, its word and its reading are, at 100%
 PARTS = {"label": (12, 20), "word": (23, 51), "comment": (54, 88)}
 CELL = 100
+# of fcitx5's menu, at 100%
+LINE = 28
 
 
 if __name__ == "__main__":
@@ -143,13 +146,49 @@ if __name__ == "__main__":
         mouse.click(x + 30, y + 66)
         sway.shoot("menu-picked")
         rub()
-        sway.key("nihao ")
+
+        def first(name):
+            """What a space takes, by a program of its own to put it in."""
+            sway.key("nihao ")
+            sway.key("-k", "Return")
+            settle()
+            return open(f"{OUT}/{name}.out").read().strip()
+
+        def right(what, is_so, said):
+            look(what, "ok" if is_so else "WRONG", said)
+            wrong.extend([] if is_so else [what])
+
+        said = first("zenity")
+        right("put first by the menu", said == "拟好", said)
+        sway.opened(["zenity", "--entry", "--text=GTK 4"], "again", "zenity")
+        # the other one in its turn, and taken back before anything is learned of it
+        # (the second now was typed with before, and has a line more: 忘掉学到的)
+        for name, line in ("menu-again", 0), ("menu-undo", 4):
+            sway.key("nihao")
+            shown(want["paper"])
+            mouse.click(x, y, RIGHT)
+            sway.shoot(name)
+            mouse.click(x + 30, y + 59 + line * LINE)
+            rub()
+        said = first("again")
+        right("another taken back", said == "拟好", said)
+        sway.opened(["zenity", "--entry", "--text=GTK 4"], "pasted", "zenity")
+        sway.key("nihao")
+        shown(want["paper"])
+        mouse.click(x, y, RIGHT)
+        mouse.click(x + 30, y + 59 + 2 * LINE)
+        sway.shoot("menu-why")
+        # its last line
+        shot = pixels()
+        box = panel(shot, want["paper"])
+        mouse.click(box[0] + 60, box[3] - 18)
+        sway.shoot("menu-copied")
+        rub()
+        sway.key("-M", "ctrl", "v", "-m", "ctrl")
         sway.key("-k", "Return")
         settle()
-        said = open(f"{OUT}/zenity.out").read().strip()
-        good = said == "拟好"
-        look("put first by the menu", "ok" if good else "WRONG", said)
-        wrong += [] if good else ["menu"]
+        said = open(f"{OUT}/pasted.out").read().strip()
+        right("its report copied", "nihao" in said and "你好" in said, said[:200])
     open(f"{OUT}/fcitx.log", "w").write(fc.log())
     fc.close()
     sys.exit(bool(wrong))
