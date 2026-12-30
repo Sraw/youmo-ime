@@ -136,12 +136,11 @@ impl Room {
         let Some(Answer::Shown(mut shown)) = answer else { panic!("{answer:?}") };
         let at = self.context as usize;
         match self.shell.heard(&mut shown) {
-            Some(_) if self.refuses => self.shell.refused(&mut shown),
-            Some(piece) => {
+            Some(piece) if !self.refuses => {
                 self.fields[at] += &piece.text;
-                self.shell.put(&piece);
+                self.shell.put(&piece, &mut shown);
             }
-            None => {}
+            _ => {}
         }
         self.fields[at] += &shown.commit;
         self.marked.clone_from(&shown.preedit);

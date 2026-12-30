@@ -16,6 +16,8 @@ pub struct Talk {
     // characters of the composition where it is a talk's, else 0
     spoken: u32,
     put: Option<(u32, u32)>,
+    // the underlined words after a piece not known to be in the field, and the cursor in them
+    after: Option<(String, u32)>,
     // the field typed in, and of each what was left there as text, all since the start, and what of it was answered to
     context: u32,
     left: HashMap<u32, (u32, u32)>,
@@ -28,10 +30,11 @@ pub struct Talk {
 }
 
 impl Talk {
-    /// An answer came, to [Talk::ask] or anything else. What goes into the field ahead of all else in it; [Talk::put] once
-    /// it is there, or [Talk::refused]. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
+    /// An answer came, to [Talk::ask] or anything else. What goes into the field ahead of all else in it: [Talk::put] once
+    /// it is there, and only then `shown` has the words after it. A piece the program refused comes again. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
     pub fn heard(&mut self, shown: &mut Shown) -> Option<Piece> {
         self.missed = None;
+        self.after = None;
         let Some(voice) = &shown.voice else {
             self.enter(self.context);
             return None;
@@ -52,21 +55,26 @@ impl Talk {
             }
             return None;
         }
-        self.spoken = if voice.spoken { shown.preedit.chars().count() as u32 } else { 0 };
-        voice.piece.clone().filter(|p| Some((p.talk, p.number)) != self.put)
-    }
-
-    /// The program took the piece.
-    pub fn put(&mut self, piece: &Piece) {
-        self.put = Some((piece.talk, piece.number));
-    }
-
-    /// The program did not take the piece [Talk::heard] gave: it comes again, and what is said after it is not underlined
-    /// till then. Left in the field as text, that would be counted off the piece, which it is not.
-    pub fn refused(&mut self, shown: &mut Shown) {
+        let piece = voice.piece.clone().filter(|p| Some((p.talk, p.number)) != self.put);
         self.spoken = 0;
-        shown.preedit.clear();
-        shown.preedit_cursor = 0;
+        if voice.spoken {
+            if piece.is_some() {
+                self.after = Some((std::mem::take(&mut shown.preedit), std::mem::take(&mut shown.preedit_cursor)));
+            } else {
+                self.spoken = shown.preedit.chars().count() as u32;
+            }
+        }
+        piece
+    }
+
+    /// The program took the piece [Talk::heard] gave with `shown`, which has the words after it again. Underlined without
+    /// the piece and then left in the field as text, they would be counted off it.
+    pub fn put(&mut self, piece: &Piece, shown: &mut Shown) {
+        self.put = Some((piece.talk, piece.number));
+        if let Some((text, cursor)) = self.after.take() {
+            self.spoken = text.chars().count() as u32;
+            (shown.preedit, shown.preedit_cursor) = (text, cursor);
+        }
     }
 
     /// An answer to [Talk::ask] did not come: whether the composition stays as it is, to be asked after again. Else it is

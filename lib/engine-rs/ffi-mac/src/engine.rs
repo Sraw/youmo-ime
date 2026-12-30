@@ -363,7 +363,7 @@ impl<P: Ports> Typing<P> {
         let mut shown = fit(shown, false);
         // there once this returns, as the shell gives it to the field in front and nothing refuses it
         let piece = self.talk.heard(&mut shown);
-        piece.iter().for_each(|p| self.talk.put(p));
+        piece.iter().for_each(|p| self.talk.put(p, &mut shown));
         let again_ms = self.talk.again_ms();
         let turned = self.chinese.replace(shown.chinese).is_some_and(|was| was != shown.chinese);
         if turned && shown.preedit.is_empty() && !page::on_show(&shown) {
