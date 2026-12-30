@@ -11,7 +11,6 @@ pub enum Order {
     Asked,
     /// Listen no more, and tell what is still to be recognized.
     Lift,
-    /// What was told until now is text already: none of it is told again.
     /// Listen no more; nothing is to be told.
     Stop,
 }

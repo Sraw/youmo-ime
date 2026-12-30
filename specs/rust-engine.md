@@ -834,14 +834,15 @@ function itself 7–300 ns.
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
 - Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
-  program has it, and none does yet). `desk`'s `voice` is the talk: the voice key (right Ctrl, on a Mac right Option:
+  program has it: macOS in an app built with `VOICE=fake` or `mic`, for trying alone). `desk`'s `voice` is the talk: the voice key (right Ctrl, on a Mac right Option:
   `default_key` alone says so) held for 250 ms listens until it is let go and only then puts all of it in; a tap listens
   until the next and puts each sentence in as it is said. The key itself always reaches the program, and with another key
   or a click it is no voice key; a lift the system never told of is a lift, never a tap. While `Shown.voice` is there the
   text service asks again after `again_ms`. A sentence is a `Piece` with a number, given until the text service says it is
   in the field, and to that field alone; any key puts in what shows, Esc puts it away, a password field drops it all.
   `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
-  do not come, for five seconds, then as text.
+  do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
+  count (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
 - `desk-voice` (`youmo-desk-voice`): the process that has the microphone, spoken to in lines (`line`). `guard` closes the
   microphone, whatever the engine does: a second unasked, a minute of silence, ten minutes, the machine having slept, or
   its input ended. The engine ends it where it does not answer for three seconds. Its words are made up as yet (`--fake`).

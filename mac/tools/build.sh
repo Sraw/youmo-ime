@@ -11,7 +11,8 @@
 #   mac/tools/build.sh settings-test   all of the settings program compiled, and its tests
 #   mac/tools/build.sh self <text pack> [case]...   the self-test, with a library of its own that can be broken on purpose
 # ENGINE_DATA: the app/build/generated of another checkout, where this one's has not been made (:app:assembleDebug).
-# VOICE=fake: with the process that listens beside it, which says made-up words; for trying alone, never given out.
+# VOICE=fake: with the process that listens beside it, which says made-up words; VOICE=mic: with mic-trial.swift in its place,
+# which opens the microphone and says how loud it is. For trying alone: package.sh takes neither but as --untried.
 # PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
 # Launch Services is not told of the app either, so xcodebuild is not used, which tells it; starting the app from its
 # bundle does too (lsregister -u <app> takes it out). TEST and the version: mac/tools/version.sh; the installer: package.sh.
@@ -36,7 +37,7 @@ library() {
   (
     no_paths
     cd "$RS"
-    [ "${VOICE:-}" != fake ] || set -- "$@" --features fake-voice
+    [ -z "${VOICE:-}" ] || set -- "$@" --features fake-voice
     "$CARGO" rustc --locked --profile "$PROFILE" -p youmo-engine-mac --crate-type staticlib "$@"
     unset CARGO_ENCODED_RUSTFLAGS CFLAGS
     "$CARGO" build --locked -p youmo-engine-mac "$@"
@@ -90,14 +91,29 @@ app() {
   rm -rf "$to"
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources"
   compile "$to/Contents/MacOS/Youmo" -O -module-name Youmo "$MAC/App/main.swift"
-  [ "${VOICE:-}" != fake ] || voice "$to/Contents/MacOS"
+  case ${VOICE:-} in
+    '') ;;
+    fake) voice "$to/Contents/MacOS" ;;
+    mic)
+      xcrun --sdk macosx swiftc -O -target "$TARGET" -swift-version 5 -warnings-as-errors -file-prefix-map "$repo=/youmo" \
+        "$MAC/tools/mic-trial.swift" -o "$to/Contents/MacOS/youmo-voice"
+      strip -S "$to/Contents/MacOS/youmo-voice"
+      codesign --force --sign - --options runtime --entitlements "$MAC/tools/mic-trial.entitlements" "$to/Contents/MacOS/youmo-voice"
+      ;;
+    *) echo "VOICE is fake or mic" >&2; exit 2 ;;
+  esac
   # the linker names every object file by its path on this Mac, for a debugger
   strip -S "$to/Contents/MacOS/Youmo"
   info Info.plist > "$to/Contents/Info.plist"
   lend "$to/Contents/Resources"
   cp "$MAC"/App/Resources/* "$to/Contents/Resources/"
   plutil -lint "$to/Contents/Info.plist" >&2
-  codesign --force --sign - --options runtime "$to"
+  if [ "${VOICE:-}" = mic ]; then
+    plutil -insert NSMicrophoneUsageDescription -string '语音输入时用。识别在这台电脑上完成，录音不保存、不上传。' "$to/Contents/Info.plist"
+    codesign --force --sign - --options runtime --entitlements "$MAC/tools/mic-trial.entitlements" "$to"
+  else
+    codesign --force --sign - --options runtime "$to"
+  fi
   codesign --verify --strict "$to"
   echo "$to"
 }
