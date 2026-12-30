@@ -79,6 +79,7 @@ XMODIFIERS=@im=fcitx
 
 ## 和 Windows 版不一样的
 
+- 从图标的菜单点 **加词…**，GNOME 上打开是空的：桌面不告诉输入法现在是哪个程序，怕带出别的程序里打的字。按 `Ctrl+Alt+Shift+A` 会带上刚打的几个字。
 - 单按左 Shift 默认归 fcitx5（见上）；deepin 25 的 fcitx5 不管 Shift，由幽默切换中英文。
 - 没有词卡和字上面的读音，读音写在候选后面。
 - 候选的右键菜单要 fcitx5 5.1.24 或更新；没有时用 `Shift+Delete` 忘掉候选，别的在设置里改。

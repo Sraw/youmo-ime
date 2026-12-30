@@ -132,6 +132,7 @@ def apart(a, b):
 class Session:
     def __init__(self, kind):
         self.kind, self.scale, self.gnome = kind, 1, kind.startswith("gnome")
+        self.icon = None
         self.program, self.x11, self.leave, self.terminal = SESSIONS[kind]
         self.anew()
 
@@ -314,13 +315,40 @@ def settings_pid():
     return guest("pgrep -x youmo-settings || true").split()
 
 
-def settings(page=None):
+def picked(session, line):
+    """A line of the menu under fcitx5's icon. On GNOME that is Kimpanel's own, which only a pointer can open."""
+    if not session.gnome:
+        return inside("tray", ("加词", "设置")[line])
+    if not session.icon:
+        # what turns with Shift, at the right of the bar
+        right = (screen.size[0] // 2, 0, screen.size[0], 32)
+        opened("gtk4")
+        on()
+        before = screen.shot().crop(right)
+        screen.press("Shift")
+        time.sleep(1.5)
+        box = parts(before, screen.shot().crop(right))[0]
+        screen.press("Shift")
+        stop("window")
+        time.sleep(1)
+        session.icon = right[0] + (box[0] + box[2]) // 2, 16
+    before = screen.shot()
+    screen.click(*session.icon)
+    time.sleep(1.5)
+    after = screen.shot(f"{session.kind}-menu")
+    left, top, end, bottom = parts(before, after)[0]
+    # of ten lines ours are the seventh and the eighth
+    screen.click((left + end) // 2, top + (bottom - top) * (28 + 41 * (6 + line)) // 443)
+    return True
+
+
+def settings(session, page=None):
     """Its window, opened under the icon in the tray, or at a page."""
     guest("pkill -x youmo-settings; true")
     if page:
         start("settings", "youmo-settings", page)
     else:
-        look("the tray's 设置…", inside("tray", "设置"))
+        look(f"{session.kind}: the menu's 设置…", picked(session, 1))
     until(settings_pid, 20)
     time.sleep(5)
 
@@ -363,7 +391,7 @@ def given(session):
         look(f"{session.kind}: 加词 {what}", got in [m + "7" for m in may], repr(got))
 
     def menu():
-        inside("tray", "加词")
+        picked(session, 0)
 
     def typed_in(window):
         opened(window)
@@ -371,6 +399,9 @@ def given(session):
         screen.type("nihao ")
         time.sleep(1)
 
+    guest("pkill -x youmo-settings; true")
+    picked(session, 1)
+    until(settings_pid, 20)
     guest("pkill -x youmo-settings; true")
     # the desktop that names no program may bring nothing
     typed_in("gtk4")
@@ -387,7 +418,7 @@ def given(session):
 
 
 def survives(session, how, ends):
-    settings()
+    settings(session)
     look(f"{session.kind}, {how}: a field of the settings", to_a_field())
     on()
     screen.type("nihao ")
@@ -430,7 +461,7 @@ def ours(session):
     on()
     look(f"{session.kind}: what is typed elsewhere is learned", shishi(), repr(said("gtk4")))
     stop("window")
-    settings()
+    settings(session)
     screen.shot(f"{session.kind}-settings")
     look(f"{session.kind}: a field of the settings", to_a_field())
     is_on, changed = on(), shishi()
@@ -444,7 +475,7 @@ def ours(session):
         look(f"{session.kind}: {name} with the desktop", many[name] > 40000 > many[other], many)
 
     guest("printf 'dh 12345\\n' >~/some.mb")
-    settings("quick")
+    settings(session, "quick")
     to_a_field()
     screen.press("Tab", "Tab", "space")
     chosen(session, "/home/test/some.mb", "import")
@@ -516,7 +547,8 @@ def first(session):
         time.sleep(3)
     if session.kind == "plasma":
         by_kwin(session)
-    start("settings", "gtk-launch", "youmo-settings")
+    # from the menu; the launcher is gone at once, and all of its unit would go with it
+    guest("systemd-run --user --quiet --collect -p KillMode=process gtk-launch youmo-settings")
     until(settings_pid, 20)
     time.sleep(6)
     screen.shot("first-page")
@@ -624,12 +656,14 @@ def refused():
 
 
 def main(names):
-    kinds = [n for n in names if n not in ("first", "without")]
+    kinds = [n for n in names if n in SESSIONS]
     if "without" in names and "gnomex11" not in names or not kinds:
         sys.exit("without is gnomex11's, and first a session's: name one")
     is_first = "first" in names
     for kind in kinds:
         cases = [switched, copied, given, ours, killed, upgraded, typed, out_and_in]
+        # by name: these alone
+        cases = [case for case in cases if case.__name__ in names] or cases
         if kind == "gnomex11" and "without" in names:
             cases.insert(-1, without)
         if is_first:
