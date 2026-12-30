@@ -39,7 +39,7 @@ const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
 const CTRLS: [i32; 2] = [0xffe3, 0xffe4];
 
 // a field not told of: typed in, and nothing learned of it
-const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold };
+const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold, of: 0 };
 
 // input methods of a touch screen: the nine keys, and strokes, which filter pinyin's words here
 const TOUCH: [&str; 2] = [im::T9, im::STROKE];
@@ -691,7 +691,10 @@ impl Desk {
             self.leave();
             self.focus = Some(field);
             self.order_asked = false;
-            self.just.entered(field);
+            let kind = self.kind();
+            // one connection a program, or one for all of them
+            let of = if kind.program == Program::Untold { Some(0) } else { Some(kind.of).filter(|of| *of != 0) };
+            self.just.entered(field, of.map(|of| (field.0, of)));
             if !self.learns() {
                 self.just.ends();
             }

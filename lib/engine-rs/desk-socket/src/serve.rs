@@ -56,7 +56,7 @@ pub fn serve(
             held = Some(hold(system, &data, sockets, &own, numbers, to_engine)?);
         }
         run::serve(system, setup.clone(), heard).map_err(|why| {
-            system.note(format!("the engine ended: {why}"));
+            system.failed(format!("the engine ended: {why}"));
             Ended::Failed
         })
     };
@@ -101,16 +101,16 @@ fn hold(
 ) -> Result<Option<File>, Ended> {
     let writable = folder::keep(data).map_err(|why| {
         let ended = if why == folder::ANOTHERS { Ended::NotOurs } else { Ended::Folder };
-        system.note(format!("the folder will not do: {why}"));
+        system.failed(format!("the folder will not do: {why}"));
         ended
     })?;
     let unlocked = |why: String, ended| {
         // what is written there without it may be written by two
         if writable {
-            system.note(format!("the folder's lock cannot be had: {why}"));
+            system.failed(format!("the folder's lock cannot be had: {why}"));
             return Err(ended);
         }
-        system.note(format!("the folder cannot be written, nothing is kept: {why}"));
+        system.failed(format!("the folder cannot be written, nothing is kept: {why}"));
         Ok(None)
     };
     let lock = match lock::take(&data.join(DATA_LOCK), lock::WAIT) {
@@ -118,7 +118,7 @@ fn hold(
         Ok(Lock::None(why)) => unlocked(why, Ended::NoLock)?,
         Ok(Lock::Lockless(why)) => unlocked(why, Ended::NoLocks)?,
         Err(Taken) => {
-            system.note("another engine has the folder".to_owned());
+            system.failed("another engine has the folder".to_owned());
             return Err(Ended::Taken);
         }
     };
@@ -127,12 +127,12 @@ fn hold(
             empty(&sockets.run);
             let there = doors.serve(numbers, to_engine);
             if writable && let Err(e) = folder::tell(data, &sockets.run) {
-                system.note(format!("the user's other sessions are not told: {}", e.kind()));
+                system.failed(format!("the user's other sessions are not told: {}", e.kind()));
             }
             Some(there)
         }
         Err(Shut { why, lock }) => {
-            system.note(format!("no sockets: {why}"));
+            system.failed(format!("no sockets: {why}"));
             if sockets.typing || (lock.is_some() && writable) {
                 return Err(lock.unwrap_or(Ended::NoSockets));
             }

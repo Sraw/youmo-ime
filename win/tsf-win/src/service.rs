@@ -56,7 +56,7 @@ const SAME_KEY_MS: i64 = 100;
 
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
-    message::Field { secret: false, private: true, address: false, program: message::Program::Untold };
+    message::Field { secret: false, private: true, address: false, program: message::Program::Untold, of: 0 };
 
 #[cfg(test)]
 pub mod tests;

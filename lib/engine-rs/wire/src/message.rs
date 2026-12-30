@@ -59,6 +59,8 @@ pub struct Field {
     pub address: bool,
     /// Where one connection is for every program, as an input method framework's is.
     pub program: Program,
+    /// There too: which of them it is, by a number its shell has for each name. 0: it cannot tell.
+    pub of: u64,
 }
 
 /// What the text service asks. `context` is one of its fields, by a number of its own.
@@ -542,6 +544,7 @@ impl Envelope {
                 w.bool(field.private);
                 w.bool(field.address);
                 w.u8(field.program as u8);
+                w.u64(field.of);
             }
             Request::Reset { context } => {
                 w.u8(6);
@@ -604,7 +607,8 @@ impl Envelope {
                 // an older text service says nothing more
                 let address = if r.0.is_empty() { false } else { r.bool()? };
                 let program = if r.0.is_empty() { Program::Untold } else { Program::read(r.u8()?) };
-                Request::Focus { context, field: Field { secret, private, address, program } }
+                let of = if r.0.is_empty() { 0 } else { r.u64()? };
+                Request::Focus { context, field: Field { secret, private, address, program, of } }
             }
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
@@ -753,7 +757,13 @@ mod tests {
             Request::Focus { context: Some(0), field: Field { secret: true, ..Field::default() } },
             Request::Focus {
                 context: None,
-                field: Field { private: true, address: true, program: Program::Terminal, ..Field::default() },
+                field: Field {
+                    private: true,
+                    address: true,
+                    program: Program::Terminal,
+                    of: u64::MAX,
+                    ..Field::default()
+                },
             },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
@@ -855,13 +865,14 @@ mod tests {
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
             let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
-            // a Focus without its last byte or two, a key without its last four (test.2's) or its last one, is an older one's
-            let (last, key) = match request {
-                Request::Focus { .. } => (frame.len() - 2, false),
-                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (frame.len() - 4, true),
-                _ => (frame.len(), false),
+            // a Focus without its program's number, and the byte or two before that, a key without its last four (test.2's) or its last one, is an older one's
+            let end = frame.len();
+            let (last, more) = match request {
+                Request::Focus { .. } => (end - 10, end - 7..end),
+                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (end - 4, end - 3..end - 1),
+                _ => (end, 0..0),
             };
-            for cut in (4..last).chain(if key { last + 1..frame.len() - 1 } else { 0..0 }) {
+            for cut in (4..last).chain(more) {
                 assert_eq!(Envelope::read(&frame[4..cut]), None);
             }
             assert_eq!(Envelope::read(&[&frame[4..], &[0]].concat()), None);
@@ -872,13 +883,14 @@ mod tests {
             request: requests().into_iter().rfind(|r| matches!(r, Request::Focus { .. })).unwrap(),
         }
         .frame();
-        // 3's says neither what is typed there nor the program, 4's and 5's the first
+        // 3's says neither what is typed there nor the program, 4's and 5's the first, 7's not which it is
         let field = Field { private: true, ..Field::default() };
-        for (cut, field) in [(2, field), (1, Field { address: true, ..field })] {
+        let typed = Field { address: true, ..field };
+        for (cut, field) in [(10, field), (9, typed), (8, Field { program: Program::Terminal, ..typed })] {
             let request = Request::Focus { context: None, field };
             assert_eq!(Envelope::read(&older[4..older.len() - cut]), Some(Envelope { seq: 7, expires_ms: 9, request }));
         }
-        let unheard = [&older[4..older.len() - 1], &[9]].concat();
+        let unheard = [&older[4..older.len() - 9], &[9]].concat();
         let request =
             Request::Focus { context: None, field: Field { address: true, program: Program::Unknown, ..field } };
         assert_eq!(Envelope::read(&unheard), Some(Envelope { seq: 7, expires_ms: 9, request }));
