@@ -70,6 +70,9 @@ tar -C "$work" --exclude ./share -cf - . | tar -C $next -xf -
 proto=$next/lib/engine-rs/wire/src/lib.rs
 now=$(sed -n 's/^pub const PROTO: u16 = \([0-9]*\);/\1/p' $proto)
 sed -i "s/^pub const PROTO: u16 = $now;/pub const PROTO: u16 = $((now + 1));/" $proto
+# and hears no older one, as an engine else does
+sed -i -E "s/^((pub )?const OLDEST: u16) = [0-9]+;/\1 = $((now + 1));/" $proto
+[ "$(grep -cE "^(pub )?const (PROTO|OLDEST): u16 = $((now + 1));" $proto)" = 2 ]
 sed -i "s/^version = \"$version\"/version = \"$(later 99)\"/" $next/linux/Cargo.toml
 # ours alone: another's crate may be of the same version
 sed -i "/^name = \"youmo-/{n;s/^version = \"$version\"/version = \"$(later 99)\"/}" $next/linux/Cargo.lock

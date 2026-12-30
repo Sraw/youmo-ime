@@ -32,7 +32,8 @@ inside() {
     # shellcheck disable=SC2086
     (cd "$results/packages/$of" && cp $2 "$send/packages/$of/")
   done
-  cp "$here"/others.sh "$here"/youmo.spec "$here"/PKGBUILD.in "$here/../../docs/linux.md" "$results/packages/next/ask" "$send/packages/"
+  cp "$here"/others.sh "$here"/youmo.spec "$here"/PKGBUILD.in "$here/../../docs/linux.md" "$send/packages/"
+  cp "$results/packages/next/ask" "$send/packages/next/"
   BUILT=$results/built.tar EXTRA=$send/packages "$test/in-box.sh" "$image" "$seconds" "$to" "${@:5}"
 }
 

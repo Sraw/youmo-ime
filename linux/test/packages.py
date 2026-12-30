@@ -198,6 +198,8 @@ def the_settings_window_takes_the_text_pack_in_and_nihao_types(fc):
     finally:
         program.terminate()
         program.wait(10)
+        # an fcitx5 with a screen draws the candidates itself, and tells no field of them
+        del os.environ["DISPLAY"]
 
 
 @case()
@@ -298,6 +300,9 @@ def the_settings_of_a_later_version_are_answered_by_no_earlier_engine(fc):
 
 
 def refused_without_what_it_needs():
+    if "libwebkit2gtk-4.1.so" in said("ldconfig", "-p"):
+        print("not tried: put in without WebKitGTK, which this image has", flush=True)
+        return
     try:
         system.install(files("first")[:1])
     except RuntimeError as e:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Inside a container: WebKitGTK, which no image has, and a screen with keys where it lacks that. The packages stay in the volume of what cargo makes, each system's
-# apart.
+# Inside a container: WebKitGTK, which of the images only Debian 12's has (its zenity needs it), and a screen with keys
+# where it lacks that. The packages stay in the volume of what cargo makes, each system's apart.
 #   webkit.sh dev     deb12: to compile with, fetched where they are not there yet
 #   webkit.sh fetch   to run with, on another system: CACHE=rw ./box.sh run arch 900 bash -s fetch <webkit.sh
 #   webkit.sh run     to run with, no network
