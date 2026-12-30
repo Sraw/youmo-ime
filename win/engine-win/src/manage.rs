@@ -11,10 +11,9 @@ use youmo_desk::run::Heard;
 use youmo_desk::talk;
 use youmo_win_common::descriptor;
 use youmo_win_common::engine::file;
+use youmo_win_common::installed::SETTINGS;
 use youmo_win_common::pipe::{self, End};
 use youmo_win_common::who::{self, Token};
-
-pub const SETTINGS_EXE: &str = "youmo-settings.exe";
 
 // a settings program, and one started as the last one ends
 const MOST: usize = 4;
@@ -23,7 +22,7 @@ const MOST: usize = 4;
 pub fn settings_exe() -> Result<PathBuf> {
     // SAFETY: no arguments.
     let own = who::process(unsafe { GetCurrentProcessId() })?;
-    Ok(file(&own)?.with_file_name(SETTINGS_EXE))
+    Ok(file(&own)?.with_file_name(SETTINGS))
 }
 
 /// Every end of the pipe `name`; fails where another program has any.
@@ -118,7 +117,7 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
         assert!(ask(&mut pipe::open(name).unwrap(), json!({"n": 1})).is_some());
-        engine(other, this.with_file_name(SETTINGS_EXE));
+        engine(other, this.with_file_name(SETTINGS));
         let mut end = pipe::open(other).unwrap();
         assert_eq!(ask(&mut end, json!({"n": 1})), None);
     }

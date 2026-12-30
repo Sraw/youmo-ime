@@ -118,6 +118,13 @@ fn about(engine: &Engine) -> String {
             installed::floor()
         ),
     ];
+    lines.extend(installed::records().into_iter().map(|build| {
+        let (place, pack) = (installed::place_of(&build), installed::pack_of(&build));
+        format!(
+            "build {build}: in {place:?}, on {:?}, pack {pack:?}",
+            installed::volume_of(&build)
+        )
+    }));
     for (view, which) in [
         (View::Bits64, "64-bit programs"),
         (View::Bits32, "32-bit programs"),

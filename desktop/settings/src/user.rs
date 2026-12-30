@@ -35,7 +35,7 @@ fn tasked(starter: &Path) -> Result<()> {
     let ready = |(s, at_logon): (std::path::PathBuf, bool)| {
         at_logon && s.as_os_str().eq_ignore_ascii_case(starter.as_os_str())
     };
-    if !task::engine_of(&user).is_some_and(ready) {
+    if !task::starter_of(&user).is_some_and(ready) {
         task::make(&user, starter)?;
     }
     if Place::read(Door::Typing).is_some_and(|p| p.lives()) {

@@ -16,7 +16,7 @@ use windows::Win32::Security::{
 };
 use windows::Win32::Storage::FileSystem::{
     FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_NAME_NORMALIZED,
-    FILE_SHARE_READ, FILE_SHARE_WRITE, GetFinalPathNameByHandleW,
+    FILE_SHARE_READ, FILE_SHARE_WRITE, GETFINALPATHNAMEBYHANDLE_FLAGS, GetFinalPathNameByHandleW, VOLUME_NAME_GUID,
 };
 use windows::Win32::System::SystemServices::{
     ACCESS_ALLOWED_ACE_TYPE, ACCESS_ALLOWED_CALLBACK_ACE_TYPE, ACCESS_DENIED_ACE_TYPE, ACCESS_DENIED_CALLBACK_ACE_TYPE,
@@ -53,6 +53,11 @@ impl Held {
         Ok(Held(held))
     }
 
+    /// Its true path by the volume's own name, which another disk that takes the drive's letter has not.
+    pub fn on_volume(&self) -> Result<String> {
+        path_of(&self.0, VOLUME_NAME_GUID)
+    }
+
     /// Refused where anyone but an administrator may change it.
     pub fn administrators(self) -> Result<Held> {
         let (owner, entries) = rights_of(&self.0)?;
@@ -66,13 +71,17 @@ fn same(a: &Path, b: &Path) -> bool {
 
 /// Where an open file or folder truly lies, no link or other name of a drive in it.
 pub fn true_path(file: &File) -> Result<PathBuf> {
-    let mut path = vec![0_u16; 1 << 15];
-    // SAFETY: an open file and a buffer.
-    let length = unsafe { GetFinalPathNameByHandleW(HANDLE(file.as_raw_handle()), &mut path, FILE_NAME_NORMALIZED) };
-    let Some(path) = path.get(..length as usize).filter(|p| !p.is_empty()) else { return Err(Error::from_thread()) };
-    let path = String::from_utf16_lossy(path);
+    let path = path_of(file, FILE_NAME_NORMALIZED)?;
     // a share's `\\?\UNC\…` stays so, and is none that was asked for
     Ok(path.strip_prefix(r"\\?\").filter(|p| !p.starts_with(r"UNC\")).unwrap_or(&path).into())
+}
+
+fn path_of(file: &File, how: GETFINALPATHNAMEBYHANDLE_FLAGS) -> Result<String> {
+    let mut path = vec![0_u16; 1 << 15];
+    // SAFETY: an open file and a buffer.
+    let length = unsafe { GetFinalPathNameByHandleW(HANDLE(file.as_raw_handle()), &mut path, how) };
+    let Some(path) = path.get(..length as usize).filter(|p| !p.is_empty()) else { return Err(Error::from_thread()) };
+    Ok(String::from_utf16_lossy(path))
 }
 
 fn rights_of(file: &File) -> Result<(String, Option<Vec<Entry>>)> {

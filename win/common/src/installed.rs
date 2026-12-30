@@ -16,6 +16,7 @@ const KEY: &str = r"SOFTWARE\Youmo";
 // a key for each build there is, by its folder's name, written before it is used and not changed after
 const BUILDS: &str = r"SOFTWARE\Youmo\Builds";
 const PLACE: &str = "Place";
+const VOLUME: &str = "Volume";
 const PACK: &str = "Pack";
 const FOLDER: &str = "Folder";
 // the installer reads them too
@@ -47,9 +48,17 @@ pub fn records() -> Vec<String> {
     Key::open(HKEY_LOCAL_MACHINE, BUILDS, View::Bits64).map(|k| k.keys()).unwrap_or_default()
 }
 
-/// The installer's, before anything points to the build: its engine and settings program will be in `place`.
-pub fn record(build: &str, place: &Path) -> Result<()> {
-    of_build_to_change(build)?.set_text(PLACE, &place.to_string_lossy())
+/// The same folder as [place_of], by the volume's own name.
+pub fn volume_of(build: &str) -> Option<String> {
+    of_build(build, VOLUME).map(|v| v.to_string_lossy().into_owned())
+}
+
+/// The installer's, before anything points to the build: its engine and settings program will be in `place`, which is
+/// `volume` by the volume's own name.
+pub fn record(build: &str, place: &Path, volume: &str) -> Result<()> {
+    let key = of_build_to_change(build)?;
+    key.set_text(VOLUME, volume)?;
+    key.set_text(PLACE, &place.to_string_lossy())
 }
 
 pub fn set_pack(build: &str, pack: &Path) -> Result<()> {

@@ -122,7 +122,7 @@ impl System for Windows {
     }
 
     fn open_settings(&self, page: &str) -> Result<(), String> {
-        let mut start = installed::command("settings", manage::SETTINGS_EXE).ok_or("no file of its own")?;
+        let mut start = installed::command("settings", installed::SETTINGS).ok_or("no file of its own")?;
         let child = start.arg(page).spawn().map_err(|e| e.to_string())?;
         // may come to the front if this process may, as the text service said it could
         // SAFETY: a process's number.

@@ -52,8 +52,9 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     }
     // the build in use, wherever its engine is
     let before = installed::folder().and_then(|b| Build::of(&b)).filter(|b| {
-        let place = installed_name(&b.folder).ok().and_then(|name| installed::place_of(&name));
-        place.as_ref().unwrap_or(&b.folder).join(ENGINE).is_file()
+        // written down, it is one also while its drive is away
+        let placed = installed_name(&b.folder).is_ok_and(|name| installed::place_of(&name).is_some());
+        placed || b.folder.join(ENGINE).is_file()
     });
     let name_before = before.as_ref().and_then(|b| installed_name(&b.folder).ok());
     files::finish(&own, pack, name_before.as_deref())?;
@@ -146,7 +147,7 @@ fn tasks(starter: &Path) -> Result<()> {
     users.sort();
     users.dedup();
     for user in &users {
-        let at_logon = had.contains(user) && task::engine_of(user).is_none_or(|(_, at_logon)| at_logon);
+        let at_logon = had.contains(user) && task::starter_of(user).is_none_or(|(_, at_logon)| at_logon);
         let made = task::make_fresh(user, starter, at_logon);
         diag::note(|| format!("task of {user}: at logon {at_logon}, {made:?}"));
     }

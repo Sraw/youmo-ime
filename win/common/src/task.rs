@@ -102,9 +102,9 @@ fn start_of(name: &str, user: &str) -> Result<()> {
     with(|service| unsafe { own(service, name, user)?.Run(&VARIANT::default()).map(|_| ()) })
 }
 
-/// The program `user`'s task runs, the starter of a build, and whether it does so at the user's logon too; None where there is no task the
-/// user can read, or it is another user's.
-pub fn engine_of(user: &str) -> Option<(PathBuf, bool)> {
+/// The program `user`'s task runs, a build's starter or an older build's engine, and whether as the user signs in: false
+/// for a user who has not taken the input method yet. None where there is no task of that user's.
+pub fn starter_of(user: &str) -> Option<(PathBuf, bool)> {
     engine_in(&who::engine_task(user), user)
 }
 
@@ -298,17 +298,21 @@ pub fn report() -> String {
         for n in 1..=all.Count()? {
             let t = all.get_Item(&VARIANT::from(n))?;
             let xml = t.Xml().map(|x| text(&x)).unwrap_or_default();
-            let command = xml.split_once("<Command>").and_then(|(_, c)| c.split_once("</Command>")).map(|c| c.0);
+            let of = |tag: &str| {
+                let (_, from) = xml.split_once(&format!("<{tag}>"))?;
+                Some(unescaped(from.split_once(&format!("</{tag}>"))?.0))
+            };
             let last = t.LastTaskResult().unwrap_or(-1);
             out.push(format!(
-                "{} state {} last {:#x}{} enabled {} logon {} command {}",
+                "{} state {} last {:#x}{} enabled {} logon {} command {} {}",
                 text(&t.Name()?),
                 t.State().map_or(-1, |s| s.0),
                 last,
                 if last == IGNORED { " (a minute's start, not taken while it runs)" } else { "" },
                 t.Enabled().is_ok_and(|e| e.0 != 0),
                 xml.contains("<LogonTrigger>"),
-                command.map(unescaped).unwrap_or_default(),
+                of("Command").unwrap_or_default(),
+                of("Arguments").unwrap_or_default(),
             ));
         }
         Ok(out.join("\n"))
@@ -502,6 +506,17 @@ mod tests {
         fn drop(&mut self) {
             self.gone();
         }
+    }
+
+    #[test]
+    fn a_starter_is_told_what_to_start_and_an_engine_that_runs_itself_nothing() {
+        let of = |program: &str, words| described("S-1-5-21-1", Path::new(program), words, true);
+        let starter = of(r"C:\Program Files\Youmo\1\youmo-start.exe", None);
+        assert!(starter.contains("youmo-start.exe</Command><Arguments>engine</Arguments></Exec>"), "{starter}");
+        let engine = of(r"C:\Program Files\Youmo\1\youmo-engine.exe", None);
+        assert!(engine.contains("youmo-engine.exe</Command></Exec>"), "{engine}");
+        let once = of(r"C:\Program Files\Youmo\1\youmo-start.exe", Some("settings leave"));
+        assert!(once.contains("<Arguments>settings leave</Arguments>") && !once.contains("Trigger>"), "{once}");
     }
 
     #[test]

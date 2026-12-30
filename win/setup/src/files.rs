@@ -110,7 +110,8 @@ fn ready(own: &Path, need: u64, pack: Option<&str>, text: &str) -> std::result::
     let folder = place.path.join(&build);
     // written down first: what is there and is not would never go again
     let made = || if same(&folder, own) { Ok(()) } else { made(&folder) };
-    if installed::record(&build, &folder).and_then(|()| made()).is_err() {
+    let record = |top: String| installed::record(&build, &folder, &format!(r"{top}\{build}"));
+    if place.held.on_volume().and_then(record).and_then(|()| made()).is_err() {
         let _ = installed::unrecord(&build);
         place.leave();
         return Err(Refused::Other);

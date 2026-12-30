@@ -165,18 +165,18 @@ mod win {
     /// A place that is ours, held: neither it nor a folder above it goes or is renamed while this lives.
     pub struct Place {
         pub path: PathBuf,
-        _held: Held,
+        pub held: Held,
     }
 
     impl Place {
         /// The place at `path`, a true one, where an installer made it before.
         pub fn open(path: &Path) -> Result<Place> {
-            Ok(Place { path: path.to_owned(), _held: Held::folder(path)?.administrators()? })
+            Ok(Place { path: path.to_owned(), held: Held::folder(path)?.administrators()? })
         }
 
         /// The one under Program Files, where the folders above are Windows' own.
         pub fn fixed(path: &Path) -> Result<Place> {
-            Ok(Place { path: path.to_owned(), _held: Held::folder(path)? })
+            Ok(Place { path: path.to_owned(), held: Held::folder(path)? })
         }
 
         /// A place as [Place::open] finds it, made where there is none yet; an empty folder there is another's until it is made anew.
@@ -204,8 +204,8 @@ mod win {
 
         /// Lets it go, and it goes too where nothing is left in it.
         pub fn leave(self) {
-            let Place { path, _held } = self;
-            drop(_held);
+            let Place { path, held } = self;
+            drop(held);
             // one put in its place meanwhile is no folder of ours, and an empty one is all this takes
             let _ = fs::remove_dir(&path);
         }
