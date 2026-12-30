@@ -428,12 +428,16 @@ Section
     SetCompress auto
   ${EndIf}
 !endif
-  ; with a text pack that came, most of what youmo-setup does now is to write it as it is mapped
+!ifdef PACK
+  ; most of what youmo-setup does now is to write the text pack as it is mapped, unless it was there
   ${If} $Said != "write"
+!endif
     SetDetailsPrint textonly
     DetailPrint "$(Registering)"
     SetDetailsPrint none
+!ifdef PACK
   ${EndIf}
+!endif
   SetOutPath $Root
   ClearErrors
 !ifdef PACK

@@ -6,7 +6,8 @@ use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_NO_MORE_ITEMS, ERRO
 use windows::Win32::System::Registry::{
     HKEY, KEY_ALL_ACCESS, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY, REG_DWORD, REG_OPTION_NON_VOLATILE,
     REG_SAM_FLAGS, REG_SZ, REG_VALUE_TYPE, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegCreateKeyExW,
-    RegDeleteTreeW, RegDeleteValueW, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW, RegSetValueExW,
+    RegDeleteTreeW, RegDeleteValueW, RegEnumKeyExW, RegEnumValueW, RegFlushKey, RegGetValueW, RegOpenKeyExW,
+    RegSetValueExW,
 };
 use windows::core::{PCWSTR, PWSTR, Result};
 
@@ -109,6 +110,12 @@ impl Key {
         unsafe { RegSetValueExW(self.0, PCWSTR(name.as_ptr()), None, kind, Some(bytes)).ok() }
     }
 
+    /// What was changed is on the disk, in the whole hive the key is of: else Windows writes it some time later.
+    pub fn flush(&self) -> Result<()> {
+        // SAFETY: an open key.
+        unsafe { RegFlushKey(self.0).ok() }
+    }
+
     /// The names of the keys in it.
     pub fn keys(&self) -> Vec<String> {
         // SAFETY: a buffer with its length in characters, which is what the name then has.
@@ -173,6 +180,7 @@ mod tests {
         assert_eq!((key.text("").as_deref(), key.text("文字").as_deref()), (Some("幽默"), Some("二")));
         assert_eq!((key.number("number"), key.number("文字"), key.text("none")), (Some(7), None, None));
         assert_eq!(key.keys(), ["a"]);
+        key.flush().unwrap();
         assert_eq!(key.values().len(), 3);
         key.delete_value("number").unwrap();
         key.delete_value("number").unwrap();

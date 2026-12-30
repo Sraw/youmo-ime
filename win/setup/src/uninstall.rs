@@ -127,9 +127,9 @@ fn done(words_stayed: bool, places: &[PathBuf]) {
     for place in places {
         let place = place.display();
         text.push_str(&if chinese() {
-            format!("\n\n{place} 里的文件没能全部删掉（盘没接上、还有程序在用，或者文件夹被改动过）。重启电脑后可以自己删除这个文件夹。")
+            format!("\n\n{place} 里的文件没能全部删掉（盘没接上、还有程序在用，或者文件夹被改动过）。电脑里没有别的 Windows 在用它的话，重启后可以自己删除这个文件夹。")
         } else {
-            format!("\n\nNot all files in {place} could be deleted (its drive is not connected, a program still has them in use, or the folder was changed). You can delete that folder yourself after a restart.")
+            format!("\n\nNot all files in {place} could be deleted (its drive is not connected, a program still has them in use, or the folder was changed). Unless another Windows of this computer uses it, you can delete that folder yourself after a restart.")
         });
     }
     let _ = dialog(title, &text, None, None, false);

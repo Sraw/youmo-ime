@@ -63,7 +63,9 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     let _place = files::finish(&own, pack, name_before.as_deref())?;
     let build = Build { folder: own.clone(), version: env!("CARGO_PKG_VERSION").to_owned() };
     let done = order::install(&mut Here { icon: &icon }, &build, before.as_ref());
-    diag::note(|| format!("{} installed: {done:?}, before {before:?}", own.display()));
+    // the files of the build before go next, and a power cut must not bring back what points to them
+    let kept = done.is_ok().then(installed::flush);
+    diag::note(|| format!("{} installed: {done:?}, on the disk: {kept:?}, before {before:?}", own.display()));
     Ok(done?)
 }
 

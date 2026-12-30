@@ -54,15 +54,19 @@ pub fn volume_of(build: &str) -> Option<String> {
 }
 
 /// The installer's, before anything points to the build: its engine and settings program will be in `place`, which is
-/// `volume` by the volume's own name.
+/// `volume` by the volume's own name. On the disk before the first file is: after a power cut a build that is not written
+/// down is taken for another Windows'.
 pub fn record(build: &str, place: &Path, volume: &str) -> Result<()> {
     let key = of_build_to_change(build)?;
     key.set_text(VOLUME, volume)?;
-    key.set_text(PLACE, &place.to_string_lossy())
+    key.set_text(PLACE, &place.to_string_lossy())?;
+    key.flush()
 }
 
 pub fn set_pack(build: &str, pack: &Path) -> Result<()> {
-    of_build_to_change(build)?.set_text(PACK, &pack.to_string_lossy())
+    let key = of_build_to_change(build)?;
+    key.set_text(PACK, &pack.to_string_lossy())?;
+    key.flush()
 }
 
 pub fn unrecord(build: &str) -> Result<()> {
@@ -108,6 +112,11 @@ fn read(root: HKEY, path: &str) -> Option<PathBuf> {
 /// The last step of an installation: what runs of another build leaves.
 pub fn tell(folder: &str) -> Result<()> {
     Key::create(HKEY_LOCAL_MACHINE, KEY, View::Bits64)?.set_text(FOLDER, folder)
+}
+
+/// All that was written of the machine's is on the disk.
+pub fn flush() -> Result<()> {
+    Key::open(HKEY_LOCAL_MACHINE, KEY, View::Bits64)?.flush()
 }
 
 /// The lowest version, as four numbers, that may be installed over the one installed; with its name.

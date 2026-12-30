@@ -197,8 +197,9 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
         if !same(&folder, own) {
             made(&folder)?;
             fs::copy(own.join(LIST), folder.join(LIST))?;
+            flushed(&folder.join(LIST))?;
         }
-        Ok(())
+        flushed(&own.join(LIST))
     };
     let record = |top: String| installed::record(&build, &folder, &format!(r"{top}\{build}"));
     if place.on_volume().and_then(record).and_then(|()| made()).is_err() {
@@ -408,8 +409,9 @@ pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
 // and the record with it.
 fn taken(place: &Place, build: &str, names: &[String]) -> bool {
     let written = installed::records();
-    let folders: Vec<_> = fs::read_dir(&place.path).into_iter().flatten().flatten().map(|f| f.path()).collect();
-    let shared = order::has_unknown(&folders, &written);
+    // where it cannot be read, there may be one
+    let shared = fs::read_dir(&place.path)
+        .map_or(true, |all| order::has_unknown(&all.flatten().map(|f| f.path()).collect::<Vec<_>>(), &written));
     let packs: Vec<_> = written.into_iter().filter_map(|b| Some((installed::pack_of(&b)?, b))).collect();
     // under Program Files [packs_gone] does it
     let pack = order::own_pack(&packs, build)
