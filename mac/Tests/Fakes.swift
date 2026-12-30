@@ -188,15 +188,16 @@ final class FakeEngine: Engine {
     var laid: MacWindow?
     var asked: (line: Spot, screen: CGSize, scale: Double)?
     var before: [String?] = []
-    var tips = false
+    /// How long what a Shift turned is said, in ms; 0: not at all.
+    var tips: UInt32 = 0
     /// The cursor is before what is composed.
     var back = false
     /// The next space puts in 你 alone, and the rest stays composed.
     var part = false
     var lines: [MacMenuLine] = []
 
-    private func shown(taken: Bool = false, put: String = "", window: Bool = false, passing: Bool = false) -> MacShown {
-        MacShown(taken: taken, put: put, preedit: composed, cursor: back ? 0 : UInt32(composed.count), window: window, passing: passing,
+    private func shown(taken: Bool = false, put: String = "", window: Bool = false, passesMs: UInt32 = 0) -> MacShown {
+        MacShown(taken: taken, put: put, preedit: composed, cursor: back ? 0 : UInt32(composed.count), window: window, passesMs: passesMs,
                  againMs: spoken.isEmpty ? nil : 100, same: false)
     }
 
@@ -209,7 +210,7 @@ final class FakeEngine: Engine {
         if reads(key: key) { self.before.append(before) }
         if key.sym == 0xFFE1, key.up {
             chinese.toggle()
-            return shown(window: tips, passing: tips)
+            return shown(window: tips > 0, passesMs: tips)
         }
         let plain = !key.up && key.states == 0, letter = (0x61...0x7A).contains(key.sym)
         if !key.up, !letter { unheard = false }
@@ -272,7 +273,7 @@ final class FakeEngine: Engine {
     func window(line: Spot, width: Double, height: Double, scale: Double, over _: Bool, measure _: MacMeasure) -> MacWindow? {
         layouts += 1
         asked = (line, CGSize(width: width, height: height), scale)
-        return composed.isEmpty && !tips ? nil : laid
+        return composed.isEmpty && tips == 0 ? nil : laid
     }
 
     func menu() -> [MacMenuLine] { lines }

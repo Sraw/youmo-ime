@@ -302,7 +302,7 @@ final class Shell {
         place(client) { [typing, measure, engine] line, screen, scale in
             engine?.window(line: line, width: screen.width, height: screen.height, scale: scale, over: typing?.over ?? false, measure: measure)
         }
-        if shown.passing { passes(after: 1.5) }
+        if shown.passesMs > 0 { passes(after: shown.passesMs) }
     }
 
     // why nothing is typed with the engine, once, at the first key that would have been
@@ -323,7 +323,7 @@ final class Shell {
             macNotice(text: text, line: line, width: screen.width, height: screen.height, scale: scale, measure: measure)
         }
         telling = window.shown
-        passes(after: 8)
+        passes(after: macNoticeMs())
     }
 
     private func hide() {
@@ -333,9 +333,9 @@ final class Shell {
         window.hide()
     }
 
-    private func passes(after seconds: Double) {
+    private func passes(after ms: UInt32) {
         let this = shows
-        around.after(seconds) { [weak self] in
+        around.after(Double(ms) / 1000) { [weak self] in
             if self?.shows == this { self?.hide() }
         }
     }
