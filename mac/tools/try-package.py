@@ -332,6 +332,9 @@ def typed(guest, keys):
 def errors(guest):
     """What the input method wrote of itself in the system's log: errors alone. One it ended by leaves no crash report."""
     said = guest.says(f"/usr/bin/log show --last 30m --style compact --predicate 'subsystem == \"{SOURCE}\"'")
+    # macOS writes much for every program: with none of it the log was not read
+    if guest.says("/usr/bin/log show --last 30m --style compact --predicate 'process == \"Youmo\"' | grep -c ' Youmo\\[' || true") == "0":
+        raise Failed("the system's log says nothing of the input method at all")
     return [line for line in said.splitlines() if f"[{SOURCE}" in line]
 
 

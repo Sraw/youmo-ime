@@ -293,7 +293,7 @@ they stay: a pack carries no code.
   else update whichever copy macOS knows by that bundle id. It goes to `/Library` alone; in the user's folder macOS ends an input method while a program is
   at a password field. `check-package.py` unpacks each one made, with no installing (files, owners, modes, arm64 alone, least macOS, hardened runtime,
   signatures, no test key, no path of the machine, no name of the account's or a certificate's), and `test_package.py` holds each check to a bad sample.
-  `package.sh` wants `--try <text pack>` or `--untried`; with the first, `try-package.py` has to pass before the package is left: in a clone of a clean virtual Mac (tart's; `YOUMO_VM` has its key and
+  `package.sh` wants `--try <text pack>` or `--untried`; with the first, `try-package.py` has to pass before the package has its own name, which an untried one never has (`-untried`): in a clone of a clean virtual Mac (tart's; `YOUMO_VM` has its key and
   password) it installs as docs/macos.md says, logs out and in, imports the pack in the settings window, turns the input method on, allows it and types nihao in
   TextEdit and Notes, by the screen, the mouse and the keys (Vision reads the screen), finds no error of ours in the system's log, then deletes the clone: four minutes. The self-tests type on
   fields of their own and passed a package that typed no Chinese in a real one.

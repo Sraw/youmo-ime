@@ -4,7 +4,7 @@
 # puts them in use. Nothing is installed here: look inside with pkgutil --expand-full.
 #   mac/tools/package.sh --try <text pack> | --untried [--test <n>] [--sign] [--notarise] [--built]
 # --try: the package made is tried in a virtual Mac with that pack (try-package.py, which has what it needs), and one that
-#   fails is not left. --untried: it is not, and is for nobody else.
+#   fails is not left. --untried: it is not, is for nobody else, and has that in its name.
 # --test: <version>-test.<n>, n under 1000, as Windows' (win/tools/package.sh); without it a release, whose number is above
 #   each of its tests'.
 # --built: the two apps as mac/build has them already, which have to be of the same version.
@@ -86,7 +86,10 @@ quietly() { hears "$@" || refuse "$said"; }
 [ -n "$built" ] || for part in rust app settings; do "$MAC/tools/build.sh" $part >&2; done
 . "$MAC/tools/version.sh"
 
-rm -rf "$OUT"
+# all but the packages of other runs
+clean() { rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unchecked"; }
+clean
+trap clean EXIT
 mkdir -p "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/unchecked"
 for one in 幽默输入法 幽默输入法设置; do
   info=$MAC/build/$one.app/Contents/Info.plist
@@ -123,8 +126,9 @@ done
 pkgbuild --root "$OUT/new" --component-plist "$OUT/parts.plist" --install-location "/Library/Application Support/Youmo/new" \
   --scripts "$OUT/scripts" --identifier "$ID" --version "$YOUMO_NUMBERS" --ownership recommended \
   --min-os-version "$YOUMO_LEAST_MACOS" --compression latest "$OUT/parts/youmo.pkg" >&2
-# in $OUT itself only once it is good
-to=$OUT/unchecked/youmo-mac-$YOUMO_SHOWN-arm64.pkg
+# in $OUT itself only once it is good, and by its own name only once it is tried
+name=youmo-mac-$YOUMO_SHOWN-arm64
+to=$OUT/unchecked/$name-untried.pkg
 productbuild --distribution "$OUT/distribution.xml" --resources "$OUT/pages" --package-path "$OUT/parts" "$OUT/unchecked/unsigned.pkg" >&2
 if [ -n "$sign" ]; then
   quietly productsign --timestamp --sign "$installer" "$OUT/unchecked/unsigned.pkg" "$to"
@@ -141,9 +145,9 @@ if [ -n "$notarise" ]; then
   check --notarised
 fi
 [ -z "$pack" ] || python3 "$MAC/tools/try-package.py" "$to" "$pack" >&2 || refuse "it failed in the virtual Mac"
-mv "$to" "$OUT/"
-to=$OUT/${to##*/}
-rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unchecked"
+[ -n "$pack" ] || name=$name-untried
+mv "$to" "$OUT/$name.pkg"
+to=$OUT/$name.pkg
 (cd "$OUT" && shasum -a 256 "${to##*/}")
 [ -n "$pack" ] || echo "not tried in a virtual Mac: for nobody else" >&2
 echo "$to"

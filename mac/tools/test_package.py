@@ -171,7 +171,7 @@ class Script(unittest.TestCase):
     def test_ad_hoc_without_a_word_of_certificates(self):
         code, out, said = self.package()
         self.assertEqual(code, 0, out)
-        self.assertIn(f"youmo-mac-{self.version}-arm64.pkg", out)
+        self.assertIn(f"youmo-mac-{self.version}-arm64-untried.pkg", out)
         self.assertNotRegex(said, "productsign|notarytool|find-identity")
 
     def test_one_is_tried_before_it_is_left_or_said_to_be_for_nobody(self):
@@ -185,12 +185,16 @@ class Script(unittest.TestCase):
         (self.dir / "guest.pw").write_text("1")
         code, out, said = self.package(tried=f"--try {self.dir}/pack", YOUMO_VM=str(self.dir))
         self.assertEqual(code, 0, out)
-        self.assertRegex(said, rf"(?s)check-package.py .*try-package.py \S*/youmo-mac-{re.escape(self.version)}-arm64.pkg {self.dir}/pack")
+        self.assertRegex(said, rf"(?s)check-package.py .*try-package.py \S*/youmo-mac-{re.escape(self.version)}-arm64-untried.pkg {self.dir}/pack")
         self.assertNotIn("not tried", out)
+        packages = lambda: sorted(p.name for p in (self.tree / "mac/build").rglob("*.pkg"))
+        tried, untried = f"youmo-mac-{self.version}-arm64.pkg", f"youmo-mac-{self.version}-arm64-untried.pkg"
+        self.assertEqual(packages(), [tried])
         code, out, said = self.package(tried=f"--try {self.dir}/pack", YOUMO_VM=str(self.dir), UNFIT="1")
         self.assertNotEqual(code, 0)
-        self.assertEqual(list((self.tree / "mac/build/package").glob("*.pkg")), [])
+        self.assertEqual(packages(), [tried], "the one tried before, and nothing of this one")
         code, out, said = self.package()
+        self.assertEqual(packages(), [untried, tried])
         self.assertIn("not tried", out)
         self.assertNotIn("try-package", said)
 
@@ -214,7 +218,7 @@ class Script(unittest.TestCase):
             self.assertEqual("notarytool" in said, sent)
             self.assertNotIn("stapler", said)
             self.assertEqual("status: Invalid" in out, sent, out)
-            self.assertEqual(list((self.tree / "mac/build/package").glob("*.pkg")), [])
+            self.assertEqual(list((self.tree / "mac/build").rglob("*.pkg")), [])
 
     def test_what_is_missing_is_said_and_nothing_made(self):
         both = {"YOUMO_APP_IDENTITY": "B" * 40, "YOUMO_INSTALLER_IDENTITY": "C" * 40}
