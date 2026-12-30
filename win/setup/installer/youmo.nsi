@@ -1,5 +1,6 @@
-; The installer: win/tools/package.sh gives FILES, MEGABYTES, VERSION, NUMBERS, ARCH, OTHER, MINBUILD and OUT, DIAG for a test
-; build, and PACK and PACKNAME where the text pack comes with it.
+; The installer: win/tools/package.sh gives FILES, MEGABYTES (all that stays on the disk), FILESMB, VERSION, NUMBERS, ARCH, OTHER, MINBUILD and OUT, DIAG for a test
+; build, and PACK, PACKNAME and PACKMB (as it came and as
+; it is mapped, both) where the text pack comes with it.
 ; No plug-in anywhere in it: one is a DLL unpacked into the user's temporary folder and loaded with an administrator's
 ; rights. What NSIS alone cannot do is youmo-setup's (win/setup), run from the folder under Program Files.
 Unicode true
@@ -30,8 +31,10 @@ Var Old
 Var How
 ; 1: the page for the place is shown
 Var Asks
-; what youmo-setup said of the place, once it is held
+; what youmo-setup said of the place, once it is ready: write or whole, for the text pack
 Var Said
+; a file of ours open in the place, for as long as anything is written there: no folder above it is renamed
+Var Open
 ; 1: the build there is knows only of engines under Program Files
 Var Reopen
 Var Lock
@@ -130,16 +133,16 @@ LangString Cleaning ${ZH} "正在清理旧版本…"
 LangString Cleaning ${EN} "Removing the old version…"
 LangString RefusedPath ${ZH} "这个位置用不了：要写成 D:\软件 这样，而且盘要接着。"
 LangString RefusedPath ${EN} "This place cannot be used: give a folder such as D:\Programs, on a drive that is connected."
-LangString RefusedRemovable ${ZH} "不能装在 U 盘、移动硬盘、光盘或网络位置上：拿走以后输入法就打不了字了。请选电脑里的硬盘。"
-LangString RefusedRemovable ${EN} "It cannot be installed on a USB stick or disk, a disc or a network place: with that gone you could not type. Choose a disk inside the computer."
+LangString RefusedRemovable ${ZH} "不能装在 U 盘、移动硬盘、虚拟硬盘、光盘或网络位置上：拿走以后输入法就打不了字了。请选电脑里的硬盘。"
+LangString RefusedRemovable ${EN} "It cannot be installed on a USB stick or disk, a virtual disk, a disc or a network place: with that gone you could not type. Choose a disk inside the computer."
 LangString RefusedFormat ${ZH} "这个盘的格式（FAT32 或 exFAT）没有权限保护，别的用户能换掉输入法的文件。请选 NTFS 格式的盘。"
 LangString RefusedFormat ${EN} "This drive's format (FAT32 or exFAT) has no protection, and any user could replace the input method's files. Choose an NTFS drive."
-LangString RefusedSystem ${ZH} "这是 Windows 自己的文件夹，或者某个用户的文件夹，不能装在里面。请选别的位置。"
-LangString RefusedSystem ${EN} "This folder is Windows' own, or a user's. Choose another place."
+LangString RefusedSystem ${ZH} "这是 Windows 自己的文件夹，不能装在里面。请选别的位置。"
+LangString RefusedSystem ${EN} "This folder is Windows' own. Choose another place."
 LangString RefusedTaken ${ZH} "这里已经有一个叫 Youmo 的文件夹，里面是别的东西。请选别的位置，或者先把它移走。"
 LangString RefusedTaken ${EN} "There is a folder named Youmo here already with something else in it. Choose another place, or move that folder away first."
-LangString RefusedRoom ${ZH} "这个盘的空间不够，需要 ${MEGABYTES} MB。请选别的位置，或者先腾出地方。"
-LangString RefusedRoom ${EN} "There is not enough room on this drive: ${MEGABYTES} MB are needed. Choose another place, or make room first."
+LangString RefusedRoom ${ZH} "这个盘的空间不够，装的时候需要 $2 MB。请选别的位置，或者先腾出地方。"
+LangString RefusedRoom ${EN} "There is not enough room on this drive: $2 MB are needed while installing. Choose another place, or make room first."
 LangString RefusedOther ${ZH} "这个位置写不进去。请选别的位置。"
 LangString RefusedOther ${EN} "This place cannot be written. Choose another."
 LangString Shortcut ${ZH} "幽默输入法设置"
@@ -261,7 +264,7 @@ FunctionEnd
 
 Function aboutLeft
   ${If} $Asks == 0
-    Call hold
+    Call prepare
     ${If} $Said == ""
       ; the page for another place comes next
       StrCpy $Asks 1
@@ -276,15 +279,16 @@ Function place
 FunctionEnd
 
 Function placeLeft
-  Call hold
+  Call prepare
   ${If} $Said == ""
     Abort
   ${EndIf}
 FunctionEnd
 
-; A folder of this build's own under Program Files, and youmo-setup in it, which holds the place until `held` is gone. $Said
-; is empty where the place is refused, and there is nothing left then.
-Function hold
+; A folder of this build's own under Program Files, youmo-setup in it, and by that the place: $Place is this build's folder
+; there then. $Said is empty where it is refused, and there is nothing left.
+Function prepare
+  StrCpy $Said ""
   CreateDirectory $Root
   ; open till this ends, and only one can have it so: a second installer would sweep away what this one is writing
   ClearErrors
@@ -305,41 +309,59 @@ Function hold
   SetOutPath $INSTDIR
   File "${FILES}/youmo-setup.exe"
   File "${FILES}/files.txt"
-  StrCpy $Said ""
+  ClearErrors
   ; the dot keeps a backslash at the end from the quotes
 !ifdef PACK
-  Exec '"$INSTDIR\youmo-setup.exe" hold ${MEGABYTES} ${PACKNAME} "$Place."'
+  ExecWait '"$INSTDIR\youmo-setup.exe" place ${FILESMB} ${PACKNAME} ${PACKMB} "$Place."' $4
 !else
-  Exec '"$INSTDIR\youmo-setup.exe" hold ${MEGABYTES} - "$Place."'
+  ExecWait '"$INSTDIR\youmo-setup.exe" place ${FILESMB} - 0 "$Place."' $4
 !endif
-  StrCpy $1 "other"
-  StrCpy $0 0
-  ; two minutes: it may read a whole text pack
-  ${DoWhile} $0 < 1200
-    ${If} ${FileExists} "$INSTDIR\held"
-      FileOpen $2 "$INSTDIR\held" r
-      FileRead $2 $Said
-      FileClose $2
-      ReadRegStr $Place HKLM "SOFTWARE\Youmo\Builds\$3" "Place"
-      ${Break}
-    ${EndIf}
-    ${If} ${FileExists} "$INSTDIR\refused"
-      FileOpen $2 "$INSTDIR\refused" r
-      FileRead $2 $1
-      FileClose $2
-      ${Break}
-    ${EndIf}
-    Sleep 100
-    IntOp $0 $0 + 1
-  ${Loop}
-  ${If} $Said != ""
-    Return
+  ${If} ${Errors}
+    StrCpy $4 "1"
   ${EndIf}
-  Call letGo
+  StrCpy $1 "other"
+  ${If} ${FileExists} "$INSTDIR\said"
+    FileOpen $2 "$INSTDIR\said" r
+    FileRead $2 $1
+    FileClose $2
+  ${EndIf}
+  ${If} $4 == "0"
+    StrCpy $5 $Place
+    ReadRegStr $Place HKLM "SOFTWARE\Youmo\Builds\$3" "Place"
+    ; first open, then looked at once more: from here on it is not another's
+    ClearErrors
+    FileOpen $Open "$Place\installing" a
+    ${IfNot} ${Errors}
+      ExecWait '"$INSTDIR\youmo-setup.exe" check' $4
+      ${If} ${Errors}
+        StrCpy $4 "1"
+      ${EndIf}
+    ${Else}
+      StrCpy $Open ""
+      StrCpy $4 "1"
+    ${EndIf}
+    ${If} $4 == "0"
+      StrCpy $Said $1
+      Return
+    ${EndIf}
+    Call letGo
+    StrCpy $Place $5
+    StrCpy $1 "other"
+  ${Else}
+    StrCpy $5 $Place
+    StrCpy $Place ""
+    Call letGo
+    StrCpy $Place $5
+  ${EndIf}
   ${If} ${Silent}
-    WriteRegStr HKLM "SOFTWARE\Youmo" "Refused" $1
     SetErrorLevel 6
     Quit
+  ${EndIf}
+  ; with the megabytes that are needed
+  StrCpy $2 $1 5
+  ${If} $2 == "room "
+    StrCpy $2 $1 "" 5
+    StrCpy $1 "room"
   ${EndIf}
   ${Select} $1
     ${Case} "path"
@@ -360,33 +382,31 @@ Function hold
   MessageBox MB_OK|MB_ICONEXCLAMATION $1
 FunctionEnd
 
-; Not installed: the place is let go, youmo-setup takes away what is there, and then this build's folder goes.
+; Not installed: youmo-setup takes away what is in $Place, if there is one, and then this build's folder goes.
 Function letGo
   ${If} $INSTDIR == ""
     Return
   ${EndIf}
   SetOutPath $PROGRAMFILES64
-  Delete "$INSTDIR\held"
-  StrCpy $0 0
-  ; its file can be deleted once it has ended
-  ${DoWhile} $0 < 300
-    ClearErrors
-    Delete "$INSTDIR\youmo-setup.exe"
-    ${IfNotThen} ${Errors} ${|} ${Break} ${|}
-    Sleep 100
-    IntOp $0 $0 + 1
-  ${Loop}
+  ${If} $Open != ""
+    FileClose $Open
+    StrCpy $Open ""
+  ${EndIf}
+  ${If} $Place != ""
+    ExecWait '"$INSTDIR\youmo-setup.exe" drop "$Place"'
+  ${EndIf}
   RMDir /r $INSTDIR
   StrCpy $INSTDIR ""
   FileClose $Lock
   Delete "$Root\installing"
+  Delete "$Root\busy"
   ; an empty one goes
   RMDir $Root
 FunctionEnd
 
 Section
   ${If} $Said == ""
-    Call hold
+    Call prepare
   ${EndIf}
   SetDetailsPrint textonly
   DetailPrint "$(Copying)"
@@ -402,8 +422,10 @@ Section
     SetDetailsPrint textonly
     DetailPrint "$(CopyingPack)"
     SetDetailsPrint none
-    SetOutPath "$Place\.."
-    File "/oname=text.part" "${PACK}"
+    ; packed already, and more so by nothing
+    SetCompress off
+    File "/oname=text.came" "${PACK}"
+    SetCompress auto
   ${EndIf}
 !endif
   SetDetailsPrint textonly
@@ -424,7 +446,7 @@ Section
     ; youmo-setup has put back what there was: nothing points into the new folder, unless it ended after putting it in use
     ReadRegStr $3 HKLM "SOFTWARE\Youmo" "Folder"
     ${If} $3 == $INSTDIR
-      Delete "$INSTDIR\held"
+      Call placeDone
       FileClose $Lock
       Delete "$Root\installing"
     ${Else}
@@ -451,8 +473,7 @@ Section
   ; a test version's, whose program is gone
   Delete "$SMPROGRAMS\$(Diagnosis).lnk"
 !endif
-  DeleteRegValue HKLM "SOFTWARE\Youmo" "Refused"
-  Delete "$INSTDIR\held"
+  Call placeDone
   SetDetailsPrint textonly
   DetailPrint "$(Cleaning)"
   SetDetailsPrint none
@@ -469,6 +490,14 @@ Section
     ${EndIf}
   ${EndIf}
 SectionEnd
+
+; nothing more is written in the place
+Function placeDone
+  FileClose $Open
+  StrCpy $Open ""
+  Delete "$Place\installing"
+  Delete "$INSTDIR\said"
+FunctionEnd
 
 ; the files could not be written: nothing points to them yet
 Function .onInstFailed

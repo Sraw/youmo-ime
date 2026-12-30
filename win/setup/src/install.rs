@@ -39,6 +39,8 @@ impl From<Error> for Failed {
 pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     let own = folders::own()?;
     let root = folders::root()?;
+    // this goes on where the installer is ended: another one waits for it
+    let _busy = files::Lock::busy()?;
     let ours = version::numbers(env!("CARGO_PKG_VERSION")).ok_or(Error::empty())?;
     if installed::floor().is_some_and(|(floor, _)| ours < floor) {
         return Err(Failed::BelowFloor);
@@ -57,7 +59,8 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
         placed || b.folder.join(ENGINE).is_file()
     });
     let name_before = before.as_ref().and_then(|b| installed_name(&b.folder).ok());
-    files::finish(&own, pack, name_before.as_deref())?;
+    // held till all of it is done
+    let _place = files::finish(&own, pack, name_before.as_deref())?;
     let build = Build { folder: own.clone(), version: env!("CARGO_PKG_VERSION").to_owned() };
     let done = order::install(&mut Here { icon: &icon }, &build, before.as_ref());
     diag::note(|| format!("{} installed: {done:?}, before {before:?}", own.display()));
@@ -92,6 +95,13 @@ impl order::Machine for Here<'_> {
     }
 
     fn tell(&mut self, build: &Build) -> Result<()> {
+        // the build before ends with this: not for one that has lost its engine since it was looked at
+        let place = installed_name(&build.folder).ok().and_then(|name| installed::place_of(&name));
+        if folders::own().is_ok_and(|own| own == build.folder)
+            && !place.as_ref().unwrap_or(&build.folder).join(ENGINE).is_file()
+        {
+            return Err(Error::empty());
+        }
         installed::tell(&build.folder.to_string_lossy())
     }
 

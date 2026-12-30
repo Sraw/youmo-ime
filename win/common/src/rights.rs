@@ -7,6 +7,9 @@ pub const CHANGES: u32 = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x1_0000 | 0x4_0000 |
 const TRUSTED: [&str; 3] =
     ["S-1-5-18", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"];
 
+// who makes a file in the folder, and nobody but administrators does
+const CREATOR_OWNER: &str = "S-1-3-0";
+
 /// A line of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
@@ -24,7 +27,8 @@ pub fn is_administrators(owner: &str, entries: Option<&[Entry]>) -> bool {
     let trusted = |sid: &str| TRUSTED.contains(&sid);
     trusted(owner)
         && entries.is_some_and(|all| {
-            all.iter().all(|e| e.denies || e.inherit_only || e.mask & CHANGES == 0 || trusted(&e.sid))
+            let owners = |e: &Entry| e.inherit_only && e.sid == CREATOR_OWNER;
+            all.iter().all(|e| e.denies || owners(e) || e.mask & CHANGES == 0 || trusted(&e.sid))
         })
 }
 
@@ -65,6 +69,8 @@ mod tests {
         let creator = Entry { inherit_only: true, ..gives("S-1-3-0", 0x1000_0000) };
         assert!(is_administrators(ADMINISTRATORS, Some(&with(creator.clone()))));
         assert!(!is_administrators(ADMINISTRATORS, Some(&with(Entry { inherit_only: false, ..creator }))));
+        let below = Entry { inherit_only: true, ..gives(USERS, MODIFY) };
+        assert!(!is_administrators(ADMINISTRATORS, Some(&with(below))), "they may change what is in it");
         assert!(is_administrators(ADMINISTRATORS, Some(&with(Entry { denies: true, ..gives(USERS, MODIFY) }))));
     }
 }

@@ -951,9 +951,12 @@ function itself 7–300 ns.
   above it may be a user's, who could rename it and put another there. So nothing trusts it by its path: `youmo-start.exe`
   (`win/start`), which the tasks, the shortcut and the engine's 「设置…」 run, opens the folder and the program so that
   neither can be moved or replaced (`common`'s `held.rs`), looks at where they truly lie and who may change them
-  (`rights.rs`), and holds them while the program runs. The installer does the same: `youmo-setup hold` keeps the place
-  while NSIS writes, `install` flushes what was written and renames the text pack only once all of it was read, and
-  `sweep`, once the new build is in use, deletes the builds before by the names in their `files.txt`, never all there is.
+  (`rights.rs`), that it is on the volume written down (`Volume`), and holds them while the program runs; the engine holds
+  its folder too. The installer does the same: `youmo-setup place` makes the folder ready, NSIS has a file open in it from
+  before `youmo-setup check` looks again until the last is written, `install` holds it itself, makes all of it the
+  administrators', flushes it and looks as the starter will before anything points there, and `sweep`, once the new build
+  is in use, deletes the builds before by the names in their `files.txt`, never all there is. The text pack is in the
+  installer as it was published; `install` checks it and writes it STORED, as the engine maps it, under its name last.
   NSIS itself deletes nothing in the place. A build whose drive is away stays written down and goes at a later install.
   The engine and the settings window watch that line (`installed.rs`) and end by themselves once it names another build or
   is gone, the engine after writing down what it learned; the next key or the task starts the new one. Nothing ends a

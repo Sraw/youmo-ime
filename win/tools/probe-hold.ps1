@@ -77,6 +77,12 @@ function Holds($top, $as, $who) {
         Halt $one
         Remove-Item "$place\within" -ErrorAction SilentlyContinue
     }
+    New-Item "$place\empty" -ItemType Directory | Out-Null
+    $one = Launch $hold "hold folder $place\empty 120"
+    Start-Sleep 1
+    Renames "$who only an empty folder in it held" $top $null $as
+    Halt $one
+    Remove-Item "$place\empty"
     $one = Launch "$place\child.exe" "child $top\log.txt 120 0"
     Start-Sleep 1
     Renames "$who only a program runs" $top $null $as

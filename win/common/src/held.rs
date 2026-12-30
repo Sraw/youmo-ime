@@ -2,6 +2,7 @@
 //! renames or replaces it. Looked at only once it is held, by the open handle and not by its path again.
 
 use crate::engine::refused;
+use crate::installed;
 use crate::rights::{self, Entry};
 use crate::who;
 use std::fs::File;
@@ -58,11 +59,40 @@ impl Held {
         path_of(&self.0, VOLUME_NAME_GUID)
     }
 
+    /// Whether that is `volume`, as it was written down.
+    pub fn is_on(&self, volume: Option<&str>) -> Result<bool> {
+        let on = self.on_volume()?;
+        Ok(volume.is_some_and(|v| v.eq_ignore_ascii_case(&on)))
+    }
+
     /// Refused where anyone but an administrator may change it.
     pub fn administrators(self) -> Result<Held> {
         let (owner, entries) = rights_of(&self.0)?;
         if rights::is_administrators(&owner, entries.as_deref()) { Ok(self) } else { Err(refused()) }
     }
+}
+
+/// A program of an installed build, held with its folder and found to be the administrators', where that is not the folder
+/// under Program Files.
+pub struct Program {
+    pub file: PathBuf,
+    _held: Option<(Held, Held)>,
+}
+
+/// `own`: the folder under Program Files of the build named `build`.
+pub fn program(build: &str, own: &Path, name: &str) -> Result<Program> {
+    let place = installed::place_of(build).unwrap_or_else(|| own.to_owned());
+    let file = place.join(name);
+    if same(&place, own) {
+        return Ok(Program { file, _held: None });
+    }
+    let folder = Held::folder(&place)?.administrators()?;
+    // the administrators have the same number on every computer: another disk under this letter may have one prepared
+    if !folder.is_on(installed::volume_of(build).as_deref())? {
+        return Err(refused());
+    }
+    let program = Held::file(&file)?.administrators()?;
+    Ok(Program { file, _held: Some((folder, program)) })
 }
 
 fn same(a: &Path, b: &Path) -> bool {

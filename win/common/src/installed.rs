@@ -85,8 +85,12 @@ pub fn starter() -> Option<PathBuf> {
 }
 
 /// What starts `program` of this program's build ([STARTER] by its word `what`, or itself in a build without one).
+/// None in an installed build that has lost its starter: nothing would look at the program.
 pub fn command(what: &str, program: &str) -> Option<std::process::Command> {
-    let Some(starter) = starter() else { return Some(std::process::Command::new(own()?.join(program))) };
+    let Some(starter) = starter() else {
+        let own = own()?;
+        return (!is_build(&own)).then(|| std::process::Command::new(own.join(program)));
+    };
     let mut command = std::process::Command::new(starter);
     command.arg(what);
     Some(command)

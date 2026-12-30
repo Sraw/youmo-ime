@@ -1,8 +1,10 @@
 //! What the installer does on the machine, with an administrator's rights. What is the user's own (the list of input methods,
 //! the engine's task, the words) is the settings program's, run as the user.
 //!
-//! `youmo-setup hold <MB> <pack> <place>`
-//!                                  makes the folder the user chose ready, and holds it while the installer writes there
+//! `youmo-setup place <MB> <pack> <its MB> <place>`
+//!                                  makes the folder the user chose ready, or says why it is refused
+//! `youmo-setup check`              whether it still is that one, now that the installer has a file open there
+//! `youmo-setup drop <folder>`      what the installer put there goes again
 //! `youmo-setup install [pack]`     the build in this program's folder is the one in use from now on
 //! `youmo-setup sweep`              the builds before it go
 //! `youmo-setup done <new|update|again> [reopen]`
@@ -46,8 +48,13 @@ fn main() {
     youmo_win_common::diag::note(|| format!("youmo-setup {} {words:?}", env!("CARGO_PKG_VERSION")));
     let done = match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         // the installer has words for these
-        ["hold", megabytes, pack, place] => files::hold(megabytes, pack, place),
-        ["sweep"] => files::sweep(false).map(|_| ()),
+        ["place", megabytes, pack, its, place] => match files::place(megabytes, pack, its, place) {
+            Ok(false) => std::process::exit(6),
+            done => done.map(|_| ()),
+        },
+        ["check"] => files::check(),
+        ["drop", folder] => files::drop_this(folder),
+        ["sweep"] => files::Lock::busy().and_then(|_busy| files::sweep(false)).map(|_| ()),
         ["install"] | ["install", _] => match install::install(words.get(1).map(String::as_str)) {
             Ok(()) => Ok(()),
             Err(install::Failed::NoScheduler) => {

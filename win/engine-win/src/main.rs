@@ -52,6 +52,7 @@ fn main() {
     let Some(data) = data.or_else(|| Some(local?.join("Youmo"))) else { std::process::exit(2) };
     // It reads there after it has begun too. The starter holds the folder as well, but may be ended alone.
     let own = youmo_win_common::installed::starter().and_then(|_| youmo_win_common::installed::own());
-    let _held = own.map(|own| youmo_win_common::held::Held::folder(&own));
+    use youmo_win_common::held::Held;
+    let _held = own.map(|own| (Held::folder(&own), Held::file(&own.join(youmo_win_common::engine::ENGINE))));
     std::process::exit(server::run(&data, log.map(Into::into)));
 }

@@ -4,7 +4,7 @@ use crate::install::{Here, PROGRAM};
 use crate::{files, folders, order, user};
 use std::path::PathBuf;
 use std::time::Duration;
-use windows::Win32::Foundation::ERROR_CANCELLED;
+use windows::Win32::Foundation::{ERROR_BUSY, ERROR_CANCELLED};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::System::Registry::HKEY_USERS;
 use windows::Win32::UI::Controls::{
@@ -23,6 +23,20 @@ pub fn uninstall(quiet: bool) -> Result<()> {
     let root = folders::root()?;
     folders::own()?;
     let words_go = !quiet && asked()?;
+    let Ok(_alone) = files::Lock::alone() else {
+        if !quiet {
+            let (title, text) = if chinese() {
+                ("现在不能卸载", "幽默输入法的安装程序还开着。等它装完或者关掉它，再卸载一次。")
+            } else {
+                (
+                    "It cannot be uninstalled now",
+                    "An installer of Youmo IME is still open. Let it finish or close it, then uninstall again.",
+                )
+            };
+            let _ = dialog(title, text, None, None, false);
+        }
+        return Err(ERROR_BUSY.to_hresult().into());
+    };
     // what any user put there too; without the scheduler, nothing it would start is there after this either
     let removed = task::remove_all();
     diag::note(|| format!("words go {words_go}; tasks: {removed:?}"));
@@ -111,9 +125,9 @@ fn done(words_stayed: bool, places: &[PathBuf]) {
     for place in places {
         let place = place.display();
         text.push_str(&if chinese() {
-            format!("\n\n{place} 里的文件没能删掉（盘没接上，或者文件夹被改动过），可以自己删除这个文件夹。")
+            format!("\n\n{place} 里的文件没能全部删掉（盘没接上、还有程序在用，或者文件夹被改动过）。重启电脑后可以自己删除这个文件夹。")
         } else {
-            format!("\n\nThe files in {place} could not be deleted (its drive is not connected, or the folder was changed). You can delete that folder yourself.")
+            format!("\n\nNot all files in {place} could be deleted (its drive is not connected, a program still has them in use, or the folder was changed). You can delete that folder yourself after a restart.")
         });
     }
     let _ = dialog(title, &text, None, None, false);

@@ -42,8 +42,8 @@ fn id() -> Result<String> {
     }
 }
 
-/// The last the installer shows. `how`: `new`, `update`, or anything else for the same version or an older one; `reopen`: what is open has a text service of a build that
-/// looks for its engine under Program Files only.
+/// The last the installer shows. `how`: `new`, `update`, or anything else for the same version or an older one. `reopen`:
+/// what is open has a text service of a build that looks for its engine under Program Files only.
 pub fn done(how: &str, reopen: bool) -> Result<()> {
     let version = env!("CARGO_PKG_VERSION");
     let (title, mut text, open, finish) = if chinese() {

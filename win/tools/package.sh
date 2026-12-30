@@ -19,20 +19,21 @@ else
 fi
 files=$("$win/tools/stage-release.sh" "$arch")
 mkdir -p "$win/target/package"
-# <its name's end> <what more it is told>...
+mb() { echo $(($1 / 1048576 + 1)); }
+own=$(cat "$files"/* | wc -c)
+# <its name's end> <the pack's bytes as it is mapped> <what more it is told>...
 make() {
-    local out=$win/target/package/youmo-win-$version-$arch$1-setup.exe bytes
-    bytes=$(cat "$files"/* ${lying:+"$lying"} | wc -c)
+    local out=$win/target/package/youmo-win-$version-$arch$1-setup.exe
     makensis -V2 -WX -INPUTCHARSET UTF8 "-DFILES=$files" "-DVERSION=$version" "-DNUMBERS=$numbers" "${diag[@]}" \
-        "-DARCH=$is" "-DOTHER=$other" "-DMINBUILD=$min" "-DMEGABYTES=$((bytes / 1048576 + 5))" "${@:2}" \
-        "-DOUT=$out" "$win/setup/installer/youmo.nsi" >&2
+        "-DARCH=$is" "-DOTHER=$other" "-DMINBUILD=$min" "-DFILESMB=$(mb "$own")" "-DMEGABYTES=$(mb $((own + $2)))" \
+        "${@:3}" "-DOUT=$out" "$win/setup/installer/youmo.nsi" >&2
     echo "$out"
 }
-make ""
+make "" 0
 if [ $# -gt 1 ]; then
-    pack=$(realpath "$2") laid=$win/target/pack
-    rm -rf "$laid" && mkdir -p "$laid"
-    # not packed twice: the installer does that better
-    lying=$(cd "$win/../lib/engine-rs" && cargo run -q --release -p youmo-pack --example lay -- "$pack" "$laid")
-    make -with-text "-DPACK=$lying" "-DPACKNAME=$(basename "$lying")"
+    # as it was published, byte for byte: youmo-setup checks it again and writes it as the engine maps it
+    pack=$(realpath "$2")
+    read -r name mapped < <(cd "$win/../lib/engine-rs" && cargo run -q --release -p youmo-pack --example named -- "$pack")
+    [ -n "$mapped" ]
+    make -with-text "$mapped" "-DPACK=$pack" "-DPACKNAME=$name" "-DPACKMB=$(mb $((mapped + $(wc -c <"$pack"))))"
 fi

@@ -11,11 +11,11 @@ const LONGEST: usize = 150;
 pub enum Refused {
     /// Not a folder's path, or its drive is not there.
     Path,
-    /// A drive that can be taken away: a stick, a disk on USB, a network's, a disc.
+    /// A drive that can be taken away: a stick, a disk on USB, a network's, a disc, one that is a file.
     Removable,
     /// Files there have no rights.
     Format,
-    /// The system's own folders, or a user's.
+    /// Windows' own folder.
     System,
     /// Something of another's is there.
     Taken,
@@ -81,8 +81,9 @@ mod win {
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
     use windows::Win32::Storage::FileSystem::{
-        BusTypeUsb, CreateDirectoryW, FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_READ, FILE_SHARE_WRITE,
-        GetDiskFreeSpaceExW, GetDriveTypeW, GetVolumeInformationW,
+        BusTypeFileBackedVirtual, BusTypeUsb, BusTypeVirtual, CreateDirectoryW, FILE_FLAG_BACKUP_SEMANTICS,
+        FILE_FLAG_DELETE_ON_CLOSE, FILE_SHARE_READ, FILE_SHARE_WRITE, GetDiskFreeSpaceExW, GetDriveTypeW,
+        GetVolumeInformationW,
     };
     use windows::Win32::System::IO::DeviceIoControl;
     use windows::Win32::System::Ioctl::{
@@ -91,9 +92,7 @@ mod win {
     };
     use windows::Win32::System::SystemServices::FILE_PERSISTENT_ACLS;
     use windows::Win32::System::WindowsProgramming::DRIVE_FIXED;
-    use windows::Win32::UI::Shell::{
-        FOLDERID_ProgramData, FOLDERID_ProgramFilesX86, FOLDERID_UserProfiles, FOLDERID_Windows,
-    };
+    use windows::Win32::UI::Shell::FOLDERID_Windows;
     use windows::core::{HSTRING, Result};
     use youmo_win_common::held::{Held, true_path};
     use youmo_win_common::{descriptor, known};
@@ -112,8 +111,7 @@ mod win {
         let drive =
             place.ancestors().last().filter(|d| d.to_string_lossy().ends_with(r":\")).ok_or(Refused::Removable)?;
         will_do(drive)?;
-        let system = [FOLDERID_Windows, FOLDERID_ProgramData, FOLDERID_ProgramFilesX86, FOLDERID_UserProfiles];
-        if system.iter().filter_map(known).any(|s| is_in(&place, &s)) {
+        if known(&FOLDERID_Windows).is_some_and(|windows| is_in(&place, &windows)) {
             return Err(Refused::System);
         }
         Ok(place)
@@ -124,7 +122,7 @@ mod win {
         let mut flags = 0;
         // SAFETY: strings that outlive the calls, and an out parameter.
         unsafe {
-            if GetDriveTypeW(&root) != DRIVE_FIXED || on_usb(drive) {
+            if GetDriveTypeW(&root) != DRIVE_FIXED || goes(drive) {
                 return Err(Refused::Removable);
             }
             GetVolumeInformationW(&root, None, None, None, Some(&mut flags), None).map_err(|_| Refused::Path)?;
@@ -132,8 +130,9 @@ mod win {
         if flags & FILE_PERSISTENT_ACLS == 0 { Err(Refused::Format) } else { Ok(()) }
     }
 
-    // A disk on USB calls itself fixed. One that does not tell is taken for one in the computer.
-    fn on_usb(drive: &Path) -> bool {
+    // A disk on USB calls itself fixed, and so does one that is a file, which its owner may change while it is not in use.
+    // One that does not tell is taken for one in the computer.
+    fn goes(drive: &Path) -> bool {
         let name = format!(r"\\.\{}", drive.to_string_lossy().trim_end_matches('\\'));
         // to ask this takes no rights
         let mut open = File::options();
@@ -158,25 +157,34 @@ mod win {
                 None,
             )
             .is_ok()
-                && (*out.as_ptr().cast::<STORAGE_DEVICE_DESCRIPTOR>()).BusType == BusTypeUsb
+                && [BusTypeUsb, BusTypeVirtual, BusTypeFileBackedVirtual]
+                    .contains(&(*out.as_ptr().cast::<STORAGE_DEVICE_DESCRIPTOR>()).BusType)
         }
     }
 
     /// A place that is ours, held: neither it nor a folder above it goes or is renamed while this lives.
     pub struct Place {
         pub path: PathBuf,
-        pub held: Held,
+        held: Held,
+        // Windows promises that no folder above an open file is renamed; it goes with its handle
+        file: Option<File>,
+        // the folders above that were not there before
+        above: Vec<PathBuf>,
     }
 
     impl Place {
         /// The place at `path`, a true one, where an installer made it before.
         pub fn open(path: &Path) -> Result<Place> {
-            Ok(Place { path: path.to_owned(), held: Held::folder(path)?.administrators()? })
+            let held = Held::folder(path)?.administrators()?;
+            let mut open = File::options();
+            open.write(true).create_new(true).share_mode(0).custom_flags(FILE_FLAG_DELETE_ON_CLOSE.0);
+            let file = Some(open.open(path.join(format!("open-{}", std::process::id())))?);
+            Ok(Place { path: path.to_owned(), held, file, above: Vec::new() })
         }
 
         /// The one under Program Files, where the folders above are Windows' own.
         pub fn fixed(path: &Path) -> Result<Place> {
-            Ok(Place { path: path.to_owned(), held: Held::folder(path)? })
+            Ok(Place { path: path.to_owned(), held: Held::folder(path)?, file: None, above: Vec::new() })
         }
 
         /// A place as [Place::open] finds it, made where there is none yet; an empty folder there is another's until it is made anew.
@@ -184,14 +192,30 @@ mod win {
             if let Ok(ours) = Place::open(path) {
                 return Ok(ours);
             }
-            if let Some(above) = path.parent() {
-                fs::create_dir_all(above).map_err(|_| Refused::Other)?;
+            let above: Vec<PathBuf> =
+                path.ancestors().skip(1).take_while(|p| !p.exists()).map(Path::to_owned).collect();
+            let made = || {
+                if let Some(above) = path.parent() {
+                    fs::create_dir_all(above).map_err(|_| Refused::Other)?;
+                }
+                if path.exists() {
+                    fs::remove_dir(path).map_err(|_| Refused::Taken)?;
+                }
+                made(path).map_err(|_| Refused::Other)?;
+                Place::open(path).map_err(|_| Refused::Other)
+            };
+            match made() {
+                Ok(place) => Ok(Place { above, ..place }),
+                Err(why) => {
+                    gone(&above);
+                    Err(why)
+                }
             }
-            if path.exists() {
-                fs::remove_dir(path).map_err(|_| Refused::Taken)?;
-            }
-            made(path).map_err(|_| Refused::Other)?;
-            Place::open(path).map_err(|_| Refused::Other)
+        }
+
+        /// By the volume's own name.
+        pub fn on_volume(&self) -> Result<String> {
+            self.held.on_volume()
         }
 
         pub fn free(&self) -> u64 {
@@ -204,11 +228,17 @@ mod win {
 
         /// Lets it go, and it goes too where nothing is left in it.
         pub fn leave(self) {
-            let Place { path, held } = self;
-            drop(held);
+            let Place { path, held, file, above } = self;
+            drop((held, file));
             // one put in its place meanwhile is no folder of ours, and an empty one is all this takes
             let _ = fs::remove_dir(&path);
+            gone(&above);
         }
+    }
+
+    // the innermost first; what has something in it stays
+    fn gone(folders: &[PathBuf]) {
+        folders.iter().for_each(|f| drop(fs::remove_dir(f)));
     }
 
     /// A folder with its rights from the start, whatever those above have; fails where there is one.
@@ -251,6 +281,7 @@ mod win {
             fs::create_dir_all(&theirs).unwrap();
             fs::write(theirs.join("photo"), "x").unwrap();
             assert_eq!(Place::make(&theirs).err(), Some(Refused::Taken));
+            assert!(theirs.join("photo").is_file());
             assert!(Place::open(&theirs).is_err());
             fs::remove_file(theirs.join("photo")).unwrap();
             Place::make(&theirs).unwrap_or_else(|e| panic!("{e:?}")).leave();

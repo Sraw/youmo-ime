@@ -48,8 +48,7 @@ fn run(what: &str, words: &[std::ffi::OsString]) -> windows::core::Result<i32> {
     use std::time::{Duration, Instant};
     use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
     use youmo_win_common::engine::{ENGINE, refused};
-    use youmo_win_common::held::Held;
-    use youmo_win_common::installed;
+    use youmo_win_common::{held, installed};
     const PASSES: Duration = Duration::from_secs(2);
     let program = match what {
         "engine" => ENGINE,
@@ -58,20 +57,8 @@ fn run(what: &str, words: &[std::ffi::OsString]) -> windows::core::Result<i32> {
     };
     let own = installed::own().ok_or_else(refused)?;
     let build = own.file_name().and_then(|n| n.to_str()).ok_or_else(refused)?;
-    let place = installed::place_of(build).unwrap_or_else(|| own.clone());
-    let file = place.join(program);
-    // this program's own folder is as safe as this program
-    let _held = if place.as_os_str().eq_ignore_ascii_case(own.as_os_str()) {
-        None
-    } else {
-        let folder = Held::folder(&place)?.administrators()?;
-        // another disk under the same letter may have a folder that looks the same
-        if installed::volume_of(build).is_none_or(|v| !folder.on_volume().is_ok_and(|on| on.eq_ignore_ascii_case(&v))) {
-            return Err(refused());
-        }
-        Some((folder, Held::file(&file)?.administrators()?))
-    };
-    let mut child = std::process::Command::new(&file).args(words).spawn()?;
+    let held = held::program(build, &own, program)?;
+    let mut child = std::process::Command::new(&held.file).args(words).spawn()?;
     // passed on once this program has been let come to the front itself, which may be a moment after it began
     let since = Instant::now();
     // SAFETY: a process's number.
