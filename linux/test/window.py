@@ -161,7 +161,7 @@ def main():
     settle(2)
     right("one window, in front", [w["focused"] for w in ours()] == [True], [(w.get("app_id"), w["focused"]) for w in sway.windows()])
     there = [line for line in fields(fc) if "focus:1" in line]
-    right("the word to add has the cursor", bool(there), there)
+    right("the word to add has the cursor", any("program:youmo-settings" in line for line in there), there)
     sway.shoot("window-add")
     first.terminate()
     first.wait(10)
