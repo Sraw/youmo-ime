@@ -57,7 +57,7 @@ const OLDEST: [u32; 3] = [5, 0, 21];
 const PLASMA: ([u32; 3], [u32; 3]) = ([5, 1, 7], [6, 7, 0]);
 
 // typing goes on with these
-const NOTES: [&str; 4] = ["old", "plasma", "kimpanel", "modules"];
+const NOTES: [&str; 5] = ["old", "plasma", "kimpanel", "modules", "modules_bare"];
 
 fn said(is: &'static str) -> Trouble {
     Trouble { is, args: Vec::new(), command: None }
@@ -102,7 +102,9 @@ pub fn troubles(f: &Facts) -> Vec<Trouble> {
     if !f.lacks.is_empty()
         && let Some(command) = modules(f.packages)
     {
-        all.push(Trouble { args: vec![f.lacks.join("/")], ..by("modules", Some(command)) });
+        // nothing sets the variables for them there
+        let is = if f.packages == Packages::Pacman { "modules_bare" } else { "modules" };
+        all.push(Trouble { args: vec![f.lacks.join("/")], ..by(is, Some(command)) });
     }
     match (f.known, f.on) {
         // restarted by itself it is no more the one that KWin lets type
@@ -243,13 +245,14 @@ mod tests {
         let gnome = Facts { gnome: true, kimpanel: Some(false), on: Some(false), ..WELL };
         assert_eq!((names(&gnome), told(&gnome)["enabled"].as_bool()), (vec!["kimpanel", "off"], Some(false)));
         let arch = Facts { packages: Packages::Pacman, lacks: vec!["GTK", "Qt"], ..WELL };
-        assert_eq!((names(&arch), told(&arch)["enabled"].as_bool()), (vec!["modules"], Some(true)));
+        assert_eq!((names(&arch), told(&arch)["enabled"].as_bool()), (vec!["modules_bare"], Some(true)));
         assert_eq!(told(&arch)["troubles"][0]["args"], json!(["GTK/Qt"]));
         // where they are kept is not known there
         assert_eq!(
             troubles(&Facts { packages: Packages::Zypper, ..arch.clone() })[0].command,
             Some("sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6")
         );
+        assert_eq!(names(&Facts { packages: Packages::Dnf, ..arch.clone() }), ["modules"]);
         assert_eq!(names(&Facts { packages: Packages::Other, ..arch }), [""; 0]);
     }
 }

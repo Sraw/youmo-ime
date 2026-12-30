@@ -13,17 +13,18 @@ const FLATPAK: &str = "org.fcitx.Fcitx5";
 const ADDON: &str = "fcitx5/addon/youmo.conf";
 const LIBRARIES: [&str; 4] = ["usr/lib", "usr/lib64", "usr/lib/x86_64-linux-gnu", "usr/lib/aarch64-linux-gnu"];
 // each toolkit by its library, and where fcitx5's module for it may be
-const TOOLKITS: [(&str, &[&str], &[&str]); 2] = [
-    ("GTK", &["libgtk-3.so.0"], &["gtk-3.0/3.0.0/immodules/im-fcitx5.so"]),
+const TOOLKITS: [(&str, &str, &[&str]); 4] = [
+    ("GTK", "libgtk-3.so.0", &["gtk-3.0/3.0.0/immodules/im-fcitx5.so"]),
+    ("GTK", "libgtk-4.so.1", &["gtk-4.0/4.0.0/immodules/libim-fcitx5.so"]),
     (
         "Qt",
-        &["libQt5Gui.so.5", "libQt6Gui.so.6"],
+        "libQt5Gui.so.5",
         &[
             "qt/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
             "qt5/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
-            "qt6/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
         ],
     ),
+    ("Qt", "libQt6Gui.so.6", &["qt6/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so"]),
 ];
 
 pub fn now() -> Facts {
@@ -134,7 +135,13 @@ fn types(kwinrc: &str) -> Option<String> {
 
 fn lacks(root: &Path) -> Vec<&'static str> {
     let any = |files: &[&str]| LIBRARIES.iter().any(|dir| files.iter().any(|f| root.join(dir).join(f).exists()));
-    TOOLKITS.iter().filter(|(_, library, module)| any(library) && !any(module)).map(|(name, ..)| *name).collect()
+    let mut all: Vec<_> = TOOLKITS
+        .iter()
+        .filter(|(_, library, module)| any(&[library]) && !any(module))
+        .map(|(name, ..)| *name)
+        .collect();
+    all.dedup();
+    all
 }
 
 fn kimpanel(bus: &Connection) -> Option<bool> {
@@ -189,11 +196,29 @@ mod tests {
             "usr/lib64/libQt6Gui.so.6",
             "usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/immodules/im-fcitx5.so",
             "usr/lib64/qt6/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
+            // what one of a toolkit's versions has is nothing to the other
+            "usr/lib64/libgtk-4.so.1",
+            "usr/lib64/libQt5Gui.so.5",
+            "usr/lib/qt/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so",
+            "usr/lib64/gtk-4.0/4.0.0/immodules/libim-fcitx5.so",
         ] {
             put(at);
             said.push(lacks(&root));
         }
         std::fs::remove_dir_all(&root).unwrap();
-        assert_eq!(said, [vec![], vec!["GTK"], vec!["GTK", "Qt"], vec!["Qt"], vec![]]);
+        assert_eq!(
+            said,
+            [
+                vec![],
+                vec!["GTK"],
+                vec!["GTK", "Qt"],
+                vec!["Qt"],
+                vec![],
+                vec!["GTK"],
+                vec!["GTK", "Qt"],
+                vec!["GTK"],
+                vec![]
+            ]
+        );
     }
 }
