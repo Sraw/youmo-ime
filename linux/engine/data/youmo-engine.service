@@ -7,3 +7,5 @@ Type=dbus
 BusName=io.github.sraw.youmo.Engine
 ExecStart=/usr/libexec/youmo/youmo-engine
 Slice=session.slice
+# the settings window it started stays as it ends, for what is being typed there
+KillMode=process

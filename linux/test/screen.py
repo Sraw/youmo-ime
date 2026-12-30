@@ -1,6 +1,7 @@
 """What the sessions with a compositor share: programs started, pictures and logs kept in /out, the outcome of each look."""
 import os
 import subprocess
+import tempfile
 import time
 
 import field as f
@@ -42,3 +43,30 @@ def told(fcitx):
 def settle(seconds=1.0):
     f.pump(seconds)
     time.sleep(0)
+
+
+def copied():
+    """A candidate's report put on this compositor's clipboard, by an engine of its own on a bus of its own; what it said."""
+    home = tempfile.mkdtemp(prefix="copies-")
+    os.makedirs(f"{home}/youmo/packs")
+    for name in os.listdir(f.packs()):
+        os.link(f"{f.packs()}/{name}", f"{home}/youmo/packs/{name}")
+    env = {"XDG_DATA_HOME": home, "XDG_STATE_HOME": home, "XDG_RUNTIME_DIR": f"{home}/run",
+           "WAYLAND_DISPLAY": f"{os.environ['XDG_RUNTIME_DIR']}/{os.environ['WAYLAND_DISPLAY']}"}
+    os.makedirs(f"{home}/run", 0o700)
+    start(["dbus-run-session", "--", f.ENGINE], env, "copies")
+    f.wait(lambda: os.path.exists(f"{home}/run/youmo/typing.sock"), 60)
+    keys = "".join(f"{ord(c)} 0 {f._CODES[ord(c)]} {up} 0 {i * 2 + up}\n" for i, c in enumerate("nihao") for up in (0, 1))
+    done = subprocess.run(["/tests/direct", f"{home}/run/youmo", f"{home}/youmo"], input=keys + "copy\n", capture_output=True,
+                          text=True, timeout=60)
+    look("copied", done.stdout.splitlines()[-1:], done.stderr)
+
+
+def pasted(paste):
+    """What a program gets of it, `paste` pressing its keys there."""
+    zenity = start(["zenity", "--entry", "--text=pasted"], name="pasted")
+    settle(4)
+    paste()
+    f.wait(lambda: zenity.poll() is not None, 5)
+    got = said("pasted")
+    look("pasted", "ok" if "nihao" in got and "你好" in got else "WRONG", repr(got[:120]))

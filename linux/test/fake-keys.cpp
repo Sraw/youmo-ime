@@ -1,4 +1,4 @@
-// Types evdev codes into KWin, from its arguments, as its fake input takes them.
+// Types evdev codes into KWin, from its arguments, as its fake input takes them; "29+47": the second with the first held.
 #include "fake-input.h"
 
 #include <unistd.h>
@@ -30,11 +30,18 @@ int main(int argc, char **argv) {
         return 2;
     }
     org_kde_kwin_fake_input_authenticate(input, "tests", "typing");
+    const auto turn = [&](const char *code, uint32_t down) {
+        org_kde_kwin_fake_input_keyboard_key(input, static_cast<uint32_t>(std::atoi(code)), down);
+        wl_display_roundtrip(display);
+        usleep(30000);
+    };
     for (int i = 1; i < argc; i++) {
-        for (const uint32_t down : {1U, 0U}) {
-            org_kde_kwin_fake_input_keyboard_key(input, static_cast<uint32_t>(std::atoi(argv[i])), down);
-            wl_display_roundtrip(display);
-            usleep(30000);
+        const char *more = std::strchr(argv[i], '+');
+        turn(argv[i], 1);
+        if (more != nullptr) {
+            turn(more + 1, 1);
+            turn(more + 1, 0);
         }
+        turn(argv[i], 0);
     }
 }

@@ -6,8 +6,9 @@ use std::sync::mpsc::sync_channel;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-// the shell waits for the answer as it does for a key's
-const MOST: Duration = Duration::from_millis(250);
+// waited for twice at most, and the shell waits for the answer no longer than for a key's
+const MOST: Duration = Duration::from_millis(150);
+const _: () = assert!(2 * MOST.as_millis() + 50 <= youmo_wire::link::FIRST_MS as u128);
 
 // what is on the clipboard goes with the one that put it there
 static KEPT: Mutex<Option<Clipboard>> = Mutex::new(None);

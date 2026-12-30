@@ -3,6 +3,7 @@
 import os
 import re
 import signal
+import socket
 import statistics
 import subprocess
 import sys
@@ -323,6 +324,29 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_fcitx5_between(fc):
         for i in range(max(0, differ[0] - 30), differ[0] + 2):
             print("   ", i, steps[i], direct[i], through[i], f"{waits[i]:.0f} ms")
     holds(not differ, [(i, steps[i], direct[i], through[i]) for i in differ[:3]])
+
+
+@case(config=NO_KEYS)
+def a_display_that_hangs_makes_no_copy_wait_longer_than_a_key_does(fc):
+    fc.field().call("FocusOut")
+    f.kill_engine()
+    os.makedirs("/tmp/.X11-unix", exist_ok=True)
+    # one that takes whoever comes and never says a word
+    hangs = socket.socket(socket.AF_UNIX)
+    hangs.bind("/tmp/.X11-unix/X9")
+    hangs.listen(8)
+    engine = subprocess.Popen([f.ENGINE], env={**os.environ, **fc.where, "DISPLAY": ":9", "WAYLAND_DISPLAY": ""})
+    try:
+        lines = [f"{sym} 0 {f._CODES[sym]} {up} 0 {i}" for i, (sym, up) in enumerate((ord(c), up) for c in "ni" for up in (0, 1))]
+        told = subprocess.run(["/tests/direct", fc.where["XDG_RUNTIME_DIR"] + "/youmo", fc.data], input="\n".join([*lines, "copy"]),
+                              capture_output=True, text=True, timeout=60)
+        holds(told.returncode == 0, told.stderr)
+        same(told.stdout.splitlines()[-1], "没复制成，再试一次\tni")
+    finally:
+        engine.kill()
+        engine.wait()
+        hangs.close()
+        os.remove("/tmp/.X11-unix/X9")
 
 
 def again(fc):

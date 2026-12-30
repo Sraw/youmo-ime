@@ -854,7 +854,7 @@ function itself 7–300 ns.
   cursor is put elsewhere in a composition's field, and a text before the cursor that is not what was typed, told with the
   next word. A program that does neither (XIM, a terminal) has the characters of both sides offered together. The clipboard
   is the engine's own way to the display (`clipboard.rs`), as fcitx5 gives an addon none it can write: Wayland's data
-  control or X11, given up on after 250 ms, and no copying row where the session gave the engine no display.
+  control or X11, given up on after 300 ms at most, before the addon gives the engine up, and no copying row where the session gave the engine no display.
   `settings` is the desktops' pages in a WebKitGTK window over `admin.sock`, one a session by a name on the bus. Its
   `checks` say what keeps fcitx5 from typing, from `facts` alone: none installed, Flatpak's (it loads no addon from
   outside), our addon missing or not read yet, not running, KDE's virtual keyboard not chosen, the input method not in the

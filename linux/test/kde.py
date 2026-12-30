@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""KWin without a screen, fcitx5 started by it as its virtual keyboard: typing in a program, and fcitx5's window there."""
+"""KWin without a screen, fcitx5 started by it as its virtual keyboard: typing in a program, fcitx5's window there, and what the
+engine copies pasted."""
 import os
 import shutil
 import subprocess
 
 import field as f
-from screen import ACTIVE, OUT, fields, look, run, settle, start, told
+from screen import ACTIVE, OUT, copied, fields, look, pasted, run, settle, start, told
 
 os.environ.update(XDG_RUNTIME_DIR="/tmp/run", XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="KDE", LANG="C.UTF-8",
                   LIBGL_ALWAYS_SOFTWARE="1", KWIN_WAYLAND_NO_PERMISSION_CHECKS="1")
@@ -53,5 +54,7 @@ key("\n")
 settle(1)
 look("gtk4 got", repr(open(f"{OUT}/zenity.out").read()), "exit", zenity.poll())
 look("letters the engine had", sum(c.startswith("key") for c in fc.calls()))
+copied()
+pasted(lambda: (run("/tmp/fake-keys", "29+47"), settle(), key("\n")))
 open(f"{OUT}/fcitx.log", "w").write(fc.log())
 open(f"{OUT}/kwin.log", "w").write(open(f"{fc.home}/through").read())
