@@ -2,8 +2,8 @@
 # The C++ unit tests of the runtime's own logic (loop cut, UTF-8, token caps and the context's budget, draft
 # verification against a fake model, a tick's and a block's tokens around the call against a fake vocabulary, the weights
 # read on several threads), on this machine, no model needed:
-# googletest 1.13.0 and llama.cpp's headers (the archive the build pins), SHA-256 checked, compiled with the host's
-# g++; then no-sve.cmake against its fixtures with the host's cmake (CMAKE=<path>, else PATH's, else the Android
+# googletest 1.13.0 and llama.cpp's headers and ggml (the archive the build pins), SHA-256 checked, compiled with the
+# host's g++; then an encoder's weight on a CPU ggml has no layout for; then no-sve.cmake against its fixtures with the host's cmake (CMAKE=<path>, else PATH's, else the Android
 # SDK's). Usage: lib/funasr/host-test.sh
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -35,19 +35,31 @@ fetch https://github.com/google/googletest/archive/refs/tags/v1.13.0.tar.gz \
 
 # the commit and hash of src/main/cpp/cmake/llama-cpp.cmake
 llama=llama.cpp-8086439a4cea94c71a5dfb8fe4ad1546aebd640f
+[ -f $llama/ggml/CMakeLists.txt ] || rm -rf $llama  # of a run that took the headers alone
 fetch https://github.com/ggml-org/llama.cpp/archive/8086439a4cea94c71a5dfb8fe4ad1546aebd640f.tar.gz \
-  1984103666eb25bd45110a40cba22b9d4286116f26e51bbc76f6f41dc86bc7b5 $llama $llama/include $llama/ggml/include
+  1984103666eb25bd45110a40cba22b9d4286116f26e51bbc76f6f41dc86bc7b5 $llama $llama/include $llama/ggml
 
 g++ -std=c++17 -O1 -I "$src" -I $llama/include -I $llama/ggml/include -I $gtest/googletest/include \
   "$src/fa-test.cpp" "$src/fa-loop.cpp" "$src/fa-text.cpp" "$src/fa-draft.cpp" "$src/fa-load.cpp" "$src/fa-part.cpp" \
   libgtest.a -lpthread -o fa-test
 ./fa-test
 
+cmake=${CMAKE:-$(command -v cmake || ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/cmake/*/bin/cmake 2>/dev/null | tail -1 || true)}
+[ -n "$cmake" ] || { echo "host-test.sh: no cmake (CMAKE=<path>)" >&2; exit 1; }
+
+# ggml for the plainest CPU of this kind: no Q8_0 layout, as on every x86 (Apple's compiler has dotprod by itself)
+touch $llama/ggml/ggml.pc.in  # not in llama.cpp's archive, wanted where ggml is built alone
+"$cmake" -S $llama/ggml -B ggml-plain -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8-a \
+  -DGGML_OPENMP=OFF -DGGML_METAL=OFF -DGGML_BLAS=OFF -DGGML_ACCELERATE=OFF -DGGML_BUILD_TESTS=OFF -DGGML_BUILD_EXAMPLES=OFF > ggml.log 2>&1 &&
+  "$cmake" --build ggml-plain -j 4 --target ggml ggml-cpu ggml-base >> ggml.log 2>&1 || { tail -30 ggml.log >&2; exit 1; }
+g++ -std=c++17 -O1 -I "$src" -I $llama/include -I $llama/ggml/include -I $gtest/googletest/include \
+  "$src/fa-encoder-test.cpp" "$src/fa-encoder.cpp" "$src/fa-load.cpp" libgtest.a ggml-plain/src/libggml.a \
+  ggml-plain/src/libggml-cpu.a ggml-plain/src/libggml-base.a -lpthread -ldl -o fa-encoder-test
+./fa-encoder-test
+
 # contract: llvm-objdump -d --no-show-raw-insn's line format, as the NDK's prints it (the fixtures copy it).
 # no-sve.cmake's patterns: every SVE/SME form of the fixture caught on its own line, the NEON ones and calls passed, and
 # a disassembly whose lines read otherwise refused rather than passed unchecked
-cmake=${CMAKE:-$(command -v cmake || ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/cmake/*/bin/cmake 2>/dev/null | tail -1 || true)}
-[ -n "$cmake" ] || { echo "host-test.sh: no cmake for the no-sve check (CMAKE=<path>)" >&2; exit 1; }
 nosve=$here/src/main/cpp/cmake/no-sve.cmake
 fixtures=$here/src/test/no-sve
 check() { "$cmake" -DLISTING="$1" -P "$nosve" > check.log 2>&1; }

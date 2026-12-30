@@ -81,9 +81,8 @@ CXX_MORE=-DSHERPA_ONNX_DISABLE_COREML SHERPA_ONNXRUNTIME_INCLUDE_DIR=$work/lib/i
   -DSHERPA_ONNX_ENABLE_JNI=OFF -DSHERPA_ONNX_ENABLE_BINARY=OFF -DSHERPA_ONNX_ENABLE_CHECK=OFF
 make sherpa sherpa-onnx-c-api
 
-# what an M1 can run; built for a newer one it takes 250 MB more and is no faster (082-desktop-voice.md §8)
-configure funasr "$repo/lib/funasr/src/main/cpp" -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 \
-  -DGGML_METAL=OFF -DGGML_BLAS=OFF
+# its CMakeLists.txt builds for what an M1 can run; built for a newer one it takes 250 MB more and is no faster (082-desktop-voice.md §8)
+configure funasr "$repo/lib/funasr/src/main/cpp"
 make funasr funasr-core
 
 clang++ -std=c++17 -Os -arch arm64 $flags -Wall -Wextra -Werror -isystem "$work/lib/include" \
