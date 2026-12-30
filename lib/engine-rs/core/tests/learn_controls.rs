@@ -556,6 +556,74 @@ fn an_import_the_disk_refused_is_not_done_and_nothing_waits_behind_it() {
 
 // @Uat("WD-46")
 #[test]
+fn an_act_is_taken_back_after_more_was_typed_which_stays_learned() {
+    type Act = fn(&mut LearnLog);
+    let code = || Code::new(u16s(kinds::FULL), u16s("zhidao"));
+    let acts: [(&str, Act); 5] = [
+        ("固定首位", |l| {
+            l.pin(&Code::new(u16s(kinds::FULL), u16s("zhidao")), &u16s("指导"), &u16s("zhi dao"), true)
+        }),
+        ("往后排", |l| {
+            l.demote(&Code::new(u16s(kinds::FULL), u16s("zhidao")), &u16s("直到"), &u16s("zhi dao"), true)
+        }),
+        ("不再联想", |l| l.no_predict(&u16s("老师"), &u16s("指导"), true)),
+        ("忘掉", |l| l.delete(&u16s("指导"))),
+        ("屏蔽, which only the lists have", |_| {}),
+    ];
+    // typed since, the word itself too, and one of them taken back with a backspace
+    let typed = |s: &Scene| {
+        s.guide();
+        s.clicked();
+        // a table's words made of single characters
+        for (text, reading) in [("甜王", "tian wang"), ("指导", "zhi dao")] {
+            s.log().make_mine(&u16s(text), &u16s(reading));
+        }
+        let last = s.guide();
+        assert!(s.log().undo_recent(last, None));
+    };
+    for (why, act) in acts {
+        let plain = Scene::guided();
+        typed(&plain);
+        let mut s = Scene::guided();
+        let log = s.log.clone();
+        let token = s.control.undoable(|| {}, || act(&mut log.lock().unwrap()));
+        typed(&s);
+        assert!(s.control.holds(token), "{why}");
+        assert_eq!(s.control.take_back(token), TakenBack::Done, "{why}");
+        assert!(plain.state() == s.state(), "{why}: as if it was never done");
+        assert!(s.state() == dump(&s.filed()), "{why}: the file too");
+        assert_eq!((s.uses(), s.told()), ((2, 2), 0), "{why}");
+        assert!(!s.control.holds(token) && s.control.take_back(token) == TakenBack::Gone, "{why}: twice");
+    }
+
+    // the night's fold may have taken a deletion in, which nothing then takes out; a pin is still turned off
+    let mut s = Scene::guided();
+    let token = s.forget("指导");
+    s.clock.minutes(30);
+    assert!(s.control.holds(token), "within the hour");
+    s.clock.minutes(2 * 24 * 60);
+    assert!(!s.control.holds(token), "days after");
+    let log = s.log.clone();
+    let token = s.control.undoable(|| {}, || log.lock().unwrap().pin(&code(), &u16s("直到"), &u16s("zhi dao"), true));
+    s.clock.minutes(2 * 24 * 60);
+    s.guide();
+    assert!(s.control.holds(token) && s.control.undo(token));
+
+    // another act of the user's since: what it did is not to be mixed up
+    for other in [
+        LearnRecord::Pin { minute: 0, day: 0, code: code(), text: u16s("直到"), reading: u16s("zhi dao"), on: true },
+        LearnRecord::Forget { minute: 0, day: 0, text: u16s("指导"), older: false, buries: true },
+    ] {
+        let mut s = Scene::guided();
+        let token = s.forget("指导");
+        s.log().event(|_, _| other);
+        assert!(!s.control.holds(token));
+        assert_eq!(s.control.take_back(token), TakenBack::Gone);
+    }
+}
+
+// @Uat("WD-46")
+#[test]
 fn an_act_with_an_opposite_is_taken_back_whatever_is_unwritten() {
     type Act = fn(&mut LearnLog);
     let acts: [(&str, Act); 3] = [

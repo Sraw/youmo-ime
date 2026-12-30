@@ -2842,7 +2842,7 @@ c	亦	交	亩	亨	产
 y	ta	r	t	R	T
 ys	ta	r	t	字母 R	字母 T
 !undo	engine-pinyin
-L	Unavailable
+L	Done	0
 @uptime	115939
 e	engine-pinyin	6	0	1
 =	亦		0	0	0	1	1	4	0	1		10	0	-1	0	0	-1	0	0
@@ -2904,7 +2904,7 @@ ys	le	l	字母 L
 @uptime	119152
 e	engine-pinyin	0	984088	1
 =		le shi	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	世一	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	l	L
 ys	le	l	字母 L
 @uptime	119177
@@ -3188,7 +3188,7 @@ ys	le	l	字母 L
 @uptime	132465
 e	engine-pinyin	0	984088	1
 =		le shi	0	0	1	1	0	9	0	1		40	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	世一	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	l	L
 ys	le	l	字母 L
 e	engine-pinyin	0	984103	1
@@ -3249,18 +3249,18 @@ ys	ta	r	t	字母 R	字母 T
 e	engine-pinyin	6	2	1
 =	亩		0	0	0	1	0	0	0	0		48	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	984098	1
-=		s	0	0	1	1	0	62	0	1		49	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	63	0	1		49	0	-1	0	0	-1	0	0
 c	于	亃	予	丯	丰	丫	二
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 e	engine-pinyin	0	984087	1
-=		sh	0	0	1	1	0	62	0	1		49	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	63	0	1		49	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	丯	丰
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 e	engine-pinyin	0	984088	1
-=		shi	0	0	1	1	0	27	0	1		50	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		50	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 @uptime	135133
@@ -3303,7 +3303,7 @@ c	亶亦	亵亦	亶亩	亵亩	亰下亦	亶	亵
 y	xian	xia	xi	ci	x	c	X	C
 ys	xian	xia	xi	ci	x	c	字母 X	字母 C
 ?counts
-Q	0	7	2
+Q	0	7	1
 e	engine-pinyin	5	0	1
 =		xian ta	1	1	0	1	0	14	7	1		55	0	-1	0	0	-1	0	0
 c	亴	亰丌	亰	亱	亳	亲	且
@@ -3360,7 +3360,7 @@ e	engine-pinyin	6	5	1
 =	乣丑		0	0	0	1	1	1	0	1		64	0	-1	0	0	-1	0	0
 c	乳
 !undo	engine-pinyin
-L	Unavailable
+L	Done	0
 e	engine-pinyin	0	984105	1
 =		z	0	0	1	1	0	19	0	1		65	0	-1	0	0	-1	0	0
 c	仇	仈	丐	仁	仆	𠜎	仄
@@ -3518,7 +3518,7 @@ y	le	l	L
 ys	le	l	字母 L
 e	engine-pinyin	0	984088	1
 =		le shi	0	0	1	1	0	9	0	1		79	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	l	L
 ys	le	l	字母 L
 @uptime	149060
@@ -3538,7 +3538,7 @@ c	世二丢	世于丞	世于丢	世些丢	世二专	世	丒
 y	le	l	L
 ys	le	l	字母 L
 ?counts
-Q	0	7	2
+Q	0	7	1
 @uptime	149426
 e	engine-pinyin	6	0	1
 =	世二丢		0	0	0	1	0	0	0	0		80	0	-1	0	0	-1	0	0
@@ -3566,7 +3566,7 @@ c	下	乣丑	乧	书	乤	乥	乣
 y	ma	m	M
 ys	ma	m	字母 M
 ?counts
-Q	0	7	2
+Q	0	7	1
 @uptime	150975
 e	engine-pinyin	5	0	1
 =		ma	0	0	0	1	0	7	0	1		84	0	-1	0	0	-1	0	0
@@ -3616,7 +3616,7 @@ ys	le	l	字母 L
 @uptime	153349
 e	engine-pinyin	0	984088	1
 =		le shi	0	0	1	1	0	9	0	1		89	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	l	L
 ys	le	l	字母 L
 @uptime	153833
@@ -3738,7 +3738,6 @@ y	zai	zao	za	z	Z
 ys	zai	zao	za	z	字母 Z
 ?words	BLOCKED
 Q	亥	ta	0	-2147483648	-2147483648	0
-Q	五	shi	0	-2147483648	-2147483648	0
 @uptime	159329
 e	engine-pinyin	6	0	1
 =	什乌世		0	0	0	1	1	4	0	1		1	0	-1	0	0	-1	0	0
@@ -3858,10 +3857,10 @@ c	乌	乎	乓	乑	乍	乏	乐
 y	jia	ji	j	k	J	K
 ys	jia	ji	j	k	字母 J	字母 K
 !list	NO_PREDICT
-L	Listed	1
-I	-	-	乌	丒丳亓		0
+L	Listed	0
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	0	0	0	0		14	0	-1	0	0	-1	0	0
+=	乌		0	0	0	1	1	1	0	1		14	0	-1	0	0	-1	0	0
+c	丒丳亓
 e	engine-pinyin	0	984097	1
 =		t	0	0	1	1	0	12	0	1		15	0	-1	0	0	-1	0	0
 c	亦	乿	业	三	交	亩	亁
@@ -3914,30 +3913,30 @@ e	engine-pinyin	6	1	1
 c	亱	乤乻仃乴	仅	介乣丩亣	亲两
 @uptime	166478
 e	engine-pinyin	0	984098	1
-=		s	0	0	1	1	0	62	0	1		22	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	63	0	1		22	0	-1	0	0	-1	0	0
 c	于	亃	予	丯	丰	丫	二
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 @uptime	167330
 e	engine-pinyin	0	984087	1
-=		sh	0	0	1	1	0	62	0	1		22	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	63	0	1		22	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	丯	丰
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 e	engine-pinyin	1	0	1
-=		s	0	0	1	1	0	62	0	1		22	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	63	0	1		22	0	-1	0	0	-1	0	0
 c	于	亃	予	丯	丰	丫	二
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 e	engine-pinyin	0	984087	1
-=		sh	0	0	1	1	0	62	0	1		22	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	63	0	1		22	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	丯	丰
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 @uptime	167574
 e	engine-pinyin	0	984088	1
-=		shi	0	0	1	1	0	27	0	1		23	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		23	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 e	engine-pinyin	6	0	1
@@ -3971,11 +3970,11 @@ c	乌	乎	乓	乑	乍	乏	乐
 y	jia	ji	j	k	J	K
 ys	jia	ji	j	k	字母 J	字母 K
 !list	NO_PREDICT
-L	Listed	1
-I	-	-	乌	丒丳亓		0
+L	Listed	0
 @uptime	167897
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	0	0	0	0		30	0	-1	0	0	-1	0	0
+=	乌		0	0	0	1	1	1	0	1		30	0	-1	0	0	-1	0	0
+c	丒丳亓
 e	engine-pinyin	0	984080	1
 =		a	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	丑	丅	下
@@ -4006,7 +4005,7 @@ c	一世𠜎	一丒𠜎	七世𠜎	一专𠜎	丌一𠜎	下	丌
 y	a	an	A
 ys	a	an	字母 A
 ?counts
-Q	0	8	3
+Q	0	8	2
 @uptime	169814
 e	engine-pinyin	5	0	1
 =		a ba zi	1	1	1	1	0	17	7	1		33	0	-1	0	0	-1	0	0
@@ -4039,7 +4038,7 @@ y	le	l	L
 ys	le	l	字母 L
 e	engine-pinyin	0	984088	1
 =		le shi	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	l	L
 ys	le	l	字母 L
 @uptime	171184
@@ -4286,7 +4285,8 @@ y	jia	ji	j	k	J	K
 ys	jia	ji	j	k	字母 J	字母 K
 @uptime	182402
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	0	0	0	0		69	0	-1	0	0	-1	0	0
+=	乌		0	0	0	1	1	1	0	1		69	0	-1	0	0	-1	0	0
+c	丒丳亓
 @uptime	183181
 e	engine-pinyin	0	984087	1
 =		h	0	0	0	1	0	6	0	1		70	0	-1	0	0	-1	0	0
@@ -4337,57 +4337,56 @@ y	ren	re	te	r	t	R	T
 ys	ren	re	te	r	t	字母 R	字母 T
 ?words	BLOCKED
 Q	亥	ta	0	-2147483648	-2147483648	0
-Q	五	shi	0	-2147483648	-2147483648	0
 Q	乿三	ren ren	0	-2147483648	-2147483648	0
 @uptime	184779
 e	engine-pinyin	6	0	1
 =	乿		0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
 @uptime	185148
 e	engine-pinyin	0	984098	1
-=		s	0	0	1	1	0	62	0	1		78	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	63	0	1		78	0	-1	0	0	-1	0	0
 c	于	亃	予	丯	丰	丫	二
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 e	engine-pinyin	0	984087	1
-=		sh	0	0	1	1	0	62	0	1		78	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	63	0	1		78	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	丯	丰
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 @uptime	185696
 e	engine-pinyin	0	984088	1
-=		shi	0	0	1	1	0	27	0	1		79	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		79	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 e	engine-pinyin	0	984098	1
-=		shi s	0	0	1	1	0	30	0	1		79	0	-1	0	0	-1	0	0
+=		shi s	0	0	1	1	0	31	0	1		79	0	-1	0	0	-1	0	0
 c	二于	于于	二亃	二予	二丯	于	二
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 e	engine-pinyin	0	984087	1
-=		shi sh	0	0	1	1	0	30	0	1		79	0	-1	0	0	-1	0	0
+=		shi sh	0	0	1	1	0	31	0	1		79	0	-1	0	0	-1	0	0
 c	二于	于于	二亃	二予	于亃	于	二
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 e	engine-pinyin	0	984100	1
-=		shi shu	0	0	1	1	0	30	0	1		79	0	-1	0	0	-1	0	0
+=		shi shu	0	0	1	1	0	31	0	1		79	0	-1	0	0	-1	0	0
 c	二亟	于亟	二亢	二丙	些亟	于	二
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 e	engine-pinyin	0	984088	1
-=		shi shuo	0	0	1	1	0	30	0	1		79	0	-1	0	0	-1	0	0
+=		shi shuo	0	0	1	1	0	31	0	1		79	0	-1	0	0	-1	0	0
 c	二亟	于丙	于亟	二丙	二亢	于	二
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 @uptime	185949
 e	engine-pinyin	0	984080	1
-=		shi shuo a	0	0	1	1	0	30	0	1		79	0	-1	0	0	-1	0	0
+=		shi shuo a	0	0	1	1	0	31	0	1		79	0	-1	0	0	-1	0	0
 c	二亟一	二亟七	二亟丑	于亟一	二亟丅	于	二
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 @uptime	186432
 e	engine-pinyin	0	984088	1
-=		shi shuo ai	0	0	1	1	0	30	0	1		79	0	-1	0	0	-1	0	0
+=		shi shuo ai	0	0	1	1	0	31	0	1		79	0	-1	0	0	-1	0	0
 c	二亟丅	于亟丅	二亟万	些亟丅	二亠丅	于	二
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
@@ -4407,25 +4406,25 @@ e	engine-pinyin	0	32	1
 Q	
 @uptime	187707
 e	engine-pinyin	0	984098	1
-=		s	0	0	1	1	0	62	0	1		81	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	63	0	1		81	0	-1	0	0	-1	0	0
 c	于	亃	予	丯	丰	丫	二
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 e	engine-pinyin	0	984087	1
-=		sh	0	0	1	1	0	62	0	1		81	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	63	0	1		81	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	丯	丰
 y	s	d	S	D
 ys	s	d	字母 S	字母 D
 @uptime	188598
 e	engine-pinyin	0	984088	1
-=		shi	0	0	1	1	0	27	0	1		82	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		82	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 @uptime	189505
 e	engine-pinyin	12	0	1
-=		shi	0	0	1	1	0	27	0	1		82	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		82	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 y	shi	s	d	S	D
 ys	shi	s	d	字母 S	字母 D
 e	engine-pinyin	6	0	1
@@ -4475,7 +4474,7 @@ c	乌	乎	乓	乑	乍	乏	乐
 y	jia	ji	j	k	J	K
 ys	jia	ji	j	k	字母 J	字母 K
 ?counts
-Q	0	8	3
+Q	0	8	2
 e	engine-pinyin	12	1	1
 =		jia	0	0	1	1	0	11	0	1		88	0	-1	0	0	-1	0	0
 c	乌	乎	乓	乑	乍	乏	乐
@@ -4483,7 +4482,8 @@ y	jia	ji	j	k	J	K
 ys	jia	ji	j	k	字母 J	字母 K
 @uptime	191967
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	0	0	0	0		89	0	-1	0	0	-1	0	0
+=	乌		0	0	0	1	1	1	0	1		89	0	-1	0	0	-1	0	0
+c	丒丳亓
 @uptime	192038
 e	engine-pinyin	0	984091	1
 =		l	0	0	1	1	0	13	0	1		90	0	-1	0	0	-1	0	0
@@ -4531,7 +4531,7 @@ ys	le	l	字母 L
 @uptime	194405
 e	engine-pinyin	0	984088	1
 =		le shi	0	0	1	1	0	9	0	1		93	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	l	L
 ys	le	l	字母 L
 e	engine-pinyin	0	984103	1
@@ -4639,7 +4639,7 @@ c	亦	亩	交	亨	产
 y	ta	r	t	R	T
 ys	ta	r	t	字母 R	字母 T
 ?counts
-Q	0	8	3
+Q	0	8	2
 !undo	engine-pinyin
 L	Unavailable
 e	engine-pinyin	6	0	1
@@ -4906,7 +4906,8 @@ y	qu	q	Q
 ys	qu	q	字母 Q
 @uptime	212983
 e	engine-pinyin	6	0	1
-=	乼乌		0	0	0	1	0	0	0	0		38	0	-1	0	0	-1	0	0
+=	乼乌		0	0	0	1	1	1	0	1		38	0	-1	0	0	-1	0	0
+c	丒丳亓
 ?words	LEARNED
 Q	世二丢	le shi chu	0	20428	0	7
 Q	义丙	hao bu	0	20428	0	6
@@ -4989,7 +4990,7 @@ c	乀乿乨仇	丿乿乨仇	乀乿乨仈	丿乿乨仈	乀乿乨仆	乀	丿
 y	ge	f	g	F	G
 ys	ge	f	g	字母 F	字母 G
 ?counts
-Q	0	8	3
+Q	0	8	2
 !menu	engine-pinyin	3	*
 L	Menu	丿乿乨仈	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -5138,7 +5139,7 @@ y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	984068	1
 =		le shi	0	0	1	1	0	9	0	1		13	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	世一	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	224249
@@ -5244,7 +5245,7 @@ c	乨亸世	乪亸世	乨亸丒	乨丐世	乨亸专	乨亸ＡＢ	乪亵
 y	men	nen	me	ne	o	m	n	M	N	O
 ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 ?counts
-Q	0	8	3
+Q	0	8	2
 @uptime	228582
 e	engine-pinyin	6	0	1
 =	乨亸世		0	0	0	1	1	1	0	1		21	0	-1	0	0	-1	0	0
@@ -5562,19 +5563,19 @@ e	engine-pinyin	18	0	1
 =			0	0	0	0	0	0	0	0		51	0	-1	0	0	-1	0	0
 @uptime	246193
 e	engine-pinyin	0	984071	1
-=		s	0	0	1	1	0	49	0	1		52	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		52	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亅	亟	乼
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-pinyin	0	984068	1
-=		sh	0	0	1	1	0	40	0	1		53	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		53	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亅	亟	些
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	246926
 e	engine-pinyin	0	984068	1
-=		shi	0	0	1	1	0	27	0	1		54	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		54	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	247467
@@ -5600,7 +5601,8 @@ ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 L	Unavailable
 @uptime	248090
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	0	0	0	0		59	0	-1	0	0	-1	0	0
+=	乌		0	0	0	1	1	1	0	1		59	0	-1	0	0	-1	0	0
+c	丒丳亓
 e	engine-pinyin	0	984068	1
 =		h	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
 c	义	乂	之	乀	丿	乇	乄
@@ -5728,7 +5730,7 @@ c	亸丰乖	亸丬乖	亸临乖	亸丯乖	亸丶乖	亸	丐
 y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?counts
-Q	0	8	3
+Q	0	8	2
 e	engine-pinyin	6	0	1
 =	亸丰乖		0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	984070	1
@@ -6300,7 +6302,6 @@ e	engine-pinyin	6	0	1
 c	丏丄乛乵
 ?words	BLOCKED
 Q	亥	ta	0	-2147483648	-2147483648	0
-Q	五	shi	0	-2147483648	-2147483648	0
 Q	乿三	ren ren	0	-2147483648	-2147483648	0
 e	engine-pinyin	0	984069	1
 =		l	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
@@ -6321,8 +6322,8 @@ y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	276483
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	1	1	0	1		26	0	-1	0	0	-1	0	0
-c	义
+=	乌		0	0	0	1	1	2	0	1		26	0	-1	0	0	-1	0	0
+c	丒丳亓	义
 e	engine-pinyin	0	984069	1
 =		l	0	0	1	1	0	28	0	1		27	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛	乗	习
@@ -6350,8 +6351,8 @@ Q	乒
 Q	乕		
 Q	丂		
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	1	1	0	1		30	0	-1	0	0	-1	0	0
-c	义
+=	乌		0	0	0	1	1	2	0	1		30	0	-1	0	0	-1	0	0
+c	丒丳亓	义
 @uptime	277716
 e	engine-pinyin	0	984073	1
 =		x	0	0	1	1	0	45	0	1		31	0	-1	0	0	-1	0	0
@@ -6429,7 +6430,7 @@ c	乑丙	乓丙	乑丘	乓丘	乓丗	乓	乑
 y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	J	K	L
 ys	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 !overview
-L	Overview	9	0	2	3	1	1	0
+L	Overview	9	0	2	2	0	1	0
 @uptime	281073
 e	engine-pinyin	6	0	1
 =	乑丙		0	0	0	1	1	1	0	1		41	0	-1	0	0	-1	0	0
@@ -6715,7 +6716,7 @@ ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	295295
 e	engine-pinyin	0	984068	1
 =		le shi	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	984066	1
@@ -7094,13 +7095,13 @@ Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	2	0	1
 =	chu		0	0	0	1	0	0	0	0		24	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	984071	1
-=		s	0	0	1	1	0	49	0	1		25	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		25	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亅	亟	乼
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	312220
 e	engine-pinyin	0	984068	1
-=		sh	0	0	1	1	0	40	0	1		26	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		26	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亅	亟	些
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
@@ -7195,7 +7196,7 @@ y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	984068	1
 =		le shi	0	0	1	1	0	9	0	1		31	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	317635
@@ -7230,7 +7231,7 @@ ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	6	0	1
 =	世二丢		0	0	0	1	0	0	0	0		32	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	984071	1
-=		s	0	0	1	1	0	49	0	1		33	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		33	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亅	亟	乼
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
@@ -7250,7 +7251,7 @@ Q	FORGET,PIN,BLOCK,DEMOTE
 e	engine-pinyin	7	0	1
 =			0	0	0	0	0	0	0	0		36	0	-1	0	0	-1	0	0
 ?counts
-Q	0	10	3
+Q	0	10	2
 e	engine-pinyin	0	984069	1
 =		l	0	0	1	1	0	28	0	1		37	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛	乗	习
@@ -7315,7 +7316,7 @@ e	engine-pinyin	18	0	1
 =			0	0	0	0	0	0	0	0		45	0	-1	0	0	-1	0	0
 @uptime	323911
 e	engine-pinyin	0	984071	1
-=		s	0	0	1	1	0	49	0	1		46	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		46	0	-1	0	0	-1	0	0
 c	于	亃	二	丅	亅	亟	乼
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
@@ -7335,81 +7336,81 @@ c	乿	业	三	亁	亀	乽	乾
 y	ren	pen	sen	re	se	p	q	r	s	P	Q	R	S
 ys	ren	pen	sen	re	se	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-pinyin	0	984069	1
-=		s le o	0	0	1	1	0	54	0	1		49	0	3	0	0	-1	0	0
+=		s le o	0	0	1	1	0	55	0	1		49	0	3	0	0	-1	0	0
 c	二世乵	于世乵	亃世乵	亅世乵	丅世乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	324196
 e	engine-pinyin	0	984068	1
-=		s jie o	0	0	1	1	0	54	0	1		49	0	4	0	0	-1	0	0
+=		s jie o	0	0	1	1	0	55	0	1		49	0	4	0	0	-1	0	0
 c	二乖乵	亃乖乵	于乖乵	亅乖乵	丅乖乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-pinyin	0	984066	1
-=		s jia 36	0	0	1	1	0	54	0	1		49	0	5	0	0	-1	0	0
+=		s jia 36	0	0	1	1	0	55	0	1		49	0	5	0	0	-1	0	0
 c	于乌36	二乌36	乼乌36	亃乌36	于乌3乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	325098
 e	engine-pinyin	0	984070	1
-=		s jia men	0	0	1	1	0	54	0	1		49	0	7	0	0	-1	0	0
+=		s jia men	0	0	1	1	0	55	0	1		49	0	7	0	0	-1	0	0
 c	于乌乨	二乌乨	乼乌乨	亃乌乨	丅乌乨	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-pinyin	0	984068	1
-=		s jian ge o	0	0	1	1	0	54	0	1		49	0	8	0	0	-1	0	0
+=		s jian ge o	0	0	1	1	0	55	0	1		49	0	8	0	0	-1	0	0
 c	二乓乀乵	亟乓乀乵	于乓乀乵	二乑乀乵	亃乓乀乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	325925
 e	engine-pinyin	0	984069	1
-=		s jian h le o	0	0	1	1	0	54	0	1		49	0	10	0	0	-1	0	0
+=		s jian h le o	0	0	1	1	0	55	0	1		49	0	10	0	0	-1	0	0
 c	二乓义世乵	亟乓义世乵	于乓义世乵	亃乓义世乵	亅乓义世乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	326572
 e	engine-pinyin	0	984072	1
-=		s jian h jue o	0	0	1	1	0	54	0	1		49	0	11	0	0	-1	0	0
+=		s jian h jue o	0	0	1	1	0	55	0	1		49	0	11	0	0	-1	0	0
 c	二乑之乘乵	于乑之乘乵	亅乑之乘乵	丅乑之乘乵	亟乑之乘乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-pinyin	0	984067	1
-=		s jia n g ju de o	0	0	1	1	0	54	0	1		49	0	14	0	0	-1	0	0
+=		s jia n g ju de o	0	0	1	1	0	55	0	1		49	0	14	0	0	-1	0	0
 c	于乌买乃乗丰乵	二乓义乗丰乵	亟乓义乗丰乵	于乌买乃乗临乵	二乓义乗临乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	327276
 e	engine-pinyin	0	984073	1
-=		s jian h jue 936	0	0	1	1	0	54	0	1		49	0	14	0	0	-1	0	0
+=		s jian h jue 936	0	0	1	1	0	55	0	1		49	0	14	0	0	-1	0	0
 c	二乑之乘936	于乑之乘936	亅乑之乘936	丅乑之乘936	亟乑之乘936	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-pinyin	0	984070	1
-=		s jian h jue wo 36	0	0	1	1	0	54	0	1		49	0	15	0	0	-1	0	0
+=		s jian h jue wo 36	0	0	1	1	0	55	0	1		49	0	15	0	0	-1	0	0
 c	二乑之乘京36	于乑之乘京36	亅乑之乘京36	丅乑之乘京36	亟乑之乘京36	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	328019
 e	engine-pinyin	0	984072	1
-=		s jian h jue wo 836	0	0	1	1	0	54	0	1		49	0	17	0	0	-1	0	0
+=		s jian h jue wo 836	0	0	1	1	0	55	0	1		49	0	17	0	0	-1	0	0
 c	二乑之乘京836	于乑之乘京836	亅乑之乘京836	丅乑之乘京836	二乑之乘亽36	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	328282
 e	engine-pinyin	0	984069	1
-=		s jian h jue you le o	0	0	1	1	0	54	0	1		49	0	18	0	0	-1	0	0
+=		s jian h jue you le o	0	0	1	1	0	55	0	1		49	0	18	0	0	-1	0	0
 c	二乑之乘亽世乵	于乑之乘亽世乵	亅乑之乘亽世乵	丅乑之乘亽世乵	亟乑之乘亽世乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	328617
 e	engine-pinyin	0	984072	1
-=		s jian h jue you jue o	0	0	1	1	0	54	0	1		49	0	19	0	0	-1	0	0
+=		s jian h jue you jue o	0	0	1	1	0	55	0	1		49	0	19	0	0	-1	0	0
 c	二乑之乘亽乘乵	二乑之乘亽习乵	于乑之乘亽乘乵	亅乑之乘亽乘乵	丅乑之乘亽乘乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	329199
 e	engine-pinyin	0	984067	1
-=		s jian h jue you ju de o	0	0	1	1	0	54	0	1		49	0	21	0	0	-1	0	0
+=		s jian h jue you ju de o	0	0	1	1	0	55	0	1		49	0	21	0	0	-1	0	0
 c	二乑之乘亽乗丰乵	于乑之乘亽乗丰乵	亅乑之乘亽乗丰乵	丅乑之乘亽乗丰乵	亟乑之乘亽乗丰乵	于	亃
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
@@ -7549,7 +7550,6 @@ y	chu	chi	zhi	zhu	z	x	c	Z	X	C
 ys	chu	chi	zhi	zhu	z	x	c	字母 Z	字母 X	字母 C
 ?words	BLOCKED
 Q	亥	ta	0	-2147483648	-2147483648	0
-Q	五	shi	0	-2147483648	-2147483648	0
 Q	乿三	ren ren	0	-2147483648	-2147483648	0
 Q	乧	ma	0	-2147483648	-2147483648	0
 e	engine-pinyin	3	0	1
@@ -7636,7 +7636,7 @@ c	义丅习亃	义丅习丅	义丅习亅	义丅乖亃	义丅乡亃	义	乇
 y	hao	gai	gao	hai	fa	ga	ha	f	g	h	F	G	H
 ys	hao	gai	gao	hai	fa	ga	ha	f	g	h	字母 F	字母 G	字母 H
 ?counts
-Q	0	10	4
+Q	0	10	3
 @uptime	345346
 e	engine-pinyin	0	32	1
 =	义丅习亃		0	0	0	1	0	0	0	0		13	0	-1	0	1	-1	0	0
@@ -7763,7 +7763,7 @@ c	丢	专	仇	丞	仈	丝	丟
 y	chu	chi	zhi	zhu	z	x	c	Z	X	C
 ys	chu	chi	zhi	zhu	z	x	c	字母 Z	字母 X	字母 C
 ?counts
-Q	0	10	5
+Q	0	10	4
 e	engine-pinyin	6	0	1
 =	丢		0	0	0	1	1	1	0	1		32	0	-1	0	0	-1	0	0
 c	世
@@ -7861,7 +7861,7 @@ c	亦	交	亩	亨	产
 y	ta	ya	r	t	y	R	T	Y
 ys	ta	ya	r	t	y	字母 R	字母 T	字母 Y
 ?counts
-Q	0	10	5
+Q	0	10	4
 @uptime	354389
 e	engine-pinyin	6	0	1
 =	亦		0	0	0	1	1	4	0	1		43	0	-1	0	0	-1	0	0
@@ -8235,7 +8235,7 @@ c	亸丰乙	亸丰乖	亸丯乖	亸丰习	亸丰乡	亸	亹
 y	xiang	xian	cuan	xuan	zuan	xia	zi	xi	ci	cu	xu	zu	z	x	c	Z	X	C
 ys	xiang	xian	cuan	xuan	zuan	xia	zi	xi	ci	cu	xu	zu	z	x	c	字母 Z	字母 X	字母 C
 ?counts
-Q	0	10	5
+Q	0	10	4
 @uptime	373225
 e	engine-pinyin	6	2	1
 =	亸丯乖		0	0	0	1	0	0	0	0		79	0	-1	0	0	-1	0	0
@@ -8547,7 +8547,7 @@ c	下	乤	书	乥	乣一	乣丑	乣
 y	ma	m	M
 ys	ma	m	字母 M
 ?counts
-Q	0	11	5
+Q	0	11	4
 !unpin	engine-pinyin	3	*
 L	Unavailable
 @uptime	386169
@@ -8575,7 +8575,7 @@ y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	63554	1
 =		le shi	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	386877
@@ -8650,7 +8650,7 @@ ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	390090
 e	engine-pinyin	0	63554	1
 =		le shi	0	0	1	1	0	9	0	1		30	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	63559	1
@@ -8839,7 +8839,7 @@ y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	63554	0
 =		le shi	0	0	1	1	0	9	0	1		44	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	397556
@@ -8889,7 +8889,7 @@ y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 e	engine-pinyin	0	63554	1
 =		le shi	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	398699
@@ -8996,8 +8996,8 @@ Q	乏
 Q	乐		
 @uptime	403532
 e	engine-pinyin	6	0	1
-=	乌		0	0	0	1	1	1	0	1		62	0	-1	0	0	-1	0	0
-c	义
+=	乌		0	0	0	1	1	2	0	1		62	0	-1	0	0	-1	0	0
+c	丒丳亓	义
 @uptime	403753
 e	engine-pinyin	18	0	1
 =			0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
@@ -9027,7 +9027,7 @@ ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	405853
 e	engine-pinyin	0	63554	1
 =		le shi	0	0	1	1	0	9	0	1		64	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	世一	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	406071
@@ -9091,8 +9091,8 @@ y	ge	he	f	g	h	F	G	H
 ys	ge	he	f	g	h	字母 F	字母 G	字母 H
 @uptime	409435
 e	engine-pinyin	0	32	1
-=	丿乌		0	0	0	1	1	2	0	1		70	0	-1	0	1	-1	0	0
-c	世	义
+=	丿乌		0	0	0	1	1	3	0	1		70	0	-1	0	1	-1	0	0
+c	丒丳亓	世	义
 @uptime	410025
 e	engine-pinyin	0	63560	1
 =		b	0	0	1	1	0	17	0	1		71	0	-1	0	0	-1	0	0
@@ -9277,7 +9277,7 @@ c	下	乤	书	乥	乣一	乣丑	乣
 y	ma	m	M
 ys	ma	m	字母 M
 ?counts
-Q	0	11	5
+Q	0	11	4
 e	engine-pinyin	6	0	1
 =	下		0	0	0	1	0	0	0	0		90	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	63559	1
@@ -9405,7 +9405,7 @@ ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	420511
 e	engine-pinyin	0	63554	1
 =		le shi	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	世一	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 @uptime	421009
@@ -9466,7 +9466,7 @@ e	engine-pinyin	0	63557	1
 e	engine-pinyin	0	63554	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	11	6
+Q	0	11	5
 !block	engine-pinyin	2	*
 L	Unavailable
 @uptime	424174
@@ -9831,7 +9831,6 @@ e	engine-pinyin	6	0	1
 c	世	乨	亸
 ?words	BLOCKED
 Q	亥	ta	0	-2147483648	-2147483648	0
-Q	五	shi	0	-2147483648	-2147483648	0
 Q	乿三	ren ren	0	-2147483648	-2147483648	0
 Q	乧	ma	0	-2147483648	-2147483648	0
 Q	乃之	guo he	0	-2147483648	-2147483648	0
@@ -10017,22 +10016,22 @@ e	engine-pinyin	6	0	1
 =			0	0	0	0	0	0	0	0		28	0	-1	0	0	-1	0	0
 @uptime	455007
 e	engine-pinyin	0	984152	1
-=		ㄕ	0	0	1	1	0	52	0	1		29	0	-1	0	0	-1	0	0
-c	于	丑	二	些	亚	丐	一
+=		ㄕ	0	0	1	1	0	53	0	1		29	0	-1	0	0	-1	0	0
+c	于	丑	二	些	亚	五	丐
 y	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	455785
 e	engine-pinyin	0	984152	1
-=		ㄕㄤ	0	0	1	1	0	46	0	1		30	0	-1	0	0	-1	0	0
+=		ㄕㄤ	0	0	1	1	0	47	0	1		30	0	-1	0	0	-1	0	0
 c	亃	丅	亅	二于	亄	丈	亟
 y	ㄕㄤ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	456179
 e	engine-pinyin	0	984149	1
-=		ㄕㄤ ㄧ	0	0	1	1	0	41	0	1		31	0	-1	0	0	-1	0	0
+=		ㄕㄤ ㄧ	0	0	1	1	0	42	0	1		31	0	-1	0	0	-1	0	0
 c	亅丑	丅丑	亃丑	亄丑	二二丑	亃	丅
 y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	457087
 e	engine-pinyin	0	984152	1
-=		ㄕㄤ ㄔㄨ	0	0	1	1	0	41	0	1		31	0	-1	0	0	-1	0	0
+=		ㄕㄤ ㄔㄨ	0	0	1	1	0	42	0	1		31	0	-1	0	0	-1	0	0
 c	亃丢	丅丢	亅丢	二二丢	于二丢	亃	丅
 y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin	6	0	1
@@ -10385,43 +10384,43 @@ c	丳于
 Q	0
 @uptime	475170
 e	engine-pinyin	0	984152	1
-=		ㄕ	0	0	1	1	0	52	0	1		78	0	-1	0	0	-1	0	0
-c	于	二	丑	些	亚	丐	一
+=		ㄕ	0	0	1	1	0	53	0	1		78	0	-1	0	0	-1	0	0
+c	于	二	丑	些	亚	五	丐
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin	0	984145	1
-=		ㄕ ㄞ	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ	0	0	1	1	0	38	0	1		79	0	-1	0	0	-1	0	0
 c	二丅	16:49	16时49分	于丅	丐丅	一丅	些丅
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	476050
 e	engine-pinyin	0	984149	1
-=		ㄕ ㄞ ㄧ	0	0	1	1	0	35	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻	二万亾	二丅丑	于万亾	二乓	于	二
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin	0	984152	1
-=		ㄕ ㄞ ㄧ ㄕ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ ㄕ	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻于	亊万亻丑	亊万亻二	亊万亻丐	亊万亻亚	亊万亻	于
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	476208
 e	engine-pinyin	1	0	1
-=		ㄕ ㄞ ㄧ	0	0	1	1	0	35	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻	二万亾	二丅丑	于万亾	二乓	于	二
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin	0	984152	1
-=		ㄕ ㄞ ㄧ ㄕ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ ㄕ	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻于	亊万亻丑	亊万亻二	亊万亻丐	亊万亻亚	亊万亻	于
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin	0	984146	1
-=		ㄕ ㄞ ㄧ ㄤ ㄗ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ ㄤ ㄗ	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻丑𠜎	亊万亻二下	亊万亻于下	亊万亻丐下	亊万亻丑下	亊万亻	于
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	477052
 e	engine-pinyin	0	984153	1
-=		ㄕ ㄞ ㄧ ㄤ ㄗ ㄌ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ ㄤ ㄗ ㄌ	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻丑𠜎世	亊万亻二丼世	亊万亻二丌世	亊万亻于丼世	亊万亻二下世	亊万亻	于
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	477534
 e	engine-pinyin	0	984150	1
-=		ㄕ ㄞ ㄧ ㄤ ㄗ ㄌㄜ	0	0	1	1	0	36	0	1		79	0	-1	0	0	-1	0	0
+=		ㄕ ㄞ ㄧ ㄤ ㄗ ㄌㄜ	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
 c	亊万亻丑𠜎世	亊万亻二丼世	亊万亻二丌世	亊万亻于丼世	亊万亻二下世	亊万亻	于
 y	ㄙㄞ	ㄕㄞ	ㄨㄞ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	477974
@@ -10440,7 +10439,7 @@ e	engine-pinyin	0	984144	1
 c	亦	亩	交	乵一	亨	产	乵
 y	ㄊㄚ	ㄆㄚ	ㄛ	ㄆ	ㄊ
 ?counts
-Q	0	11	6
+Q	0	11	5
 e	engine-pinyin	6	2	1
 =	交		0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	984151	1
@@ -10698,7 +10697,7 @@ e	engine-pinyin	0	984144	0
 c	亦	亩	交	乵一	亨	产	乵
 y	ㄊㄚ	ㄆㄚ	ㄛ	ㄆ	ㄊ
 !overview
-L	Overview	11	0	4	6	1	1	0
+L	Overview	11	0	4	5	0	1	0
 @uptime	490898
 e	engine-pinyin	6	0	1
 =	亦		0	0	0	1	1	4	0	1		19	0	-1	0	0	-1	0	0
@@ -10980,7 +10979,7 @@ e	engine-pinyin	0	984144	1
 c	乎	乐	乍	乏	丅丑一	丅	万
 y	ㄐㄧㄚ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
 ?counts
-Q	0	11	6
+Q	0	11	5
 @uptime	504157
 e	engine-pinyin	14	0	1
 =		ㄐㄧㄚ	0	0	1	1	0	9	0	1		47	0	0	0	0	-1	0	0
@@ -11058,7 +11057,6 @@ e	engine-pinyin	2	0	1
 =	ㄊㄚ		0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
 ?words	BLOCKED
 Q	亥	ta	0	-2147483648	-2147483648	0
-Q	五	shi	0	-2147483648	-2147483648	0
 Q	乿三	ren ren	0	-2147483648	-2147483648	0
 Q	乧	ma	0	-2147483648	-2147483648	0
 Q	乃之	guo he	0	-2147483648	-2147483648	0
@@ -11167,8 +11165,7 @@ e	engine-pinyin	6	0	1
 =	乄乵亵亦		0	0	0	1	1	4	0	1		70	0	-1	0	0	-1	0	0
 c	乫	仇乣产乁	亄	丙亴亞
 !list	NO_PREDICT
-L	Listed	1
-I	-	-	乌	丒丳亓		0
+L	Listed	0
 e	engine-pinyin	0	984149	1
 =		ㄧ	0	0	1	1	0	17	0	1		71	0	-1	0	0	-1	0	0
 c	丑	人	亻	丢	专	亽	亼
@@ -11292,7 +11289,7 @@ e	engine-pinyin	0	97	1
 =		ta	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	亦	交	亩	亨	产
 ?counts
-Q	0	11	6
+Q	0	11	5
 @uptime	521105
 e	engine-pinyin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11427,15 +11424,15 @@ e	engine-pinyin	6	0	1
 c	世
 @uptime	529552
 e	engine-pinyin	0	115	1
-=		s	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	104	1
-=		sh	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	亅	亟
 @uptime	530424
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	27	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 e	engine-pinyin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	531301
@@ -11630,7 +11627,7 @@ e	engine-pinyin	0	97	1
 =		ta	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	亦	交	亩	亨	产
 ?counts
-Q	0	12	6
+Q	0	12	5
 @uptime	543004
 e	engine-pinyin	6	2	1
 =	亩		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11650,7 +11647,7 @@ e	engine-pinyin	0	110	1
 =		ren	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乿	业	三	亁	亀	乽	乾
 ?counts
-Q	0	12	6
+Q	0	12	5
 @uptime	545022
 e	engine-pinyin	6	0	1
 =	乿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11724,8 +11721,7 @@ e	engine-pinyin	0	97	1
 =		ma	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	下	乤	书	乥	乣丑	乣
 !list	NO_PREDICT
-L	Listed	1
-I	-	-	乌	丒丳亓		0
+L	Listed	0
 @uptime	547556
 e	engine-pinyin	6	0	1
 =	下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11800,8 +11796,7 @@ e	engine-pinyin	6	0	1
 =	亶亦乛		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亊	京
 !list	NO_PREDICT
-L	Listed	1
-I	-	-	乌	丒丳亓		0
+L	Listed	0
 @uptime	554575
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
@@ -11846,7 +11841,7 @@ e	engine-pinyin	0	110	1
 =		jie jia shuo an	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乖乎丙下	乖乎亟下	乖乍丙下	乖乐丙下	乖乍亟下	乖
 ?counts
-Q	0	12	6
+Q	0	12	5
 e	engine-pinyin	6	0	1
 =	乖乎丙下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	103	1
@@ -11923,23 +11918,23 @@ e	engine-pinyin	6	0	1
 e	engine-pinyin	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	115	1
-=		s	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	104	1
-=		sh	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	27	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 e	engine-pinyin	1	0	1
-=		sh	0	0	1	1	0	40	0	1		0	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
 c	于	亃	予	二	丅	亅	亟
 @uptime	561100
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	27	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	亚	一
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 ?counts
-Q	0	12	6
+Q	0	12	5
 @uptime	561798
 e	engine-pinyin	0	49	1
 =	于		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
@@ -11964,7 +11959,7 @@ c	世于	世亃	世予	世二	世丅	世	丒
 @uptime	562816
 e	engine-pinyin	0	105	1
 =		le shi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世于	世二	世些	世亚	丒于	世	丒
+c	世于	世二	世些	世亚	世五	世	丒
 e	engine-pinyin	0	99	1
 =		le shi c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	世二东	世于丞	世于丢	世二丢	世于东	世二专	世些东
@@ -11975,7 +11970,7 @@ e	engine-pinyin	0	117	1
 =		le shi chu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	世二丢	世于丞	世于丢	世二专	世万丢	世些丢	世
 ?counts
-Q	0	12	6
+Q	0	12	5
 !pin	engine-pinyin	0	不
 L	Unavailable
 @uptime	563377

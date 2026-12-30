@@ -1237,6 +1237,22 @@ fn a_word_learned_from_a_run_is_taken_back_with_its_last_character() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+#[test]
+fn an_act_is_undone_after_a_word_was_learned_from_a_run_which_stays() {
+    let disk = Disk::new();
+    sweet_king().on(disk.files()).run(|e| {
+        let text = e.afresh(PINYIN, "jiajia")[1].clone();
+        let undo = done(e.act(PINYIN, CandidateAct::Pin, 1, &text));
+        e.reset(PINYIN);
+        typed_alone(e, WUBI, &[SWEET, KING]);
+        assert!(has_sweet_king(e)[0], "learned");
+        assert!(e.undo_holds(undo));
+        assert_eq!(e.apply(Some(WUBI), &LearningOp::Undo(undo)), LearningResult::Done(0));
+        assert!(has_sweet_king(e)[0], "still learned");
+        assert!(!e.undo_holds(undo));
+    });
+}
+
 // 水 looked up and ended by a mark, which the app did not put in (a full field): the word goes with 水's commit, not
 // 山's before it
 #[test]
