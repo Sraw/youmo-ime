@@ -8,7 +8,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 
 | | 要求 |
 |---|---|
-| 系统 | Debian 12、Ubuntu 24.04、deepin 25、Fedora 43 或更新的，以及 Arch。Ubuntu 22.04 太旧，用不了 |
+| 系统 | Debian 12、Ubuntu 24.04、deepin 25、Fedora 44 或更新的，以及 Arch。Ubuntu 22.04 太旧，用不了 |
 | 处理器 | 64 位的 x86（amd64） |
 | fcitx5 | 系统自己的包，5.0.21 或更新。**Flatpak 版的 fcitx5 装不进输入法**，要换成系统的；用 Flatpak 装的*程序*里打字不受影响 |
 | 不能用的 | 系统目录只读的系统（SteamOS、Fedora Silverblue、开着磐石的 deepin） |
@@ -17,15 +17,23 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 
 ## 安装
 
-有两个包，版本要一样：`youmo`（引擎和设置）和 `fcitx5-youmo`（接到 fcitx5 上的部分）。先对一遍 SHA-256（`sha256sum <文件>`），和发布的地方写的不一样就不要装。在下载的文件夹里：
+有两个包，版本要一样：`youmo`（引擎和设置）和 `fcitx5-youmo`（接到 fcitx5 上的部分）。先对一遍 SHA-256（`sha256sum <文件>`），和发布的地方写的不一样就不要装。文件夹里有以前下载的版本，先删掉。在下载的文件夹里：
 
 | 系统 | 命令 |
 |---|---|
 | Debian、Ubuntu、deepin | `sudo apt install ./youmo_*.deb ./fcitx5-youmo_*.deb` |
 | Fedora | `sudo dnf install ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
-| Arch | `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
+| Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
 
-还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`）；Fedora 上再装 `fcitx5-autostart`。然后**注销再登录**，从应用菜单打开 **幽默输入法设置**：
+还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian、deepin 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`）；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
+
+```
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+```
+
+然后**注销再登录**，从应用菜单打开 **幽默输入法设置**：
 
 1. 首页说现在缺什么，照着做就行，要在终端里运行的命令也写在那里。
 2. 点 **启用**，幽默输入法加到 fcitx5 的列表最后，原来的不动。
@@ -41,7 +49,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 
 ## 升级
 
-直接装新的两个包，不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销）。开着的设置窗口关掉再开一次。
+删掉以前下载的，再像第一次那样装新的两个包，不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销）。开着的设置窗口关掉再开一次。
 
 ## 卸载
 
@@ -58,7 +66,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 | Fedora | `sudo dnf remove fcitx5-youmo youmo` |
 | Arch | `sudo pacman -R fcitx5-youmo-bin youmo-bin` |
 
-学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹；同一台电脑上每个用户各有一份。
+学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹，用过测试版的还有 `~/.local/state/youmo`；同一台电脑上每个用户各有一份。
 
 ## 设置
 
@@ -75,10 +83,10 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 - 在 Wayland 上打到一半点到别处，Chrome 这类程序里会留下带空格的「ni hao」。fcitx5 自带的拼音也这样。
 - KDE neon 上 fcitx5 5.1.7 配 Plasma 6.7，有人遇到 Shift、Ctrl 失灵；换新一些的 fcitx5。
 
-别的程序里打不了字时，先换成 fcitx5 自带的拼音试一次：也打不了，就是那个程序或桌面的问题。
+别的程序里打不了字时，先换成别的中文输入法试一次（没有的话，装 `fcitx5-chinese-addons` 就有拼音）：也打不了，就是那个程序或桌面的问题。
 
 ## 数据在哪
 
-都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
+都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。候选窗用幽默的主题时，另有画给 fcitx5 的主题，在 `~/.local/share/fcitx5/themes` 里名字以 `youmo` 开头的文件夹。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
 
 用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/third-party.txt`（Arch 上在 `/usr/share/licenses/youmo-bin/`）。
