@@ -135,14 +135,17 @@ class Fcitx:
                                               f"{run}/youmo/typing.sock", f"{self.home}/real/youmo/typing.sock",
                                               self.calls_path]))
             wait(lambda: os.path.exists(f"{run}/youmo/typing.sock"))
-        env = {**os.environ, **self.where}
         self.log_path = f"{self.home}/log"
-        start = f"{self.home}/start"
-        with open(start, "w") as f:
-            f.write(f"#!/bin/sh\nexec fcitx5 2>{self.log_path}\n")
-        os.chmod(start, 0o755)
-        self.process = subprocess.Popen([w.replace("{}", start) for w in through], env=env, stdout=subprocess.DEVNULL,
-                                        stderr=open(f"{self.home}/through", "w"))
+        script = f"{self.home}/start"
+        with open(script, "w") as f:
+            f.write(f"#!/bin/sh\nexec fcitx5 2>>{self.log_path}\n")
+        os.chmod(script, 0o755)
+        self.through = [w.replace("{}", script) for w in through]
+        self.start()
+
+    def start(self):
+        self.process = subprocess.Popen(self.through, env={**os.environ, **self.where}, stdout=subprocess.DEVNULL,
+                                        stderr=open(f"{self.home}/through", "a"))
         if not wait(lambda: self._owned("org.fcitx.Fcitx5")):
             raise RuntimeError("fcitx5 is not up: " + self.log())
         self.ready = False
@@ -217,9 +220,12 @@ class Fcitx:
     def field(self, capability=PREEDIT, program="gedit"):
         return Field(self, capability, program)
 
-    def close(self):
+    def stop(self):
         self.process.terminate()
         self.process.wait(10)
+
+    def close(self):
+        self.stop()
         kill_engine()
         for one in self.tap:
             one.kill()

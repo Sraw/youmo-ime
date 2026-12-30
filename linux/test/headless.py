@@ -880,6 +880,23 @@ def fcitx5s_theme_changes_where_it_is_asked_for_and_changes_back(fc):
     same((fc.window(), ours()), (before, []), "off")
 
 
+@case(files={"config/fcitx5/conf/classicui.conf": 'Theme=default\nFont="Noto Sans 11"\n'})
+def fcitx5s_theme_follows_a_look_it_missed_and_one_the_user_chose_there_stays(fc):
+    before = fc.window()
+    same(fc.ask(do="fcitx5.theme", on=True), {"on": True})
+    fc.stop()
+    fc.ask(**{"do": "settings.set", "values": {"candidates_window_font_size": 20}})
+    f.pump(1)
+    fc.start()
+    holds(f.wait(lambda: fc.window()["Font"] == "Noto Sans 15", 30), fc.window())
+    by_hand = GLib.Variant("a{sv}", {"Theme": GLib.Variant("s", "default-dark")})
+    fc.control("SetConfig", GLib.Variant("(sv)", ("fcitx://config/addon/classicui", by_hand)))
+    # where fcitx5 has a dark theme too, that one is still ours
+    same(fc.ask(do="fcitx5.theme"), {"on": "DarkTheme" in before})
+    same(fc.ask(do="fcitx5.theme", on=False), {"on": False})
+    same(fc.window(), {**before, "Theme": "default-dark"})
+
+
 @case(settings={"CandidateReading": "Pinyin", "candidates_window_orientation": "Vertical"})
 def the_list_stands_or_lies_and_a_reading_is_beside_its_candidate(fc):
     t = fc.field(SHOWS)
