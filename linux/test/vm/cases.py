@@ -231,16 +231,19 @@ def opened(window, *more):
     guest(f"rm -f /tmp/said-{window}")
     start("window", "python3", "/home/test/work/windows.py", window, *more)
     if window == "web":
-        start("firefox", "firefox", "--new-window", "http://127.0.0.1:8123/")
+        # Ubuntu's own may not speak with fcitx5 on X11; docs/linux.md has the way round it
+        xim = desk('[ "$XDG_SESSION_TYPE" != x11 ] || ! snap list firefox >/dev/null 2>&1 || echo env GTK_IM_MODULE=xim').split()
+        start("firefox", *xim, "firefox", "--new-window", "http://127.0.0.1:8123/")
     until(lambda: inside("focused"), 60 if window == "web" else 20, 1)
     time.sleep(8 if window == "web" else 2)
 
 
 def placed(session, name):
     """nihao typed and taken: the candidates were at where the text then is, and whole."""
-    # but for the desktop's bar, whose clock goes on
+    # but for the bar at the top, whose clock goes on; on X11 candidates may lie over the one below
     bar, (width, height) = 40 * session.scale, screen.size
-    left = (0, bar if session.gnome or session.kind == "xfce" else 0, width, height if session.gnome else height - bar - 8)
+    top = bar if session.gnome or session.kind == "xfce" else 0
+    left = (0, top, width, height if session.gnome or session.x11 else height - bar - 8)
     # GNOME's candidates are white on white: a word's gap to the next is wider than theirs to the text
     near = 6 * session.scale, 2 * session.scale - 1
     before = screen.shot().crop(left)
@@ -254,7 +257,7 @@ def placed(session, name):
     window, text = shown[0] if shown else (0, 0, 0, 0), text[0] if text else None
     off = apart(window, text) if text else None
     is_so = text and off <= 48 * session.scale and window[2] - window[0] > 100 * session.scale \
-        and window[0] > 0 and window[2] < width and window[3] < left[3] - left[1]
+        and (window[0] > 0 or text[0] == 0) and window[2] < width and window[3] < left[3] - left[1]
     look(f"{session.kind} {session.scale * 100}% {name}: the candidates' place", is_so, window, "text", text)
 
 
