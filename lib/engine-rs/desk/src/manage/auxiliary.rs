@@ -1,6 +1,6 @@
 //! 辅助码's imported table. It may be of megabytes, so it is read and counted off the engine's thread, which answers keys.
 
-use super::{Answered, Done, Fail, Here, Manager, What, fail, text};
+use super::{Answered, Done, Fail, Here, Manager, What, fail, open_file, text};
 use crate::home::{place, seen, write_new};
 use serde_json::{Value as Json, json};
 use std::io::Read;
@@ -34,7 +34,7 @@ impl Manager {
         };
         self.stage(move || {
             let mut bytes = Vec::new();
-            fs::File::open(&path)?.take(MOST_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+            open_file(&path)?.take(MOST_BYTES as u64 + 1).read_to_end(&mut bytes)?;
             if bytes.len() > MOST_BYTES {
                 return Err(fail("too_large"));
             }

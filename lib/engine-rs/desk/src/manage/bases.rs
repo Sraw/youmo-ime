@@ -1,10 +1,10 @@
 //! 基础词库: the dictionaries read beside the pack's own, listed, imported, turned on and off and deleted. One change at a
 //! time, compiled on a thread of its own while typing goes on with what there was; the engine is told between keys.
 
-use super::{Answered, Done, Fail, Here, Manager, What, answer, fail, text};
+use super::{Answered, Done, Fail, Here, Manager, What, answer, fail, open_file, text};
 use crate::settings::Settings;
 use serde_json::{Value as Json, json};
-use std::fs::{self, File};
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::sync_channel;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -289,7 +289,7 @@ impl Manager {
             if all.has(&name) {
                 return Err(fail("bases.taken"));
             }
-            let mut from = File::open(&path)?;
+            let mut from = open_file(&path)?;
             drop(opens);
             let base = pack.as_deref().and_then(|p| Base::of_pack(p).ok());
             // for a word without its pinyin; it learns nothing and keeps nothing

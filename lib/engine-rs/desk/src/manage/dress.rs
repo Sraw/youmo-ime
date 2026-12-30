@@ -1,6 +1,6 @@
 //! The themes the candidate window may have, and one of the user's put in.
 
-use super::{Answered, Done, Fail, Here, Manager, What, fail, text};
+use super::{Answered, Done, Fail, Here, Manager, What, fail, is_file, text};
 use crate::settings::{self, Settings};
 use serde_json::{Value as Json, json};
 use std::io::Read;
@@ -120,6 +120,7 @@ impl Manager {
         };
         let themes = self.folder(at);
         self.stage(move || {
+            is_file(&path)?;
             let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
             let how = Import { layouts: None, built_in: false };
             let opened = youmo_themes::open(&path, &name, &themes, how, &Heads)
