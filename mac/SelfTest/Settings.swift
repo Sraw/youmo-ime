@@ -398,8 +398,8 @@ let settingsCases: [Case] = [
         // the timer's own time is WebKit's to stretch where nobody sees the page
         _ = mute.says("for (let i = 0; i < 8; i++) polled(); 0")
         c.wait(0.5)
-        // one of each page at most, and none behind it
-        check((1 ... 3).contains(asked), "\(asked) asked meanwhile")
+        // one of each page at most, and none behind it; none of one that had no answer, till its window has the focus
+        check(asked <= 3, "\(asked) asked meanwhile")
         // the page asked for as the program starts, by either way
         (engine, page) = (true, "quick")
         let current = "document.querySelector('nav [aria-current=page]')?.dataset.id"
