@@ -28,6 +28,10 @@ fn opened(dir: &Path) -> Typist {
     let parity = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
     let mut files = vec![("manifest.json", b"{}".to_vec())];
     files.push(("engine/pinyin.data", std::fs::read(parity.join("fixture.data")).unwrap()));
+    if dir.to_string_lossy().contains("by-name") {
+        let names = parity.join("../../../app/src/main/host-assets/pkgdata/unicode/charselectdata");
+        files.push(("unicode/charselectdata", std::fs::read(names).unwrap()));
+    }
     for name in CODED {
         files.push((name, std::fs::read(parity.join("engine/files").join(name)).unwrap()));
     }
@@ -2307,6 +2311,17 @@ fn a_phones_hardware_keyboard_has_none_of_a_desktops_keys_over_the_candidates() 
 }
 
 #[test]
+fn characters_found_by_name_have_no_numbers_as_a_digit_is_typed_there() {
+    let mut r = Room::new("by-name");
+    r.shown(1, told(1, false, false));
+    assert!(r.press(1, 'U' as i32, KeyStates::CTRL | KeyStates::ALT | KeyStates::SHIFT, false).taken);
+    let found = r.typed(1, "arrow");
+    assert!(found.candidates.len() > 1, "{found:?}");
+    assert!(found.candidates.iter().all(|c| c.label.is_empty()), "{found:?}");
+    assert!(r.tap(1, '1' as i32).commit.is_empty());
+}
+
+#[test]
 fn a_word_is_added_from_the_characters_just_typed() {
     let mut r = Room::new("add-word");
     r.shown(1, told(1, false, false));
@@ -2354,6 +2369,15 @@ fn a_word_is_added_from_the_characters_just_typed() {
     assert!(r.hello(2, 2));
     r.shown(2, told(1, false, true));
     assert_eq!(from_menu(&mut r, 4), "", "the settings had the focus since");
+    word_in(&mut r, 4, "ni ");
+    r.shown(2, told(2, false, false));
+    r.shown(2, Request::MenuPick { context: Some(2), id: ADD_WORD.into() });
+    assert_eq!(
+        (r.desk.opens_settings(), r.desk.take_to_add().as_str()),
+        (Some(ADD_WORD), ""),
+        "typed in another program"
+    );
+    r.shown(1, told(4, false, false));
     word_in(&mut r, 4, "ni ");
     r.shown(1, told(5, false, false));
     assert_eq!(asked_in(&mut r, 5).1, "");
