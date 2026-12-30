@@ -10,8 +10,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
     GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_COMLESS, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
-    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
-    ITfCategoryMgr, ITfInputProcessorProfileMgr,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SECUREMODE, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+    GUID_TFCAT_TIPCAP_UIELEMENTENABLED, ITfCategoryMgr, ITfInputProcessorProfileMgr,
 };
 use windows::core::{GUID, Result};
 
@@ -34,6 +34,10 @@ const CATEGORIES: [GUID; 7] = [
     GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
 ];
 
+// It may be activated in the sign-in screen, where it does nothing (tsf-win's secure.rs). Without it Windows starts with a
+// US keyboard after each restart where this is the only Chinese input method.
+const SECURE: GUID = GUID_TFCAT_TIPCAP_SECUREMODE;
+
 /// As the user's list of input methods names it.
 pub fn name() -> String {
     format!("{CHINESE:04X}:{{{SERVICE:?}}}{{{PROFILE:?}}}")
@@ -49,8 +53,17 @@ pub fn registered(view: View) -> Option<PathBuf> {
     key.text("").map(Into::into)
 }
 
-/// Each kind of program told its DLL; `icon`: the file whose first icon is the input method's. COM is the thread's.
-pub fn register(servers: &[(View, &Path)], icon: &Path) -> Result<()> {
+/// Each kind of program told its DLL; `icon`: the file whose first icon is the input method's; `secure`: whether that DLL
+/// knows to do nothing in the sign-in screen, which it is kept out of else. COM is the thread's.
+pub fn register(servers: &[(View, &Path)], icon: &Path, secure: bool) -> Result<()> {
+    if !secure {
+        // before its DLL is the one loaded there; a failure is that of what follows too
+        // SAFETY: plain COM calls, on a thread that has COM.
+        let _ = unsafe {
+            CoCreateInstance::<_, ITfCategoryMgr>(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)
+                .and_then(|c| c.UnregisterCategory(&SERVICE, &SECURE, &SERVICE))
+        };
+    }
     for (view, dll) in servers {
         Key::create(HKEY_LOCAL_MACHINE, &class(), *view)?.set_text("", NAME)?;
         let server = Key::create(HKEY_LOCAL_MACHINE, &format!(r"{}\InprocServer32", class()), *view)?;
@@ -65,7 +78,8 @@ pub fn register(servers: &[(View, &Path)], icon: &Path) -> Result<()> {
             CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
         profiles.RegisterProfile(&SERVICE, CHINESE, &PROFILE, &name, &icon, 0, HKL::default(), 0, true, 0)?;
         let categories: ITfCategoryMgr = CoCreateInstance(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)?;
-        CATEGORIES.iter().try_for_each(|c| categories.RegisterCategory(&SERVICE, c, &SERVICE))
+        let secure = secure.then_some(&SECURE);
+        CATEGORIES.iter().chain(secure).try_for_each(|c| categories.RegisterCategory(&SERVICE, c, &SERVICE))
     }
 }
 
@@ -75,7 +89,7 @@ pub fn unregister(views: &[View]) -> Result<()> {
     unsafe {
         if let Ok(categories) = CoCreateInstance::<_, ITfCategoryMgr>(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)
         {
-            for c in &CATEGORIES {
+            for c in CATEGORIES.iter().chain([&SECURE]) {
                 let _ = categories.UnregisterCategory(&SERVICE, c, &SERVICE);
             }
         }

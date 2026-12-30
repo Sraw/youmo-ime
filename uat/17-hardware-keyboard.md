@@ -1122,6 +1122,17 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 上屏 `你ok好`，右下角的「中」「英」跟着变。2 还是「中」，上屏 `你`；按 Esc 以后 `j`、`k` 这些命令键是 gVim 的。3 还是「英」，`ok` 直接进去。4 依次是「中」「英」「中」。5 一样。
 - **Rust**：youmo-tip 的 `switch::tests`、`service::tests::a_program_closes_the_switch_and_opens_it_again_as_it_was_and_ctrl_space_turns_it_over`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。
 
+### HK-W128 [P0] Windows：中文下只有幽默时重启后还是幽默，登录界面按键原样进去
+- **前提**：B0-Windows（用安装包装的）；中文的输入法只留幽默；账户有密码，不自动登录；拼音。
+- **操作**：
+  1. 重启 Windows，在登录界面打密码登录。看右下角，打开记事本打 `ni` 空格。再重启一次，再做一遍。
+  2. 按 Win+L 锁屏，打密码回来；锁屏时看有没有「中」的图标和菜单、任务管理器里有没有多一个用 SYSTEM 跑的 `youmo-` 程序（用 `tasklist /v` 记到文件里看）。
+  3. 右键记事本点「以管理员身份运行」，在弹出的窗口里（标准用户账户）打管理员的密码。
+  4. 看 `C:\Windows\System32\config\systemprofile\AppData\Local` 里有没有 `Youmo`。
+  5. 装上一个版本再装新的，做第 1 步；卸载，看 `HKLM\SOFTWARE\Microsoft\CTF\TIP` 里有没有幽默的 `{DECA756F-…}`。
+- **预期**：1 两次登录后右下角都是幽默，不是 ENG，上屏 `你`。2、3 密码按键盘上的字母原样进去，一次就对；没有候选窗，没有幽默的图标、菜单和程序。4 没有。5 升级后和第 1 步一样；卸载后没有。
+- **Rust**：youmo-tip 的 `secure::tests::any_sign_of_the_sign_in_screen_is_enough_and_an_ordinary_program_has_none`、`service::tests::in_the_sign_in_screen_nothing_of_the_text_service_begins_however_it_is_activated`；youmo-setup 的 `install::tests::a_build_put_back_is_let_into_the_sign_in_screen_only_where_it_does_nothing_there`。
+
 ### HK-W126 [P0] Windows：真的重启电脑，终端的中文标点还是上次切的
 - **前提**：B0-Windows（用安装包装的）；拼音；Windows Terminal。
 - **操作**：

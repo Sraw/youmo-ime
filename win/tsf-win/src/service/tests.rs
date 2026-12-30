@@ -2329,3 +2329,62 @@ fn a_search_box_is_told_as_an_address_field() {
         assert_eq!(p.engine.fields().last().unwrap().1.address, address, "{}", scope.0);
     }
 }
+
+// a thread's text framework, told on its start what `flags` say
+fn framework(flags: u32) -> (ITfThreadMgr, u32) {
+    // SAFETY: this test's own thread, and an out parameter.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let manager: ITfThreadMgr = CoCreateInstance(&CLSID_TF_ThreadMgr, None, CLSCTX_INPROC_SERVER).unwrap();
+        let mut client = 0;
+        let started = manager.cast::<ITfThreadMgrEx>().unwrap();
+        started.ActivateEx(&mut client, TF_TMAE_NOACTIVATETIP | flags).unwrap();
+        (manager, client)
+    }
+}
+
+#[test]
+fn in_the_sign_in_screen_nothing_of_the_text_service_begins_however_it_is_activated() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    // the flag to the text service, or the framework's own with the way to activate that has no flags
+    for (thread, flags) in [(0, Some(TF_TMAE_SECUREMODE)), (TF_TMAE_SECUREMODE, None)] {
+        let engine = Engine::start();
+        let (manager, client) = framework(thread);
+        let service = ComObject::new(TextService::new());
+        let tip: ITfTextInputProcessorEx = service.to_interface();
+        // SAFETY: on this thread; the other way fails here, as TSF gives keys to no text service it did not start.
+        let activated = unsafe {
+            match flags {
+                Some(flags) => tip.ActivateEx(&manager, client, flags),
+                None => tip.Activate(&manager, client),
+            }
+        };
+        assert_eq!(activated, Ok(()), "{thread} {flags:?}");
+        // the sinks, the button by the clock and the switch are all kept in the first
+        assert!(service.on.borrow().is_none() && service.link.borrow().is_none());
+        assert!(service.field().is_none() && service.window().is_none() && service.kept.borrow().is_empty());
+        // long enough for a connection made in the background
+        std::thread::sleep(Duration::from_millis(200));
+        assert!(engine.model().heard.is_empty());
+        // SAFETY: as above.
+        unsafe {
+            tip.Deactivate().unwrap();
+            manager.Deactivate().unwrap();
+        }
+    }
+}
+
+#[test]
+fn activated_in_an_ordinary_program_the_text_service_begins() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let _engine = Engine::start();
+    let (manager, client) = framework(0);
+    let service = ComObject::new(TextService::new());
+    assert!(!secure::passes(&secure::place(&manager, 0)), "{:?}", secure::place(&manager, 0));
+    service.to_interface::<ITfTextInputProcessorEx>();
+    service.turn_on(&manager, client).unwrap();
+    assert!(service.on.borrow().is_some() && service.link.borrow().is_some());
+    service.turn_off();
+    // SAFETY: what `framework` made.
+    unsafe { manager.Deactivate().unwrap() };
+}

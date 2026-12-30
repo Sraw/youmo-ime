@@ -13,8 +13,11 @@ pub const PROGRAMS: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall
 pub const PROGRAM: &str = "Youmo";
 
 /// The lowest version that may be installed after this one: raised where an older one would not read what this one
-/// leaves, or would bring back a fault this one fixed.
-const FLOOR: &str = "0.8.0-test.1";
+/// leaves, or would bring back a fault this one fixed. An older one's text service would work in the sign-in screen, as its
+/// installer leaves the category it is let in by.
+const FLOOR: &str = SECURE_SINCE;
+// the first whose text service does nothing in the sign-in screen
+const SECURE_SINCE: &str = "0.8.1-test.11";
 const PROFILES: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList";
 
 const ICON: &[u8] = include_bytes!("../../tsf-win/icon.ico");
@@ -54,12 +57,12 @@ pub fn install() -> std::result::Result<(), Failed> {
     let listed = Key::open(HKEY_LOCAL_MACHINE, &format!(r"{PROGRAMS}\{PROGRAM}"), View::Bits64)
         .ok()
         .and_then(|k| k.text("DisplayVersion"));
-    let put = put_in(&own, &icon, env!("CARGO_PKG_VERSION"));
+    let put = put_in(&own, &icon, env!("CARGO_PKG_VERSION"), true);
     diag::note(|| format!("{} put in: {put:?}, before {before:?}", own.display()));
     if let Err(e) = put {
         // what was in use is again, or nothing points into the folder the installer then deletes
         match (&before, &listed) {
-            (Some(before), Some(listed)) => drop(put_in(before, &icon, listed)),
+            (Some(before), Some(listed)) => drop(put_in(before, &icon, listed, is_secure(listed))),
             _ => taken_out(),
         }
         return Err(e.into());
@@ -72,10 +75,15 @@ pub fn install() -> std::result::Result<(), Failed> {
     Ok(())
 }
 
-// `version`: the build's, for the system's list of programs
-fn put_in(own: &Path, icon: &Path, version: &str) -> Result<()> {
+// Whether the text service of the build `version` may be let into the sign-in screen.
+fn is_secure(version: &str) -> bool {
+    version::numbers(version).is_some_and(|v| version::numbers(SECURE_SINCE).is_some_and(|since| v >= since))
+}
+
+// `version`: the build's, for the system's list of programs; `secure`: as [is_secure]
+fn put_in(own: &Path, icon: &Path, version: &str, secure: bool) -> Result<()> {
     let (dll, dll_x86) = (own.join("youmo_tip.dll"), own.join("youmo_tip_x86.dll"));
-    tip::register(&[(View::Bits64, &dll), (View::Bits32, &dll_x86)], icon)?;
+    tip::register(&[(View::Bits64, &dll), (View::Bits32, &dll_x86)], icon, secure)?;
     list(own, icon, version)?;
     let engine = own.join(ENGINE);
     let had = task::users()?;
@@ -124,4 +132,18 @@ fn list(own: &Path, icon: &Path, version: &str) -> Result<()> {
     key.set_number("EstimatedSize", (folders::size(own) >> 10) as u32)?;
     key.set_number("NoModify", 1)?;
     key.set_number("NoRepair", 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_secure;
+
+    #[test]
+    fn a_build_put_back_is_let_into_the_sign_in_screen_only_where_it_does_nothing_there() {
+        for (version, secure) in
+            [("0.8.0", false), ("0.8.1-test.10", false), ("0.8.1-test.11", true), ("0.8.1", true), ("?", false)]
+        {
+            assert_eq!(is_secure(version), secure, "{version}");
+        }
+    }
 }

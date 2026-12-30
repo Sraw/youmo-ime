@@ -848,6 +848,10 @@ function itself 7–300 ns.
   `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
   it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
   killed process).
+- In the sign-in and lock screens and an administrator's prompt the text service does nothing (`win/tsf-win/src/secure.rs`):
+  it is let in there by `GUID_TFCAT_TIPCAP_SECUREMODE`, and activates with no key sink, pipe, log or button where TSF says
+  secure mode, the program is the system's, or the desktop is `Winlogon`. An installer that puts an older build back takes
+  the category out, and `FLOOR` keeps older installers from leaving it over theirs.
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
   leave the program; Chromium marks a private window's fields `IS_PRIVATE`). In the same session, for the first letter of

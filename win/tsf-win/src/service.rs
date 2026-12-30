@@ -12,6 +12,7 @@ use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
 use crate::open::{self, Open};
 use crate::scope::{self, Read, Told};
+use crate::secure;
 use crate::text::Text;
 use crate::touch::{self, Pane};
 use crate::window::{Did, Window, tells_alone};
@@ -1298,6 +1299,10 @@ impl ITfTextInputProcessor_Impl for TextService_Impl {
 
     fn Deactivate(&self) -> Result<()> {
         guard(|| {
+            // it did nothing here ([secure])
+            if self.on.borrow().is_none() {
+                return Ok(());
+            }
             let began = Instant::now();
             self.turn_off();
             youmo_win_common::diag::note(|| format!("deactivated in {} us", began.elapsed().as_micros()));
@@ -1307,9 +1312,14 @@ impl ITfTextInputProcessor_Impl for TextService_Impl {
 }
 
 impl ITfTextInputProcessorEx_Impl for TextService_Impl {
-    fn ActivateEx(&self, manager: Ref<ITfThreadMgr>, client: u32, _: u32) -> Result<()> {
+    fn ActivateEx(&self, manager: Ref<ITfThreadMgr>, client: u32, flags: u32) -> Result<()> {
         guard(|| {
             let manager = manager.ok().map_err(|_| E_INVALIDARG)?;
+            // before anything else: active for TSF, and nothing of ours begun
+            if secure::passes(&secure::place(manager, flags)) {
+                return Ok(());
+            }
+            crate::log();
             let began = Instant::now();
             let on = self.turn_on(manager, client).and_then(|()| self.take_keys(manager, client));
             if on.is_ok() {
