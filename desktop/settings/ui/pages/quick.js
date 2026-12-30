@@ -14,7 +14,7 @@ let find = '';
 /** What an import would do, and did. */
 export function told({ added, duplicates, too_long: long, bad_key: bad, keyless, over }) {
   if (added + duplicates + long + over + bad === 0) return t('quick_phrase_import_none');
-  let said = long === 0 ? t('quick_phrase_import_done', added, duplicates) : t('quick_phrase_import_done_too_long', added, duplicates, long, LONGEST);
+  let said = long === 0 ? t('quick_import_counts', added, duplicates) : t('quick_import_counts_long', added, duplicates, long, LONGEST);
   if (bad > 0) said = t('quick_phrase_import_bad_key', said, bad, KEY, NOTE);
   if (over > 0) said = t('import_over_limit', said, over, MOST);
   return keyless > 0 ? t('quick_import_keyless', said, keyless) : said;

@@ -25,6 +25,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use youmo_backup::{Pending, Roots, Token};
 use youmo_engine::runtime::im;
 use youmo_engine::stroke::aux_code::AuxImported;
+use youmo_engine::user::word_lists::NOT_TEXT;
 use youmo_pack::manifest::PackKind;
 use youmo_pack::shelf::{Checker, Refusal, Status};
 use youmo_settings::schema::{Kind, SettingDef, Value, backup_json};
@@ -126,14 +127,19 @@ impl Fail {
 
 impl From<io::Error> for Fail {
     fn from(e: io::Error) -> Fail {
-        if youmo_backup::full(&e) { fail("no_room") } else { Fail::with("io", json!({"why": e.to_string()})) }
+        if youmo_backup::full(&e) {
+            fail("no_room")
+        } else {
+            Fail::with("io", json!({"why": e.to_string(), "kind": format!("{:?}", e.kind())}))
+        }
     }
 }
 
 // what an engine failed at
 impl From<String> for Fail {
     fn from(why: String) -> Fail {
-        Fail::with("failed", json!({"why": why}))
+        // the one sentence among them, in one language
+        if why == NOT_TEXT { fail("not_text") } else { Fail::with("failed", json!({"why": why})) }
     }
 }
 

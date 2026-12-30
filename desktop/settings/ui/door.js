@@ -1,6 +1,6 @@
 // What the page asks: the engine's process through the program, and the program itself.
 import { waiting } from './dom.js';
-import { day, has, megabytes, t } from './text.js';
+import { day, has, isEnglish, megabytes, t } from './text.js';
 
 const call = (name, args) => window.__TAURI_INTERNALS__.invoke(name, args);
 
@@ -45,6 +45,9 @@ export const wrongWord = (what) => t({
   too_long: 'common_word_too_long', too_many: 'common_word_too_many', blank_in_replacement: 'common_word_blank', newer: 'common_words_newer_file',
 }[what] ?? 'learning_try_again');
 
+/** What the engine says of a theme's file, which it has in both languages. */
+export const ofTheme = (it) => (isEnglish() ? it.said_english : it.said);
+
 /** What to say of a failure. */
 export function why(e) {
   if (!(e instanceof Failed)) return `${t('learning_try_again')}（${e.message ?? e}）`;
@@ -73,11 +76,11 @@ export function why(e) {
     case 'rare.newer': return t('rare_chars_newer');
     case 'rare.unavailable': return t('rare_chars_unavailable');
     case 'aux.refused': return t(said.what === 'write' ? 'aux_code_import_failed' : `aux_code_import_${said.what}`);
-    case 'theme.refused': return said.said;
+    case 'theme.refused': return ofTheme(said);
     case 'not_started': return t('e_not_started', has(`ended_${said.code}`) ? t(`ended_${said.code}`, said.why) : said.why);
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
     case 'fcitx5': return t('e_fcitx5', said.why);
-    case 'io':
+    case 'io': return has(`e_io.${said.kind}`) ? t(`e_io.${said.kind}`) : t('e_failed', said.why ?? '');
     case 'failed': return t('e_failed', said.why ?? '');
     default: return t(has(`e_${said.error}`) ? `e_${said.error}` : 'learning_try_again');
   }

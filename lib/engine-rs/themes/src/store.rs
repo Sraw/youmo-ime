@@ -96,7 +96,7 @@ pub fn list(themes: &Path) -> io::Result<Vec<Listed>> {
                 readable: pack_check::files(&t).required().iter().all(|f| dir.join(f).is_file()),
                 drawn: crate::drawn(&dir).is_some(),
                 stamp,
-                info: said::info(&t),
+                info: said::info(said::Lang::Chinese, &t),
                 preview: t.meta.and_then(|m| m.preview),
                 name: t.name,
                 id,

@@ -204,7 +204,10 @@ export const OWN = {
   words_by_use: ['常用的在前', 'Most used first'],
 
   'e_phrases.key': ['输入码只能是字母，不能有空格', 'What is typed is letters alone, with no space'],
-  phrases_import_counts: ['导入 %d 条短语', 'Import %d phrases'],
+  // said before an import and after it
+  phrases_import_counts: ['导入 %d 条短语', { one: '%d new phrase', other: '%d new phrases' }],
+  quick_import_counts: ['导入 %1$d 条，跳过 %2$d 条重复', '%1$d new, %2$d duplicates left out'],
+  quick_import_counts_long: ['导入 %1$d 条，跳过 %2$d 条重复、%3$d 条超过 %4$d 字', '%1$d new, %2$d duplicates and %3$d over %4$d characters left out'],
   phrase_place: ['第 %d 个候选', 'candidate %d'],
   phrase_new: ['新加短语', 'New phrase'],
   phrase_order_hint: ['1 是第一个候选', '1 is the first candidate'],
@@ -282,6 +285,10 @@ export const OWN = {
   e_fcitx5: ['fcitx5 没有照做：%s', 'fcitx5 did not do it: %s'],
   e_lost: ['输入法的引擎重新启动了，没等到回答。看一下改动在不在，再试一次', 'The engine of the input method started again before it answered. See whether the change is there, and try again'],
   e_not_a_file: ['选的不是普通文件，没有读', 'What was picked is not an ordinary file: it was not read'],
+  e_not_text: ['这不是文本文件，没有导入', 'This is not a text file: nothing was imported'],
+  'e_io.NotFound': ['没做成：文件或文件夹不在了', 'Not done: the file or its folder is no longer there'],
+  'e_io.PermissionDenied': ['没做成：没有读写它的权限', 'Not done: there is no permission to read or write it'],
+  'e_io.ReadOnlyFilesystem': ['没做成：那个磁盘是只读的', 'Not done: that disk is read-only'],
   e_too_large: ['文件太大，没有导入', 'The file is too large: nothing was imported'],
   e_busy: ['正在检查另一个文件，稍等再试', 'Another file is being checked: try again in a moment'],
   e_gone: ['列表已经变了，没做', 'It is no longer there: nothing was done'],
