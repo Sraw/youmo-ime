@@ -574,6 +574,10 @@ fn an_act_is_taken_back_after_more_was_typed_which_stays_learned() {
     let typed = |s: &Scene| {
         s.guide();
         s.clicked();
+        // a table's words made of single characters
+        for (text, reading) in [("甜王", "tian wang"), ("指导", "zhi dao")] {
+            s.log().make_mine(&u16s(text), &u16s(reading));
+        }
         let last = s.guide();
         assert!(s.log().undo_recent(last, None));
     };
@@ -591,6 +595,19 @@ fn an_act_is_taken_back_after_more_was_typed_which_stays_learned() {
         assert_eq!((s.uses(), s.told()), ((2, 2), 0), "{why}");
         assert!(!s.control.holds(token) && s.control.take_back(token) == TakenBack::Gone, "{why}: twice");
     }
+
+    // the night's fold may have taken a deletion in, which nothing then takes out; a pin is still turned off
+    let mut s = Scene::guided();
+    let token = s.forget("指导");
+    s.clock.minutes(30);
+    assert!(s.control.holds(token), "within the hour");
+    s.clock.minutes(2 * 24 * 60);
+    assert!(!s.control.holds(token), "days after");
+    let log = s.log.clone();
+    let token = s.control.undoable(|| {}, || log.lock().unwrap().pin(&code(), &u16s("直到"), &u16s("zhi dao"), true));
+    s.clock.minutes(2 * 24 * 60);
+    s.guide();
+    assert!(s.control.holds(token) && s.control.undo(token));
 
     // another act of the user's since: what it did is not to be mixed up
     for other in [
