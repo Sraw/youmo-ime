@@ -30,7 +30,7 @@ use youmo_engine::runtime::im;
 use youmo_host::full_width::FullWidth;
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::menu::TABLES;
-use youmo_typist::typist::{Level, Reply, Typist, to_sink};
+use youmo_typist::typist::{Level, Reply, Typist, Went, to_sink};
 use youmo_wire::message::{
     Answer, Before, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
 };
@@ -410,7 +410,7 @@ impl Desk {
         if let Request::WouldTake { key, .. } = &e.request {
             return Some(Answer::Would(self.would_take(key)));
         }
-        if self.typist.failed_between() {
+        if self.typist.begins() {
             to_sink(Level::Error, &format!("failed between requests: {}", self.typist.failed_calls()), "");
         }
         let before = self.typist.shown_now().preedit;
@@ -486,19 +486,14 @@ impl Desk {
         };
         let shown = shown.unwrap_or_else(|failure| {
             // its kind alone: the rest may quote what was typed
-            let kind = failure.split(|c: char| !c.is_alphanumeric()).next().unwrap_or_default();
+            let kind = failure.split(|c: char| !c.is_ascii_alphabetic()).next().unwrap_or_default();
             to_sink(Level::Error, &format!("a request failed: {kind}, {}", self.typist.failed_calls()), &failure);
+            let went = self.typist.went();
+            // the next key starts clean
             let _ = self.typist.reset();
             self.card = None;
             self.stands = Stands::default();
-            // what was typed stays as its letters, without the spaces put between syllables, and the next key starts clean
-            let letters = Shown { commit: before.replace(' ', ""), ..Shown::default() };
-            match &e.request {
-                Request::Key { key, .. } => typed_after(letters, key),
-                // the program has them already
-                Request::Reset { .. } => Shown::default(),
-                _ => letters,
-            }
+            left(&before, went, &e.request)
         });
         self.stands.put(&shown.commit, shown.cursor_back, self.mode());
         if self.learns() && self.settings.use_habits && !shown.commit.is_empty() {
@@ -1347,6 +1342,37 @@ fn typed_after(mut out: Shown, key: &Key) -> Shown {
         out.taken = true;
     }
     out
+}
+
+// What an answer lost to a failure leaves in the field: the word that went in, else what was typed (`before`) as its letters,
+// without the spaces put between syllables, and any mark after it.
+fn left(before: &str, went: Went, request: &Request) -> Shown {
+    let letters = |preedit: &str| preedit.replace(' ', "");
+    let itself = match request {
+        // the program has them already
+        Request::Reset { .. } => return Shown::default(),
+        Request::Key { key, .. } => typed(key.sym),
+        _ => None,
+    };
+    // a session that failed at a mark or a digit has not put its word in, though the key itself went in
+    let beside = itself.and_then(|c| went.commit.strip_suffix(c)).unwrap_or(&went.commit);
+    let word = match itself {
+        // a mark may go in as its Chinese one
+        Some(c) if c.is_ascii_punctuation() => beside.contains(char::is_alphanumeric),
+        _ => !beside.is_empty(),
+    };
+    let next = if went.preedit == before { String::new() } else { letters(&went.preedit) };
+    let commit = if word { String::new() } else { letters(before) } + &went.commit + &next;
+    let cursor_back = if next.is_empty() { went.cursor_back.max(0) as u32 } else { 0 };
+    let out = Shown { commit, cursor_back, ..Shown::default() };
+    let Request::Key { key, .. } = request else { return out };
+    if went.done {
+        return taken(out);
+    }
+    let out = typed_after(out, key);
+    // meant for what was typed: Return would send it, Backspace take a letter of it
+    let meant = !key.up && !is_held(key.sym) && key.states & COMMANDS == 0 && !out.commit.is_empty();
+    Shown { taken: out.taken || meant, ..out }
 }
 
 // the character a key types, the keypad's too

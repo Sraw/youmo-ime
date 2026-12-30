@@ -449,7 +449,9 @@ fn served(
 ) -> Result<(), String> {
     errors::listen();
     let start = Instant::now();
-    let mut work = Work::new(system, setup, &mut note).inspect_err(|e| note(format!("not opened: {e}")))?;
+    let work = Work::new(system, setup, &mut note);
+    errors::take().into_iter().for_each(&mut note);
+    let mut work = work.inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
     let done = hears(&mut work, heard, &mut note);
     if let Err(e) = work.home.keep_last(work.desk.as_ref().map(Desk::typist)) {

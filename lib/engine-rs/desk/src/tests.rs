@@ -2773,7 +2773,7 @@ impl Room {
 
 #[test]
 fn a_key_the_engine_fails_at_leaves_the_letters_and_itself_once_and_the_next_word_is_right() {
-    for (key, left) in [('h', "nihaoh"), (' ', "nihao "), (',', "nihao,")] {
+    for (key, left) in [('h', "nihaoh"), (' ', "nihao "), (',', "nihao，")] {
         let mut r = Room::new(&format!("lacking-{}", key as i32));
         assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
         let shown = r.fails_at(key as i32);
@@ -2785,11 +2785,85 @@ fn a_key_the_engine_fails_at_leaves_the_letters_and_itself_once_and_the_next_wor
 }
 
 #[test]
-fn a_key_that_types_nothing_leaves_the_letters_where_the_engine_fails_at_it() {
-    let mut r = Room::new("lacking-backspace");
-    r.typed(1, "nihao");
-    let shown = r.fails_at(KeySyms::BACKSPACE);
-    assert_eq!((shown.commit.as_str(), shown.taken), ("nihao", false));
+fn a_key_that_types_nothing_does_not_reach_the_program_with_the_letters_it_was_meant_for() {
+    for sym in [KeySyms::RETURN, KeySyms::BACKSPACE, KeySyms::ESCAPE, KeySyms::LEFT] {
+        let mut r = Room::new(&format!("lacking-{sym}"));
+        r.typed(1, "nihao");
+        let shown = r.fails_at(sym);
+        assert_eq!((shown.commit.as_str(), shown.taken), ("nihao", true), "{sym:#x}");
+    }
+    // with nothing typed it is the program's
+    let shown = Room::new("lacking-nothing").fails_at(KeySyms::RETURN);
+    assert_eq!((shown.commit.as_str(), shown.taken), ("", false));
+}
+
+#[test]
+fn what_went_in_before_the_failure_wins_over_the_letters() {
+    let key = |sym, up| Request::Key { context: 1, key: Key { sym, up, ..Key::default() } };
+    let ctrl = Request::Key { context: 1, key: Key { sym: 's' as i32, states: KeyStates::CTRL, ..Key::default() } };
+    let went = |commit: &str, done| Went { commit: commit.into(), done, ..Went::default() };
+    let next = |preedit: &str| Went { preedit: preedit.into(), ..went("工", true) };
+    let comma = ',' as i32;
+    for (went, request, commit, taken) in [
+        // the mark is in it, and after a word picked before it, not yet
+        (went("你好，", true), key(comma, false), "你好，", true),
+        (went("你好", false), key(comma, false), "你好,", true),
+        (went("", false), key(comma, false), "nihao,", true),
+        // the mark or the digit alone went in
+        (went("，", true), key(comma, false), "nihao，", true),
+        (went("1", true), key('1' as i32, false), "nihao1", true),
+        (Went { preedit: "ni hao".into(), ..went("，", true) }, key(comma, false), "nihao，", true),
+        // a table's code that ended the one before
+        (next("a"), key('a' as i32, false), "工a", true),
+        // these stay the program's
+        (went("", false), key(comma, true), "nihao", false),
+        (went("", false), key(SHIFTS[0], false), "nihao", false),
+        (went("", false), ctrl, "nihao", false),
+        (went("你好", true), Request::Pick { context: 1, page: 1, index: 0 }, "你好", false),
+        (went("😀", true), Request::Pick { context: 1, page: 1, index: 0 }, "😀", false),
+    ] {
+        let shown = left("ni hao", went, &request);
+        assert_eq!((shown.commit.as_str(), shown.taken), (commit, taken), "{request:?}");
+    }
+}
+
+#[test]
+fn a_session_that_fails_itself_leaves_the_letters_types_on_and_its_error_has_none_of_them() {
+    crate::errors::listen();
+    let last = Key { sym: 'k' as i32, time_ms: 1_000, ..Key::default() };
+    // another test's engine in this process may take the lines first
+    let told = (0..20).any(|n| {
+        let mut r = Room::new(&format!("fails-{n}"));
+        r.typed(1, "u");
+        crate::errors::take();
+        // the characters by their parts are read at the second letter
+        r.desk.typist.fails_opening(true);
+        let shown = r.shown(1, Request::Key { context: 1, key: last });
+        assert_eq!((shown.commit.as_str(), shown.taken, shown.preedit.as_str()), ("uk", true, ""));
+        let lines = crate::errors::take();
+        assert!(!lines.iter().any(|l| l.contains("uk")), "{lines:?}");
+        r.desk.typist.fails_opening(false);
+        assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+        assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
+        lines.iter().any(|l| l.starts_with("Error: a request failed: Panic, onEvent engine-pinyin"))
+    });
+    assert!(told);
+}
+
+#[test]
+fn a_pick_or_a_turned_mode_that_fails_leaves_the_letters_and_a_reset_none() {
+    let of = |what: &str| {
+        let mut r = Room::new(&format!("lost-{what}"));
+        r.typed(1, "nihao");
+        r.desk.typist.loses_the_engine();
+        r
+    };
+    let mut r = of("pick");
+    let page = r.page;
+    assert_eq!(r.shown(1, Request::Pick { context: 1, page, index: 0 }).commit, "nihao");
+    let mode = Request::Mode { context: Some(1), chinese: false };
+    assert_eq!(of("mode").shown(1, mode).commit, "nihao");
+    assert_eq!(of("reset").shown(1, Request::Reset { context: 1 }).commit, "");
 }
 
 #[test]

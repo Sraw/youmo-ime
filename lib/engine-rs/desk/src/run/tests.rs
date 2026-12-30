@@ -597,3 +597,21 @@ fn an_error_of_the_engines_is_written_down_and_not_what_it_quotes() {
     });
     assert!(noted);
 }
+
+#[test]
+fn an_error_told_before_an_engine_that_does_not_open_is_written_down() {
+    // no folder
+    let data = scratch("engine-shut").join("file");
+    std::fs::write(&data, "").unwrap();
+    let noted = (0..100).any(|_| {
+        let (to, heard) = channel();
+        drop(to);
+        crate::errors::listen();
+        youmo_typist::typist::to_sink(youmo_typist::typist::Level::Error, "a shut one's", "nihao");
+        assert!(serve(&Machine, setup(&data), &heard).is_err());
+        let notes = NOTES.take();
+        assert!(notes.iter().any(|l| l.starts_with("not opened: ")), "{notes:?}");
+        notes.iter().any(|l| l == "Error: a shut one's")
+    });
+    assert!(noted);
+}
