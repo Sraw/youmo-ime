@@ -552,6 +552,17 @@ def the_trays_menu_adds_a_word_and_leaves_the_users_habits_out(fc):
         t.type("ni ")
         tray.click("加词…")
         same((since(), fc.ask(do="words.typed")["text"]), (["add"], t.text))
+        # fcitx5 is one client for all programs: only a field of the same one has what was typed in the last
+        for first, second, has in ("one", "one", True), ("one", "two", False), ("gnome-shell", "gnome-shell", False):
+            # the engine starts the settings no more often
+            time.sleep(1.1)
+            t = fc.field(SHOWS, first)
+            f.pump(0.5)
+            t.type("ni ")
+            fc.field(SHOWS, second)
+            f.pump(0.5)
+            tray.click("加词…")
+            same((since(), fc.ask(do="words.typed")["text"]), (["add"], t.text if has else ""), (first, second))
     finally:
         tray.close()
 

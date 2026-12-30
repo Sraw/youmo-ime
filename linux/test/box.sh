@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 host=${YOUMO_LINUX_HOST:-sraw-server}
 what=$1 image=$2
-lock=${TMPDIR:-/tmp}/youmo-linux-box
+lock=${TMPDIR:-/tmp}/youmo-linux-box-$host
 mkdir "$lock" 2>/dev/null || { echo "a build or a container of ours is running, or $lock is left over" >&2; exit 3; }
 trap 'rmdir "$lock"' EXIT
 limits=(--memory "${MEMORY:-3g}" --memory-swap "${MEMORY:-3g}")

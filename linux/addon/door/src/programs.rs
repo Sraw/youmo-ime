@@ -1,6 +1,7 @@
 //! What a program is by the name fcitx5 has for it: its program file's, or the one it goes by on Wayland. GNOME has
 //! `gnome-shell` for them all, where only the field itself says that it is a terminal's.
 
+use std::hash::{DefaultHasher, Hash, Hasher};
 use youmo_wire::message::Program;
 
 // without what is before the last dot, as `org.kde.konsole` has
@@ -55,6 +56,18 @@ pub fn is_ours(name: &str) -> bool {
     ["youmo-settings", "io.github.sraw.youmo.settings"].contains(&&*file(name))
 }
 
+/// Which program it is, for [Field::of](youmo_wire::message::Field::of): a number of the name, which goes no further than
+/// here. 0: it cannot be told.
+pub fn number(name: &str) -> u64 {
+    let last = file(name);
+    if last.is_empty() || last == "gnome-shell" {
+        return 0;
+    }
+    let mut of = DefaultHasher::new();
+    last.hash(&mut of);
+    of.finish().max(1)
+}
+
 /// `terminal`: the field says it is one's.
 pub fn kind(name: &str, terminal: bool) -> Program {
     let last = file(name);
@@ -74,6 +87,13 @@ mod tests {
     fn our_settings_are_told_by_either_name() {
         let all = ["youmo-settings", "/usr/bin/youmo-settings", "io.github.sraw.youmo.Settings", "gnome-settings", ""];
         assert_eq!(all.map(is_ours), [true, true, true, false, false]);
+    }
+
+    #[test]
+    fn programs_are_told_apart_but_where_there_is_no_name_or_gnomes_one_for_all() {
+        assert_eq!(["", " ", "gnome-shell"].map(number), [0; 3]);
+        assert!(number("gedit") != 0 && number("gedit") == number("/usr/bin/gedit"));
+        assert_ne!(number("gedit"), number("kate"));
     }
 
     #[test]

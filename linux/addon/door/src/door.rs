@@ -427,7 +427,7 @@ mod tests {
         }
     }
 
-    const PLAIN: Field = Field { secret: false, private: false, address: false, program: Program::Ordinary };
+    const PLAIN: Field = Field { secret: false, private: false, address: false, program: Program::Ordinary, of: 0 };
 
     fn door(up: bool) -> (Shared, Door<Ours>, Starts) {
         let (world, starts) = (Shared::default(), Starts::default());

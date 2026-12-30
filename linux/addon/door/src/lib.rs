@@ -344,7 +344,7 @@ pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: 
     let program = programs::kind(&name, f.terminal);
     // its page says that nothing typed there is learned
     let private = f.private || programs::is_ours(&name);
-    let field = Field { secret: f.secret, private, address: f.address, program };
+    let field = Field { secret: f.secret, private, address: f.address, program, of: programs::number(&name) };
     door.told &= door.field.replace((context, field)).is_some_and(|f| f.0 == context);
     door.with(false, |d| d.focus(context, field))
 }
