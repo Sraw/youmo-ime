@@ -352,6 +352,28 @@ fn why_a_talk_ended_stays_while_the_key_is_let_go_and_words_are_taken_and_goes_w
 }
 
 #[test]
+fn another_notice_goes_as_a_talk_begins_and_never_hides_why_it_ended() {
+    let mut r = Room::new("voice-over-a-notice");
+    r.desk.notice = Some(("调频", r.now as i64));
+    r.key(VOICE, false);
+    assert_eq!(r.tip, "调频");
+    r.pass(400);
+    assert!(r.mic() && r.tip.is_empty(), "{}", r.tip);
+    r.listens.0.borrow_mut().instead = vec![Said::Over("没有找到麦克风".into())];
+    r.pass(200);
+    assert_eq!(r.tip, "没有找到麦克风");
+    r.key(VOICE, true);
+    assert_eq!(r.tip, "没有找到麦克风");
+
+    // all told in the one answer in which it would have been cleared
+    let mut r = Room::new("voice-over-a-notice-at-once");
+    r.desk.notice = Some(("调频", r.now as i64));
+    r.listens.0.borrow_mut().instead = vec![Said::Over("还没有语音包".into())];
+    r.hold(800);
+    assert_eq!(r.tip, "还没有语音包");
+}
+
+#[test]
 fn the_voice_key_itself_is_always_the_programs() {
     let mut r = Room::new("voice-key-through");
     assert!(!r.key(VOICE, false));

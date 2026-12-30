@@ -401,8 +401,9 @@ impl Voice {
                 shown.preedit = talk.shows();
                 shown.preedit_cursor = shown.preedit.encode_utf16().count() as u32;
                 shown.aux.clone_from(&talk.status);
+                shown.tip.clear();
             } else {
-                if shown.tip.is_empty() {
+                if !talk.notice.is_empty() {
                     shown.tip = std::mem::take(&mut talk.notice);
                 }
                 self.talk = None;
