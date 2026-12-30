@@ -66,6 +66,7 @@ test('every failure has words of its own in both languages, and none of the othe
 test('a disk\'s refusals have words too', () => {
   setLanguage('en');
   assert.equal(why(new Failed({ error: 'io', why: 'os error 2', kind: 'NotFound' })), t('e_io.NotFound', 'os error 2'));
+  assert.equal(why(new Failed({ error: 'pack.not_kept', why: 'os error 5' })), t('e_pack.not_kept', 'os error 5'));
   assert.ok(why(new Failed({ error: 'io', why: 'os error 5', kind: 'Other' })).includes('os error 5'));
 });
 

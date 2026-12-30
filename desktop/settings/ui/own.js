@@ -322,6 +322,7 @@ export const OWN = {
   'e_pack.voice': ['这是语音包，电脑上用不了。请选文字包（youmo-text-…）', 'This is a voice pack, which a computer does not use. Pick the text pack (youmo-text-…)'],
   'e_pack.older': ['这个文字包（v%d）太旧，这个版本的输入法用不了。请下载新的', 'This text pack (v%d) is too old for this version of the input method: download a newer one'],
   'e_pack.newer': ['这个文字包（v%d）是给更新版输入法用的：请先更新幽默输入法', 'This text pack (v%d) is made for a newer version: update Youmo IME first'],
+  'e_pack.installed': ['这就是随输入法装的文字包 v%d，不用再导入：在首页点「改用」', 'This is text pack v%d, which was installed with Youmo IME. There is no need to import it: choose Use it on the first page'],
   'e_pack.same': ['文字包 v%d 已经在用了，没有变化', 'Text pack v%d is in use already: nothing changed'],
   'e_pack.no_room': ['磁盘空间不够：需要 %1$s，现在只有 %2$s。没有改动任何东西', 'Not enough space on the disk: it needs %1$s, %2$s is free. Nothing was changed'],
   'e_pack.unreadable': ['文件没能读完（%s）。没有改动任何东西', 'The file could not be read through (%s). Nothing was changed'],

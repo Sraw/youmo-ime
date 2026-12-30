@@ -164,8 +164,36 @@ fn the_shared_pack_is_used_until_the_user_takes_their_own_which_goes_only_when_a
     assert_eq!(e.error(json!({"do": "pack.shared"})), "gone");
     fs::write(&newer, pack(TEXT_MIN_VERSION + 2, b"newer")).unwrap();
     assert_eq!(of(&mut e), (Some(3), false, Some(2)));
+    assert_eq!(read(&mut e, TEXT_MIN_VERSION + 2, b"newer")["error"], json!("pack.installed"));
+    assert_eq!(packs(), 3, "no copy of it: the pack, its name and what it was chosen over");
     e.ok(json!({"do": "pack.shared"}));
     assert_eq!((of(&mut e), packs()), ((Some(2), true, None), 0));
+    e.close();
+}
+
+#[test]
+fn an_import_that_does_not_open_leaves_the_pack_that_was_open() {
+    let root = scratch("manage-back");
+    let shared = root.join("text-00aa.youmopack");
+    let mut e = Engine::beside(&root, Some(&shared), |_| Some(u64::MAX / 2));
+    let file = root.join("a.youmopack");
+    let read = |e: &mut Engine, version: i32, bytes: &[u8]| {
+        fs::write(&file, pack(version, bytes)).unwrap();
+        e.ok(json!({"do": "pack.file", "path": file}))["token"].clone()
+    };
+    let own = read(&mut e, TEXT_MIN_VERSION, b"own");
+    e.ok(json!({"do": "pack.use", "token": own}));
+    let before = fs::read_dir(root.join("packs")).unwrap().flatten().map(|f| f.path()).collect::<Vec<_>>();
+    // its drive is back, and at the next start it would be the first
+    fs::write(&shared, pack(TEXT_MIN_VERSION + 1, b"shared")).unwrap();
+    let new = read(&mut e, TEXT_MIN_VERSION + 2, b"new");
+    let packs = fs::read_dir(root.join("packs")).unwrap().flatten().map(|f| f.path());
+    let taken = packs.filter(|p| !before.contains(p)).collect::<Vec<_>>();
+    assert_eq!(taken.len(), 1, "{taken:?}");
+    fs::remove_file(&taken[0]).unwrap();
+    assert_eq!(e.error(json!({"do": "pack.use", "token": new})), "pack.not_opened");
+    let state = e.ok(json!({"do": "state"}));
+    assert_eq!((&state["pack"]["version"], &state["open"]), (&json!(TEXT_MIN_VERSION), &json!(true)));
     e.close();
 }
 

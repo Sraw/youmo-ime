@@ -38,12 +38,13 @@ function otherPack(app) {
   if (!other) return;
   const use = async () => {
     const about = shared ? t('pack_own_delete_about', version) : t('pack_shared_use_about', other.version);
-    if (!await confirm(t(shared ? 'pack_own_delete' : 'pack_shared_use', other.version), about, t(shared ? 'delete' : 'pack_replace'))) return;
-    await waiting(t('pack_opening'), ask('pack.shared'));
+    if (!await confirm(t(shared ? 'pack_own_delete' : 'pack_shared_use', other.version), about, t(shared ? 'delete' : 'pack_replace'), shared)) return;
+    const asked = ask('pack.shared');
+    await (shared ? asked : waiting(t('pack_opening'), asked));
     return t('pack_shared_done', shared ? version : other.version);
   };
   return row({ title: t(shared ? 'pack_own' : 'pack_shared', other.version), summary: t(shared ? 'pack_own_unused' : 'pack_shared_unused', megabytes(other.bytes)) },
-    button(t(shared ? 'delete' : 'pack_shared_use_short'), () => app.does(use), '', { 'data-id': 'pack-other' }));
+    button(t(shared ? 'delete' : 'pack_shared_use_short'), () => app.does(use), shared ? 'danger' : '', { 'data-id': 'pack-other' }));
 }
 
 async function turnOn() {

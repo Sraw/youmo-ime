@@ -621,6 +621,7 @@ impl Manager {
         };
         let (checker, dir, opens) = (at.home.checker().clone(), at.home.packs(), at.desk.is_some());
         let (free, (now, _)) = (self.about.free, at.home.status(opens));
+        let shared = at.home.shared.clone().filter(|_| opens).map(|p| packs::status_of(&checker, &p));
         self.stage(move || {
             is_file(&path)?;
             let checking = checker.begin(&path).map_err(|r| refused(&checker, r))?;
@@ -632,6 +633,10 @@ impl Manager {
             let same = now.as_ref().is_some_and(|m| packs::file_name(m) == packs::file_name(&new));
             if same && opens {
                 return Err(Fail::with("pack.same", json!({"version": new.version})));
+            }
+            // no second copy of what is there for everybody
+            if matches!(&shared, Some(Status::Ready(m)) if packs::file_name(m) == packs::file_name(&new)) {
+                return Err(Fail::with("pack.installed", json!({"version": new.version})));
             }
             let need = new.size() + ROOM_MARGIN;
             if let Some(free) = free(&dir).filter(|f| *f < need) {
@@ -646,7 +651,7 @@ impl Manager {
 
     fn pack_use(&mut self, at: &mut Here, ask: &Json) -> Done {
         let What::Pack(path, new) = self.take(ask)? else { return Err(fail("gone")) };
-        let before = at.home.usable().into_iter().next();
+        let before = at.home.opened().map(Path::to_owned);
         if let Err(why) = self.again(at, Some(&path), |_, _| {}) {
             if new {
                 let _ = fs::remove_file(&path);
@@ -675,7 +680,12 @@ impl Manager {
                 return Err(Fail::with("pack.not_opened", json!({"why": why})));
             }
         }
-        packs::forget(&at.home.packs()).map_err(|why| Fail::with("pack.not_kept", json!({"why": why})))?;
+        let waits = match &self.staged().what {
+            Some(What::Pack(pack, _)) => Some(pack.clone()),
+            _ => None,
+        };
+        packs::forget(&at.home.packs(), waits.as_deref())
+            .map_err(|why| Fail::with("pack.not_kept", json!({"why": why})))?;
         Ok(json!({}))
     }
 }

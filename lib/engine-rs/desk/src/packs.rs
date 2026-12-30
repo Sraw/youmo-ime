@@ -5,6 +5,7 @@
 
 use std::ffi::OsStr;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use youmo_os_file::{create_anew, rename};
 use youmo_pack::manifest::{Manifest, PackKind};
@@ -26,8 +27,13 @@ pub fn current(checker: &Checker, dir: &Path) -> Result<Option<PathBuf>, String>
     }
 }
 
+// None only where nothing is named: what is there and does not read now names a pack all the same
 fn named(dir: &Path) -> Result<Option<PathBuf>, String> {
-    let Ok(name) = fs::read_to_string(dir.join(CURRENT)) else { return Ok(None) };
+    let name = match fs::read_to_string(dir.join(CURRENT)) {
+        Ok(name) => name,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("{CURRENT}: {e}")),
+    };
     let name = name.trim();
     if ours(OsStr::new(name)) { Ok(Some(dir.join(name))) } else { Err(format!("{CURRENT}: not a pack's name")) }
 }
@@ -52,15 +58,16 @@ pub fn choose(dir: &Path, shared: &Path) -> Result<(), String> {
     write_name(dir, CHOSEN, name)
 }
 
-/// The user's own goes, as they asked: one an engine still has open goes the next time.
-pub fn forget(dir: &Path) -> Result<(), String> {
+/// The user's own goes, as they asked, but not one that `waits` for their word: one an engine still has open goes the next
+/// time.
+pub fn forget(dir: &Path, waits: Option<&Path>) -> Result<(), String> {
     for name in [CURRENT, CHOSEN] {
         match fs::remove_file(dir.join(name)) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{name}: {e}")),
+            Err(e) if e.kind() != ErrorKind::NotFound => return Err(format!("{name}: {e}")),
             _ => {}
         }
     }
-    tidy(dir, None, None);
+    tidy(dir, None, waits);
     Ok(())
 }
 
@@ -116,20 +123,25 @@ pub fn file_name(m: &Manifest) -> String {
 }
 
 /// `pack`, which an engine opened, is the one in use from now on. `waits`: one the user is still asked about. `done`: so is
-/// the one at [DROPPED] with, taken already. With the shared one the user's own stays as it is.
-pub fn settle(dir: &Path, pack: &Path, waits: Option<&Path>, done: bool) -> Result<(), String> {
-    let shared = pack.parent() != Some(dir);
+/// the one at [DROPPED] with, taken already. With the `shared` one the user's own stays as it is; one of their own that is
+/// new is chosen over it.
+pub fn settle(dir: &Path, pack: &Path, shared: Option<&Path>, waits: Option<&Path>, done: bool) -> Result<(), String> {
+    let own = pack.parent() == Some(dir);
+    let before = named(dir);
     // the same again would turn a pack that works away where nothing can be written
-    if !shared && !named(dir).is_ok_and(|now| now.as_deref() == Some(pack)) {
+    if own && !matches!(&before, Ok(Some(now)) if now == pack) {
         write_name(dir, CURRENT, pack.file_name().and_then(OsStr::to_str).unwrap_or_default())?;
+        if let Some(shared) = shared {
+            // it works all the same, only maybe not at the next start
+            let _ = choose(dir, shared);
+        }
     }
     if done {
         let _ = fs::remove_file(dir.join(DROPPED));
     }
-    if !shared {
-        tidy(dir, Some(pack), waits);
-    } else if let Ok(own) = named(dir) {
-        tidy(dir, own.as_deref(), waits);
+    // where it is not known what was the user's, nothing goes
+    if let Ok(before) = before {
+        tidy(dir, if own { Some(pack) } else { before.as_deref() }, waits);
     }
     Ok(())
 }

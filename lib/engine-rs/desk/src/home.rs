@@ -228,8 +228,14 @@ impl Home {
         let now = seen(&dir.join(packs::DROPPED));
         let new = now.is_some() && now != self.dropped;
         self.dropped = now;
-        let (checker, over) = (self.checker.clone(), self.usable().into_iter().next());
-        new.then_some(move || packs::receive(&checker, &dir, over.as_deref()))
+        if !new {
+            return None;
+        }
+        let (checker, opened, shared) = (self.checker.clone(), self.opened().map(Path::to_owned), self.shared.clone());
+        Some(move || {
+            let over = opened.or_else(|| packs::usable(&checker, &dir, shared.as_deref()).into_iter().next());
+            packs::receive(&checker, &dir, over.as_deref())
+        })
     }
 
     /// The engine over `pack`, which is then the one in use. It learns in memory alone where the learning is another
@@ -260,7 +266,8 @@ impl Home {
         }
         let dir = self.packs();
         // one put in since stays to be looked at
-        packs::settle(&dir, pack, self.waits.as_deref(), seen(&dir.join(packs::DROPPED)) == self.dropped)?;
+        let done = seen(&dir.join(packs::DROPPED)) == self.dropped;
+        packs::settle(&dir, pack, self.shared.as_deref(), self.waits.as_deref(), done)?;
         if typist.keeps() {
             self.tried = None;
         }

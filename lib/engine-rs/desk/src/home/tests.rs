@@ -150,6 +150,35 @@ fn where_the_shared_pack_does_not_open_the_users_own_does_and_is_left_alone() {
     std::fs::write(root.join("packs/current"), "a photo").unwrap();
     h.start(0, WAIT).unwrap().close(1_000).unwrap();
     assert_eq!(names(&root), kept);
+    // nor by a name that does not read now
+    std::fs::write(root.join("packs/current"), b"\xff\xfe").unwrap();
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    assert_eq!(names(&root), kept);
+    // one put in then is used, and the one there before stays till it is known to be none
+    put_in(&root, &pack(TEXT_MIN_VERSION + 3, b"third"));
+    let third = h.dropped().unwrap()().unwrap();
+    h.open(&third, 0, WAIT).unwrap().close(1_000).unwrap();
+    assert!(own.is_file() && third.is_file(), "{:?}", names(&root));
+    h.open(&third, 0, WAIT).unwrap().close(1_000).unwrap();
+    assert!(!own.is_file() && third.is_file(), "{:?}", names(&root));
+}
+
+#[test]
+fn a_pack_put_in_that_is_as_new_as_the_shared_one_is_used_after_a_restart_too() {
+    let root = scratch("home-as-new");
+    let mut h = home(&root);
+    let shared = root.join("text-00aa.youmopack");
+    std::fs::write(&shared, pack(TEXT_MIN_VERSION + 1, b"shared")).unwrap();
+    h.shared = Some(shared.clone());
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    put_in(&root, &pack(TEXT_MIN_VERSION, b"old"));
+    assert!(h.dropped().unwrap()().unwrap_err().contains("older"));
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"own"));
+    let own = h.dropped().unwrap()().unwrap();
+    h.open(&own, 0, WAIT).unwrap().close(1_000).unwrap();
+    let mut again = home(&root);
+    again.shared = Some(shared);
+    assert_eq!(again.pack().unwrap(), own);
 }
 
 #[test]
