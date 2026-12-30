@@ -39,12 +39,15 @@ chmod -R u=rwX,go=rX %{buildroot}
 %{_datadir}/dbus-1/services/io.github.sraw.youmo.Engine.service
 %{_datadir}/icons/hicolor/*/apps/youmo.png
 %{_prefix}/lib/systemd/user/youmo-engine.service
+%dir %{_datadir}/doc/youmo
 %license %{_datadir}/doc/youmo/copyright
 %license %{_datadir}/doc/youmo/third-party.txt
 
 %files -n fcitx5-youmo
-%{_libdir}/fcitx5/youmo.so
+# what it needs is looked for in programs alone
+%attr(0755,root,root) %{_libdir}/fcitx5/youmo.so
 %{_datadir}/fcitx5/addon/youmo.conf
 %{_datadir}/fcitx5/inputmethod/youmo.conf
 %{_datadir}/icons/hicolor/scalable/apps/youmo-*.svg
+%dir %{_datadir}/doc/fcitx5-youmo
 %license %{_datadir}/doc/fcitx5-youmo/copyright

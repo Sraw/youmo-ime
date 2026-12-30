@@ -14,7 +14,11 @@ for of in first again next; do
       tar --no-same-owner -C "$laid" -xf $of/laid.tar
       rpmbuild -bb --define "laid $laid" --define "made $made" --define "_rpmdir /tmp/rpm-$of" "$here/youmo.spec" \
         >/tmp/rpm.log 2>&1 || { tail -30 /tmp/rpm.log; exit 1; }
-      cp /tmp/rpm-$of/*/*.rpm "$to/"
+      # GitHub renames a file with a ~, and SHA256SUMS would not find it
+      for file in /tmp/rpm-"$of"/*/*.rpm; do
+        name=$(basename "$file")
+        cp "$file" "$to/${name//\~/-}"
+      done
       ;;
     arch)
       sum() { sha256sum "$of/$1_${version}_amd64.deb" | cut -d' ' -f1; }
