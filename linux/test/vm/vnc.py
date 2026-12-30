@@ -23,6 +23,9 @@ class Screen:
 
     def __init__(self, out="."):
         self.out, self.told_secret = out, False
+        self._connect()
+
+    def _connect(self):
         with open(f"{STATE}/screen") as at:
             password, host, port = re.match(r"vnc://:(.*)@(.*):(\d+)", at.read().strip()).groups()
         self.socket = socket.create_connection((host, int(port)), 10)
@@ -55,6 +58,17 @@ class Screen:
         return bytes(got)
 
     def shot(self, name=None):
+        # the Mac's side of it falls silent now and then, with the machine well
+        for left in 2, 1, 0:
+            try:
+                return self._shot(name)
+            except (TimeoutError, EOFError, ConnectionError):
+                if not left:
+                    raise
+                self.socket.close()
+                self._connect()
+
+    def _shot(self, name):
         ask = lambda: self.socket.sendall(struct.pack(">BBHHHH", 3, 0, 0, 0, *self.size))
         ask()
         picture, got = Image.new("RGB", self.size), 0
