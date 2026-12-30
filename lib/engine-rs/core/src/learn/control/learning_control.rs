@@ -102,9 +102,10 @@ fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-// a commit, or one a backspace took back; the user's own acts are not to be mixed up with an undo
+// a commit, one a backspace took back, or a word a table's run of characters made; the user's own acts are not to be mixed up with an undo
 fn typing(r: &LearnRecord) -> bool {
-    matches!(r, LearnRecord::Commit(_) | LearnRecord::EnCommit(_) | LearnRecord::Undo { .. })
+    use LearnRecord::*;
+    matches!(r, Commit(_) | EnCommit(_) | Undo { .. } | Absorbed { remembered: true, .. })
 }
 
 // the running act's recording ended even if it panics
@@ -248,13 +249,15 @@ impl LearningControl {
     }
 
     /// Whether [take_back](Self::take_back) of [token] still can: not where the log was rewritten since, nor where an
-    /// act with no opposite is folded into the snapshot by now.
+    /// act with no opposite may be folded into the snapshot by now.
     pub fn holds(&self, token: i64) -> bool {
         let shared = (self.log)();
         let log = locked(&shared);
+        // a fold behind tells nobody: what it may have reached counts as folded
+        let cut = log.cut().max(clock::cut(&*self.clock));
         let acts = locked(&self.acts);
         let Some(act) = acts.last.as_ref().filter(|a| a.token == token) else { return false };
-        let there = |r: &LearnRecord| opposite(r).is_some() || r.minute().is_none_or(|m| m > log.cut());
+        let there = |r: &LearnRecord| opposite(r).is_some() || r.minute().is_none_or(|m| m > cut);
         log.rewrites() == act.rewrites && act.records.iter().all(there)
     }
 
