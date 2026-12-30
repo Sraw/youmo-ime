@@ -20,6 +20,8 @@ final class Shell {
         // the text underlined in the program
         var marked = ""
         var caret: Area?
+        // it was asked for before anything was marked
+        var looked = false
         // the window was above the line of this composition
         var over = false
     }
@@ -49,6 +51,13 @@ final class Shell {
         guard let engine, let key = macKey(press: press) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
+        // Spotlight tells where the line is only while nothing is marked
+        if typing?.looked == false, !key.up, !press.modifier {
+            let caret = Self.line(client)
+            guard isCurrent(client), around.kind(client) == typing?.kind else { return false }
+            typing?.looked = true
+            if macSpot(caret: caret, last: nil, window: nil, displays: around.displays()) != nil { typing?.caret = caret }
+        }
         var before: String?
         if typing?.kind == Self.readable, engine.reads(key: key) {
             before = around.before(client)
@@ -66,7 +75,8 @@ final class Shell {
     func entered(_ client: Client) {
         let program = client.bundleIdentifier() ?? "", own = around.name(client)
         // macOS may make a client anew in the middle of a word: another field would have nothing marked
-        if let typing, typing.own != own, typing.program == program, !typing.marked.isEmpty, client.markedRange().length > 0 {
+        if let typing, typing.own != own, typing.program == program, !typing.marked.isEmpty,
+           client.markedRange().length == typing.marked.utf16.count {
             self.typing?.own = own
         }
         act(fields.entered(program: program, name: name(own)), client, program, own)
@@ -249,14 +259,18 @@ final class Shell {
         }
     }
 
-    private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
+    private static func line(_ client: Client) -> Area {
         var line = NSRect.zero
         _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
+        return Area(line)
+    }
+
+    private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
+        let caret = Self.line(client)
         let level = Int(client.windowLevel())
         // after the last wait: another field may be entered in one, or what is composed ended
         guard isCurrent(client) else { return }
         let displays = around.displays()
-        let caret = Area(line)
         // believed: on some screen by itself
         let sure = macSpot(caret: caret, last: nil, window: nil, displays: displays)
         if sure != nil { typing?.caret = caret }

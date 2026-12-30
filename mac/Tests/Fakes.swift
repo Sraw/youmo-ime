@@ -12,6 +12,8 @@ class FakeField: NSObject, IMKTextInput {
     var text = "", marked = ""
     var said: [String] = []
     var caret = NSRect(x: 300, y: 500, width: 1, height: 18)
+    /// It tells where its cursor is only while nothing is marked, as Spotlight does.
+    var shy = false
     var insideMarked = false
     /// What macOS does inside the wait for the program's answer, by the name of the call; an activation comes there too.
     var during: (String) -> Void = { _ in }
@@ -48,6 +50,7 @@ class FakeField: NSObject, IMKTextInput {
     }
     func markedRange() -> NSRange {
         Self.onMain()
+        if marked.isEmpty { return NSRange(location: NSNotFound, length: NSNotFound) }
         return NSRange(location: text.utf16.count, length: marked.utf16.count)
     }
     /// The program tells its text, all of it whatever is asked for where `tells` is more than the range.
@@ -76,7 +79,7 @@ class FakeField: NSObject, IMKTextInput {
     }
     func attributes(forCharacterIndex _: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
         Self.onMain()
-        lineHeightRectangle?.pointee = caret
+        lineHeightRectangle?.pointee = marked.isEmpty || !shy ? caret : .zero
         during("line")
         return [:]
     }

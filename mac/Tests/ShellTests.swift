@@ -207,6 +207,14 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(other.marked, "hao")
     }
 
+    func testAFieldThatTellsItsLineOnlyWhileNothingIsMarkedHasTheWindowThere() {
+        field.shy = true
+        field.caret = NSRect(x: 498, y: 730, width: 1, height: 38)
+        _ = type("ni")
+        XCTAssertEqual(engine.asked?.0.left, 498 * 2)
+        XCTAssertEqual(around.listed, 0)
+    }
+
     func testAProcessThatIsNoProgramOfItsOwnIsNoneThatIsBehind() {
         let own = Around.program(getpid())
         if case let .program(_, regular, _) = own { XCTAssertFalse(regular, "a test's process") }
@@ -387,7 +395,7 @@ final class ShellTests: XCTestCase {
 
     // macOS runs an activation inside the wait for a program's answer
     func testAnotherFieldEnteredWhileAProgramIsWaitedForGetsNothingOfTheKey() {
-        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", true, "n"), ("level", true, "n")] {
+        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", false, ""), ("level", true, "n")] {
             let (one, other) = (timed("com.apple.Notes"), timed("com.apple.Safari"))
             (one.name, other.name) = ("one \(call)", "other \(call)")
             one.during = {
@@ -450,6 +458,8 @@ final class ShellTests: XCTestCase {
     }
 
     func testACompositionEndedInsideTheLastWaitLeavesNoWindow() {
+        // the first key of a field asks for the line by itself
+        _ = type("n ")
         for call in ["line", "level"] {
             field.during = { [field] in
                 guard $0 == call else { return }
