@@ -860,6 +860,7 @@ function itself 7–300 ns.
   outside), our addon missing or not read yet, not running, KDE's virtual keyboard not chosen, the input method not in the
   user's group; and, typing all the same, versions that lose Shift together and GNOME without Kimpanel. It changes fcitx5
   only at a button: our input method put behind those of the group, and the left Shift taken from fcitx5's own switch.
+  fcitx5's own settings have nothing of ours but a button that starts it (`/usr/bin/youmo-settings`).
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
