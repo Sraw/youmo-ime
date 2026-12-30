@@ -61,7 +61,7 @@ unsafe fn profile() -> Result<TF_INPUTPROCESSORPROFILE> {
     Ok(out)
 }
 
-/// `at` in the user's browser. This program is never an administrator's ([main]), and so neither is the browser.
+/// `at` in the user's browser. [main] runs raised only with UAC off, where every program is, the browser too.
 pub fn browse(at: &str) -> std::result::Result<(), String> {
     let at = HSTRING::from(at);
     let mut asked = SHELLEXECUTEINFOW {
