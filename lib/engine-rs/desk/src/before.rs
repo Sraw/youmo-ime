@@ -69,6 +69,8 @@ struct Asked {
 #[derive(Default)]
 pub(crate) struct Just {
     field: Option<(u64, u32)>,
+    // of the field typed in now: the client, and which of its programs
+    program: Option<(u64, u64)>,
     text: Vec<char>,
     since: Option<Instant>,
     // of the program's field before this one, till a key in this one
@@ -116,9 +118,11 @@ impl Just {
         }
     }
 
-    /// `field` is typed in now.
-    pub(crate) fn entered(&mut self, field: (u64, u32)) {
-        if self.field.is_none_or(|f| f.0 != field.0) {
+    /// `field` is typed in now, of `program`; None: not known, so another than any, be the field the same: a desktop may
+    /// have one for all its programs.
+    pub(crate) fn entered(&mut self, field: (u64, u32), program: Option<(u64, u64)>) {
+        let before = std::mem::replace(&mut self.program, program);
+        if program.is_none() || before != program {
             self.ends();
         } else if self.field != Some(field) && !self.text.is_empty() {
             self.elsewhere = std::mem::take(&mut self.text);
@@ -129,7 +133,8 @@ impl Just {
     pub(crate) fn menu_picked(&mut self, field: Option<(u64, u32)>) {
         if !self.elsewhere.is_empty() {
             self.text = std::mem::take(&mut self.elsewhere);
-            self.field = field;
+            // with none held they are still whose they were
+            self.field = field.or(self.field);
         }
     }
 
@@ -153,9 +158,10 @@ impl Just {
         self.elsewhere.clear();
     }
 
-    /// What was typed in `field`, with none held in the one there was last, is what a word is asked for of.
-    pub(crate) fn ask(&mut self, field: Option<(u64, u32)>) {
-        let here = field.is_none() || field == self.field;
+    /// The client `id` asks for a word of what was typed in `field`; with none held, in the one there was last, if that was
+    /// its own.
+    pub(crate) fn ask(&mut self, id: u64, field: Option<(u64, u32)>) {
+        let here = self.field.is_some_and(|f| f.0 == id) && (field.is_none() || field == self.field);
         let text = if here { self.text.iter().collect() } else { String::new() };
         self.asked = Some(Asked { text, field: self.field, since: Instant::now() }).filter(|a| !a.text.is_empty());
     }

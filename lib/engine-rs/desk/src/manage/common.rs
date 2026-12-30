@@ -5,7 +5,8 @@ use crate::home::{COMMON_WORDS, put_out};
 use serde_json::{Value as Json, json};
 use std::path::Path;
 use youmo_engine::phrase::CommonWords;
-use youmo_typist::common_words::{CommonWord, common_word, common_words_of, common_words_text};
+use youmo_engine::user::word_lists::picked_text;
+use youmo_typist::common_words::{CommonWord, MAX_LINES, common_word, common_words_of, common_words_text, too_long};
 use youmo_typist::word_files::MAX_TEXT;
 
 fn row(w: &CommonWord) -> Json {
@@ -89,6 +90,10 @@ impl Manager {
     pub(super) fn common_import(&mut self, at: &mut Here, ask: &Json) -> Done {
         let bytes = self.take_picked(ask, Picked::Common)?;
         let typist = at.desk.as_ref().ok_or_else(|| fail("no_engine"))?.typist();
+        // before the import says it in Chinese
+        if too_long(&picked_text(&bytes)?) {
+            return Err(Fail::with("common.too_long", json!({"most": MAX_LINES})));
+        }
         let made = typist.import_common_words(&listed(at)?, &bytes)?;
         if ask["sure"] == true {
             if made.added + made.updated > 0 {

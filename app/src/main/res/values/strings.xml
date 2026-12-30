@@ -199,7 +199,7 @@
     <string name="exception_skin_unsupported">%1$s cannot be imported yet</string>
     <string name="skin_format_shouxin">Shouxin Input skins</string>
     <string name="skin_format_gboard">Gboard themes</string>
-    <string name="skin_format_cang">Cang and Yuanshu Input skins</string>
+    <string name="skin_format_cang">Hamster (仓) and Yuanshu Input skins</string>
     <string name="skin_format_apk">Themes inside an app (APK)</string>
     <string name="theme_pack_skin_notes">Converted from another keyboard\'s skin. Not carried over:</string>
     <string name="theme_pack_skin_note_layout">The positions and sizes of its keys: the app\'s own layouts are used</string>

@@ -305,16 +305,48 @@ impl<'a> Work<'a> {
         if self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases {
             return Some(LOOK);
         }
-        self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()))
+        let now = Instant::now();
+        let typed = self.desk.as_mut().and_then(|d| d.typed_left(now));
+        // no sooner than [Work::look] looks
+        let rests = self.rests();
+        let files = self.desk.as_ref().and_then(|_| self.home.follows_in(now, rests));
+        let settings = self.home.settings_in(now).filter(|_| rests);
+        typed.into_iter().chain(files.into_iter().chain(settings).map(|left| left.max(LOOK))).min()
+    }
+
+    // the host's settings files, after what may have changed them
+    fn keep(&mut self, note: &mut Note) {
+        let Some(desk) = &mut self.desk else { return };
+        let now = Instant::now();
+        if let Err(e) = self.home.keep(desk.typist(), now) {
+            note(format!("a setting was not kept: {e}"));
+        }
+        desk.set_toggle_unkept(self.home.cannot_keep(now));
+    }
+
+    // those that did not read or could not be written, by time
+    fn follow(&mut self, note: &mut Note) {
+        let Some(desk) = &mut self.desk else { return };
+        let now = Instant::now();
+        if let Err(e) = self.home.follow(desk.typist(), now) {
+            note(format!("the settings files: {e}"));
+        }
+        desk.set_toggle_unkept(self.home.cannot_keep(now));
     }
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
         self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()));
-        if self.looked.is_some_and(|at| at.elapsed() < LOOK) || !self.rests() {
+        if self.looked.is_some_and(|at| at.elapsed() < LOOK) {
+            return Ok(());
+        }
+        if !self.rests() {
+            // a word left as it is keeps no toggle from its file
+            self.keep(note);
             return Ok(());
         }
         self.looked = Some(Instant::now());
+        self.follow(note);
         self.settings(note);
         // the settings program puts a file there itself
         if self.checking.is_none()
@@ -418,6 +450,18 @@ fn served(
     let start = Instant::now();
     let mut work = Work::new(system, setup, &mut note).inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
+    let done = hears(&mut work, heard, &mut note);
+    if let Err(e) = work.home.keep_last(work.desk.as_ref().map(Desk::typist)) {
+        note(format!("a setting was not kept as the engine ended: {e}"));
+    }
+    if let Some(desk) = work.desk.filter(|_| done.is_ok()) {
+        desk.close();
+    }
+    done
+}
+
+fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<(), String> {
+    let system = work.system;
     let mut zone = Instant::now();
     let mut key = Instant::now();
     let mut processes = HashMap::new();
@@ -427,7 +471,7 @@ fn served(
         let next = if work.timing.is_some() {
             match heard.try_recv() {
                 Err(TryRecvError::Empty) => {
-                    work.time(&mut note)?;
+                    work.time(note)?;
                     continue;
                 }
                 next => next.ok(),
@@ -435,7 +479,7 @@ fn served(
         } else if let Some(wait) = work.waits() {
             match heard.recv_timeout(wait) {
                 Err(RecvTimeoutError::Timeout) => {
-                    work.look(key.elapsed(), &mut note)?;
+                    work.look(key.elapsed(), note)?;
                     continue;
                 }
                 next => next.ok(),
@@ -461,13 +505,13 @@ fn served(
                 continue;
             }
             Heard::Asked { ask, reply } => {
-                if !work.asked(&ask, &reply, &mut note)? {
+                if !work.asked(&ask, &reply, note)? {
                     // for the answer to be read; the next engine is started by whoever asks for one
                     std::thread::sleep(LAST_ANSWER);
                     break;
                 }
                 // a page that asks again and again leaves no silence to look in
-                work.look(key.elapsed(), &mut note)?;
+                work.look(key.elapsed(), note)?;
                 continue;
             }
             Heard::Replaced => {
@@ -529,19 +573,14 @@ fn served(
                 }
             }
         }
-        work.opens_settings(&mut note);
-        work.keeps_habits(&mut note);
+        work.opens_settings(note);
+        work.keeps_habits(note);
+        work.keep(note);
         if let Some(desk) = &mut work.desk {
-            if let Err(e) = work.home.keep(desk.typist(), Instant::now()) {
-                note(format!("a setting was not kept: {e}"));
-            }
             desk.settle()?;
         }
         key = Instant::now();
-        work.look(key.elapsed(), &mut note)?;
-    }
-    if let Some(desk) = work.desk {
-        desk.close();
+        work.look(key.elapsed(), note)?;
     }
     Ok(())
 }

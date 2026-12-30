@@ -1,6 +1,9 @@
 //! The messages and their bytes: little-endian numbers, strings as UTF-8 with their length before them. One frame is a
 //! `u32` length and that many bytes; what does not read whole is no message, and the connection ends.
 
+use std::hash::{BuildHasher, RandomState};
+use std::sync::OnceLock;
+
 /// The longest frame's bytes after its length: a page of candidates is far under it.
 pub const MAX_FRAME: usize = 64 * 1024;
 
@@ -59,6 +62,15 @@ pub struct Field {
     pub address: bool,
     /// Where one connection is for every program, as an input method framework's is.
     pub program: Program,
+    /// There too: which of them it is, by [number]. 0: it cannot tell.
+    pub of: u64,
+}
+
+/// A number for a program's name, the same for as long as this process lives; 0 for no name. Its key is made anew each
+/// time, so that the number tells nobody the name.
+pub fn number(name: &str) -> u64 {
+    static KEY: OnceLock<RandomState> = OnceLock::new();
+    if name.is_empty() { 0 } else { KEY.get_or_init(RandomState::new).hash_one(name).max(1) }
 }
 
 /// What the text service asks. `context` is one of its fields, by a number of its own.
@@ -542,6 +554,7 @@ impl Envelope {
                 w.bool(field.private);
                 w.bool(field.address);
                 w.u8(field.program as u8);
+                w.u64(field.of);
             }
             Request::Reset { context } => {
                 w.u8(6);
@@ -604,7 +617,8 @@ impl Envelope {
                 // an older text service says nothing more
                 let address = if r.0.is_empty() { false } else { r.bool()? };
                 let program = if r.0.is_empty() { Program::Untold } else { Program::read(r.u8()?) };
-                Request::Focus { context, field: Field { secret, private, address, program } }
+                let of = if r.0.is_empty() { 0 } else { r.u64()? };
+                Request::Focus { context, field: Field { secret, private, address, program, of } }
             }
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
@@ -741,6 +755,12 @@ impl Reply {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_program_has_one_number_and_none_without_a_name() {
+        assert_eq!((number(""), number("a")), (0, number("a")));
+        assert!(number("a") != 0 && number("a") != number("b"));
+    }
+
     fn requests() -> Vec<Request> {
         let (vk, unseen, alt_gr) = (0xbf, true, true);
         let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN, vk, unseen, alt_gr };
@@ -753,7 +773,13 @@ mod tests {
             Request::Focus { context: Some(0), field: Field { secret: true, ..Field::default() } },
             Request::Focus {
                 context: None,
-                field: Field { private: true, address: true, program: Program::Terminal, ..Field::default() },
+                field: Field {
+                    private: true,
+                    address: true,
+                    program: Program::Terminal,
+                    of: u64::MAX,
+                    ..Field::default()
+                },
             },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
@@ -855,13 +881,14 @@ mod tests {
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
             let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
-            // a Focus without its last byte or two, a key without its last four (test.2's) or its last one, is an older one's
-            let (last, key) = match request {
-                Request::Focus { .. } => (frame.len() - 2, false),
-                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (frame.len() - 4, true),
-                _ => (frame.len(), false),
+            // a Focus without its program's number, and the byte or two before that, a key without its last four (test.2's) or its last one, is an older one's
+            let end = frame.len();
+            let (last, more) = match request {
+                Request::Focus { .. } => (end - 10, end - 7..end),
+                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (end - 4, end - 3..end - 1),
+                _ => (end, 0..0),
             };
-            for cut in (4..last).chain(if key { last + 1..frame.len() - 1 } else { 0..0 }) {
+            for cut in (4..last).chain(more) {
                 assert_eq!(Envelope::read(&frame[4..cut]), None);
             }
             assert_eq!(Envelope::read(&[&frame[4..], &[0]].concat()), None);
@@ -872,13 +899,14 @@ mod tests {
             request: requests().into_iter().rfind(|r| matches!(r, Request::Focus { .. })).unwrap(),
         }
         .frame();
-        // 3's says neither what is typed there nor the program, 4's and 5's the first
+        // 3's says neither what is typed there nor the program, 4's and 5's the first, 7's not which it is
         let field = Field { private: true, ..Field::default() };
-        for (cut, field) in [(2, field), (1, Field { address: true, ..field })] {
+        let typed = Field { address: true, ..field };
+        for (cut, field) in [(10, field), (9, typed), (8, Field { program: Program::Terminal, ..typed })] {
             let request = Request::Focus { context: None, field };
             assert_eq!(Envelope::read(&older[4..older.len() - cut]), Some(Envelope { seq: 7, expires_ms: 9, request }));
         }
-        let unheard = [&older[4..older.len() - 1], &[9]].concat();
+        let unheard = [&older[4..older.len() - 9], &[9]].concat();
         let request =
             Request::Focus { context: None, field: Field { address: true, program: Program::Unknown, ..field } };
         assert_eq!(Envelope::read(&unheard), Some(Envelope { seq: 7, expires_ms: 9, request }));

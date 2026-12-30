@@ -39,7 +39,7 @@ const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
 const CTRLS: [i32; 2] = [0xffe3, 0xffe4];
 
 // a field not told of: typed in, and nothing learned of it
-const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold };
+const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold, of: 0 };
 
 // input methods of a touch screen: the nine keys, and strokes, which filter pinyin's words here
 const TOUCH: [&str; 2] = [im::T9, im::STROKE];
@@ -55,6 +55,7 @@ pub enum Shortcuts {
 }
 
 const UNKEPT: &str = "学到的词暂时无法保存：只记在内存里，电脑重启后就会丢失（以前存下的不受影响）。清出一些磁盘空间后会照常保存；还不行就重启电脑。";
+const TOGGLE_UNKEPT: &str = "刚才切换的标点或繁简还没存下来，正在重试。可能是磁盘满了，或文件被别的程序占着、没有权限；一直存不了，电脑重启后会变回原来的。";
 const ORDER_CHANGED: &str = "候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。";
 // as long as the phones say them
 const TELLS_MS: i64 = 8_000;
@@ -117,6 +118,9 @@ pub struct Desk {
     use_habits: Option<bool>,
     // the learning was not read in full as it opened, and the file set aside
     kept_aside: bool,
+    // a toggle turned is in no file, and whether that was said
+    toggle_unkept: bool,
+    toggle_told: bool,
     // said over what is typed, and since when by its keys' clock
     notice: Option<(&'static str, i64)>,
     // of this engine
@@ -161,6 +165,8 @@ impl Desk {
             kept_aside: false,
             opens_settings: None,
             use_habits: None,
+            toggle_unkept: false,
+            toggle_told: false,
             notice: None,
             unkept_told: false,
             order_asked: false,
@@ -294,6 +300,12 @@ impl Desk {
     pub fn kept_aside(&mut self) -> bool {
         self.kept_aside |= self.typist.take_kept_aside();
         self.kept_aside
+    }
+
+    /// Whether a toggle the user turned is in no file, which is said once until one is.
+    pub fn set_toggle_unkept(&mut self, unkept: bool) {
+        self.toggle_unkept = unkept;
+        self.toggle_told &= unkept;
     }
 
     /// The answer to `e`, where it has one. None too for what comes too late or twice, or before a greeting: nobody
@@ -487,7 +499,7 @@ impl Desk {
             self.just.passed(self.focus, key);
         }
         if self.opens_settings == Some(ADD_WORD) {
-            self.just.ask(self.focus);
+            self.just.ask(id, self.focus);
         }
         if !self.holds(id) {
             return Some(self.elsewhere());
@@ -546,6 +558,9 @@ impl Desk {
         if !self.unkept_told && self.typist.keeps() && self.typist.take_unkept() {
             self.unkept_told = true;
             self.notice = Some((UNKEPT, key.time_ms));
+        } else if self.toggle_unkept && !self.toggle_told {
+            self.toggle_told = true;
+            self.notice = Some((TOGGLE_UNKEPT, key.time_ms));
         }
     }
 
@@ -691,7 +706,10 @@ impl Desk {
             self.leave();
             self.focus = Some(field);
             self.order_asked = false;
-            self.just.entered(field);
+            let kind = self.kind();
+            // one connection a program, or one for all of them
+            let of = if kind.program == Program::Untold { Some(0) } else { Some(kind.of).filter(|of| *of != 0) };
+            self.just.entered(field, of.map(|of| (field.0, of)));
             if !self.learns() {
                 self.just.ends();
             }

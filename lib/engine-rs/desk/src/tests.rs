@@ -1727,6 +1727,20 @@ fn learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while() {
 }
 
 #[test]
+fn a_toggle_no_file_takes_is_said_once_until_one_did() {
+    let mut r = Room::new("desk-toggle-unkept");
+    for _ in 0..2 {
+        r.desk.set_toggle_unkept(true);
+        assert_eq!(said_over_a_word(&mut r), super::TOGGLE_UNKEPT);
+        r.time += super::TELLS_MS;
+        r.desk.set_toggle_unkept(true);
+        assert_eq!(said_over_a_word(&mut r), "");
+        r.desk.set_toggle_unkept(false);
+    }
+    assert_eq!(said_over_a_word(&mut r), "");
+}
+
+#[test]
 fn an_engine_on_memory_alone_never_says_that_nothing_is_kept() {
     let dir = scratch("desk-memory");
     opened(&dir).close(1_000).unwrap();
@@ -2393,6 +2407,77 @@ fn a_word_is_added_from_the_characters_just_typed() {
     r.shown(1, told(3, false, true));
     word_in(&mut r, 3, "ni ");
     assert_eq!(asked_in(&mut r, 3).1, "");
+}
+
+#[test]
+fn of_one_connection_for_all_programs_the_characters_just_typed_stay_in_the_one_they_were_typed_in() {
+    let mut r = Room::new("add-word-of");
+    let enter = |r: &mut Room, context: u32, of: u64| {
+        let field = Kind { program: Program::Ordinary, of, ..Kind::default() };
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+        r.shown(1, Request::Focus { context: Some(context), field });
+    };
+    let from_menu = |r: &mut Room, context: u32| {
+        r.shown(1, Request::MenuPick { context: Some(context), id: ADD_WORD.into() });
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        r.desk.take_to_add()
+    };
+    // (what each field says of its program, whether the second is to have what was typed in the first)
+    for (n, (first, second, has)) in
+        [(7, 7, true), (7, 8, false), (0, 0, false), (7, 0, false), (0, 7, false)].into_iter().enumerate()
+    {
+        let context = 10 * (n as u32 + 1);
+        enter(&mut r, context, first);
+        let typed = r.typed(context, "ni ").commit;
+        enter(&mut r, context, first);
+        // one that is not known may be another behind the same field, as GNOME has one for all
+        let same = if first == 0 { "" } else { &typed };
+        assert_eq!(from_menu(&mut r, context), same, "the same field: {first}");
+        r.tap(context, KeySyms::RETURN);
+        let typed = r.typed(context, "ni ").commit;
+        enter(&mut r, context + 1, second);
+        assert_eq!(from_menu(&mut r, context + 1), if has { &typed } else { "" }, "{first} {second}");
+    }
+    // by way of another
+    enter(&mut r, 1, 7);
+    r.typed(1, "ni ");
+    enter(&mut r, 2, 8);
+    enter(&mut r, 3, 7);
+    assert_eq!(from_menu(&mut r, 3), "");
+}
+
+#[test]
+fn of_a_connection_a_program_the_characters_just_typed_are_its_own_with_no_field_too() {
+    let mut r = Room::new("add-word-no-field");
+    assert!(r.hello(2, 2));
+    let from_menu = |r: &mut Room, connection: u32, context: Option<u32>| {
+        r.shown(connection, Request::MenuPick { context, id: ADD_WORD.into() });
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        r.desk.take_to_add()
+    };
+    let no_field = || Request::Focus { context: None, field: Kind::default() };
+    r.shown(1, told(1, false, false));
+    let typed = r.typed(1, "ni ").commit;
+    // the menu has the focus; the field is the same as it comes back
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 1, None), typed);
+    r.shown(1, told(1, false, false));
+    assert_eq!(from_menu(&mut r, 1, Some(1)), typed, "the same connection and field");
+    // a program with no field in front, whether or not the first has said that it lost its own
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program");
+    r.shown(1, told(1, false, false));
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, none held");
+    assert_eq!(from_menu(&mut r, 1, None), typed, "the first asks again");
+    // the program made its field anew before the menu took the focus
+    r.shown(1, told(1, false, false));
+    r.tap(1, KeySyms::RETURN);
+    let typed = r.typed(1, "ni ").commit;
+    r.shown(1, told(2, false, false));
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, in a field made anew");
+    assert_eq!(from_menu(&mut r, 1, None), typed, "a field made anew");
+    assert_eq!(from_menu(&mut r, 2, None), "", "and still not another's");
 }
 
 #[test]

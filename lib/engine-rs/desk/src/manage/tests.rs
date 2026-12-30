@@ -295,7 +295,7 @@ fn a_disk_that_takes_nothing_leaves_the_settings_as_they_were() {
     mode(0o555);
     let said = e.ask(json!({"do": "settings.set", "values": {"PageSize": 5}}));
     mode(0o755);
-    assert_eq!(said["error"], json!("io"));
+    assert_eq!([&said["error"], &said["kind"]], ["io", "PermissionDenied"]);
     assert_eq!(fs::read(root.join("settings.json")).unwrap(), before);
     assert_eq!(e.is("PageSize"), json!(9));
     e.close();
@@ -385,7 +385,7 @@ fn a_file_of_phrases_is_counted_added_and_written_as_it_was_read() {
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([one]), "not yet");
     assert_eq!(e.error(json!({"do": "quick.import", "token": told["token"]})), "gone", "read for another thing");
     let token = read(&mut e)["token"].clone();
-    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token}))["added"], json!(1));
+    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token})), json!({"added": 1, "over": 0, "most": 5_000}));
     assert_eq!(e.error(json!({"do": "phrases.import", "token": token})), "gone");
     assert_eq!(typed(&mut e, "dy")[0], "第一行\n第二行", "typed at once");
     assert_eq!(list(&e.ok(json!({"do": "phrases"})), "key"), ["dy", "dz"]);
@@ -406,7 +406,7 @@ fn a_file_of_phrases_is_counted_added_and_written_as_it_was_read() {
     assert_eq!(sorted(&back), sorted(&there), "one turned off too");
 
     fs::write(&file, b"\xff\xd8\xff\xe0\0\x10JFIF").unwrap();
-    assert_eq!(e.error(json!({"do": "phrases.file", "path": file})), "failed");
+    assert_eq!(e.error(json!({"do": "phrases.file", "path": file})), "not_text");
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], back);
     e.close();
 }
@@ -476,6 +476,132 @@ fn a_pack_the_user_is_asked_about_outlives_an_engine_opened_again() {
     assert_eq!(e.ok(json!({"do": "state"}))["pack"]["version"], json!(TEXT_MIN_VERSION + 2));
     let packs = fs::read_dir(root.join("packs")).unwrap().count();
     assert_eq!(packs, 2, "the one in use and its name");
+    e.close();
+}
+
+// what the user turns while a restore or an undo waits, or after it, is theirs at every start
+#[test]
+fn a_restore_or_an_undo_puts_the_marks_back_once_however_often_the_engine_starts() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-once-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=False\n").unwrap();
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+
+    let is = |e: &Engine| {
+        let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+        all.into_iter().find(|t| t.name == "punctuation").unwrap()
+    };
+    let turn = |e: &mut Engine| {
+        let id = is(e).id;
+        let typist = &mut e.desk.as_mut().unwrap().typist;
+        typist.toggle(id).unwrap();
+        e.home.keep(typist, std::time::Instant::now()).unwrap();
+    };
+    let root = scratch("manage-once");
+    let mut e = Engine::open(&root);
+    assert!(is(&e).on);
+    for restores in [true, false] {
+        // settings.json cannot be written while its new one is a folder
+        let block = root.join("settings.json.new");
+        fs::create_dir(&block).unwrap();
+        let ask = if restores {
+            let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+            json!({"do": "backup.restore", "token": read["token"]})
+        } else {
+            json!({"do": "backup.undo"})
+        };
+        assert!(!e.ok(ask)["restore"]["pending"].is_null());
+        assert_eq!(is(&e).on, !restores, "put back, though the rest waits");
+        turn(&mut e);
+        for start in 0..4 {
+            e.close();
+            if start == 2 {
+                fs::remove_dir(&block).unwrap();
+            }
+            e = Engine::open(&root);
+            assert_eq!(e.ok(json!({"do": "state"}))["restore"]["pending"].is_null(), start >= 2);
+            assert_eq!(is(&e).on, restores, "start {start}");
+        }
+        assert_eq!(e.is("PageSize") == json!(9), restores);
+        // as before, for the undo, and done with
+        turn(&mut e);
+        e.close();
+        e = Engine::open(&root);
+        assert_eq!(is(&e).on, !restores);
+    }
+    e.close();
+}
+
+#[test]
+fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_after_it() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-owed-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=True\nEnabledInTerminal=True\n").unwrap();
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+    let root = scratch("manage-owed");
+    let mut e = Engine::open(&root);
+    // its new file's name is a folder's
+    let block = marks(&root).with_extension("conf.new");
+    fs::create_dir_all(&block).unwrap();
+    let typist = &mut e.desk.as_mut().unwrap().typist;
+    let id = typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().id;
+    typist.toggle(id).unwrap();
+    assert!(e.home.keep(typist, std::time::Instant::now()).is_err());
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    fs::remove_dir(&block).unwrap();
+    e.home.keep_last(None).unwrap();
+    for _ in 0..2 {
+        let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+        assert!(all.into_iter().find(|t| t.name == "punctuation").unwrap().on);
+        e.close();
+        e = Engine::open(&root);
+    }
+    e.close();
+}
+
+#[test]
+fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_given_up() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-given-up-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=True\nEnabledInTerminal=True\n").unwrap();
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+    let root = scratch("manage-given-up-owed");
+    let mut e = Engine::open(&root);
+    // settings.json cannot be written while its new one is a folder
+    fs::create_dir(root.join("settings.json.new")).unwrap();
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
+        e.close();
+        e = Engine::open(&root);
+    }
+    let block = marks(&root).with_extension("conf.new");
+    fs::create_dir(&block).unwrap();
+    let typist = &mut e.desk.as_mut().unwrap().typist;
+    let id = typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().id;
+    typist.toggle(id).unwrap();
+    assert!(e.home.keep(typist, std::time::Instant::now()).is_err());
+    fs::remove_dir(root.join("settings.json.new")).unwrap();
+    e.ok(json!({"do": "backup.abandon"}));
+    fs::remove_dir(&block).unwrap();
+    e.home.keep_last(None).unwrap();
+    let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+    assert!(all.into_iter().find(|t| t.name == "punctuation").unwrap().on);
+    assert!(!marks(&root).exists(), "as before the restore");
     e.close();
 }
 
@@ -1254,6 +1380,10 @@ fn a_file_of_common_words_is_counted_before_it_is_laid_over_the_list() {
         (vec!["你泥".into(), "亭乩".into()], &json!(["泥"]))
     );
     assert_eq!(e.error(json!({"do": "common.import", "token": read["token"], "sure": true})), "gone");
+    fs::write(&file, "x 尼\n".repeat(20_001)).unwrap();
+    let read = e.ok(json!({"do": "common.file", "path": file}));
+    let said = e.ask(json!({"do": "common.import", "token": read["token"]}));
+    assert_eq!(said, json!({"error": "common.too_long", "most": 20_000}));
     e.close();
 }
 
@@ -1534,6 +1664,20 @@ fn a_dictionary_imported_is_typed_turned_off_and_deleted() {
     e.compiled();
     assert_eq!(e.bases(), json!([]));
     assert!(!typed(&mut e, "nihao").contains(&"好你".to_owned()));
+    e.close();
+}
+
+#[test]
+fn a_theme_is_told_of_in_both_languages_and_a_picture_among_phrases_by_name() {
+    let han = |s: &Json| s.as_str().unwrap().chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c));
+    let root = scratch("manage-said");
+    let mut e = Engine::open(&root);
+    let photo = root.join("photo.txt");
+    fs::write(&photo, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").unwrap();
+    assert_eq!(e.error(json!({"do": "phrases.file", "path": photo})), "not_text");
+    let said = e.ask(json!({"do": "theme.file", "path": photo}));
+    assert_eq!(said["error"], "theme.refused");
+    assert!(han(&said["said"]) && !han(&said["said_english"]), "{said}");
     e.close();
 }
 
