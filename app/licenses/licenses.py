@@ -122,7 +122,8 @@ def page(app, target=None):
 
 def plain(sections):
     """For a file: what is under the same text together, over it."""
-    out = ["幽默输入法用到的开源软件和数据，以及它们的许可\nWhat Youmo IME holds of others', and under which licences"]
+    out = ["幽默输入法用到的开源软件和数据，以及它们的许可。源码在各自写的网址\n"
+           "What Youmo IME holds of others', and under which licences. The source of each is at its address"]
     for section in sections:
         out += [f"{'=' * 20} {section['title']} {'=' * 20}"] if section["title"] else []
         texts = {}
