@@ -4,6 +4,8 @@
 //! `youmo-settings [home|quick|add]`: the page to begin with; a second one brings the first to the front and ends.
 //! `youmo-settings leave [forget]`: for the uninstaller, no window: the input method out of the user's list, and all the
 //! user's data deleted.
+//! `youmo-settings arrive`: for the installer, no window: what each start does first, the input method in the user's list
+//! and the engine running.
 //! `youmo-settings diagnosis`: a test build's logs and state into a zip on the desktop, no window but a box.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -77,6 +79,9 @@ fn main() {
     // of a build that another was installed in place of, or that is uninstalled
     youmo_win_common::installed::when_replaced(|| std::process::exit(0));
     user::arrive();
+    if words.first().is_some_and(|w| w == "arrive") {
+        return;
+    }
     let asked = words.first().map(String::as_str);
     let page = alone::PAGES
         .into_iter()

@@ -39,6 +39,21 @@ fn is_secure(version: &str) -> bool {
     version::numbers(version).is_some_and(|v| version::numbers(SECURE_SINCE).is_some_and(|since| v >= since))
 }
 
+/// Of the builds written down, those to be taken away; `keeps`: the installed one, None where all go.
+pub fn others(written: &[String], keeps: Option<&str>) -> Vec<String> {
+    written.iter().filter(|b| !keeps.is_some_and(|k| k.eq_ignore_ascii_case(b))).cloned().collect()
+}
+
+/// What a text pack is called, by the digest of what is in it: the name desktops give one.
+pub fn pack_name(digest: &str) -> String {
+    format!("text-{}.youmopack", &digest[..12])
+}
+
+pub fn is_pack(file: &Path) -> bool {
+    let digest = file.file_name().and_then(|n| n.to_str()?.strip_prefix("text-")?.strip_suffix(".youmopack"));
+    digest.is_some_and(|d| d.len() == 12 && d.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
 /// What is changed, a step at a time.
 pub trait Machine {
     type Error;
@@ -94,7 +109,7 @@ fn put_in<M: Machine>(m: &mut M, build: &Build) -> Result<(), M::Error> {
 fn put_back<M: Machine>(m: &mut M, before: Option<&Build>) {
     match before {
         // under a lower floor none was ever let in, and nothing need tell
-        Some(b) if b.is_secure() || m.floor() < version::numbers(SECURE_SINCE) || m.keep_out().is_ok() => {
+        Some(b) if b.is_secure() || m.keep_out().is_ok() || m.floor() < version::numbers(SECURE_SINCE) => {
             drop(put_in(m, b));
         }
         _ => {
@@ -349,6 +364,24 @@ mod tests {
             let mut m = Fake::new(&State::default(), Goes::FailsAt(fails, fails), Category::Goes);
             assert_eq!(install(&mut m, &build(NEW[1]), None), Ok(()));
             assert_eq!((m.state.folder.as_deref(), m.state.floor, m.state.let_in), (Some(NEW[1]), floor, false));
+        }
+    }
+
+    #[test]
+    fn only_what_has_a_name_of_ours_is_taken_away() {
+        let written = ["0.8.2-01dc0a1b2c3d4e5f", "0.8.3-01DC0A1B2C3D4E60"].map(str::to_owned);
+        assert_eq!(others(&written, Some("0.8.3-01dc0a1b2c3d4e60")), written[..1]);
+        assert_eq!(others(&written, None), written);
+        let digest = "fa2ccdcc14f8aa";
+        assert_eq!(pack_name(digest), "text-fa2ccdcc14f8.youmopack");
+        for (name, ours) in [
+            (pack_name(digest).as_str(), true),
+            ("text-.youmopack", false),
+            ("text-fa2ccdcc14fx.youmopack", false),
+            ("text-fa2ccdcc14f8.zip", false),
+            ("photo.jpg", false),
+        ] {
+            assert_eq!(is_pack(&Path::new("Youmo").join(name)), ours, "{name}");
         }
     }
 

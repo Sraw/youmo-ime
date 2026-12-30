@@ -1,8 +1,12 @@
 //! What the installer does on the machine, with an administrator's rights. What is the user's own (the list of input methods,
 //! the engine's task, the words) is the settings program's, run as the user.
 //!
-//! `youmo-setup install`            the build in this program's folder is the one in use from now on
-//! `youmo-setup settings`           opens the settings, as the user whose desktop this is
+//! `youmo-setup hold <MB> <pack> <place>`
+//!                                  makes the folder the user chose ready, and holds it while the installer writes there
+//! `youmo-setup install [pack]`     the build in this program's folder is the one in use from now on
+//! `youmo-setup sweep`              the builds before it go
+//! `youmo-setup done <new|update|again> [reopen]`
+//!                                  says so, and opens the settings as the user whose desktop this is, if that is wanted
 //! `youmo-setup uninstall [quiet]`  asks, then takes all of it out; quiet: the user's words stay
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -13,11 +17,15 @@ fn main() {
 }
 
 #[cfg(windows)]
+mod files;
+#[cfg(windows)]
 mod folders;
 #[cfg(windows)]
 mod install;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod order;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod place;
 #[cfg(windows)]
 mod uninstall;
 #[cfg(windows)]
@@ -38,7 +46,9 @@ fn main() {
     youmo_win_common::diag::note(|| format!("youmo-setup {} {words:?}", env!("CARGO_PKG_VERSION")));
     let done = match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         // the installer has words for these
-        ["install"] => match install::install() {
+        ["hold", megabytes, pack, place] => files::hold(megabytes, pack, place),
+        ["sweep"] => files::sweep(false).map(|_| ()),
+        ["install"] | ["install", _] => match install::install(words.get(1).map(String::as_str)) {
             Ok(()) => Ok(()),
             Err(install::Failed::NoScheduler) => {
                 youmo_win_common::diag::note(|| "the task scheduler does not answer".into());
@@ -54,13 +64,21 @@ fn main() {
             }
             Err(install::Failed::Other(e)) => Err(e),
         },
-        ["settings"] => user::settings("", None).map(|_| ()),
+        ["done", how] => user::done(how, false),
+        ["done", how, "reopen"] => user::done(how, true),
         ["uninstall"] => uninstall::uninstall(false),
         ["uninstall", "quiet"] => uninstall::uninstall(true),
         _ => std::process::exit(2),
     };
     youmo_win_common::diag::note(|| format!("done: {done:?}"));
     std::process::exit(done.err().map_or(0, |e| failure(e.code())));
+}
+
+// A build's name: its folder's.
+#[cfg(windows)]
+fn installed_name(folder: &std::path::Path) -> windows::core::Result<String> {
+    let name = folder.file_name().and_then(|n| n.to_str());
+    Ok(name.ok_or(windows::Win32::Foundation::E_FAIL)?.to_owned())
 }
 
 // 0 is success to the installer, and the error of a call that gave nothing has that code too.

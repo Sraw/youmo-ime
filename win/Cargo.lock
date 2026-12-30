@@ -4233,6 +4233,8 @@ version = "0.8.1-test.11"
 dependencies = [
  "tauri-winres",
  "windows 0.101.0",
+ "youmo-os-file",
+ "youmo-pack",
  "youmo-win-common",
 ]
 

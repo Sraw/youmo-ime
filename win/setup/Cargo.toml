@@ -14,14 +14,21 @@ path = "src/main.rs"
 tauri-winres = "=0.3.7"
 
 [target.'cfg(windows)'.dependencies]
+youmo-os-file = { path = "../../lib/engine-rs/os-file" }
+youmo-pack = { path = "../../lib/engine-rs/pack" }
 youmo-win-common = { path = "../common" }
 windows = { version = "0.101", features = [
     "Win32_Globalization",
     "Win32_Security",
+    "Win32_Security_Authorization",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
     "Win32_System_Registry",
     "Win32_System_RemoteDesktop",
+    "Win32_System_SystemServices",
+    "Win32_System_WindowsProgramming",
     "Win32_UI_Controls",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",

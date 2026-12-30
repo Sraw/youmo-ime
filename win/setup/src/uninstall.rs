@@ -1,20 +1,21 @@
 //! All of it taken out: first what starts it, so that nothing comes back, then the user's own part, then the machine's.
 
 use crate::install::{Here, PROGRAM};
-use crate::{folders, order, user};
+use crate::{files, folders, order, user};
+use std::path::PathBuf;
 use std::time::Duration;
 use windows::Win32::Foundation::ERROR_CANCELLED;
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::System::Registry::HKEY_USERS;
 use windows::Win32::UI::Controls::{
     TASKDIALOG_BUTTON, TASKDIALOGCONFIG, TD_INFORMATION_ICON, TDCBF_CANCEL_BUTTON, TDCBF_CLOSE_BUTTON,
-    TDF_ALLOW_DIALOG_CANCELLATION, TDF_SIZE_TO_CONTENT, TaskDialogIndirect,
+    TDF_ALLOW_DIALOG_CANCELLATION, TDF_SIZE_TO_CONTENT, TDF_VERIFICATION_FLAG_CHECKED, TaskDialogIndirect,
 };
 use windows::core::{BOOL, Error, HSTRING, PCWSTR, Result, w};
 use youmo_win_common::registry::{Key, View};
 use youmo_win_common::{diag, task, tip};
 
-const GO: i32 = 100;
+pub const GO: i32 = 100;
 // the engine writes the last words down and ends, a browser's processes go
 const USERS_PART: Duration = Duration::from_secs(60);
 
@@ -36,18 +37,20 @@ pub fn uninstall(quiet: bool) -> Result<()> {
         let removed = task::remove_all();
         diag::note(|| format!("tasks again: {removed:?}"));
     };
+    let mut places = Vec::new();
     let files = || {
         for file in [folders::shortcut(), folders::shortcut_diagnosis()].into_iter().flatten() {
             let _ = std::fs::remove_file(file);
         }
         folders::icon_gone(&root);
         // this program's own folder is always among them
-        folders::sweep(&root, None);
+        places = files::sweep(true).map(|(left, _)| left).unwrap_or_default();
+        diag::note(|| format!("something is left in {places:?}"));
         folders::later(&root);
     };
     order::remove(&mut Here { icon: &folders::icon(&root) }, users, files)?;
     if !quiet {
-        done(words_go && !matches!(left, Ok(Some(task::LEFT))));
+        done(words_go && !matches!(left, Ok(Some(task::LEFT))), &places);
     }
     Ok(())
 }
@@ -65,7 +68,7 @@ fn forget(user: &str) -> Result<()> {
     Ok(())
 }
 
-fn chinese() -> bool {
+pub fn chinese() -> bool {
     // the primary language's bits
     // SAFETY: no arguments.
     unsafe { GetUserDefaultUILanguage() & 0x3ff == 0x04 }
@@ -76,23 +79,23 @@ fn asked() -> Result<bool> {
     let (title, text, words, go) = if chinese() {
         (
             "卸载幽默输入法？",
-            "学到的词、设置和文字包默认留在这台电脑上，以后再装回来接着用。正在用它打字的程序不用关。",
-            "同时删除学到的词、设置和文字包（不能找回）",
+            "学到的词、设置和自己导入的文字包默认留在这台电脑上，以后再装回来接着用。正在用它打字的程序不用关。",
+            "同时删除学到的词、设置和自己导入的文字包（不能找回）",
             w!("卸载"),
         )
     } else {
         (
             "Uninstall Youmo IME?",
-            "The words learned, the settings and the text pack stay on this computer and are there if you install it again. Programs it is typed in need not be closed.",
-            "Delete the words learned, the settings and the text pack too (they cannot be brought back)",
+            "The words learned, the settings and a text pack you imported yourself stay on this computer and are there if you install it again. Programs it is typed in need not be closed.",
+            "Delete the words learned, the settings and your own text pack too (they cannot be brought back)",
             w!("Uninstall"),
         )
     };
-    let (pressed, checked) = dialog(title, text, Some((words, go)))?;
+    let (pressed, checked) = dialog(title, text, Some((words, false)), Some(go), true)?;
     if pressed == GO { Ok(checked) } else { Err(Error::from_hresult(ERROR_CANCELLED.to_hresult())) }
 }
 
-fn done(words_stayed: bool) {
+fn done(words_stayed: bool, places: &[PathBuf]) {
     let (title, mut text) = if chinese() {
         ("已卸载", "重启电脑后，还被别的程序占着的文件也会删掉。".to_owned())
     } else {
@@ -105,29 +108,51 @@ fn done(words_stayed: bool) {
             "\n\nNot all of the words and settings could be deleted. You can delete this folder yourself: %LOCALAPPDATA%\\Youmo"
         });
     }
-    let _ = dialog(title, &text, None);
+    for place in places {
+        let place = place.display();
+        text.push_str(&if chinese() {
+            format!("\n\n{place} 里的文件没能删掉（盘没接上，或者文件夹被改动过），可以自己删除这个文件夹。")
+        } else {
+            format!("\n\nThe files in {place} could not be deleted (its drive is not connected, or the folder was changed). You can delete that folder yourself.")
+        });
+    }
+    let _ = dialog(title, &text, None, None, false);
 }
 
-// `choice`: the words of a box to check, and of the button; the button pressed, and whether it was checked
-fn dialog(title: &str, text: &str, choice: Option<(&str, PCWSTR)>) -> Result<(i32, bool)> {
+/// `check`: the words of a box to check, and whether it is; `go`: of the button [GO], or there is only one to close it.
+/// The button pressed, and whether the box was checked.
+pub fn dialog(
+    title: &str,
+    text: &str,
+    check: Option<(&str, bool)>,
+    go: Option<PCWSTR>,
+    cancel: bool,
+) -> Result<(i32, bool)> {
     let (title, text) = (HSTRING::from(title), HSTRING::from(text));
-    let check = HSTRING::from(choice.map(|c| c.0).unwrap_or_default());
-    let buttons = [TASKDIALOG_BUTTON { nButtonID: GO, pszButtonText: choice.map_or(PCWSTR::null(), |c| c.1) }];
+    let words = HSTRING::from(check.map(|c| c.0).unwrap_or_default());
+    let buttons = [TASKDIALOG_BUTTON { nButtonID: GO, pszButtonText: go.unwrap_or(PCWSTR::null()) }];
     let mut config = TASKDIALOGCONFIG {
         cbSize: size_of::<TASKDIALOGCONFIG>() as u32,
         dwFlags: TDF_ALLOW_DIALOG_CANCELLATION | TDF_SIZE_TO_CONTENT,
-        dwCommonButtons: if choice.is_some() { TDCBF_CANCEL_BUTTON } else { TDCBF_CLOSE_BUTTON },
         pszWindowTitle: w!("幽默输入法"),
         pszMainInstruction: PCWSTR(title.as_ptr()),
         pszContent: PCWSTR(text.as_ptr()),
         ..Default::default()
     };
     config.Anonymous1.pszMainIcon = TD_INFORMATION_ICON;
-    if choice.is_some() {
+    if go.is_some() {
         config.cButtons = 1;
         config.pButtons = buttons.as_ptr();
         config.nDefaultButton = GO;
-        config.pszVerificationText = PCWSTR(check.as_ptr());
+        config.dwCommonButtons = if cancel { TDCBF_CANCEL_BUTTON } else { Default::default() };
+    } else {
+        config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
+    }
+    if let Some((_, checked)) = check {
+        config.pszVerificationText = PCWSTR(words.as_ptr());
+        if checked {
+            config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_SIZE_TO_CONTENT | TDF_VERIFICATION_FLAG_CHECKED;
+        }
     }
     let (mut pressed, mut checked) = (0, BOOL::default());
     // SAFETY: every string and the button outlive the call.

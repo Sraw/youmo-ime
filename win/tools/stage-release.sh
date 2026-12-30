@@ -56,4 +56,6 @@ if [ ${#diag[@]} -gt 0 ]; then
     cp "$x86/youmo_tip.pdb" "$dir-symbols/youmo_tip_x86.pdb"
     if [ "$arch" = arm64 ]; then cp "$x64/youmo_tip.pdb" "$dir-symbols/youmo_tip_x64.pdb"; fi
 fi
+# what the installer puts in the folder the user chooses, and takes away there again
+(cd "$dir" && command ls | grep -v -x -e 'youmo_tip.*\.dll' -e youmo-setup.exe -e youmo-start.exe >"$dir-files" && mv "$dir-files" files.txt)
 echo "$dir"

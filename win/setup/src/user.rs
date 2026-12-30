@@ -2,6 +2,7 @@
 //! password typed in.
 
 use crate::folders;
+use crate::uninstall::{GO, chinese, dialog};
 use std::time::Duration;
 use windows::Win32::Foundation::E_FAIL;
 use windows::Win32::Security::{LookupAccountNameW, PSID, SID_NAME_USE};
@@ -9,7 +10,7 @@ use windows::Win32::System::RemoteDesktop::{
     WTS_INFO_CLASS, WTSDomainName, WTSFreeMemory, WTSQuerySessionInformationW, WTSUserName,
 };
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
-use windows::core::{HSTRING, PWSTR, Result};
+use windows::core::{HSTRING, PWSTR, Result, w};
 use youmo_win_common::{installed, task, who};
 
 fn told(session: u32, what: WTS_INFO_CLASS) -> Result<String> {
@@ -39,6 +40,37 @@ fn id() -> Result<String> {
         LookupAccountNameW(None, &account, Some(sid), &mut sid_bytes, Some(of), &mut of_length, &mut kind)?;
         who::sid_text(sid)
     }
+}
+
+/// The last the installer shows. `how`: `new`, `update`, or anything else for the same version or an older one; `reopen`: what is open has a text service of a build that
+/// looks for its engine under Program Files only.
+pub fn done(how: &str, reopen: bool) -> Result<()> {
+    let version = env!("CARGO_PKG_VERSION");
+    let (title, mut text, open, finish) = if chinese() {
+        let title = match how {
+            "new" => "装好了".to_owned(),
+            "update" => format!("已更新到 {version}"),
+            _ => format!("{version} 装好了"),
+        };
+        (title, "按 Win+空格 切换到幽默输入法。".to_owned(), "打开设置", w!("完成"))
+    } else {
+        let title = match how {
+            "new" => "Installed".to_owned(),
+            "update" => format!("Updated to {version}"),
+            _ => format!("{version} is installed"),
+        };
+        (title, "Press Win+Space to switch to Youmo IME.".to_owned(), "Open the settings", w!("Finish"))
+    };
+    if reopen {
+        text.push_str(if chinese() {
+            "\n\n已经开着的程序要重开，才能继续打中文。"
+        } else {
+            "\n\nPrograms already open have to be reopened before Chinese can be typed in them."
+        });
+    }
+    let opens = dialog(&title, &text, Some((open, how == "new")), Some(finish), false).is_ok_and(|d| d == (GO, true));
+    // unopened, it still puts the input method in the user's list and starts the engine
+    settings(if opens { "" } else { "arrive" }, None).map(|_| ())
 }
 
 /// Runs this build's settings program as that user. `wait`: as in [task::run_once].

@@ -2,6 +2,7 @@
 //! started by a program itself would take after it, its sandbox or its rights. The installer has programs run as the user
 //! the same way.
 
+use crate::installed::STARTER;
 use crate::who;
 use std::os::windows::io::OwnedHandle;
 use std::path::{Path, PathBuf};
@@ -407,6 +408,9 @@ fn unescaped(text: &str) -> String {
 // it ended and only programs that may not start it are typed in, as a sandboxed one or one raised above it, nothing else would
 // bring it back. Not at a task's default priority, which is below the programs'.
 fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) -> String {
+    // an engine that runs itself, as a build before the starter has it, takes no word
+    let word = words.or(program.ends_with(STARTER).then_some(ENGINE_WORD));
+    let word = word.map(|w| format!("<Arguments>{}</Arguments>", escaped(w))).unwrap_or_default();
     let (user, program) = (escaped(user), escaped(&program.to_string_lossy()));
     let triggers = if words.is_some() || !at_logon {
         String::new()
@@ -418,7 +422,6 @@ fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) ->
     </TimeTrigger>"
         )
     };
-    let words = format!("<Arguments>{}</Arguments>", escaped(words.unwrap_or(ENGINE_WORD)));
     format!(
         r#"<?xml version="1.0"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -437,7 +440,7 @@ fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) ->
     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
     <Priority>4</Priority>
   </Settings>
-  <Actions Context="User"><Exec><Command>{program}</Command>{words}</Exec></Actions>
+  <Actions Context="User"><Exec><Command>{program}</Command>{word}</Exec></Actions>
 </Task>"#
     )
 }

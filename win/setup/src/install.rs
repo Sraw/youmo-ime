@@ -1,7 +1,7 @@
 //! A build put in use. Its files are all there by then, and nothing points to them before this.
 
 use crate::order::{self, Build, FLOOR};
-use crate::{folders, version};
+use crate::{files, folders, installed_name, version};
 use std::path::Path;
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
 use windows::core::{Error, Result};
@@ -35,7 +35,8 @@ impl From<Error> for Failed {
     }
 }
 
-pub fn install() -> std::result::Result<(), Failed> {
+/// `pack`: the name of the text pack that came with it.
+pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     let own = folders::own()?;
     let root = folders::root()?;
     let ours = version::numbers(env!("CARGO_PKG_VERSION")).ok_or(Error::empty())?;
@@ -49,13 +50,17 @@ pub fn install() -> std::result::Result<(), Failed> {
     if std::fs::read(&icon).ok().as_deref() != Some(ICON) {
         std::fs::write(&icon, ICON).map_err(Error::from)?;
     }
-    let before = installed::folder().filter(|b| b.join(ENGINE).is_file()).and_then(|b| Build::of(&b));
+    // the build in use, wherever its engine is
+    let before = installed::folder().and_then(|b| Build::of(&b)).filter(|b| {
+        let place = installed_name(&b.folder).ok().and_then(|name| installed::place_of(&name));
+        place.as_ref().unwrap_or(&b.folder).join(ENGINE).is_file()
+    });
+    let name_before = before.as_ref().and_then(|b| installed_name(&b.folder).ok());
+    files::finish(&own, pack, name_before.as_deref())?;
     let build = Build { folder: own.clone(), version: env!("CARGO_PKG_VERSION").to_owned() };
     let done = order::install(&mut Here { icon: &icon }, &build, before.as_ref());
     diag::note(|| format!("{} installed: {done:?}, before {before:?}", own.display()));
-    done?;
-    folders::sweep(&root, Some(&own));
-    Ok(())
+    Ok(done?)
 }
 
 /// This machine.
@@ -156,20 +161,21 @@ fn profiles() -> Vec<String> {
 
 fn list(own: &Path, icon: &Path, version: &str) -> Result<()> {
     let key = Key::create(HKEY_LOCAL_MACHINE, &format!(r"{PROGRAMS}\{PROGRAM}"), View::Bits64)?;
+    let place = installed_name(own).ok().and_then(|name| installed::place_of(&name)).unwrap_or_else(|| own.to_owned());
     let uninstall = format!("\"{}\" uninstall", own.join("youmo-setup.exe").display());
     for (name, value) in [
         ("DisplayName", tip::NAME),
         ("DisplayVersion", version),
         ("Publisher", "youmo-ime"),
         ("DisplayIcon", &icon.to_string_lossy()),
-        ("InstallLocation", &own.to_string_lossy()),
+        ("InstallLocation", &place.to_string_lossy()),
         ("URLInfoAbout", "https://github.com/Sraw/youmo-ime"),
         ("QuietUninstallString", &format!("{uninstall} quiet")),
         ("UninstallString", &uninstall),
     ] {
         key.set_text(name, value)?;
     }
-    key.set_number("EstimatedSize", (folders::size(own) >> 10) as u32)?;
+    key.set_number("EstimatedSize", (files::size(own) >> 10) as u32)?;
     key.set_number("NoModify", 1)?;
     key.set_number("NoRepair", 1)
 }

@@ -1,5 +1,6 @@
 //! The builds' folders, one beside another under Program Files.
 
+use crate::order::Build;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -73,25 +74,26 @@ pub fn size(folder: &Path) -> u64 {
     files.filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum()
 }
 
-/// The installer's logs in a test build, beside the builds: never swept, deleted with the rest as Windows starts next after
+/// The installer's logs in a test build, beside the builds: deleted with the rest as Windows starts next after
 /// an uninstall.
 pub const LOGS: &str = "logs";
 
-/// Deletes every build's folder but `keeps`; true: programs have some of it in use still, and Windows deletes that as it
-/// starts next.
-pub fn sweep(root: &Path, keeps: Option<&Path>) -> bool {
+/// Deletes the folder of every build but `keeps` and those that `stay`, by their names; true: programs have some of it in
+/// use still, and Windows deletes that as it starts next.
+pub fn sweep(root: &Path, keeps: Option<&str>, stay: &[String]) -> bool {
     let until = Instant::now() + ENDS;
     let mut waits = false;
     // one made after it is a later installer's, being written: this one may outlive its own when that is ended
     let made = |f: &Path| fs::metadata(f).and_then(|m| m.created()).ok();
-    let since = keeps.and_then(made);
+    let since = keeps.and_then(|k| made(&root.join(k)));
     for folder in fs::read_dir(root).into_iter().flatten().flatten().map(|f| f.path()) {
-        let logs = folder.file_name().is_some_and(|n| n.eq_ignore_ascii_case(LOGS));
+        let named = |name: &str| folder.file_name().is_some_and(|n| n.eq_ignore_ascii_case(name));
         let newer = since.is_some_and(|since| made(&folder).is_some_and(|m| m > since));
         if !folder.is_dir()
-            || logs
+            || Build::of(&folder).is_none()
             || newer
-            || keeps.is_some_and(|k| k.as_os_str().eq_ignore_ascii_case(folder.as_os_str()))
+            || keeps.is_some_and(named)
+            || stay.iter().any(|s| named(s))
         {
             continue;
         }
@@ -121,18 +123,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_builds_before_go_and_the_logs_and_a_later_one_stay() {
+    fn the_builds_before_go_and_a_later_one_and_what_is_no_build_stay() {
         let root = std::env::temp_dir().join(format!("youmo-sweep-{}", std::process::id()));
         // a later installer's last, which an earlier one's sweep must not take
-        for folder in ["0.8.0-test.1-a", "0.8.0-test.2-b", LOGS, "0.8.0-test.3-c"] {
+        let [first, stays, kept, last] = [1, 2, 3, 4].map(|n| format!("0.8.0-test.{n}-01dc0a1b2c3d4e5{n}"));
+        for folder in [&first, &stays, "photos", &kept, LOGS, &last] {
             fs::create_dir_all(root.join(folder)).unwrap();
             fs::write(root.join(folder).join("f"), b"x").unwrap();
             std::thread::sleep(Duration::from_millis(20));
         }
-        assert!(!sweep(&root, Some(&root.join("0.8.0-test.2-b"))));
+        assert!(!sweep(&root, Some(&kept), std::slice::from_ref(&stays)));
         let mut left: Vec<_> = fs::read_dir(&root).unwrap().flatten().map(|f| f.file_name()).collect();
         left.sort();
-        assert_eq!(left, ["0.8.0-test.2-b", "0.8.0-test.3-c", LOGS]);
+        assert_eq!(left, [stays.as_str(), &kept, &last, LOGS, "photos"]);
         fs::remove_dir_all(&root).unwrap();
     }
 }

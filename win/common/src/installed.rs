@@ -34,7 +34,34 @@ pub fn place_of(build: &str) -> Option<PathBuf> {
 
 /// The text pack that came with this program's build.
 pub fn shared_pack() -> Option<PathBuf> {
-    of_build(own()?.file_name()?.to_str()?, PACK)
+    pack_of(own()?.file_name()?.to_str()?)
+}
+
+/// The text pack that came with the build named `build`, or that it took over.
+pub fn pack_of(build: &str) -> Option<PathBuf> {
+    of_build(build, PACK)
+}
+
+/// The builds written down, whether they are whole or not.
+pub fn records() -> Vec<String> {
+    Key::open(HKEY_LOCAL_MACHINE, BUILDS, View::Bits64).map(|k| k.keys()).unwrap_or_default()
+}
+
+/// The installer's, before anything points to the build: its engine and settings program will be in `place`.
+pub fn record(build: &str, place: &Path) -> Result<()> {
+    of_build_to_change(build)?.set_text(PLACE, &place.to_string_lossy())
+}
+
+pub fn set_pack(build: &str, pack: &Path) -> Result<()> {
+    of_build_to_change(build)?.set_text(PACK, &pack.to_string_lossy())
+}
+
+pub fn unrecord(build: &str) -> Result<()> {
+    Key::open_to_change(HKEY_LOCAL_MACHINE, BUILDS, View::Bits64)?.delete(build)
+}
+
+fn of_build_to_change(build: &str) -> Result<Key> {
+    Key::create(HKEY_LOCAL_MACHINE, &format!(r"{BUILDS}\{build}"), View::Bits64)
 }
 
 fn of_build(build: &str, name: &str) -> Option<PathBuf> {

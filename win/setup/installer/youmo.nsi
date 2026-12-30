@@ -1,4 +1,5 @@
-; The installer: win/tools/package.sh gives FILES, VERSION, NUMBERS, ARCH, OTHER, MINBUILD and OUT, and DIAG for a test build.
+; The installer: win/tools/package.sh gives FILES, MEGABYTES, VERSION, NUMBERS, ARCH, OTHER, MINBUILD and OUT, DIAG for a test
+; build, and PACK and PACKNAME where the text pack comes with it.
 ; No plug-in anywhere in it: one is a DLL unpacked into the user's temporary folder and loaded with an administrator's
 ; rights. What NSIS alone cannot do is youmo-setup's (win/setup), run from the folder under Program Files.
 Unicode true
@@ -7,20 +8,64 @@ ManifestSupportedOS Win10
 RequestExecutionLevel admin
 SetCompressor lzma
 XPStyle on
+AllowRootDirInstall true
+SpaceTexts none
 AutoCloseWindow true
-ShowInstDetails nevershow
 AllowSkipFiles off
 Name "幽默输入法"
 OutFile "${OUT}"
 Icon "../../tsf-win/icon.ico"
 BrandingText "幽默输入法 ${VERSION}"
 
+!include MUI2.nsh
+!include LogicLib.nsh
 !include WordFunc.nsh
 
-LoadLanguageFile "${NSISDIR}/Contrib/Language files/SimpChinese.nlf"
-LoadLanguageFile "${NSISDIR}/Contrib/Language files/English.nlf"
+; the build's folder under Program Files is $INSTDIR, never one the user chose: NSIS deletes it by its path
+Var Root
+; the folder the user chose, then the one there truly is
+Var Place
+; the version installed, and what this one is to it: new, update, again, back
+Var Old
+Var How
+; 1: the page for the place is shown
+Var Asks
+; what youmo-setup said of the place, once it is held
+Var Said
+; 1: the build there is knows only of engines under Program Files
+Var Reopen
+Var Lock
+
+!define MUI_ICON "../../tsf-win/icon.ico"
+!define MUI_PAGE_HEADER_TEXT "$(Title)"
+!define MUI_PAGE_HEADER_SUBTEXT "$(Nothing)"
+!define MUI_LICENSEPAGE_TEXT_TOP "$(Nothing)"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "$(Nothing)"
+!define MUI_LICENSEPAGE_BUTTON "$(Next)"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW about
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE aboutLeft
+!insertmacro MUI_PAGE_LICENSE "about.txt"
+
+!define MUI_PAGE_HEADER_TEXT "$(Where)"
+!define MUI_PAGE_HEADER_SUBTEXT "$(Nothing)"
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(WhereText)"
+!define MUI_DIRECTORYPAGE_TEXT_DESTINATION "$(Folder)"
+!define MUI_DIRECTORYPAGE_VARIABLE $Place
+!define MUI_PAGE_CUSTOMFUNCTION_PRE place
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE placeLeft
+!insertmacro MUI_PAGE_DIRECTORY
+
+!define MUI_PAGE_HEADER_TEXT "$(Title)"
+!define MUI_PAGE_HEADER_SUBTEXT "$(Nothing)"
+!insertmacro MUI_PAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_LANGUAGE "English"
+SetFont /LANG=2052 "Microsoft YaHei UI" 9
 !define ZH 2052
 !define EN 1033
+ShowInstDetails nevershow
+Caption "$(Title)"
 
 VIProductVersion "${NUMBERS}"
 VIAddVersionKey /LANG=${ZH} "ProductName" "幽默输入法"
@@ -29,14 +74,74 @@ VIAddVersionKey /LANG=${ZH} "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=${ZH} "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=${ZH} "LegalCopyright" "youmo-ime"
 
-LicenseLangString About ${ZH} "about-zh.txt"
-LicenseLangString About ${EN} "about-en.txt"
 LangString Title ${ZH} "安装幽默输入法"
 LangString Title ${EN} "Install Youmo IME"
-LangString Install ${ZH} "安装(&I)"
-LangString Install ${EN} "&Install"
+LangString About ${ZH} "离线的中文输入法，不联网，学到的词只存在这台电脑上。$\r$\n$\r$\n装好后按 Win+空格 切换到它。"
+LangString About ${EN} "An offline Chinese input method. It never goes online, and the words it learns stay on this computer.$\r$\n$\r$\nPress Win+Space to switch to it afterwards."
+!ifdef PACK
+LangString NoPack ${ZH} "$\r$\n"
+LangString NoPack ${EN} "$\r$\n"
+!else
+LangString NoPack ${ZH} "$\r$\n$\r$\n装好后要在设置里导入文字包，没有它不能打中文。"
+LangString NoPack ${EN} "$\r$\n$\r$\nImport the text pack in the settings afterwards: without it no Chinese can be typed."
+!endif
+!ifdef DIAG
+LangString Test ${ZH} "$\r$\n$\r$\n这是没有签名的测试版。"
+LangString Test ${EN} "$\r$\n$\r$\nThis is a test version, and not signed."
+!else
+LangString Test ${ZH} "$\r$\n"
+LangString Test ${EN} "$\r$\n"
+!endif
+LangString Update ${ZH} "从 $Old 更新到 ${VERSION}"
+LangString Update ${EN} "Update from $Old to ${VERSION}"
+LangString AboutUpdate ${ZH} "装在 $Place。词和设置不变，开着的程序不用关。"
+LangString AboutUpdate ${EN} "In $Place. Your words and settings stay, and open programs need not be closed."
+LangString Again ${ZH} "${VERSION} 已经装好了"
+LangString Again ${EN} "${VERSION} is installed already"
+LangString AboutAgain ${ZH} "可以再装一次，也可以换个位置。现在装在 $Place。"
+LangString AboutAgain ${EN} "You can install it again, or put it somewhere else. It is in $Place now."
+LangString Back ${ZH} "换回 ${VERSION}？"
+LangString Back ${EN} "Go back to ${VERSION}?"
+LangString AboutBack ${ZH} "电脑上装的是更新的 $Old，在 $Place。词和设置会留着，新版本才有的设置可能不起作用。"
+LangString AboutBack ${EN} "This computer has $Old, which is newer, in $Place. Your words and settings stay; settings only the newer one has may do nothing."
+LangString Next ${ZH} "下一步(&N) >"
+LangString Next ${EN} "&Next >"
+LangString DoInstall ${ZH} "安装(&I)"
+LangString DoInstall ${EN} "&Install"
+LangString DoUpdate ${ZH} "更新(&U)"
+LangString DoUpdate ${EN} "&Update"
+LangString DoBack ${ZH} "换回(&G)"
+LangString DoBack ${EN} "&Go back"
+LangString Where ${ZH} "装在哪里"
+LangString Where ${EN} "Where to install"
+LangString WhereText ${ZH} "输入法和文字包放在这个文件夹里的 Youmo 中，需要 ${MEGABYTES} MB。另有几 MB 固定放在 C:\Program Files\Youmo：每个程序都要加载它，不能放别处。"
+LangString WhereText ${EN} "The input method and its text pack go into Youmo in this folder (${MEGABYTES} MB). A few MB always go to C:\Program Files\Youmo, as every program loads them from there."
+LangString Folder ${ZH} "位置"
+LangString Folder ${EN} "Folder"
 LangString Nothing ${ZH} " "
 LangString Nothing ${EN} " "
+LangString Copying ${ZH} "正在放文件…"
+LangString Copying ${EN} "Copying files…"
+LangString CopyingPack ${ZH} "正在放文字包…"
+LangString CopyingPack ${EN} "Copying the text pack…"
+LangString Registering ${ZH} "正在登记输入法…"
+LangString Registering ${EN} "Registering…"
+LangString Cleaning ${ZH} "正在清理旧版本…"
+LangString Cleaning ${EN} "Removing the old version…"
+LangString RefusedPath ${ZH} "这个位置用不了：要写成 D:\软件 这样，而且盘要接着。"
+LangString RefusedPath ${EN} "This place cannot be used: give a folder such as D:\Programs, on a drive that is connected."
+LangString RefusedRemovable ${ZH} "不能装在 U 盘、移动硬盘、光盘或网络位置上：拿走以后输入法就打不了字了。请选电脑里的硬盘。"
+LangString RefusedRemovable ${EN} "It cannot be installed on a USB stick or disk, a disc or a network place: with that gone you could not type. Choose a disk inside the computer."
+LangString RefusedFormat ${ZH} "这个盘的格式（FAT32 或 exFAT）没有权限保护，别的用户能换掉输入法的文件。请选 NTFS 格式的盘。"
+LangString RefusedFormat ${EN} "This drive's format (FAT32 or exFAT) has no protection, and any user could replace the input method's files. Choose an NTFS drive."
+LangString RefusedSystem ${ZH} "这是 Windows 自己的文件夹，或者某个用户的文件夹，不能装在里面。请选别的位置。"
+LangString RefusedSystem ${EN} "This folder is Windows' own, or a user's. Choose another place."
+LangString RefusedTaken ${ZH} "这里已经有一个叫 Youmo 的文件夹，里面是别的东西。请选别的位置，或者先把它移走。"
+LangString RefusedTaken ${EN} "There is a folder named Youmo here already with something else in it. Choose another place, or move that folder away first."
+LangString RefusedRoom ${ZH} "这个盘的空间不够，需要 ${MEGABYTES} MB。请选别的位置，或者先腾出地方。"
+LangString RefusedRoom ${EN} "There is not enough room on this drive: ${MEGABYTES} MB are needed. Choose another place, or make room first."
+LangString RefusedOther ${ZH} "这个位置写不进去。请选别的位置。"
+LangString RefusedOther ${EN} "This place cannot be written. Choose another."
 LangString Shortcut ${ZH} "幽默输入法设置"
 LangString Shortcut ${EN} "幽默输入法设置"
 !if ${MINBUILD} >= 22000
@@ -61,15 +166,6 @@ LangString Taken ${EN} "Not installed: the Youmo folder in Windows' Task Schedul
 LangString Diagnosis ${ZH} "幽默输入法 导出诊断信息"
 LangString Diagnosis ${EN} "幽默输入法 导出诊断信息"
 
-Caption "$(Title)"
-; or Windows' own words for the page, which is no licence
-SubCaption 0 " "
-LicenseText "$(Nothing)" "$(Install)"
-LicenseData $(About)
-Page license
-Page instfiles
-
-Var Root
 
 Function .onInit
   SetRegView 64
@@ -94,72 +190,287 @@ Function .onInit
     MessageBox MB_OK|MB_ICONSTOP "$(TooOld)" /SD IDOK
     Abort
   ready:
+    Call before
 FunctionEnd
 
-Section
+; what there is already, and where
+Function before
   StrCpy $Root "$PROGRAMFILES64\Youmo"
-  ClearErrors
+  StrCpy $Place $Root
+  StrCpy $How "new"
+  StrCpy $Asks 1
+  ReadRegStr $0 HKLM "SOFTWARE\Youmo" "Folder"
+  ReadRegStr $Old HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Youmo" "DisplayVersion"
+  ${If} $0 != ""
+  ${AndIf} $Old != ""
+    ; as win/tools/package.sh makes NUMBERS
+    ${WordReplace} $Old "-test." "." "+" $1
+    ${If} $1 == $Old
+      StrCpy $1 "$Old.1000"
+    ${EndIf}
+    ${VersionCompare} "${NUMBERS}" $1 $2
+    ${If} $2 == 0
+      StrCpy $How "again"
+    ${ElseIf} $2 == 1
+      StrCpy $How "update"
+    ${Else}
+      StrCpy $How "back"
+    ${EndIf}
+    ${WordFind} $0 "\" "-1" $1
+    ReadRegStr $2 HKLM "SOFTWARE\Youmo\Builds\$1" "Place"
+    StrCpy $Reopen 1
+    ${If} $2 != ""
+      StrCpy $Reopen 0
+      ${WordFind} $2 "\" "-2{*" $Place
+      ${If} $How != "again"
+        StrCpy $Asks 0
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  ; from /D=
+  ${If} $INSTDIR != ""
+    StrCpy $Place $INSTDIR
+    StrCpy $Asks 1
+    ; what is in $INSTDIR is deleted where the installing fails
+    StrCpy $INSTDIR ""
+  ${EndIf}
+FunctionEnd
+
+!macro Say TITLE TEXT BUTTON
+  !insertmacro MUI_HEADER_TEXT "${TITLE}" ""
+  SendMessage $1 ${WM_SETTEXT} 0 "STR:${TEXT}$(Test)"
+  ${If} $Asks == 0
+    SendMessage $2 ${WM_SETTEXT} 0 "STR:${BUTTON}"
+  ${EndIf}
+!macroend
+
+Function about
+  GetDlgItem $1 $mui.LicensePage 1000
+  GetDlgItem $2 $HWNDPARENT 1
+  ${Select} $How
+    ${Case} "update"
+      !insertmacro Say "$(Update)" "$(AboutUpdate)" "$(DoUpdate)"
+    ${Case} "again"
+      !insertmacro Say "$(Again)" "$(AboutAgain)" "$(DoInstall)"
+    ${Case} "back"
+      !insertmacro Say "$(Back)" "$(AboutBack)" "$(DoBack)"
+    ${CaseElse}
+      !insertmacro Say "$(Title)" "$(About)$(NoPack)" "$(DoInstall)"
+  ${EndSelect}
+FunctionEnd
+
+Function aboutLeft
+  ${If} $Asks == 0
+    Call hold
+    ${If} $Said == ""
+      ; the page for another place comes next
+      StrCpy $Asks 1
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+Function place
+  ${If} $Asks == 0
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Function placeLeft
+  Call hold
+  ${If} $Said == ""
+    Abort
+  ${EndIf}
+FunctionEnd
+
+; A folder of this build's own under Program Files, and youmo-setup in it, which holds the place until `held` is gone. $Said
+; is empty where the place is refused, and there is nothing left then.
+Function hold
   CreateDirectory $Root
   ; open till this ends, and only one can have it so: a second installer would sweep away what this one is writing
-  FileOpen $9 "$Root\installing" w
-  IfErrors 0 alone
+  ClearErrors
+  FileOpen $Lock "$Root\installing" w
+  ${If} ${Errors}
     MessageBox MB_OK|MB_ICONSTOP "$(Twice)" /SD IDOK
     SetErrorLevel 2
     Quit
-  alone:
+  ${EndIf}
   ; a name never used before: Windows may still be to delete one of an older build at its next start
   GetTempFileName $0 $Root
   GetFileTime $0 $1 $2
   Delete $0
   IntFmt $1 "%08x" $1
   IntFmt $2 "%08x" $2
-  StrCpy $INSTDIR "$Root\${VERSION}-$1$2"
+  StrCpy $3 "${VERSION}-$1$2"
+  StrCpy $INSTDIR "$Root\$3"
   SetOutPath $INSTDIR
-  File "${FILES}/*"
+  File "${FILES}/youmo-setup.exe"
+  File "${FILES}/files.txt"
+  StrCpy $Said ""
+  ; the dot keeps a backslash at the end from the quotes
+!ifdef PACK
+  Exec '"$INSTDIR\youmo-setup.exe" hold ${MEGABYTES} ${PACKNAME} "$Place."'
+!else
+  Exec '"$INSTDIR\youmo-setup.exe" hold ${MEGABYTES} - "$Place."'
+!endif
+  StrCpy $1 "other"
+  StrCpy $0 0
+  ; two minutes: it may read a whole text pack
+  ${DoWhile} $0 < 1200
+    ${If} ${FileExists} "$INSTDIR\held"
+      FileOpen $2 "$INSTDIR\held" r
+      FileRead $2 $Said
+      FileClose $2
+      ReadRegStr $Place HKLM "SOFTWARE\Youmo\Builds\$3" "Place"
+      ${Break}
+    ${EndIf}
+    ${If} ${FileExists} "$INSTDIR\refused"
+      FileOpen $2 "$INSTDIR\refused" r
+      FileRead $2 $1
+      FileClose $2
+      ${Break}
+    ${EndIf}
+    Sleep 100
+    IntOp $0 $0 + 1
+  ${Loop}
+  ${If} $Said != ""
+    Return
+  ${EndIf}
+  Call letGo
+  ${If} ${Silent}
+    WriteRegStr HKLM "SOFTWARE\Youmo" "Refused" $1
+    SetErrorLevel 6
+    Quit
+  ${EndIf}
+  ${Select} $1
+    ${Case} "path"
+      StrCpy $1 "$(RefusedPath)"
+    ${Case} "removable"
+      StrCpy $1 "$(RefusedRemovable)"
+    ${Case} "format"
+      StrCpy $1 "$(RefusedFormat)"
+    ${Case} "system"
+      StrCpy $1 "$(RefusedSystem)"
+    ${Case} "taken"
+      StrCpy $1 "$(RefusedTaken)"
+    ${Case} "room"
+      StrCpy $1 "$(RefusedRoom)"
+    ${CaseElse}
+      StrCpy $1 "$(RefusedOther)"
+  ${EndSelect}
+  MessageBox MB_OK|MB_ICONEXCLAMATION $1
+FunctionEnd
+
+; Not installed: the place is let go, youmo-setup takes away what is there, and then this build's folder goes.
+Function letGo
+  ${If} $INSTDIR == ""
+    Return
+  ${EndIf}
+  SetOutPath $PROGRAMFILES64
+  Delete "$INSTDIR\held"
+  StrCpy $0 0
+  ; its file can be deleted once it has ended
+  ${DoWhile} $0 < 300
+    ClearErrors
+    Delete "$INSTDIR\youmo-setup.exe"
+    ${IfNotThen} ${Errors} ${|} ${Break} ${|}
+    Sleep 100
+    IntOp $0 $0 + 1
+  ${Loop}
+  RMDir /r $INSTDIR
+  StrCpy $INSTDIR ""
+  FileClose $Lock
+  Delete "$Root\installing"
+  ; an empty one goes
+  RMDir $Root
+FunctionEnd
+
+Section
+  ${If} $Said == ""
+    Call hold
+  ${EndIf}
+  SetDetailsPrint textonly
+  DetailPrint "$(Copying)"
+  SetDetailsPrint none
+  SetOutPath $INSTDIR
+  File "${FILES}/youmo-start.exe"
+  File "${FILES}/youmo_tip*.dll"
+  ; $Place is this build's folder there now
+  SetOutPath $Place
+  File /x youmo-setup.exe /x youmo-start.exe /x "youmo_tip*.dll" /x files.txt "${FILES}/*"
+!ifdef PACK
+  ${If} $Said == "write"
+    SetDetailsPrint textonly
+    DetailPrint "$(CopyingPack)"
+    SetDetailsPrint none
+    SetOutPath "$Place\.."
+    File "/oname=text.part" "${PACK}"
+  ${EndIf}
+!endif
+  SetDetailsPrint textonly
+  DetailPrint "$(Registering)"
+  SetDetailsPrint none
   SetOutPath $Root
   ClearErrors
-  ExecWait '"$INSTDIR\youmo-setup.exe" install' $0
-  IfErrors 0 +2
-    StrCpy $0 "1"
-  StrCmp $0 "0" installed
+!ifdef PACK
+  ExecWait '"$INSTDIR\youmo-setup.exe" install ${PACKNAME}' $4
+!else
+  ExecWait '"$INSTDIR\youmo-setup.exe" install' $4
+!endif
+  ${If} ${Errors}
+    StrCpy $4 "1"
+  ${EndIf}
+  ${If} $4 != "0"
+    ReadRegStr $2 HKLM "SOFTWARE\Youmo" "FloorName"
     ; youmo-setup has put back what there was: nothing points into the new folder, unless it ended after putting it in use
     ReadRegStr $3 HKLM "SOFTWARE\Youmo" "Folder"
-    StrCmp $3 $INSTDIR +2
-      RMDir /r $INSTDIR
-    FileClose $9
-    Delete "$Root\installing"
-    StrCmp $0 "3" 0 +3
-      MessageBox MB_OK|MB_ICONSTOP "$(NoScheduler)" /SD IDOK
-      Goto failed
-    StrCmp $0 "5" 0 +3
-      MessageBox MB_OK|MB_ICONSTOP "$(Taken)" /SD IDOK
-      Goto failed
-    StrCmp $0 "4" 0 +4
-      ReadRegStr $2 HKLM "SOFTWARE\Youmo" "FloorName"
-      MessageBox MB_OK|MB_ICONSTOP "$(Below)" /SD IDOK
-      Goto failed
-    IntFmt $1 "%08X" $0
-    MessageBox MB_OK|MB_ICONSTOP "$(Failed)" /SD IDOK
-  failed:
+    ${If} $3 == $INSTDIR
+      Delete "$INSTDIR\held"
+      FileClose $Lock
+      Delete "$Root\installing"
+    ${Else}
+      Call letGo
+    ${EndIf}
+    ${Select} $4
+      ${Case} "3"
+        MessageBox MB_OK|MB_ICONSTOP "$(NoScheduler)" /SD IDOK
+      ${Case} "4"
+        MessageBox MB_OK|MB_ICONSTOP "$(Below)" /SD IDOK
+      ${Case} "5"
+        MessageBox MB_OK|MB_ICONSTOP "$(Taken)" /SD IDOK
+      ${CaseElse}
+        IntFmt $1 "%08X" $4
+        MessageBox MB_OK|MB_ICONSTOP "$(Failed)" /SD IDOK
+    ${EndSelect}
     SetErrorLevel 1
     Quit
-  installed:
-  CreateShortCut "$SMPROGRAMS\$(Shortcut).lnk" "$INSTDIR\youmo-settings.exe"
+  ${EndIf}
+  CreateShortCut "$SMPROGRAMS\$(Shortcut).lnk" "$INSTDIR\youmo-start.exe" "settings" "$Root\icon.ico"
 !ifdef DIAG
-  CreateShortCut "$SMPROGRAMS\$(Diagnosis).lnk" "$INSTDIR\youmo-settings.exe" "diagnosis"
+  CreateShortCut "$SMPROGRAMS\$(Diagnosis).lnk" "$INSTDIR\youmo-start.exe" "settings diagnosis" "$Root\icon.ico"
 !else
   ; a test version's, whose program is gone
   Delete "$SMPROGRAMS\$(Diagnosis).lnk"
 !endif
-  IfSilent quiet
-    Exec '"$INSTDIR\youmo-setup.exe" settings'
-  quiet:
-  FileClose $9
+  DeleteRegValue HKLM "SOFTWARE\Youmo" "Refused"
+  Delete "$INSTDIR\held"
+  SetDetailsPrint textonly
+  DetailPrint "$(Cleaning)"
+  SetDetailsPrint none
+  ExecWait '"$INSTDIR\youmo-setup.exe" sweep'
+  FileClose $Lock
   Delete "$Root\installing"
+  ${IfNot} ${Silent}
+    HideWindow
+    ${If} $Reopen == 1
+    ${AndIf} $Place != $INSTDIR
+      ExecWait '"$INSTDIR\youmo-setup.exe" done $How reopen'
+    ${Else}
+      ExecWait '"$INSTDIR\youmo-setup.exe" done $How'
+    ${EndIf}
+  ${EndIf}
 SectionEnd
 
 ; the files could not be written: nothing points to them yet
 Function .onInstFailed
-  SetOutPath $PROGRAMFILES64
-  RMDir /r $INSTDIR
+  Call letGo
 FunctionEnd

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The installer of the Windows port, from the commit checked out; prints its path. Needs NSIS (brew install makensis).
 # A test version's (x.y.z-test.N) programs keep logs and can export them (the feature `diag`); a release's do not.
-#   win/tools/package.sh [x64|arm64]
+# With a text pack as it is published, a second one that has it in it.
+#   win/tools/package.sh [x64|arm64] [<text pack>]
 set -euo pipefail
 arch=${1:-x64}
 win=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,8 +18,21 @@ else
     echo "$version: not x.y.z nor x.y.z-test.N (N < 1000)" >&2; exit 2
 fi
 files=$("$win/tools/stage-release.sh" "$arch")
-out=$win/target/package/youmo-win-$version-$arch-setup.exe
-mkdir -p "$(dirname "$out")"
-makensis -V2 -WX -INPUTCHARSET UTF8 "-DFILES=$files" "-DVERSION=$version" "-DNUMBERS=$numbers" "${diag[@]}" \
-    "-DARCH=$is" "-DOTHER=$other" "-DMINBUILD=$min" "-DOUT=$out" "$win/setup/installer/youmo.nsi" >&2
-echo "$out"
+mkdir -p "$win/target/package"
+# <its name's end> <what more it is told>...
+make() {
+    local out=$win/target/package/youmo-win-$version-$arch$1-setup.exe bytes
+    bytes=$(cat "$files"/* ${lying:+"$lying"} | wc -c)
+    makensis -V2 -WX -INPUTCHARSET UTF8 "-DFILES=$files" "-DVERSION=$version" "-DNUMBERS=$numbers" "${diag[@]}" \
+        "-DARCH=$is" "-DOTHER=$other" "-DMINBUILD=$min" "-DMEGABYTES=$((bytes / 1048576 + 5))" "${@:2}" \
+        "-DOUT=$out" "$win/setup/installer/youmo.nsi" >&2
+    echo "$out"
+}
+make ""
+if [ $# -gt 1 ]; then
+    pack=$(realpath "$2") laid=$win/target/pack
+    rm -rf "$laid" && mkdir -p "$laid"
+    # not packed twice: the installer does that better
+    lying=$(cd "$win/../lib/engine-rs" && cargo run -q --release -p youmo-pack --example lay -- "$pack" "$laid")
+    make -with-text "-DPACK=$lying" "-DPACKNAME=$(basename "$lying")"
+fi
