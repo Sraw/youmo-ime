@@ -5,7 +5,7 @@ use crate::starts::Starts;
 use std::time::Instant;
 use youmo_desk_ui::keys::{acts, is_letter};
 use youmo_desk_ui::reply::fit;
-use youmo_wire::link::{Link, Ports};
+use youmo_wire::link::{Link, Ports, Wait};
 use youmo_wire::message::{
     Answer, BEFORE_MOST, Before, Candidate, Card, Field, Key, MenuLine, Program, Request, Shown,
 };
@@ -137,18 +137,21 @@ impl<P: Ports> Door<P> {
     }
 
     fn looked_at(&mut self, context: u32, page: u32, index: u32) -> Option<Held> {
-        let shown = self.ask(Request::Hold { context, page, index })?;
+        // one click, and one wait for all of it
+        let wait = self.link.wait_from_now();
+        let shown = self.ask_in(Request::Hold { context, page, index }, wait)?;
         let Some(card) = shown.card else { return Some(Held { page: shown.page, lines: Vec::new() }) };
         let lines = card.rows.into_iter().filter_map(|r| Some((r.id?, r.text))).collect();
-        let shut = self.ask(Request::Choose { context, page: shown.page, row: SHUT })?;
+        let shut = self.ask_in(Request::Choose { context, page: shown.page, row: SHUT }, wait)?;
         Some(Held { page: shut.page, lines })
     }
 
     /// The line `row` of that menu.
     pub fn act(&mut self, context: u32, page: u32, index: u32, row: u32) -> Option<Shown> {
-        let shown = self.ask(Request::Hold { context, page, index })?;
+        let wait = self.link.wait_from_now();
+        let shown = self.ask_in(Request::Hold { context, page, index }, wait)?;
         let shown = if shown.card.is_some() {
-            self.ask(Request::Choose { context, page: shown.page, row })
+            self.ask_in(Request::Choose { context, page: shown.page, row }, wait)
         } else {
             Some(shown)
         };
@@ -253,12 +256,17 @@ impl<P: Ports> Door<P> {
             }
             // it knows nothing of the field yet
             if let (Some((context, field)), false) = (self.field, tells_field) {
-                self.call(Request::Focus { context: Some(context), field });
+                self.call(Request::Focus { context: Some(context), field }, self.link.wait_from_now());
             }
         }
     }
 
     fn ask(&mut self, request: Request) -> Option<Shown> {
+        let wait = self.link.wait_from_now();
+        self.ask_in(request, wait)
+    }
+
+    fn ask_in(&mut self, request: Request, wait: Wait) -> Option<Shown> {
         self.settled(matches!(request, Request::Focus { .. }));
         // the field was left or changed, and its letters seen to, or it is given them now
         if std::mem::take(&mut self.lost) && !matches!(request, Request::Focus { .. } | Request::Reset { .. }) {
@@ -273,11 +281,11 @@ impl<P: Ports> Door<P> {
             // not waited for
             self.link.tell(Request::Before { context: *context, text: text.clone() });
         }
-        self.call(request)
+        self.call(request, wait)
     }
 
-    fn call(&mut self, request: Request) -> Option<Shown> {
-        let reply = self.link.call(request);
+    fn call(&mut self, request: Request, wait: Wait) -> Option<Shown> {
+        let reply = self.link.call_in(request, wait);
         self.engine_us = reply.as_ref().map_or(0, |r| r.engine_us);
         let shown = match reply.map(|r| r.answer) {
             Some(Answer::Shown(shown)) => Some(fit(shown, false)),
@@ -332,6 +340,8 @@ mod tests {
         heard: Vec<Request>,
         refuses: bool,
         chinese: bool,
+        // how long each answer takes
+        takes: u64,
     }
 
     type Shared = Rc<RefCell<World>>;
@@ -381,8 +391,11 @@ mod tests {
             Some(())
         }
 
-        fn receive(&mut self, _: u64) -> Option<Vec<u8>> {
-            self.1.pop_front()
+        fn receive(&mut self, wait: u64) -> Option<Vec<u8>> {
+            let mut w = self.0.borrow_mut();
+            let takes = w.takes;
+            w.now += takes.min(wait);
+            self.1.pop_front().filter(|_| takes <= wait)
         }
     }
 
@@ -508,6 +521,19 @@ mod tests {
         let pick = Request::Pick { context: 1, page: 8, index: 1 };
         let heard = &world.borrow().heard;
         assert_eq!(*heard, [hold(6), choose(5, 3), choose(7, 3), hold(7), choose(5, 3), choose(7, 3), pick]);
+    }
+
+    #[test]
+    fn a_click_holds_the_program_up_no_longer_than_a_key_may() {
+        let clicks: [fn(&mut Door<Ours>) -> bool; 2] = [|d| d.held(1, 4, 2).is_some(), |d| d.act(1, 4, 2, 3).is_some()];
+        for click in clicks {
+            for (takes, done, took) in [(150, true, 300), (300, false, 400)] {
+                let (world, mut door, _) = door(true);
+                door.focus(1, PLAIN);
+                world.borrow_mut().takes = takes;
+                assert_eq!((click(&mut door), world.borrow().now), (done, took));
+            }
+        }
     }
 
     #[test]
