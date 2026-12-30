@@ -198,6 +198,12 @@ pub(crate) fn logged(level: youmo_typist::typist::Level, class: &str, _message: 
     journal::note(level, class, "");
 }
 
+/// The recognizers' library, by the name the system's loader looks for.
+#[cfg(target_env = "ohos")]
+pub(crate) fn voice_library() -> std::ffi::CString {
+    c"libyoumo_voice.so".into()
+}
+
 /// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {
     #[cfg(target_env = "ohos")]

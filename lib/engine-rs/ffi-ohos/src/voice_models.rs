@@ -170,7 +170,7 @@ fn said(why: &[c_char]) -> String {
     text(why.as_ptr())
 }
 
-/// libyoumo_voice.so's table: loaded at the first talk and kept, a failure tried again at the next.
+/// The voice library's table: loaded at the first talk and kept, a failure tried again at the next.
 fn door() -> Result<&'static Door, String> {
     static DOOR: OnceLock<&'static Door> = OnceLock::new();
     if let Some(d) = DOOR.get() {
@@ -178,19 +178,19 @@ fn door() -> Result<&'static Door, String> {
     }
     // SAFETY: the table is door.h's, static in the library, which is never unloaded
     let d = unsafe {
-        let lib = dlopen(c"libyoumo_voice.so".as_ptr(), RTLD_NOW);
+        let lib = dlopen(crate::voice_library().as_ptr(), RTLD_NOW);
         if lib.is_null() {
-            return Err(format!("libyoumo_voice.so: {}", text(dlerror())));
+            return Err(format!("the voice library: {}", text(dlerror())));
         }
         let table = dlsym(lib, c"youmo_voice_door".as_ptr());
         if table.is_null() {
-            return Err("libyoumo_voice.so: no youmo_voice_door".into());
+            return Err("the voice library: no youmo_voice_door".into());
         }
         let get = std::mem::transmute::<*mut c_void, unsafe extern "C" fn() -> *const Door>(table);
         &*get()
     };
     if d.version != DOOR_VERSION || (d.size as usize) < size_of::<Door>() {
-        return Err(format!("libyoumo_voice.so's table {} of {} bytes", d.version, d.size));
+        return Err(format!("the voice library's table {} of {} bytes", d.version, d.size));
     }
     Ok(DOOR.get_or_init(|| d))
 }

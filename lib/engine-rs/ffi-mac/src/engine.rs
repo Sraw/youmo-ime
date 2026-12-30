@@ -537,7 +537,7 @@ fn open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<
     let data = PathBuf::from(data);
     let dark = Arc::new(AtomicBool::new(dark));
     let _ = COPIES.set(host.clone());
-    let machine = Machine { host, run: data.join("run"), dark: dark.clone() };
+    let machine = Machine { host, run: data.join("run"), packs: data.join("packs"), dark: dark.clone() };
     let sockets = Sockets { run: data.join("run"), typing: false };
     let setup = Setup { computer: Computer::Mac, data, app: PathBuf::from(app), checker: built::checker() };
     let engine = std::thread::Builder::new().name("engine".to_owned());
@@ -742,6 +742,7 @@ static COPIES: OnceLock<Arc<dyn MacApp>> = OnceLock::new();
 struct Machine {
     host: Arc<dyn MacApp>,
     run: PathBuf,
+    packs: PathBuf,
     dark: Arc<AtomicBool>,
 }
 
@@ -783,12 +784,14 @@ impl System for Machine {
         done.map_err(|e| e.kind().to_string())
     }
     fn listener(&self) -> Option<Listener> {
-        if !cfg!(feature = "fake-voice") {
+        if !cfg!(feature = "voice") {
             return None;
         }
         let program = std::env::current_exe().ok()?.with_file_name("youmo-voice");
+        let fake = cfg!(feature = "fake-voice");
+        let how = if fake { "--fake".to_owned() } else { format!("--packs={}", self.packs.display()) };
         // the app may have been built again without it
-        program.is_file().then(|| Listener { program, args: vec!["--fake".to_owned()] })
+        program.is_file().then(|| Listener { program, args: vec![how] })
     }
     fn failed(&self, line: String) {
         self.host.note(line);
@@ -933,7 +936,7 @@ mod tests {
             }
         }
         let app = Arc::new(App::default());
-        let machine = Machine { host: app.clone(), run: PathBuf::new(), dark: Arc::default() };
+        let machine = Machine { host: app.clone(), run: PathBuf::new(), packs: PathBuf::new(), dark: Arc::default() };
         machine.note("opened in 3 ms".into());
         machine.failed("the engine ended: why".into());
         assert_eq!(*app.0.lock().unwrap(), ["the engine ended: why"]);

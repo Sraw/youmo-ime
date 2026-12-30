@@ -170,3 +170,22 @@ fn a_recognizer_that_hangs_keeps_no_microphone_open() {
         }
     }
 }
+
+#[test]
+fn a_microphone_that_never_opens_holds_up_neither_the_orders_nor_the_end() {
+    let mut v = Voice::with(&["--stuck-mic"]);
+    v.order(Order::Begin(1));
+    v.until(true, is_words);
+    v.order(Order::Lift);
+    // wanted no more and not known to be closed: no answer, by which the engine ends the process
+    std::thread::sleep(Duration::from_millis(1_300));
+    v.said.try_iter().for_each(drop);
+    for _ in 0..5 {
+        v.order(Order::Asked);
+    }
+    let said: Vec<Said> =
+        std::iter::from_fn(|| v.said.recv_timeout(Duration::from_millis(300)).ok()).map(|s| s.2).collect();
+    assert!(!said.iter().any(|s| matches!(s, Said::Here | Said::Mic(_) | Said::Over(_))), "{said:?}");
+    v.to = None;
+    assert!(v.ended_within(Duration::from_millis(900)));
+}

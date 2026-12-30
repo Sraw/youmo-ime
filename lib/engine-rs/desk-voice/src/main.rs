@@ -1,117 +1,213 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `youmo-voice --fake`: made-up words until the real ones are in. No other way to run yet: it opens no microphone.
+//! `youmo-voice --packs=<dir>`: what is said into the microphone, recognized with the voice pack there; the recognizers'
+//! library lies beside the program, silero there or in the app's Resources. With `--import=<file>` it puts that pack
+//! there. `youmo-voice --fake`: made-up words and no microphone.
 //!
-//! What closes the microphone is in no thread that recognizes: the orders are read in one, the clock is looked at in
-//! another, and each closes it by itself, however long the recognizer takes.
+//! What closes the microphone is in no thread that recognizes, nor in the one that opens it: the orders are read in one,
+//! the clock is looked at in another, and each has it closed by itself, however long the others take.
 
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
-use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, SystemTime};
-use youmo_desk_voice::fake::Fake;
-use youmo_desk_voice::guard::{Close, Guard, Limits};
+use youmo_desk_voice::guard::{Close, Limits};
 use youmo_desk_voice::line::{Order, Said};
+
+use mic::{Device, Mic, Silence};
+use talker::{Did, MadeUp, Talker};
+
+#[cfg(target_os = "macos")]
+mod apple;
+mod mic;
+#[cfg(unix)]
+mod real;
+mod talker;
+#[cfg(all(unix, feature = "recordings"))]
+mod wav;
+
+// the phones' driver, till it has a crate of its own; what of it only a phone calls is dead here
+#[cfg(unix)]
+#[allow(dead_code)]
+#[path = "../../ffi-ohos/src/packs.rs"]
+mod packs;
+#[cfg(unix)]
+#[allow(dead_code)]
+#[path = "../../ffi-ohos/src/voice.rs"]
+mod voice;
+#[cfg(unix)]
+#[allow(dead_code)]
+#[path = "../../ffi-ohos/src/voice_models.rs"]
+mod voice_models;
+#[cfg(unix)]
+#[allow(dead_code)]
+#[path = "../../ffi-ohos/src/voice_room.rs"]
+mod voice_room;
+#[cfg(unix)]
+#[allow(dead_code)]
+#[path = "../../ffi-ohos/src/voice_watch.rs"]
+mod voice_watch;
+#[cfg(unix)]
+use driver::*;
+
+/// What the phones' driver has of its crate.
+#[cfg(unix)]
+mod driver {
+    pub(crate) fn voice_library() -> std::ffi::CString {
+        let name = if cfg!(target_os = "macos") { "libyoumo_voice.dylib" } else { "libyoumo_voice.so" };
+        let beside = std::env::current_exe().unwrap_or_default().with_file_name(name);
+        std::ffi::CString::new(beside.into_os_string().into_encoded_bytes()).unwrap_or_default()
+    }
+
+    /// The engine reads none of it: for a terminal.
+    pub(crate) fn voice_log(line: &str) {
+        eprintln!("{line}");
+    }
+
+    pub(crate) fn voice_numbers(line: &str) {
+        eprintln!("{line}");
+    }
+
+    // which core a thread runs on is left to the computer
+    pub(crate) fn voice_user_waits() -> i32 {
+        -1
+    }
+
+    pub(crate) extern "C" fn voice_thread_busy() {}
+
+    pub(crate) extern "C" fn voice_thread_idle() {}
+
+    pub(crate) fn voice_qos() -> i32 {
+        -1
+    }
+
+    pub(crate) struct VoiceBusy;
+
+    impl VoiceBusy {
+        pub(crate) fn new() -> VoiceBusy {
+            VoiceBusy
+        }
+    }
+
+    impl Drop for VoiceBusy {
+        fn drop(&mut self) {}
+    }
+}
 
 const LOOK: Duration = Duration::from_millis(20);
 /// The models are given up this long after the last talk, and the process with them, as only that gives all the memory
 /// back.
 const KEEP: Duration = Duration::from_secs(120);
 
-/// The microphone, open for a talk or not.
-#[derive(Clone)]
-struct Mic {
-    // the talk it may be opened for, and when that was last asked after
-    open: Arc<Mutex<Option<Open>>>,
-    limits: Limits,
-    to: Sender<Heard>,
-}
-
-struct Open {
-    talk: u32,
-    guard: Guard,
-}
-
-enum Heard {
+/// To the thread that recognizes.
+pub enum Heard {
     Order(Order),
+    Sound(u32, Vec<i16>),
+    /// The microphone is to be closed; by itself, for that.
     Closed(u32, Option<Close>),
-}
-
-impl Mic {
-    fn state(&self) -> MutexGuard<'_, Option<Open>> {
-        self.open.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    fn open(&self, talk: u32) {
-        *self.state() = Some(Open { talk, guard: Guard::new(now_ms(), self.limits) });
-        tell(talk, &Said::Mic(true));
-    }
-
-    // `why`: by itself, for that
-    fn close(&self, why: Option<Close>) {
-        // out of the lock before a word is written, which waits where nobody reads
-        let Some(Open { talk, .. }) = self.state().take() else { return };
-        let _ = self.to.send(Heard::Closed(talk, why));
-        tell(talk, &Said::Mic(false));
-    }
-
-    fn asked(&self) {
-        self.state().iter_mut().for_each(|o| o.guard.asked(now_ms()));
-    }
-
-    fn heard(&self) {
-        self.state().iter_mut().for_each(|o| o.guard.heard(now_ms()));
-    }
-
-    fn watch(&self) {
-        loop {
-            std::thread::sleep(LOOK);
-            let why = self.state().as_mut().and_then(|o| o.guard.look(now_ms()));
-            if why.is_some() {
-                self.close(why);
-            }
-        }
-    }
+    Failed(u32, String),
+    /// It is closed.
+    Shut,
+    /// What recognizes has something.
+    News,
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let ms = |name: &str| args.iter().find_map(|a| a.strip_prefix(name)?.parse().ok());
-    if !args.iter().any(|a| a == "--fake") {
-        eprintln!("youmo-voice: only --fake for now");
-        return ExitCode::from(2);
-    }
+    let of = |name: &str| args.iter().find_map(|a| a.strip_prefix(name));
+    let ms = |name: &str| of(name).and_then(|v| v.parse().ok());
+    let is = |name: &str| args.iter().any(|a| a == name);
     let usual = Limits::default();
     let limits = Limits {
         quiet: ms("--quiet-ms=").unwrap_or(usual.quiet),
         longest: ms("--longest-ms=").unwrap_or(usual.longest),
     };
+    #[cfg(unix)]
+    if let (Some(file), Some(packs)) = (of("--import="), of("--packs=")) {
+        let done = real::import(file.as_ref(), packs.as_ref());
+        println!("{}", done.as_ref().map_or_else(Clone::clone, i32::to_string));
+        return if done.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    }
     let (to, heard) = mpsc::channel();
-    let mic = Mic { open: Arc::default(), limits, to: to.clone() };
-    let (watches, reads) = (mic.clone(), mic.clone());
+    let (talker, device): (Box<dyn Talker>, Box<dyn Device>) = if is("--fake") {
+        #[cfg(unix)]
+        if is("--stuck") {
+            unsafe extern "C" {
+                fn atexit(last: extern "C" fn()) -> i32;
+                fn pause() -> i32;
+            }
+            extern "C" fn hangs() {
+                loop {
+                    // SAFETY: waits for a signal
+                    unsafe { pause() };
+                }
+            }
+            // SAFETY: as a recognizer's teardown may
+            unsafe { atexit(hangs) };
+        }
+        (Box::<MadeUp>::default(), Box::new(Silence { stuck: is("--stuck-mic") }))
+    } else {
+        match (of("--packs="), device(of("--wav="))) {
+            #[cfg(unix)]
+            (Some(packs), Some(device)) => {
+                // where a macOS app has what is no program, else beside this one
+                let read = |place: &str| std::fs::read(std::env::current_exe().ok()?.with_file_name(place)).ok();
+                // without it the quiet between two sentences is told by the words alone
+                let silero = read("../Resources/silero_vad.ort").or_else(|| read("silero_vad.ort")).unwrap_or_default();
+                (Box::new(real::Real::new(packs.into(), silero, to.clone())), device)
+            }
+            _ => {
+                eprintln!("youmo-voice: --fake, or --packs=<dir> where there is a microphone it knows");
+                return ExitCode::from(2);
+            }
+        }
+    };
+    let mic = Mic::new(limits, to.clone());
+    let (watches, opens, reads) = (mic.clone(), mic.clone(), mic.clone());
     std::thread::spawn(move || watches.watch());
+    std::thread::spawn(move || opens.run(&*device));
     std::thread::spawn(move || {
         for line in std::io::stdin().lock().lines() {
             let Some(order) = line.ok().map(|l| Order::read(&l)) else { break };
             let Some(order) = order else { continue };
             match order {
-                Order::Begin(talk) => {
-                    reads.close(None);
-                    reads.open(talk);
-                }
                 Order::Asked => reads.asked(),
-                Order::Lift | Order::Stop => reads.close(None),
+                Order::Lift => reads.lifted(),
+                Order::Begin(_) | Order::Stop => reads.close(None),
             }
             let _ = to.send(Heard::Order(order));
         }
         // the engine is gone, and the microphone with this process, whatever the rest of it does
-        std::process::exit(0);
+        leave();
     });
-    let keep = ms("--keep-ms=").map_or(KEEP, Duration::from_millis);
-    run(&mic, &heard, keep, args.iter().any(|a| a == "--stuck"));
-    ExitCode::SUCCESS
+    run(talker, &mic, &heard, ms("--keep-ms=").map_or(KEEP, Duration::from_millis), is("--stuck"));
+    leave()
+}
+
+fn device(_recording: Option<&str>) -> Option<Box<dyn Device>> {
+    #[cfg(all(unix, feature = "recordings"))]
+    if let Some(file) = _recording {
+        return Some(Box::new(wav::Recording(file.into())));
+    }
+    #[cfg(target_os = "macos")]
+    return Some(Box::new(apple::Microphone));
+    #[cfg(not(target_os = "macos"))]
+    None
+}
+
+/// The process ends now. Not by the C library's way, which takes the recognizers down first and waits for one that hangs.
+fn leave() -> ! {
+    #[cfg(unix)]
+    {
+        unsafe extern "C" {
+            fn _exit(code: i32) -> !;
+        }
+        // SAFETY: ends the process
+        unsafe { _exit(0) }
+    }
+    #[cfg(not(unix))]
+    std::process::exit(0)
 }
 
 // goes on while the computer sleeps, as an Instant need not
@@ -121,13 +217,14 @@ fn now_ms() -> u64 {
 
 struct Talk {
     number: u32,
-    fake: Fake,
-    // told at its end
-    notice: &'static str,
+    // told at its end, for what it says itself
+    notice: Option<&'static str>,
+    // its end, told once the microphone is closed: nobody watches over one after that
+    over: Option<String>,
 }
 
 // `stuck`: hangs as soon as something was said, for the tests of what ends it then
-fn run(mic: &Mic, heard: &mpsc::Receiver<Heard>, keep: Duration, stuck: bool) {
+fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, keep: Duration, stuck: bool) {
     let mut talk: Option<Talk> = None;
     loop {
         let next = match heard.recv_timeout(if talk.is_some() { LOOK } else { keep }) {
@@ -137,43 +234,71 @@ fn run(mic: &Mic, heard: &mpsc::Receiver<Heard>, keep: Duration, stuck: bool) {
         };
         let now = now_ms();
         if let Some(Heard::Order(Order::Begin(number))) = next {
-            talk = Some(Talk { number, fake: Fake::new(now), notice: "" });
-            tell(number, &Said::Status("准备中…".into()));
+            talker.stop();
+            // here and not where orders are read, so that it opens for nobody who hangs
+            mic.open(number);
+            let over = talker.begin(now).err();
+            if over.is_some() {
+                mic.close(None);
+            }
+            talk = Some(Talk { number, notice: None, over });
         }
         let Some(t) = &mut talk else { continue };
         match next {
-            // by the thread that recognizes: the engine is to know that it goes on
-            Some(Heard::Order(Order::Asked)) => tell(t.number, &Said::Here),
+            // by this thread, where it gets on: the engine is to know when it, or the microphone, hangs
+            Some(Heard::Order(Order::Asked)) if !mic.closing() && (t.over.is_some() || talker.lives()) => {
+                tell(t.number, &Said::Here);
+            }
+            Some(Heard::Order(Order::Lift)) => {
+                // again: it may have been read before the microphone was opened
+                mic.lifted();
+                talker.lift(now);
+            }
             Some(Heard::Order(Order::Stop)) => {
+                mic.close(None);
+                talker.stop();
                 talk = None;
                 continue;
             }
+            Some(Heard::Sound(number, samples)) if number == t.number => talker.sound(&samples),
             Some(Heard::Closed(number, why)) if number == t.number => {
-                t.fake.lift(now);
-                tell(t.number, &Said::Status("识别中…".into()));
+                talker.closed(now);
+                talker.lift(now);
                 if why == Some(Close::Long) {
-                    t.notice = "说了 10 分钟，先停下";
+                    t.notice = Some("说了 10 分钟，先停下");
                 }
+            }
+            Some(Heard::Failed(number, why)) if number == t.number => {
+                talker.stop();
+                t.over = Some(why);
             }
             _ => {}
         }
-        let mut over = false;
-        for said in t.fake.said(now) {
-            if matches!(said, Said::Tail(_)) {
-                mic.heard();
-            }
-            let ends = matches!(&said, Said::Over(_));
-            over |= ends;
-            let words = matches!(&said, Said::Tail(_));
-            let said = if ends && !t.notice.is_empty() { Said::Over(t.notice.into()) } else { said };
-            tell(t.number, &said);
-            if stuck && words {
-                loop {
-                    std::thread::park();
+        if t.over.is_none() {
+            for did in talker.did(now) {
+                match did {
+                    Did::Heard => mic.close(None),
+                    Did::Say(Said::Over(said)) => {
+                        mic.close(None);
+                        t.over = Some(t.notice.map_or(said, str::to_owned));
+                    }
+                    Did::Say(said) => {
+                        let words = matches!(&said, Said::Tail(_));
+                        if words {
+                            mic.heard();
+                        }
+                        tell(t.number, &said);
+                        if stuck && words {
+                            loop {
+                                std::thread::park();
+                            }
+                        }
+                    }
                 }
             }
         }
-        if over {
+        if let Some(said) = t.over.take_if(|_| mic.shut(t.number)) {
+            tell(t.number, &Said::Over(said));
             talk = None;
         }
     }
@@ -183,6 +308,6 @@ fn tell(talk: u32, said: &Said) {
     let mut out = std::io::stdout().lock();
     if writeln!(out, "{}", said.line(talk)).and_then(|()| out.flush()).is_err() {
         // the engine reads no more
-        std::process::exit(0);
+        leave();
     }
 }

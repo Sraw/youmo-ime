@@ -7,6 +7,8 @@ pub const ASKED_MS: u64 = 1_000;
 pub const QUIET_MS: u64 = 60_000;
 /// The longest talk: with a television on it is never quiet.
 pub const LONGEST_MS: u64 = 600_000;
+/// The key is up this long: the last word was recorded, had what recognizes said so or not.
+pub const LIFTED_MS: u64 = 1_000;
 /// Between two looks: longer apart, the computer slept, or its clock was set.
 pub const SLEPT_MS: u64 = 3_000;
 
@@ -26,6 +28,7 @@ impl Default for Limits {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Close {
     Unasked,
+    Lifted,
     Quiet,
     Long,
     Slept,
@@ -38,16 +41,21 @@ pub struct Guard {
     asked: u64,
     heard: u64,
     looked: u64,
+    lifted: Option<u64>,
     limits: Limits,
 }
 
 impl Guard {
     pub fn new(now_ms: u64, limits: Limits) -> Guard {
-        Guard { began: now_ms, asked: now_ms, heard: now_ms, looked: now_ms, limits }
+        Guard { began: now_ms, asked: now_ms, heard: now_ms, looked: now_ms, lifted: None, limits }
     }
 
     pub fn asked(&mut self, now_ms: u64) {
         self.asked = now_ms;
+    }
+
+    pub fn lifted(&mut self, now_ms: u64) {
+        self.lifted.get_or_insert(now_ms);
     }
 
     /// Words that were not there before.
@@ -66,6 +74,8 @@ impl Guard {
             Some(Close::Slept)
         } else if since(self.asked) >= ASKED_MS {
             Some(Close::Unasked)
+        } else if self.lifted.is_some_and(|l| since(l) >= LIFTED_MS) {
+            Some(Close::Lifted)
         } else if since(self.heard) >= self.limits.quiet {
             Some(Close::Quiet)
         } else if since(self.began) >= self.limits.longest {
@@ -100,6 +110,16 @@ mod tests {
     #[test]
     fn a_second_with_nobody_asking_closes_it_however_much_is_heard() {
         assert_eq!(closes(|t| t <= 5_000, |_| true), (6_000, Close::Unasked));
+    }
+
+    #[test]
+    fn it_closes_a_little_after_the_lift_whatever_recognizes_does() {
+        let mut guard = Guard::new(0, Limits::default());
+        guard.lifted(500);
+        guard.lifted(1_400);
+        guard.asked(1_400);
+        assert_eq!(guard.look(1_499), None);
+        assert_eq!(guard.look(1_500), Some(Close::Lifted));
     }
 
     #[test]

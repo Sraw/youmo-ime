@@ -15,8 +15,10 @@ crate-type = ["staticlib", "cdylib", "lib"]
 [features]
 # what the self-test program breaks on purpose; never in an app
 faults = []
-# made-up words in place of a voice, to try where they go; never in an app given out
-fake-voice = []
+# the app has youmo-voice beside it
+voice = []
+# which says made-up words, to try where they go; never in an app given out
+fake-voice = ["voice"]
 
 [dependencies]
 uniffi = "0.33"

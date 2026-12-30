@@ -7,3 +7,4 @@
 pub mod fake;
 pub mod guard;
 pub mod line;
+pub mod memory;
