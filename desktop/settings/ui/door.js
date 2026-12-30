@@ -31,6 +31,11 @@ export async function askFile(what, title, text) {
 export const system = () => call('system');
 export const enable = () => call('enable');
 export const languages = () => call('languages');
+// Linux: KDE's page of who types for it, and whether a Shift tapped alone is ours and not fcitx5's
+export const keyboard = () => call('keyboard');
+export const shift = async (ours = null) => given(await call('shift', { ours }));
+export const remove = async (wordsStay) => given(await call('remove', { wordsStay }));
+export const quit = () => call('quit');
 export const diagnosis = async () => given(await call('diagnosis'));
 
 /** What is wrong with a common word, by the engine's name for it. */
@@ -70,6 +75,7 @@ export function why(e) {
     case 'theme.refused': return said.said;
     case 'not_started': return t('e_not_started', said.why);
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
+    case 'fcitx5': return t('e_fcitx5', said.why);
     case 'io':
     case 'failed': return t('e_failed', said.why ?? '');
     default: return t(has(`e_${said.error}`) ? `e_${said.error}` : 'learning_try_again');

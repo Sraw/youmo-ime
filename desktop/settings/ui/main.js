@@ -3,7 +3,7 @@ import { afterDialogs, button, h, toast } from './dom.js';
 import { ask, system, why } from './door.js';
 import { placeOf, placed } from './focus.js';
 import { setComputer, setLanguage, t } from './text.js';
-import { home } from './pages/home.js';
+import { home, removal } from './pages/home.js';
 import { methods } from './pages/methods.js';
 import { look } from './pages/window.js';
 import { keys, leave } from './pages/keys.js';
@@ -117,19 +117,21 @@ function failed(e) {
     h('div', { class: 'card' }, h('div', { class: 'empty' },
       h('p', { class: 'err' }, why(e)),
       button(t('again'), () => show(), 'first'))),
+    app.system.removable && h('div', { class: 'card' }, removal(app)),
   ];
 }
 
 // what the engine's process says changes by itself too: a pack put in, an engine started again
 let polls = false;
+const put = ({ enabled, troubles }) => JSON.stringify([enabled, troubles]);
 async function poll() {
   // one that waits for an engine holds up the next, and what the user asks; a page made anew would take what is typed with it
   if (polls || document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
   polls = true;
   try {
     const now = await ask('state');
-    // turned on in the system's own settings
-    const on = current === 'home' && !app.system.enabled && (await system()).enabled;
+    // turned on in the system's own settings, or a step nearer to it
+    const on = current === 'home' && !app.system.enabled && put(await system()) !== put(app.system);
     if (on || JSON.stringify(now) !== JSON.stringify(app.state)) await show();
   } catch {
     // said once the user does something

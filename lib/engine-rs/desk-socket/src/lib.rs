@@ -11,7 +11,7 @@ pub mod doors;
 pub mod folder;
 #[cfg(feature = "engine")]
 pub mod inside;
-#[cfg(feature = "engine")]
+#[cfg(any(feature = "engine", feature = "settings"))]
 pub mod lock;
 #[cfg(feature = "engine")]
 pub mod serve;

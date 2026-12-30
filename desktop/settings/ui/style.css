@@ -118,6 +118,7 @@ kbd {
 .cell[aria-pressed="true"] .char { color: var(--muted); text-decoration: line-through; }
 .cell:disabled { cursor: default; }
 ol.steps { margin: 0; padding: 12px 14px 12px 34px; line-height: 1.9; }
+.command { display: block; margin-top: 4px; user-select: text; overflow-wrap: anywhere; }
 .empty { padding: 28px 14px; text-align: center; color: var(--muted); }
 
 dialog {

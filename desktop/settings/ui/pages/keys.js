@@ -2,6 +2,7 @@
 import { button, choice, h, row, section, toast } from '../dom.js';
 import { t } from '../text.js';
 import { ACTS, names, pressed, put, read, write } from '../shortcuts.js';
+import { shiftRow } from './fcitx5.js';
 import { switchRow } from './methods.js';
 
 // the ones no one sets: Windows' own, and the keys of the candidates
@@ -81,6 +82,7 @@ export async function keys(app) {
   return [
     h('h1', {}, t('shortcuts')),
     section(null, switchRow(app, 'hardware_switch_shortcuts', 'shortcuts_shift'),
+      app.system?.platform === 'linux' && await shiftRow(app),
       row({ title: t('page_keys') },
         choice(t('page_keys'), Object.entries(PAIRS).map(([value, pair]) => [value, ['-', '=', ...pair].join(' ')]),
           app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v })))),
