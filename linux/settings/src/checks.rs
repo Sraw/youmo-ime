@@ -7,6 +7,7 @@ pub enum Packages {
     Apt,
     Dnf,
     Pacman,
+    Zypper,
     Other,
 }
 
@@ -129,6 +130,9 @@ fn install(packages: Packages) -> Option<&'static str> {
         Packages::Apt => Some("sudo apt install fcitx5 im-config && im-config -n fcitx5"),
         Packages::Dnf => Some("sudo dnf install fcitx5 fcitx5-autostart"),
         Packages::Pacman => Some("sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool"),
+        Packages::Zypper => {
+            Some("sudo zypper install fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6 fcitx5-configtool")
+        }
         Packages::Other => None,
     }
 }
@@ -142,6 +146,10 @@ fn replace(packages: Packages) -> Option<&'static str> {
         Packages::Pacman => {
             Some("flatpak uninstall org.fcitx.Fcitx5; sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool")
         }
+        Packages::Zypper => Some(
+            "flatpak uninstall org.fcitx.Fcitx5; \
+             sudo zypper install fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6 fcitx5-configtool",
+        ),
         Packages::Other => Some("flatpak uninstall org.fcitx.Fcitx5"),
     }
 }
@@ -154,6 +162,7 @@ fn modules(packages: Packages) -> Option<&'static str> {
         ),
         Packages::Dnf => Some("sudo dnf install fcitx5-gtk fcitx5-qt"),
         Packages::Pacman => Some("sudo pacman -S fcitx5-gtk fcitx5-qt"),
+        Packages::Zypper => Some("sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6"),
         Packages::Other => None,
     }
 }
@@ -162,7 +171,7 @@ fn autostart(packages: Packages) -> Option<&'static str> {
     match packages {
         Packages::Apt => Some("im-config -n fcitx5"),
         Packages::Dnf => Some("sudo dnf install fcitx5-autostart"),
-        Packages::Pacman | Packages::Other => None,
+        Packages::Pacman | Packages::Zypper | Packages::Other => None,
     }
 }
 
@@ -237,6 +246,10 @@ mod tests {
         assert_eq!((names(&arch), told(&arch)["enabled"].as_bool()), (vec!["modules"], Some(true)));
         assert_eq!(told(&arch)["troubles"][0]["args"], json!(["GTK/Qt"]));
         // where they are kept is not known there
+        assert_eq!(
+            troubles(&Facts { packages: Packages::Zypper, ..arch.clone() })[0].command,
+            Some("sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6")
+        );
         assert_eq!(names(&Facts { packages: Packages::Other, ..arch }), [""; 0]);
     }
 }

@@ -86,6 +86,7 @@ fn packages(os_release: &str) -> Packages {
         () if is(&["debian", "ubuntu", "deepin", "openkylin"]) => Packages::Apt,
         () if is(&["fedora"]) => Packages::Dnf,
         () if is(&["arch"]) => Packages::Pacman,
+        () if is(&["suse", "opensuse"]) => Packages::Zypper,
         () => Packages::Other,
     }
 }
@@ -161,6 +162,7 @@ mod tests {
         assert_eq!(packages("NAME=\"KDE neon\"\nID=neon\nID_LIKE=\"ubuntu debian\"\n"), Packages::Apt);
         assert_eq!(packages("ID=fedora\n"), Packages::Dnf);
         assert_eq!(packages("ID=\"endeavouros\"\nID_LIKE=arch\n"), Packages::Pacman);
+        assert_eq!(packages("ID=\"opensuse-tumbleweed\"\nID_LIKE=\"opensuse suse\"\n"), Packages::Zypper);
         assert_eq!(packages("ID=nixos\n"), Packages::Other);
     }
 
