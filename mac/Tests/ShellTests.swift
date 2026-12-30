@@ -302,6 +302,21 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.asked?.0.left, 520 * 2)
     }
 
+    func testACompositionEndedWhileTheNextWordsPlaceIsAskedForPutsItsLettersInOnce() {
+        engine.part = true
+        _ = type("nihao")
+        var put = false
+        field.during = { [field] in
+            if $0 == "insert" { put = true }
+            guard $0 == "line", put else { return }
+            field.during = { _ in }
+            YoumoController().commitComposition(field)
+        }
+        _ = type(" ")
+        XCTAssertEqual((field.text + field.marked).components(separatedBy: "hao").count, 2, "\(field.text)|\(field.marked)")
+        XCTAssertEqual(engine.composed, field.marked, "both know of it, or neither")
+    }
+
     func testAWordOverTwoLinesHasTheWindowBesideBoth() {
         field.wraps = (3, NSRect(x: 100, y: 478, width: 1, height: 18))
         _ = type("nih")

@@ -222,11 +222,13 @@ final class Shell {
     }
 
     // a program may end the composition, or go to another field, from inside this very call
-    private func insert(_ text: String, _ client: Client) {
+    @discardableResult
+    private func insert(_ text: String, _ client: Client, then: () -> Bool = { true }) -> Bool {
         typing?.marked = ""
         inserting = true
         defer { inserting = false }
         client.insertText(text, replacementRange: Self.anywhere)
+        return then()
     }
 
     private func changes(_ shown: MacShown) -> Bool {
@@ -236,9 +238,11 @@ final class Shell {
     private func show(_ shown: MacShown, _ client: Client) {
         let composed = typing?.marked.isEmpty == false
         if !shown.put.isEmpty {
-            insert(shown.put, client)
-            // the same key began the next word, further on
-            guard shown.preedit.isEmpty ? isCurrent(client) : finds(client) else { return }
+            let goes = insert(shown.put, client) {
+                // the same key began the next word, further on; ended before it is marked, it would be put in twice
+                shown.preedit.isEmpty ? isCurrent(client) : finds(client)
+            }
+            guard goes else { return }
         }
         // an empty one told where there was none is an edit all the same to some programs
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
