@@ -1,7 +1,7 @@
 # The rpm is made here, and SELinux is as it comes.
-from=https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Cloud/aarch64/images
-image=Fedora-Cloud-Base-Generic-44-1.7.aarch64.qcow2
-sums=Fedora-Cloud-44-1.7-aarch64-CHECKSUM
+from=https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/aarch64/images
+image=Fedora-Cloud-Base-Generic-45-1.4.aarch64.qcow2
+sums=Fedora-Cloud-45-1.4-aarch64-CHECKSUM
 row=Fedora
 sessions=(gnome plasma)
 

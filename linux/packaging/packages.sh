@@ -15,7 +15,7 @@ results=
 images=("$@")
 if [ $# -eq 0 ]; then
   images=(deb12 debian13 ubuntu2404 ubuntu2604 deepin25 fedora44 arch)
-  [ "$what" != told ] || images=(debian:12 fedora:44 archlinux:latest linuxmintd/mint22.3-amd64:latest
+  [ "$what" != told ] || images=(debian:12 fedora:44 fedora:45 archlinux:latest linuxmintd/mint22.3-amd64:latest
     opensuse/tumbleweed:latest manjarolinux/base:latest)
 fi
 send=$(mktemp -d)
@@ -58,7 +58,8 @@ case $what in
     for image in "${images[@]}"; do
       case $image in *fedora* | opensuse*) kind='*.rpm' ;; arch* | manjaro*) kind='*.pkg.tar.*' ;; *) kind='*.deb' ;; esac
       echo "== $image"
-      inside "$image" "$kind" 1800 "$results/$what-$(basename "${image%%:*}")" "${command[@]}" || { bad=1 && echo "$image: FAILED"; }
+      name=$(basename "${image%:latest}")
+      inside "$image" "$kind" 1800 "$results/$what-${name/:/-}" "${command[@]}" || { bad=1 && echo "$image: FAILED"; }
     done
     exit $bad
     ;;
