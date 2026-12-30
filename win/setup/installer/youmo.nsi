@@ -24,7 +24,9 @@ BrandingText "幽默输入法 ${VERSION}"
 
 ; the build's folder under Program Files is $INSTDIR, never one the user chose: NSIS deletes it by its path
 Var Root
-; the folder the user chose, then the one there truly is
+; what the user chose; NSIS writes the page's box into it once more after placeLeft
+Var Chosen
+; this build's folder there, once youmo-setup has made it
 Var Place
 ; the version installed, and what this one is to it: new, update, again, back
 Var Old
@@ -53,7 +55,7 @@ Var Lock
 !define MUI_PAGE_HEADER_SUBTEXT "$(Nothing)"
 !define MUI_DIRECTORYPAGE_TEXT_TOP "$(WhereText)"
 !define MUI_DIRECTORYPAGE_TEXT_DESTINATION "$(Folder)"
-!define MUI_DIRECTORYPAGE_VARIABLE $Place
+!define MUI_DIRECTORYPAGE_VARIABLE $Chosen
 !define MUI_PAGE_CUSTOMFUNCTION_PRE place
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE placeLeft
 !insertmacro MUI_PAGE_DIRECTORY
@@ -97,16 +99,16 @@ LangString Test ${EN} "$\r$\n"
 !endif
 LangString Update ${ZH} "从 $Old 更新到 ${VERSION}"
 LangString Update ${EN} "Update from $Old to ${VERSION}"
-LangString AboutUpdate ${ZH} "装在 $Place。词和设置不变，开着的程序不用关。"
-LangString AboutUpdate ${EN} "In $Place. Your words and settings stay, and open programs need not be closed."
+LangString AboutUpdate ${ZH} "装在 $Chosen。词和设置不变，开着的程序不用关。"
+LangString AboutUpdate ${EN} "In $Chosen. Your words and settings stay, and open programs need not be closed."
 LangString Again ${ZH} "${VERSION} 已经装好了"
 LangString Again ${EN} "${VERSION} is installed already"
-LangString AboutAgain ${ZH} "可以再装一次，也可以换个位置。现在装在 $Place。"
-LangString AboutAgain ${EN} "You can install it again, or put it somewhere else. It is in $Place now."
+LangString AboutAgain ${ZH} "可以再装一次，也可以换个位置。现在装在 $Chosen。"
+LangString AboutAgain ${EN} "You can install it again, or put it somewhere else. It is in $Chosen now."
 LangString Back ${ZH} "换回 ${VERSION}？"
 LangString Back ${EN} "Go back to ${VERSION}?"
-LangString AboutBack ${ZH} "电脑上装的是更新的 $Old，在 $Place。词和设置会留着，新版本才有的设置可能不起作用。"
-LangString AboutBack ${EN} "This computer has $Old, which is newer, in $Place. Your words and settings stay; settings only the newer one has may do nothing."
+LangString AboutBack ${ZH} "电脑上装的是更新的 $Old，在 $Chosen。词和设置会留着，新版本才有的设置可能不起作用。"
+LangString AboutBack ${EN} "This computer has $Old, which is newer, in $Chosen. Your words and settings stay; settings only the newer one has may do nothing."
 LangString Next ${ZH} "下一步(&N) >"
 LangString Next ${EN} "&Next >"
 LangString DoInstall ${ZH} "安装(&I)"
@@ -199,7 +201,7 @@ FunctionEnd
 ; what there is already, and where
 Function before
   StrCpy $Root "$PROGRAMFILES64\Youmo"
-  StrCpy $Place $Root
+  StrCpy $Chosen $Root
   StrCpy $How "new"
   StrCpy $Asks 1
   ReadRegStr $0 HKLM "SOFTWARE\Youmo" "Folder"
@@ -224,7 +226,7 @@ Function before
     StrCpy $Reopen 1
     ${If} $2 != ""
       StrCpy $Reopen 0
-      ${WordFind} $2 "\" "-2{*" $Place
+      ${WordFind} $2 "\" "-2{*" $Chosen
       ${If} $How != "again"
         StrCpy $Asks 0
       ${EndIf}
@@ -232,7 +234,7 @@ Function before
   ${EndIf}
   ; from /D=
   ${If} $INSTDIR != ""
-    StrCpy $Place $INSTDIR
+    StrCpy $Chosen $INSTDIR
     StrCpy $Asks 1
     ; what is in $INSTDIR is deleted where the installing fails
     StrCpy $INSTDIR ""
@@ -312,9 +314,9 @@ Function prepare
   ClearErrors
   ; the dot keeps a backslash at the end from the quotes
 !ifdef PACK
-  ExecWait '"$INSTDIR\youmo-setup.exe" place ${FILESMB} ${PACKNAME} ${PACKMB} "$Place."' $4
+  ExecWait '"$INSTDIR\youmo-setup.exe" place ${FILESMB} ${PACKNAME} ${PACKMB} "$Chosen."' $4
 !else
-  ExecWait '"$INSTDIR\youmo-setup.exe" place ${FILESMB} - 0 "$Place."' $4
+  ExecWait '"$INSTDIR\youmo-setup.exe" place ${FILESMB} - 0 "$Chosen."' $4
 !endif
   ${If} ${Errors}
     StrCpy $4 "1"
@@ -326,7 +328,6 @@ Function prepare
     FileClose $2
   ${EndIf}
   ${If} $4 == "0"
-    StrCpy $5 $Place
     ReadRegStr $Place HKLM "SOFTWARE\Youmo\Builds\$3" "Place"
     ; first open, then looked at once more: from here on it is not another's
     ClearErrors
@@ -345,13 +346,9 @@ Function prepare
       Return
     ${EndIf}
     Call letGo
-    StrCpy $Place $5
     StrCpy $1 "other"
   ${Else}
-    StrCpy $5 $Place
-    StrCpy $Place ""
     Call letGo
-    StrCpy $Place $5
   ${EndIf}
   ${If} ${Silent}
     SetErrorLevel 6
@@ -394,6 +391,7 @@ Function letGo
   ${EndIf}
   ${If} $Place != ""
     ExecWait '"$INSTDIR\youmo-setup.exe" drop'
+    StrCpy $Place ""
   ${EndIf}
   RMDir /r $INSTDIR
   StrCpy $INSTDIR ""
