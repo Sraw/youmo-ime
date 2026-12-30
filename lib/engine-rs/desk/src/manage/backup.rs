@@ -367,6 +367,8 @@ impl Manager {
     // `commit` and all that follows, the engine opened again after.
     fn turn(&mut self, at: &mut Here, commit: impl FnOnce(&Roots, &LocalState) -> Result<Pending, Refusal>) -> Done {
         let offered = self.caps(at).input_methods;
+        // for the undo to have it
+        let _ = at.home.keep_last(at.desk.as_ref().map(crate::Desk::typist));
         self.turned(at, |m, home| m.committed(home, &offered, commit))
     }
 
@@ -382,6 +384,8 @@ impl Manager {
         let (roots, local) = (roots(home)?, self.local(home, offered)?);
         let _held = held(home)?;
         let p = commit(&roots, &local).map_err(refused)?;
+        // what the user turned before it is not to win over it
+        home.forget_unkept();
         Ok(settle(home, &roots, p, &self.launch))
     }
 

@@ -479,6 +479,96 @@ fn a_pack_the_user_is_asked_about_outlives_an_engine_opened_again() {
     e.close();
 }
 
+// what the user turns while a restore or an undo waits, or after it, is theirs at every start
+#[test]
+fn a_restore_or_an_undo_puts_the_marks_back_once_however_often_the_engine_starts() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-once-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=False\n").unwrap();
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+
+    let is = |e: &Engine| {
+        let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+        all.into_iter().find(|t| t.name == "punctuation").unwrap()
+    };
+    let turn = |e: &mut Engine| {
+        let id = is(e).id;
+        let typist = &mut e.desk.as_mut().unwrap().typist;
+        typist.toggle(id).unwrap();
+        e.home.keep(typist, std::time::Instant::now()).unwrap();
+    };
+    let root = scratch("manage-once");
+    let mut e = Engine::open(&root);
+    assert!(is(&e).on);
+    for restores in [true, false] {
+        // settings.json cannot be written while its new one is a folder
+        let block = root.join("settings.json.new");
+        fs::create_dir(&block).unwrap();
+        let ask = if restores {
+            let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+            json!({"do": "backup.restore", "token": read["token"]})
+        } else {
+            json!({"do": "backup.undo"})
+        };
+        assert!(!e.ok(ask)["restore"]["pending"].is_null());
+        assert_eq!(is(&e).on, !restores, "put back, though the rest waits");
+        turn(&mut e);
+        for start in 0..4 {
+            e.close();
+            if start == 2 {
+                fs::remove_dir(&block).unwrap();
+            }
+            e = Engine::open(&root);
+            assert_eq!(e.ok(json!({"do": "state"}))["restore"]["pending"].is_null(), start >= 2);
+            assert_eq!(is(&e).on, restores, "start {start}");
+        }
+        assert_eq!(e.is("PageSize") == json!(9), restores);
+        // as before, for the undo, and done with
+        turn(&mut e);
+        e.close();
+        e = Engine::open(&root);
+        assert_eq!(is(&e).on, !restores);
+    }
+    e.close();
+}
+
+#[test]
+fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_after_it() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-owed-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=True\nEnabledInTerminal=True\n").unwrap();
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+    let root = scratch("manage-owed");
+    let mut e = Engine::open(&root);
+    // its new file's name is a folder's
+    let block = marks(&root).with_extension("conf.new");
+    fs::create_dir_all(&block).unwrap();
+    let typist = &mut e.desk.as_mut().unwrap().typist;
+    let id = typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().id;
+    typist.toggle(id).unwrap();
+    assert!(e.home.keep(typist, std::time::Instant::now()).is_err());
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    fs::remove_dir(&block).unwrap();
+    e.home.keep_last(None).unwrap();
+    for _ in 0..2 {
+        let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+        assert!(all.into_iter().find(|t| t.name == "punctuation").unwrap().on);
+        e.close();
+        e = Engine::open(&root);
+    }
+    e.close();
+}
+
 #[test]
 fn an_undo_that_waits_for_the_learning_is_done_as_the_engine_opens_again() {
     let root = scratch("manage-undo-waits");

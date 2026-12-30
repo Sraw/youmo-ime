@@ -3,6 +3,7 @@ use crate::bindings::Combo;
 use crate::home::tests::{checker, pack};
 use crate::system::{Front, Setup};
 use youmo_host::key::KeyStates;
+use youmo_os_file::testing::set_mode;
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_wire::message::{Field, Key, Shown};
@@ -447,4 +448,132 @@ fn the_settings_programs_window_is_told_of_until_it_says_otherwise_or_nothing() 
     work.in_settings = Instant::now().checked_sub(IN_SETTINGS);
     work.tell_in_settings();
     assert!(!work.desk.as_ref().unwrap().in_settings);
+}
+
+// an engine in a program's field, spoken to as the programs speak to it
+struct Spoken {
+    to: Sender<Heard>,
+    seq: std::cell::Cell<u64>,
+    serving: std::thread::JoinHandle<Result<(), String>>,
+}
+
+impl Spoken {
+    fn over(data: &Path) -> Spoken {
+        let (to, heard) = channel();
+        let folder = data.to_owned();
+        let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+        let all = Spoken { to, seq: std::cell::Cell::new(0), serving };
+        all.say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+        all.say(Request::Focus { context: Some(1), field: Field::default() });
+        all
+    }
+
+    fn say(&self, request: Request) -> Answer {
+        self.seq.set(self.seq.get() + 1);
+        let (reply, answer) = channel();
+        let envelope = Envelope { seq: self.seq.get(), expires_ms: u64::MAX, request };
+        self.to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        answer.recv().unwrap().answer
+    }
+
+    fn turn_marks(&self) {
+        self.say(Request::MenuPick { context: Some(1), id: "punctuation".into() });
+    }
+
+    // whether a comma is typed as Chinese has it
+    fn wide(&self) -> bool {
+        let key = Key { sym: ',' as i32, time_ms: 0, ..Key::default() };
+        let Answer::Shown(shown) = self.say(Request::Key { context: 1, key }) else { panic!() };
+        shown.commit == "，"
+    }
+
+    fn ends(self) {
+        drop(self.to);
+        assert_eq!(self.serving.join().unwrap(), Ok(()));
+    }
+}
+
+fn with_pack(name: &str) -> (PathBuf, PathBuf) {
+    let data = scratch(name);
+    std::fs::create_dir_all(data.join("packs")).unwrap();
+    std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    std::fs::create_dir_all(data.join("host-config/conf")).unwrap();
+    let marks = data.join("host-config/conf/punctuation.conf");
+    (data, marks)
+}
+
+fn comes(what: impl Fn() -> bool) -> bool {
+    let until = Instant::now() + Duration::from_secs(20);
+    while !what() {
+        if Instant::now() > until {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    true
+}
+
+// as another program holds it, or the folder's rights are not there yet, while the computer starts
+#[test]
+fn marks_that_did_not_read_as_the_engine_started_are_read_soon_after_with_no_key() {
+    let (data, marks) = with_pack("engine-marks-late");
+    std::fs::write(&marks, "Enabled=False\n").unwrap();
+    set_mode(&marks, 0o000);
+    let e = Spoken::over(&data);
+    assert!(e.wide(), "the defaults meanwhile");
+    set_mode(&marks, 0o600);
+    std::thread::sleep(Duration::from_millis(3_500));
+    assert!(!e.wide());
+    assert_eq!(std::fs::read_to_string(&marks).unwrap(), "Enabled=False\n");
+    e.ends();
+}
+
+#[test]
+fn settings_that_did_not_read_as_the_engine_started_are_read_soon_after_with_no_key_and_said_once() {
+    let (data, _) = with_pack("engine-settings-late");
+    let file = data.join("settings.json");
+    std::fs::write(&file, json!({HABITS: false}).to_string()).unwrap();
+    set_mode(&file, 0o000);
+    let mut home = Home::new(Computer::Windows, &data, Path::new(""), checker()).unwrap();
+    assert!(home.settings().unwrap().is_err() && home.settings_wait());
+    assert_eq!(home.settings(), None, "said once");
+    let e = Spoken::over(&data);
+    std::thread::sleep(Duration::from_millis(1_200));
+    set_mode(&file, 0o600);
+    std::thread::sleep(Duration::from_millis(1_500));
+    let Answer::Menu(lines) = e.say(Request::Menu) else { panic!() };
+    assert!(lines.into_iter().find(|l| l.label == "不用我的输入习惯").unwrap().checked);
+    e.ends();
+}
+
+#[test]
+fn a_toggle_turned_while_the_file_did_not_read_wins_for_itself_alone_and_is_written_with_no_key() {
+    let (data, marks) = with_pack("engine-marks-turned");
+    let was = "Enabled=True\nEnabledInTerminal=True\n\n[Hotkey]\n0=Control+period\n";
+    std::fs::write(&marks, was).unwrap();
+    set_mode(&marks, 0o000);
+    let e = Spoken::over(&data);
+    e.turn_marks();
+    assert!(!e.wide());
+    set_mode(&marks, 0o600);
+    let text = || std::fs::read_to_string(&marks).unwrap();
+    assert!(comes(|| text() != was), "never written");
+    assert!(text().starts_with("Enabled=False\n"), "{}", text());
+    assert!(text().contains("\nEnabledInTerminal=True\n") && text().contains("0=Control+period"), "{}", text());
+    assert!(!e.wide(), "and stays so here");
+    e.ends();
+}
+
+#[test]
+fn a_toggle_not_written_yet_is_as_the_engine_ends() {
+    let (data, marks) = with_pack("engine-marks-end");
+    // its new file's name is a folder's
+    let block = marks.with_file_name("punctuation.conf.new");
+    std::fs::create_dir(&block).unwrap();
+    let e = Spoken::over(&data);
+    e.turn_marks();
+    assert!(!marks.exists());
+    std::fs::remove_dir(&block).unwrap();
+    e.ends();
+    assert!(std::fs::read_to_string(&marks).unwrap().starts_with("Enabled=False\n"));
 }

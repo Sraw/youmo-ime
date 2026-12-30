@@ -55,6 +55,8 @@ pub enum Shortcuts {
 }
 
 const UNKEPT: &str = "学到的词暂时无法保存：只记在内存里，电脑重启后就会丢失（以前存下的不受影响）。清出一些磁盘空间后会照常保存；还不行就重启电脑。";
+const TOGGLE_UNKEPT: &str =
+    "刚才切换的标点或繁简暂时没能存下来，正在自动重试；要是一直存不了，电脑重启后会变回原来的。请看看磁盘是不是满了。";
 const ORDER_CHANGED: &str = "候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。";
 // as long as the phones say them
 const TELLS_MS: i64 = 8_000;
@@ -117,6 +119,9 @@ pub struct Desk {
     use_habits: Option<bool>,
     // the learning was not read in full as it opened, and the file set aside
     kept_aside: bool,
+    // a toggle turned is in no file, and whether that was said
+    toggle_unkept: bool,
+    toggle_told: bool,
     // said over what is typed, and since when by its keys' clock
     notice: Option<(&'static str, i64)>,
     // of this engine
@@ -161,6 +166,8 @@ impl Desk {
             kept_aside: false,
             opens_settings: None,
             use_habits: None,
+            toggle_unkept: false,
+            toggle_told: false,
             notice: None,
             unkept_told: false,
             order_asked: false,
@@ -291,6 +298,11 @@ impl Desk {
     }
 
     /// Whether the learning was not read in full as this engine opened, its file set aside: the same each time asked.
+    pub fn set_toggle_unkept(&mut self, unkept: bool) {
+        self.toggle_unkept = unkept;
+        self.toggle_told &= unkept;
+    }
+
     pub fn kept_aside(&mut self) -> bool {
         self.kept_aside |= self.typist.take_kept_aside();
         self.kept_aside
@@ -546,6 +558,9 @@ impl Desk {
         if !self.unkept_told && self.typist.keeps() && self.typist.take_unkept() {
             self.unkept_told = true;
             self.notice = Some((UNKEPT, key.time_ms));
+        } else if self.toggle_unkept && !self.toggle_told {
+            self.toggle_told = true;
+            self.notice = Some((TOGGLE_UNKEPT, key.time_ms));
         }
     }
 
