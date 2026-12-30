@@ -3,7 +3,7 @@
 set -euo pipefail
 out=$1
 work=$(cd "$(dirname "$0")/../.." && pwd)
-export CARGO_HOME=/cache/cargo CARGO_TARGET_DIR=/cache/target/cargo CARGO_INCREMENTAL=0 CARGO_TERM_COLOR=never
+export CARGO_HOME=/cache/cargo CARGO_TARGET_DIR=/cache/target/cargo CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_TERM_COLOR=never
 "$work/linux/test/webkit.sh" dev
 cd "$work/linux"
 if [ -n "${CHECK:-}" ]; then

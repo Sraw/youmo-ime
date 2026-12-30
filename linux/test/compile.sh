@@ -28,10 +28,11 @@ read=(app/packs.properties app/pack-keys app/src/main/host-assets/pkgdata app/sr
   lib/keyboard-scene/src/commonMain/layouts lib/keyboard-scene/src/commonMain/themes)
 # the times are the files' own, by which cargo knows what is new: of one checkout, so each has a place of its own
 work=/work/$(basename "$top")
+# two at once and last in line for the disk: a link's writes held up all else on that machine
 COPYFILE_DISABLE=1 tar --no-xattrs --exclude target --exclude lib/engine-rs/parity --exclude 'lib/engine-rs/*.png' \
   -cf - -C "$top" lib/engine-rs linux "${read[@]}" -C "$share" share |
   CACHE=rw MEMORY=4g "$here/box.sh" run deb12 3000 bash -c "
-    mkdir -p $work /out && cd $work && tar -xf - && CHECK=${CHECK:-} linux/test/make.sh /out >/out/said 2>&1 || echo failed >>/out/said
+    mkdir -p $work /out && cd $work && tar -xf - && CHECK=${CHECK:-} CARGO_BUILD_JOBS=2 ionice -c3 nice -n 19 linux/test/make.sh /out >/out/said 2>&1 || echo failed >>/out/said
     tar -C /out -cf - ." | tar -C "$out" -xf -
 cat "$out/said"
 ! tail -1 "$out/said" | grep -qx failed
