@@ -101,6 +101,15 @@ impl Bindings {
         ALL.iter().position(|a| a.0 == act).and_then(|at| self.0[at])
     }
 
+    /// The keys set that are pressed with Alt, each once, in order: some programs give those to a text service only where
+    /// it asked for them ahead.
+    pub fn with_alt(&self) -> Vec<Combo> {
+        let mut out: Vec<Combo> = self.0.iter().flatten().filter(|c| c.held & KeyStates::ALT != 0).copied().collect();
+        out.sort_by_key(|c| (c.vk, c.held));
+        out.dedup();
+        out
+    }
+
     /// The act the key is set for; the first where two are set on one key.
     pub fn act(&self, key: &Key) -> Option<Act> {
         let pressed = pressed(key)?;
@@ -189,6 +198,15 @@ mod tests {
 
     fn key(sym: i32, states: i32, vk: u16) -> Key {
         Key { sym, states, vk, ..Key::default() }
+    }
+
+    #[test]
+    fn the_keys_with_alt_are_those_set_now() {
+        let (default, _) = Bindings::read("");
+        assert_eq!(default.with_alt(), [combo(HELD, 0x41), combo(HELD, 0x55)]);
+        let (set, wrong) = Bindings::read("add_word=;unicode_name=;next=Ctrl+Alt+78;quick=Ctrl+Alt+78");
+        assert!(wrong.is_empty(), "{wrong:?}");
+        assert_eq!(set.with_alt(), [combo(KeyStates::CTRL | KeyStates::ALT, 0x4e)]);
     }
 
     #[test]
