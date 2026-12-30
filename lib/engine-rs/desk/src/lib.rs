@@ -32,7 +32,7 @@ use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, Went, to_sink};
 use youmo_wire::message::{
-    Answer, Before, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
+    Answer, Before, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown, TELLS_MS,
 };
 use youmo_wire::{PROTO, speaks};
 
@@ -58,8 +58,6 @@ pub enum Shortcuts {
 const UNKEPT: &str = "学到的词暂时无法保存：只记在内存里，电脑重启后就会丢失（以前存下的不受影响）。清出一些磁盘空间后会照常保存；还不行就重启电脑。";
 const TOGGLE_UNKEPT: &str = "刚才切换的标点或繁简还没存下来，正在重试。可能是磁盘满了，或文件被别的程序占着、没有权限；一直存不了，电脑重启后会变回原来的。";
 const ORDER_CHANGED: &str = "候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。";
-// as long as the phones say them
-const TELLS_MS: i64 = 8_000;
 
 // as long as a code gets: each letter past it costs every program more time
 const CODE_MOST: usize = 256;

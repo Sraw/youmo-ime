@@ -2,8 +2,7 @@
 
 use crate::{SETTINGS, settings_line};
 use std::collections::HashMap;
-use youmo_wire::message::Program;
-use youmo_wire::message::{Answer, Envelope, Key, Look, Request, Shown};
+use youmo_wire::message::{Answer, Envelope, Key, Look, Program, Request, Shown, TELLS_MS};
 use youmo_wire::{PROTO, speaks};
 
 struct Client {
@@ -12,12 +11,9 @@ struct Client {
     program: Option<Program>,
     // its field, for an engine that comes
     focus: Option<Envelope>,
-    // when it was first told why, by its keys' clock
-    told: Option<i64>,
+    // when each program was first told why, by its keys' clock and [youmo_wire::message::Field::of]
+    told: HashMap<u64, i64>,
 }
-
-// Long enough to read while the word goes on being typed.
-const TELLS_MS: i64 = 4_000;
 
 /// What a [Desk](crate::Desk) that comes now is to hear of a connection first.
 pub(crate) struct Known {
@@ -34,14 +30,28 @@ pub struct Blank {
 }
 
 impl Client {
-    // pinyin typed or let go, where what is typed is not a password
-    fn to_tell(&self, key: &Key) -> bool {
-        let field = self.focus.as_ref().map(|e| &e.request);
-        let open = matches!(field, Some(Request::Focus { context: Some(_), field }) if !field.secret);
-        let letter = u8::try_from(key.sym).is_ok_and(|c| c.is_ascii_lowercase()) && key.states == 0;
-        let now = self.told.map_or(!key.up, |at| (0..TELLS_MS).contains(&(key.time_ms - at)));
-        open && letter && now
+    // the program typed in, where what is typed is not a password
+    fn typed_in(&self) -> Option<u64> {
+        match self.focus.as_ref()?.request {
+            Request::Focus { context: Some(_), field } if !field.secret => Some(field.of),
+            _ => None,
+        }
     }
+
+    // pinyin typed or let go
+    fn to_tell(&self, key: &Key) -> bool {
+        let begins = || !key.up && self.typed_in().is_some_and(|of| !self.told.contains_key(&of));
+        is_letter(key) && (self.telling(key) || begins())
+    }
+
+    fn telling(&self, key: &Key) -> bool {
+        let since = self.typed_in().and_then(|of| self.told.get(&of));
+        since.is_some_and(|at| (0..TELLS_MS).contains(&(key.time_ms - at)))
+    }
+}
+
+fn is_letter(key: &Key) -> bool {
+    u8::try_from(key.sym).is_ok_and(|c| c.is_ascii_lowercase()) && key.states == 0
 }
 
 impl Blank {
@@ -59,7 +69,8 @@ impl Blank {
             if !speaks(proto) {
                 return Some(Answer::Refused { proto: PROTO });
             }
-            self.clients.insert(connection, Client { hello: e.clone(), program: None, focus: None, told: None });
+            self.clients
+                .insert(connection, Client { hello: e.clone(), program: None, focus: None, told: HashMap::new() });
             return Some(Answer::Welcome { proto: PROTO, version: version.to_owned(), chinese: true, notes: false });
         }
         let client = self.clients.get_mut(&connection)?;
@@ -71,10 +82,16 @@ impl Blank {
             Request::WouldTake { key, .. } => Answer::Would(client.to_tell(key) && in_front(connection)),
             // the letter is taken and put in, as what is said is gone with a key that is the program's
             Request::Key { key, .. } if client.to_tell(key) && in_front(connection) => {
-                client.told.get_or_insert(key.time_ms);
+                if let Some(of) = client.typed_in() {
+                    client.told.entry(of).or_insert(key.time_ms);
+                }
                 let commit = if key.up { String::new() } else { char::from(key.sym as u8).to_string() };
                 let look = Some(Box::new(look.clone()));
                 Answer::Shown(Shown { taken: !key.up, commit, tip: why.to_owned(), look, ..nothing })
+            }
+            // a shell that asked first keeps this one to itself, and what is said is there for its time
+            Request::Key { key, .. } if client.telling(key) && in_front(connection) => {
+                Answer::Shown(Shown { tip: why.to_owned(), look: Some(Box::new(look.clone())), ..nothing })
             }
             Request::Menu => Answer::Menu(vec![settings_line()]),
             Request::MenuPick { id, .. } => {
@@ -130,7 +147,9 @@ mod tests {
     fn typed(b: &mut Blank, connection: u32, key: Key, front: bool) -> (String, String) {
         let would = say(b, connection, Request::WouldTake { context: 1, key }, front);
         match say(b, connection, Request::Key { context: 1, key }, front) {
-            Some(Answer::Shown(s)) if would == Some(Answer::Would(s.taken || !s.tip.is_empty())) => (s.commit, s.tip),
+            Some(Answer::Shown(s)) if would == Some(Answer::Would(!s.tip.is_empty() && is_letter(&key))) => {
+                (s.commit, s.tip)
+            }
             other => panic!("{other:?}"),
         }
     }
@@ -160,10 +179,18 @@ mod tests {
         assert_eq!(typed(&mut b, 1, at(1000, b'n'), true), why("n"));
         assert_eq!(typed(&mut b, 1, Key { up: true, ..at(1050, b'n') }, true), why(""));
         assert_eq!(typed(&mut b, 1, at(1100, b'i'), true), why("i"));
-        assert_eq!(typed(&mut b, 1, at(1200, b' '), true), nothing);
-        assert_eq!(typed(&mut b, 1, at(5000, b'h'), true), nothing, "not again");
+        assert_eq!(typed(&mut b, 1, at(1200, b' '), true), why(""), "the program's, and still said");
+        assert_eq!(typed(&mut b, 1, at(8999, b'h'), true), why("h"), "as long as any notice");
+        assert_eq!(typed(&mut b, 1, at(9000, b'a'), true), nothing, "not again");
         say(&mut b, 2, focus(false), true);
         assert_eq!(typed(&mut b, 2, letter(b'a'), true).1, "why");
+
+        let of = |of| Request::Focus { context: Some(1), field: Field { of, ..Field::default() } };
+        for (program, ms, said) in [(5, 0, true), (5, 8000, false), (6, 8000, true), (5, 8100, false), (6, 8200, true)]
+        {
+            say(&mut b, 2, of(program), true);
+            assert_eq!(!typed(&mut b, 2, at(20_000 + ms, b'a'), true).1.is_empty(), said, "{program} {ms}");
+        }
 
         let pick = || Request::MenuPick { context: Some(1), id: SETTINGS.into() };
         say(&mut b, 1, pick(), false);

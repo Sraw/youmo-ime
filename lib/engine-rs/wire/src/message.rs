@@ -156,6 +156,8 @@ pub enum Request {
 
 /// In characters.
 pub const BEFORE_MOST: usize = 64;
+/// How long a notice is said, a sentence and no mode's name: as long as the phones say theirs.
+pub const TELLS_MS: i64 = 8_000;
 
 /// The last [BEFORE_MOST] characters of a program's text, however long the one it is made from. Not printed.
 #[derive(Clone, Default, PartialEq, Eq)]

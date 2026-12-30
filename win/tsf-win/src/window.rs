@@ -30,7 +30,7 @@ use windows::core::{PCWSTR, Result, w};
 use youmo_board::candidate_window::{self, Look, Page, Target};
 use youmo_desk_ui::page;
 use youmo_scene::shape::Rect;
-use youmo_wire::message::Shown;
+use youmo_wire::message::{Shown, TELLS_MS};
 
 const CLASS: PCWSTR = w!("YoumoCandidates");
 // how many of them there are, on all of the program's threads
@@ -92,8 +92,6 @@ pub enum Did {
     Told,
 }
 
-// as long as the engine has a notice over the words
-const TELLS_MS: u32 = 8_000;
 const TELLS: usize = 1;
 
 pub fn tells_alone(shown: &Shown) -> bool {
@@ -332,7 +330,7 @@ impl Window {
         // SAFETY: our own window, whose timer ends with it.
         unsafe {
             if alone {
-                SetTimer(Some(self.hwnd), TELLS, TELLS_MS, None);
+                SetTimer(Some(self.hwnd), TELLS, TELLS_MS as u32, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd), TELLS);
             }
