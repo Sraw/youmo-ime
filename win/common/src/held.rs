@@ -54,9 +54,8 @@ impl Held {
         Ok(Held(held))
     }
 
-    /// Its true path by the volume's own name, which another disk that takes the drive's letter has not.
     pub fn on_volume(&self) -> Result<String> {
-        path_of(&self.0, VOLUME_NAME_GUID)
+        on_volume(&self.0)
     }
 
     /// Whether that is `volume`, as it was written down.
@@ -104,6 +103,12 @@ pub fn true_path(file: &File) -> Result<PathBuf> {
     let path = path_of(file, FILE_NAME_NORMALIZED)?;
     // a share's `\\?\UNC\…` stays so, and is none that was asked for
     Ok(path.strip_prefix(r"\\?\").filter(|p| !p.starts_with(r"UNC\")).unwrap_or(&path).into())
+}
+
+/// The same by the volume's own name (`\\?\Volume{…}\…`), which another disk that takes the drive's letter has not. None
+/// on the network has one.
+pub fn on_volume(file: &File) -> Result<String> {
+    path_of(file, VOLUME_NAME_GUID)
 }
 
 fn path_of(file: &File, how: GETFINALPATHNAMEBYHANDLE_FLAGS) -> Result<String> {
@@ -195,6 +200,21 @@ mod tests {
         fs::write(inner.join("g"), "more").unwrap();
         drop(held);
         fs::rename(root.join("a"), root.join("c")).unwrap();
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_volumes_name_is_the_same_for_all_that_is_on_it() {
+        let root = scratch("volume");
+        fs::create_dir(root.join("in")).unwrap();
+        let name = |path: &Path| Held::folder(path).unwrap().on_volume().unwrap();
+        let (outer, inner) = (name(&root), name(&root.join("in")));
+        assert!(outer.starts_with(r"\\?\Volume{"), "{outer}");
+        assert_eq!((name(&root), format!(r"{outer}\in")), (outer, inner.clone()));
+        let held = Held::folder(&root.join("in")).unwrap();
+        assert!(held.is_on(Some(&inner.to_uppercase())).unwrap());
+        assert!(!held.is_on(Some(&inner.replace("Volume{", "Volume{0"))).unwrap() && !held.is_on(None).unwrap());
+        drop(held);
         fs::remove_dir_all(&root).unwrap();
     }
 

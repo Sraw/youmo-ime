@@ -51,8 +51,15 @@ fn main() {
     let local = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from);
     let Some(data) = data.or_else(|| Some(local?.join("Youmo"))) else { std::process::exit(2) };
     // It reads there after it has begun too. The starter holds the folder as well, but may be ended alone.
-    let own = youmo_win_common::installed::starter().and_then(|_| youmo_win_common::installed::own());
-    use youmo_win_common::held::Held;
-    let _held = own.map(|own| (Held::folder(&own), Held::file(&own.join(youmo_win_common::engine::ENGINE))));
+    use youmo_win_common::{held::Held, installed};
+    let _held = installed::own().filter(|own| installed::is_build(own)).map(|own| {
+        let held = [Held::folder(&own), Held::file(&own.join(youmo_win_common::engine::ENGINE))];
+        for (held, what) in held.iter().zip(["folder", "file"]) {
+            if let Err(e) = held {
+                youmo_win_common::diag::note(|| format!("its own {what} is not held: {e}"));
+            }
+        }
+        held
+    });
     std::process::exit(server::run(&data, log.map(Into::into)));
 }

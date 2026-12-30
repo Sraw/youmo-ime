@@ -146,8 +146,8 @@ fn same(a: &Path, b: &Path) -> bool {
     a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
 }
 
-// `<version>-<16 hex digits>`, as the installer names a build's folders
-fn is_build(folder: &Path) -> bool {
+/// Whether `folder` has a name as the installer gives a build's: `<version>-<16 hex digits>`.
+pub fn is_build(folder: &Path) -> bool {
     let made = folder.file_name().and_then(|n| n.to_str()?.rsplit_once('-'));
     made.is_some_and(|(_, made)| made.len() == 16 && made.bytes().all(|b| b.is_ascii_hexdigit()))
 }

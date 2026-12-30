@@ -59,6 +59,10 @@ fn run(what: &str, words: &[std::ffi::OsString]) -> windows::core::Result<i32> {
     let build = own.file_name().and_then(|n| n.to_str()).ok_or_else(refused)?;
     let held = held::program(build, &own, program)?;
     let mut child = std::process::Command::new(&held.file).args(words).spawn()?;
+    // the engine has no window to come to the front with
+    if what == "engine" {
+        return Ok(child.wait()?.code().unwrap_or(1));
+    }
     // passed on once this program has been let come to the front itself, which may be a moment after it began
     let since = Instant::now();
     // SAFETY: a process's number.

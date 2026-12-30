@@ -621,7 +621,7 @@ impl Manager {
         };
         let (checker, dir, opens) = (at.home.checker().clone(), at.home.packs(), at.desk.is_some());
         let (free, (now, _)) = (self.about.free, at.home.status(opens));
-        let shared = at.home.shared.clone().filter(|_| opens).map(|p| packs::status_of(&checker, &p));
+        let shared = at.home.shared_opens().filter(|_| opens).map(|p| packs::status_of(&checker, p));
         self.stage(move || {
             is_file(&path)?;
             let checking = checker.begin(&path).map_err(|r| refused(&checker, r))?;
@@ -634,7 +634,7 @@ impl Manager {
             if same && opens {
                 return Err(Fail::with("pack.same", json!({"version": new.version})));
             }
-            // no second copy of what is there for everybody
+            // no second copy of what is there for everybody and opens
             if matches!(&shared, Some(Status::Ready(m)) if packs::file_name(m) == packs::file_name(&new)) {
                 return Err(Fail::with("pack.installed", json!({"version": new.version})));
             }

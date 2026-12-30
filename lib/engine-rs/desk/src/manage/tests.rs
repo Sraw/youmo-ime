@@ -172,6 +172,33 @@ fn the_shared_pack_is_used_until_the_user_takes_their_own_which_goes_only_when_a
 }
 
 #[test]
+fn a_shared_pack_that_does_not_open_may_be_imported() {
+    let root = scratch("manage-shared-bad");
+    let shared = root.join("text-00aa.youmopack");
+    let good = pack(TEXT_MIN_VERSION + 1, b"shared");
+    let data = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
+    let at = good.windows(64).position(|w| w == &data[..64]).unwrap();
+    let mut bad = good.clone();
+    bad[at..at + 64].fill(0xff);
+    fs::write(&shared, bad).unwrap();
+    let file = root.join("a.youmopack");
+    let read = |e: &mut Engine, bytes: &[u8]| {
+        fs::write(&file, bytes).unwrap();
+        e.ok(json!({"do": "pack.file", "path": file}))["token"].clone()
+    };
+    let mut e = Engine::beside(&root, Some(&shared), |_| Some(u64::MAX / 2));
+    assert!(e.desk.is_none());
+    // one more of their own, so that an engine is open
+    let own = read(&mut e, &pack(TEXT_MIN_VERSION, b"own"));
+    e.ok(json!({"do": "pack.use", "token": own}));
+    let same = read(&mut e, &good);
+    e.ok(json!({"do": "pack.use", "token": same}));
+    let state = e.ok(json!({"do": "state"}));
+    assert_eq!((&state["pack"]["version"], &state["pack"]["shared"]), (&json!(TEXT_MIN_VERSION + 1), &json!(false)));
+    e.close();
+}
+
+#[test]
 fn an_import_that_does_not_open_leaves_the_pack_that_was_open() {
     let root = scratch("manage-back");
     let shared = root.join("text-00aa.youmopack");

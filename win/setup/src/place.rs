@@ -94,7 +94,7 @@ mod win {
     use windows::Win32::System::WindowsProgramming::DRIVE_FIXED;
     use windows::Win32::UI::Shell::FOLDERID_Windows;
     use windows::core::{HSTRING, Result};
-    use youmo_win_common::held::{Held, true_path};
+    use youmo_win_common::held::{Held, on_volume, true_path};
     use youmo_win_common::{descriptor, known};
 
     // the administrators', and every user reads and runs what is in it; nothing from the folder above
@@ -104,25 +104,30 @@ mod win {
     pub fn true_place(chosen: &Path) -> std::result::Result<PathBuf, Refused> {
         let there = chosen.ancestors().find(|p| p.is_dir()).ok_or(Refused::Path)?;
         let folder = File::options().read(true).custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0).open(there);
-        let base = folder.map_err(Into::into).and_then(|f| true_path(&f)).map_err(|_| Refused::Path)?;
+        let folder = folder.map_err(|_| Refused::Path)?;
+        let base = true_path(&folder).map_err(|_| Refused::Path)?;
         // joined to nothing it would end in a backslash
         let rest = chosen.strip_prefix(there).unwrap_or(Path::new(""));
         let place = if rest.as_os_str().is_empty() { base } else { base.join(rest) };
-        let drive =
-            place.ancestors().last().filter(|d| d.to_string_lossy().ends_with(r":\")).ok_or(Refused::Removable)?;
-        will_do(drive)?;
+        if !place.ancestors().last().is_some_and(|d| d.to_string_lossy().ends_with(r":\")) {
+            return Err(Refused::Removable);
+        }
+        will_do(&folder)?;
         if known(&FOLDERID_Windows).is_some_and(|windows| is_in(&place, &windows)) {
             return Err(Refused::System);
         }
         Ok(place)
     }
 
-    fn will_do(drive: &Path) -> std::result::Result<(), Refused> {
-        let root = HSTRING::from(drive);
+    // Asked of the volume the folder is on: another than its letter's may be mounted in a folder.
+    fn will_do(folder: &File) -> std::result::Result<(), Refused> {
+        let at = on_volume(folder).map_err(|_| Refused::Removable)?;
+        let volume = &at[..=at.find('}').ok_or(Refused::Removable)?];
+        let root = HSTRING::from(format!(r"{volume}\"));
         let mut flags = 0;
         // SAFETY: strings that outlive the calls, and an out parameter.
         unsafe {
-            if GetDriveTypeW(&root) != DRIVE_FIXED || goes(drive) {
+            if GetDriveTypeW(&root) != DRIVE_FIXED || goes(volume) {
                 return Err(Refused::Removable);
             }
             GetVolumeInformationW(&root, None, None, None, Some(&mut flags), None).map_err(|_| Refused::Path)?;
@@ -132,12 +137,11 @@ mod win {
 
     // A disk on USB calls itself fixed, and so does one that is a file, which its owner may change while it is not in use.
     // One that does not tell is taken for one in the computer.
-    fn goes(drive: &Path) -> bool {
-        let name = format!(r"\\.\{}", drive.to_string_lossy().trim_end_matches('\\'));
+    fn goes(volume: &str) -> bool {
         // to ask this takes no rights
         let mut open = File::options();
         open.access_mode(0).share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0);
-        let Ok(drive) = open.open(name) else { return false };
+        let Ok(volume) = open.open(volume) else { return false };
         let query = STORAGE_PROPERTY_QUERY {
             PropertyId: StorageDeviceProperty,
             QueryType: PropertyStandardQuery,
@@ -147,7 +151,7 @@ mod win {
         // SAFETY: both buffers with their lengths, the second aligned for the structure it begins with.
         unsafe {
             DeviceIoControl(
-                HANDLE(drive.as_raw_handle()),
+                HANDLE(volume.as_raw_handle()),
                 IOCTL_STORAGE_QUERY_PROPERTY,
                 Some((&raw const query).cast()),
                 size_of_val(&query) as u32,
@@ -197,6 +201,10 @@ mod win {
             let made = || {
                 if let Some(above) = path.parent() {
                     fs::create_dir_all(above).map_err(|_| Refused::Other)?;
+                }
+                // removed, a disk mounted here would be mounted no more
+                if path.is_symlink() {
+                    return Err(Refused::Taken);
                 }
                 if path.exists() {
                     fs::remove_dir(path).map_err(|_| Refused::Taken)?;

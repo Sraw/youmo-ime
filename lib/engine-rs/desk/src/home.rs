@@ -91,6 +91,8 @@ pub struct Home {
     pub waits: Option<PathBuf>,
     /// The text pack that came with the program, for every user of the computer.
     pub shared: Option<PathBuf>,
+    // it did not open when last it was to
+    shared_fails: bool,
     // the pack an engine opened last, and what of it the dictionaries go by
     opened: Option<(PathBuf, Option<Base>)>,
     // the dictionaries as last read
@@ -130,6 +132,7 @@ impl Home {
             tried: None,
             waits: None,
             shared: None,
+            shared_fails: false,
             opened: None,
             merged: RefCell::default(),
             given: Files::new(),
@@ -160,6 +163,11 @@ impl Home {
     /// The user's own and the shared one, as far as they may be opened, the one to use first.
     pub(crate) fn usable(&self) -> Vec<PathBuf> {
         packs::usable(&self.checker, &self.packs(), self.shared.as_deref())
+    }
+
+    /// The shared pack, but for one that did not open when last it was to.
+    pub(crate) fn shared_opens(&self) -> Option<&Path> {
+        self.shared.as_deref().filter(|_| !self.shared_fails)
     }
 
     /// The pack in use, else what is wrong with the one there is; and whether that is the shared one. `open`: an engine is.
@@ -241,6 +249,8 @@ impl Home {
     /// The engine over `pack`, which is then the one in use. It learns in memory alone where the learning is another
     /// process's for longer than `wait` ([Typist::keeps]). Not while a pack put in is being checked.
     pub fn open(&mut self, pack: &Path, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
+        let shared = self.shared.as_deref() == Some(pack);
+        self.shared_fails |= shared;
         let name = pack.file_name().unwrap_or_default().display().to_string();
         let file = fs::File::open(pack).map_err(|e| format!("{name}: {e}"))?;
         let size = file.metadata().map_err(|e| format!("{name}: {e}"))?.len();
@@ -255,6 +265,7 @@ impl Home {
             .opener
             .open_within(file, 0, size, &name, lent.collect(), Some(&user), offset_ms, wait)?
             .ok_or("the same pack did not open before")?;
+        self.shared_fails &= !shared;
         let _ = self.write(Vec::new());
         self.tell(&typist)?;
         self.pace(Instant::now());
