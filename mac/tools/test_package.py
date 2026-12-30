@@ -64,6 +64,40 @@ class Checks(unittest.TestCase):
             self.assertNotEqual(said(data), "", data)
         self.assertNotIn("某", said("某 人".encode()), "the name itself is not printed")
 
+    def program(self, to, target="arm64-apple-macos14.0", text="", options=("--options", "runtime")):
+        subprocess.run(["xcrun", "--sdk", "macosx", "clang", "-target", target, "-x", "c", "-", "-o", to], check=True, capture_output=True,
+                       input=b"const char *text = \"%s\"; int main(void) { return !text; }" % "".join(f"\\x{b:02x}" for b in text).encode())
+        subprocess.run(["codesign", "--force", "--sign", "-", *options, to], check=True, capture_output=True)
+        return to
+
+    def test_the_programs(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = pathlib.Path(d) / "x"
+            said = lambda signed=False, **how: self.misses(cp.check_program, "x", self.program(exe, **how), "14.0", signed)
+            self.assertEqual(said(), "")
+            self.assertIn("arm64 alone", said(target="x86_64-apple-macos14.0"))
+            self.assertIn("not 14.0", said(target="arm64-apple-macos13.0"))
+            self.assertIn("hardened", said(options=()))
+            self.assertIn("test key", said(text=sorted(cp.test_keys())[0]))
+            self.assertRegex(said(signed=True), "(?s)Developer ID.*timestamp")
+
+    def test_an_app(self):
+        with tempfile.TemporaryDirectory() as d:
+            name = next(iter(cp.APPS))
+            app, (ident, program) = pathlib.Path(d) / name, cp.APPS[name]
+            (app / "Contents/MacOS").mkdir(parents=True)
+            info = {"CFBundleIdentifier": ident, "CFBundleExecutable": program, "YoumoVersion": "1-test.2", "LSMinimumSystemVersion": "14.0",
+                    "CFBundleShortVersionString": "1", "CFBundleVersion": "7.2"}
+            (app / "Contents/Info.plist").write_bytes(cp.plistlib.dumps(info))
+            self.program(app / "Contents/MacOS" / program)
+            subprocess.run(["codesign", "--force", "--sign", "-", app], check=True, capture_output=True)
+            said = lambda shown="1-test.2", numbers="1.2": self.misses(cp.check_app, app, shown, numbers, "14.0")
+            self.assertEqual(said(), "")
+            self.assertIn("1-test.3", said(shown="1-test.3"))
+            self.assertIn("not version 1.3", said(numbers="1.3"))
+            (app / "Contents/MacOS" / program).write_bytes(b"1")
+            self.assertIn("does not verify", said())
+
     def test_who_may_install(self):
         script = ET.fromstring(DIST.encode()).find("script").text
         for arm, fits in [("1", "true"), ("undefined", "false")]:
@@ -79,9 +113,11 @@ echo "$(basename "$0") $*" >> "$SAID"
 case "$(basename "$0") $1" in
   "security find-identity") cat "$KEYCHAIN" ;;
   "xcrun --sdk") while [ "$1" != -o ]; do shift; done; echo 1 > "$2" ;;
+  "python3 "*) [ -z "$BAD" ] || exit 1 ;;
+  "xcrun notarytool") echo "  status: ${APPLE:-Accepted} for %s" ;;
   "productsign --timestamp") echo "signing with identity \\"Developer ID Installer: %s\\""; [ -z "$FAILS" ] || exit 1; cp "${@:4:1}" "${@:5:1}" ;;
 esac
-""" % WHO
+""" % (WHO, WHO)
 
 
 class Script(unittest.TestCase):
@@ -137,7 +173,18 @@ class Script(unittest.TestCase):
         self.assertNotIn("notarytool", said)
         code, out, said = self.package(*given, "--notarise", YOUMO_NOTARY_PROFILE="p")
         self.assertEqual(code, 0, out)
-        self.assertRegex(said, "(?s)notarytool submit .*--keychain-profile p --wait.*stapler staple")
+        self.assertRegex(said, "(?s)python3 .*check-package.py .*notarytool submit .*--keychain-profile p --wait.*stapler staple.*python3 .*--notarised")
+
+    def test_one_that_fails_the_check_goes_nowhere(self):
+        ids = {"YOUMO_APP_IDENTITY": "B" * 40, "YOUMO_INSTALLER_IDENTITY": "C" * 40, "YOUMO_NOTARY_PROFILE": "p"}
+        for args, env, sent in [((), {"BAD": "1"}, False), (("--sign", "--notarise"), {**ids, "BAD": "1"}, False),
+                                (("--sign", "--notarise"), {**ids, "APPLE": "Invalid"}, True)]:
+            code, out, said = self.package(*args, **env)
+            self.assertNotEqual(code, 0)
+            self.assertEqual("notarytool" in said, sent)
+            self.assertNotIn("stapler", said)
+            self.assertEqual("status: Invalid" in out, sent, out)
+            self.assertEqual(list((self.tree / "mac/build/package").glob("*.pkg")), [])
 
     def test_what_is_missing_is_said_and_nothing_made(self):
         both = {"YOUMO_APP_IDENTITY": "B" * 40, "YOUMO_INSTALLER_IDENTITY": "C" * 40}

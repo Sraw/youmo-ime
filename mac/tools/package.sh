@@ -65,19 +65,20 @@ if [ -n "$notarise" ]; then
   [ -n "$sign" ] || refuse "--notarise needs --sign: Apple takes only what a Developer ID signed"
   [ -n "$profile" ] || refuse "--notarise needs --notary-profile or YOUMO_NOTARY_PROFILE: xcrun notarytool store-credentials makes one"
 fi
-# <command>...: what it says, without the names
-quietly() {
-  local said code=0 name
+# <command>...: sets said to what it says, without the names
+hears() {
+  local code=0 name
   said=$("$@" 2>&1) || code=$?
   for name in ${names[@]+"${names[@]}"}; do said=${said//"$name"/<certificate>}; done
-  [ $code = 0 ] || { echo "$said" >&2; exit $code; }
+  return $code
 }
+quietly() { hears "$@" || refuse "$said"; }
 
 [ -n "$built" ] || for part in rust app settings; do "$MAC/tools/build.sh" $part >&2; done
 . "$MAC/tools/version.sh"
 
 rm -rf "$OUT"
-mkdir -p "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts"
+mkdir -p "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/unchecked"
 for one in 幽默输入法 幽默输入法设置; do
   info=$MAC/build/$one.app/Contents/Info.plist
   [ "$(plutil -extract YoumoVersion raw "$info")" = "$YOUMO_SHOWN" ] || refuse "$one.app in mac/build is not $YOUMO_SHOWN: build it"
@@ -113,18 +114,25 @@ done
 pkgbuild --root "$OUT/new" --component-plist "$OUT/parts.plist" --install-location "/Library/Application Support/Youmo/new" \
   --scripts "$OUT/scripts" --identifier "$ID" --version "$YOUMO_NUMBERS" --ownership recommended \
   --min-os-version "$YOUMO_LEAST_MACOS" --compression latest "$OUT/parts/youmo.pkg" >&2
-to=$OUT/youmo-mac-$YOUMO_SHOWN-arm64.pkg
-productbuild --distribution "$OUT/distribution.xml" --resources "$OUT/pages" --package-path "$OUT/parts" "$OUT/unsigned.pkg" >&2
+# in $OUT itself only once it is good
+to=$OUT/unchecked/youmo-mac-$YOUMO_SHOWN-arm64.pkg
+productbuild --distribution "$OUT/distribution.xml" --resources "$OUT/pages" --package-path "$OUT/parts" "$OUT/unchecked/unsigned.pkg" >&2
 if [ -n "$sign" ]; then
-  quietly productsign --timestamp --sign "$installer" "$OUT/unsigned.pkg" "$to"
+  quietly productsign --timestamp --sign "$installer" "$OUT/unchecked/unsigned.pkg" "$to"
 else
-  mv "$OUT/unsigned.pkg" "$to"
+  mv "$OUT/unchecked/unsigned.pkg" "$to"
 fi
+check() { python3 "$MAC/tools/check-package.py" "$to" "$YOUMO_SHOWN" "$YOUMO_NUMBERS" "$YOUMO_LEAST_MACOS" ${sign:+--signed} "$@" >&2; }
+check
 if [ -n "$notarise" ]; then
-  quietly xcrun notarytool submit "$to" --keychain-profile "$profile" --wait
+  hears xcrun notarytool submit "$to" --keychain-profile "$profile" --wait || refuse "$said"
+  # notarytool ends well where Apple refused too
+  [[ $said == *"status: Accepted"* ]] || refuse "$said"
   quietly xcrun stapler staple "$to"
+  check --notarised
 fi
-python3 "$MAC/tools/check-package.py" "$to" "$YOUMO_SHOWN" "$YOUMO_NUMBERS" "$YOUMO_LEAST_MACOS" ${sign:+--signed} ${notarise:+--notarised} >&2
-rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unsigned.pkg"
+mv "$to" "$OUT/"
+to=$OUT/${to##*/}
+rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unchecked"
 (cd "$OUT" && shasum -a 256 "${to##*/}")
 echo "$to"
