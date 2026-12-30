@@ -34,6 +34,16 @@ impl Looks {
     }
 }
 
+/// Whether `own` has come to the front, by what `front` says at each of `looks` close to each other: twice running, as a
+/// menu that closes may take it once more. Where it has, any window after it is the user's choice.
+pub fn came(own: isize, looks: u32, mut front: impl FnMut() -> isize) -> bool {
+    let mut running = 0;
+    (0..looks).any(|_| {
+        running = if front() == own { running + 1 } else { 0 };
+        running == 2
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -50,5 +60,15 @@ mod tests {
         assert_eq!(all(&[2, 2, 1]), [Ask, Ask, There]);
         assert_eq!(all(&[2, 3]), [Ask, Leave], "not taken from a third window");
         assert_eq!(all(&[0, 2, 0, 2, 3]), [Wait, Ask, Wait, Ask, Leave]);
+    }
+
+    #[test]
+    fn a_window_that_came_to_the_front_and_was_left_has_come() {
+        let came = |fronts: &[isize]| {
+            let mut each = fronts.iter();
+            super::came(1, fronts.len() as u32, || *each.next().unwrap())
+        };
+        assert!(came(&[1, 1, 3]) && came(&[2, 0, 1, 1]) && came(&[1, 2, 1, 1]));
+        assert!(!came(&[2, 1]) && !came(&[1, 2, 1, 2]) && !came(&[2, 3, 0]));
     }
 }

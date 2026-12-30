@@ -1055,7 +1055,9 @@ impl TextService_Impl {
             self.alt_joined.set(keys::joins_alt(key, self.alt_joined.get()));
             return keys::acts(key.sym);
         }
-        keys::is_for_menu(key) && !self.alt_joined.take() && follows(&self.shown.borrow())
+        // of this Alt alone, whatever is still held as it is let go
+        let joined = keys::is_alt(key.sym) && self.alt_joined.take();
+        keys::is_for_menu(key) && !joined && follows(&self.shown.borrow())
     }
 
     // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates

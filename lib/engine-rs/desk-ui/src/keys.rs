@@ -69,7 +69,7 @@ pub fn acts(sym: i32) -> bool {
     !matches!(sym, 0xffe1..=0xffee | OTHER)
 }
 
-fn is_alt(sym: i32) -> bool {
+pub fn is_alt(sym: i32) -> bool {
     matches!(sym, 0xffe9 | 0xffea)
 }
 

@@ -16,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
-use youmo_settings::front::{Looks, Next};
+use youmo_settings::front::{Looks, Next, came};
 use youmo_settings::{first::First, kinds};
 use youmo_win_common::{diag, installed, label};
 
@@ -29,6 +29,9 @@ const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenPro
     --disable-background-networking --disable-component-update --disable-domain-reliability --no-pings \
     --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
 
+const GLANCE: Duration = Duration::from_millis(50);
+// before the first look
+const GLANCES: u32 = 6;
 const LOOK_AGAIN: Duration = Duration::from_millis(300);
 // longer than a shortcut is held
 const LOOKS: u32 = 10;
@@ -244,9 +247,18 @@ fn to_front(window: &WebviewWindow) {
     }
     let window = window.clone();
     std::thread::spawn(move || {
+        let at_once = came(own, GLANCES, || {
+            sleep(GLANCE);
+            front()
+        });
+        if at_once {
+            return diag::note(|| "in front at once".into());
+        }
         let mut looks = Looks::new(own);
         let end = (1..=LOOKS).find_map(|look| {
-            sleep(LOOK_AGAIN);
+            if look > 1 {
+                sleep(LOOK_AGAIN);
+            }
             match looks.at(front()) {
                 Next::There => return Some(format!("in front at look {look}")),
                 Next::Leave => return Some(format!("another came in front at look {look}")),
