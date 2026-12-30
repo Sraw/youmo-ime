@@ -832,8 +832,20 @@ function itself 7–300 ns.
   its sockets are gone or others stand there; a settings program of another version asks it to (`hello`, `leave`),
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
+- Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
+  program has it, and none does yet). `desk`'s `voice` is the talk: the voice key (right Ctrl, on a Mac right Option:
+  `default_key` alone says so) held for 250 ms listens until it is let go and only then puts all of it in; a tap listens
+  until the next and puts each sentence in as it is said. The key itself always reaches the program, and with another key
+  or a click it is no voice key; a lift the system never told of is a lift, never a tap. While `Shown.voice` is there the
+  text service asks again after `again_ms`. A sentence is a `Piece` with a number, given until the text service says it is
+  in the field, and to that field alone; any key puts in what shows, Esc puts it away, a password field drops it all.
+  `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
+  do not come, for five seconds, then as text.
+- `desk-voice` (`youmo-desk-voice`): the process that has the microphone, spoken to in lines (`line`). `guard` closes the
+  microphone, whatever the engine does: a second unasked, a minute of silence, ten minutes, the machine having slept, or
+  its input ended. The engine ends it where it does not answer for three seconds. Its words are made up as yet (`--fake`).
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
-  window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
+  window's content (`page`), what goes into the field (`reply`, `spaces`, `voice`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says
   (`spoken`). It never needs `desk` (`tests/crates.rs`).
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows

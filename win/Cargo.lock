@@ -4069,6 +4069,7 @@ dependencies = [
  "serde_json",
  "youmo-backup",
  "youmo-board",
+ "youmo-desk-voice",
  "youmo-engine",
  "youmo-host",
  "youmo-kept",
@@ -4099,6 +4100,13 @@ dependencies = [
  "youmo-board",
  "youmo-scene",
  "youmo-wire",
+]
+
+[[package]]
+name = "youmo-desk-voice"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]
