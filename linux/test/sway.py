@@ -7,14 +7,16 @@ import shutil
 import sys
 
 import field as f
+from pointer import Keyboard
 from screen import ACTIVE, OUT, fields, look, run, settle, start, told
 
 SCALE = "1"
+KEYBOARD = None
 
 
 def session(scale, **fcitx):
     """The compositor and the fcitx5 in it."""
-    global SCALE
+    global SCALE, KEYBOARD
     SCALE = str(scale)
     os.environ.update(WLR_BACKENDS="headless", WLR_RENDERER="pixman", WLR_LIBINPUT_NO_DEVICES="1", LANG="C.UTF-8",
                       XDG_RUNTIME_DIR="/tmp/run")
@@ -30,6 +32,8 @@ def session(scale, **fcitx):
     os.environ["WAYLAND_DISPLAY"] = "wayland-1"
     f.wait(lambda: any(n.startswith("sway-ipc") for n in os.listdir("/tmp/run")))
     os.environ["SWAYSOCK"] = "/tmp/run/" + next(n for n in os.listdir("/tmp/run") if n.startswith("sway-ipc"))
+    # one that stays: a window loses the focus as the last keyboard goes
+    KEYBOARD = Keyboard()
     return f.Fcitx(ACTIVE, **fcitx)
 
 
@@ -59,8 +63,7 @@ def title(app):
 
 
 def key(*args):
-    # each call is a keyboard of its own, and a program takes a moment to have its keymap
-    run("wtype", "-s", "400", "-d", "30", *args)
+    KEYBOARD.type(*args)
     settle(0.6)
 
 
