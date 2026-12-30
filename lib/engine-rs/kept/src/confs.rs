@@ -1,9 +1,9 @@
 //! The host's settings files past the quick phrases, by Android's paths under its config directory
 //! (`conf/chttrans.conf`, `conf/punctuation.conf`): where a backup takes them from and puts them back, and what the
 //! keyboard's 简繁 and 中英文标点 write. Only the
-//! keyboard and a restore write them, so no lock: a restore holds the learning, so the keyboard's engine is closed, and
+//! keyboard and a restore write them. A restore needs no lock: it holds the learning, so the keyboard's engine is closed, and
 //! reads them anew as it opens. The file may have what this one's host does not: another process's keyboard wrote it, or
-//! it did not read as the host was given it. Only what this one turned is written over that.
+//! it did not read as the host was given it. Only what this one turned is written over that, one process at a time.
 
 use crate::files::Kept;
 use crate::phrases::Files;
@@ -93,11 +93,14 @@ impl Confs {
     /// cannot be stays owed.
     pub fn keep(&self, changed: &[(String, String)]) -> io::Result<()> {
         let mut done = Ok(());
+        let mut lock = None;
         for (name, conf) in NAMES.into_iter().zip(self.all().iter_mut()) {
             for (_, text) in changed.iter().filter(|(path, _)| path == name) {
                 conf.turned(text);
             }
             if !conf.owed.is_empty() {
+                // what the user turned is not lost to a process stopped at it, nor to a disk with no locks
+                lock.get_or_insert_with(|| self.kept.hold());
                 done = done.and(conf.write(&self.kept, name));
             }
         }
@@ -227,6 +230,26 @@ mod tests {
         assert_eq!(turned(&a, of_a), (true, true));
         of_b.enabled = false;
         assert_eq!(turned(&b, of_b), (false, true), "the last wins");
+    }
+
+    #[test]
+    fn two_processes_turning_at_once_lose_neither() {
+        use youmo_host::module_configs::{punctuation, punctuation_text};
+        use youmo_host::punctuation::PunctuationConfig;
+        let dir = tempfile::TempDir::new().unwrap();
+        let here = Confs::new(dir.path().to_str().unwrap());
+        here.files();
+        let mine = punctuation_text(None, PunctuationConfig { enabled: false, ..PunctuationConfig::default() });
+        let theirs = PunctuationConfig { enabled_in_terminal: true, ..PunctuationConfig::default() };
+        let other = Kept::new(dir.path().to_owned());
+        let lock = other.hold().unwrap();
+        let writes = std::thread::spawn(move || here.keep(&[(PUNCTUATION.into(), mine)]));
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        other.replace(PUNCTUATION, punctuation_text(None, theirs).as_bytes()).unwrap();
+        drop(lock);
+        writes.join().unwrap().unwrap();
+        let there = punctuation(text(&Confs::new(dir.path().to_str().unwrap())).first().map(|f| f.1.as_str()));
+        assert_eq!((there.enabled, there.enabled_in_terminal), (false, true));
     }
 
     fn with(there: &[u8]) -> (tempfile::TempDir, Confs) {
