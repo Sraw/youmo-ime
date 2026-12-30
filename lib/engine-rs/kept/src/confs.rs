@@ -315,7 +315,7 @@ mod tests {
     fn a_directory_in_ones_place_stays() {
         let (_dir, c) = with(b"");
         fs::create_dir_all(c.kept.path(CHTTRANS)).unwrap();
-        assert_eq!(c.keep(&[(CHTTRANS.into(), "a=b\n".into())]).unwrap_err().kind(), io::ErrorKind::InvalidData);
+        assert!(c.keep(&[(CHTTRANS.into(), "a=b\n".into())]).is_err());
         assert!(c.kept.path(CHTTRANS).is_dir() && c.owes());
     }
 

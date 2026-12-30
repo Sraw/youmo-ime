@@ -282,6 +282,10 @@ impl Home {
         if changed.is_empty() && (!self.owed() || !self.due(now)) {
             return Ok(());
         }
+        if !changed.is_empty() {
+            // the user's own are no tries in a row, which would put the next one off
+            self.tries = 0;
+        }
         let done = self.write(changed);
         self.pace(now);
         done

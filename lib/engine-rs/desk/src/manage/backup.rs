@@ -334,6 +334,8 @@ impl Manager {
                 return Err(fail("backup.nothing_left"));
             }
             let p = youmo_backup::abandon(&roots).map_err(refused)?;
+            // the files are as before the restore, whatever was turned since
+            home.forget_unkept();
             Ok(settle(home, &roots, p, &random()))
         })
     }

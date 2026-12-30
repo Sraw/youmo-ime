@@ -570,6 +570,42 @@ fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_after_it() {
 }
 
 #[test]
+fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_given_up() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-given-up-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=True\nEnabledInTerminal=True\n").unwrap();
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+    let root = scratch("manage-given-up-owed");
+    let mut e = Engine::open(&root);
+    // settings.json cannot be written while its new one is a folder
+    fs::create_dir(root.join("settings.json.new")).unwrap();
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
+        e.close();
+        e = Engine::open(&root);
+    }
+    let block = marks(&root).with_extension("conf.new");
+    fs::create_dir(&block).unwrap();
+    let typist = &mut e.desk.as_mut().unwrap().typist;
+    let id = typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().id;
+    typist.toggle(id).unwrap();
+    assert!(e.home.keep(typist, std::time::Instant::now()).is_err());
+    fs::remove_dir(root.join("settings.json.new")).unwrap();
+    e.ok(json!({"do": "backup.abandon"}));
+    fs::remove_dir(&block).unwrap();
+    e.home.keep_last(None).unwrap();
+    let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+    assert!(all.into_iter().find(|t| t.name == "punctuation").unwrap().on);
+    assert!(!marks(&root).exists(), "as before the restore");
+    e.close();
+}
+
+#[test]
 fn an_undo_that_waits_for_the_learning_is_done_as_the_engine_opens_again() {
     let root = scratch("manage-undo-waits");
     let theirs = phones(&root, learning("manage-undo-waits-words"));

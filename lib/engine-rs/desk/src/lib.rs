@@ -298,14 +298,15 @@ impl Desk {
     }
 
     /// Whether the learning was not read in full as this engine opened, its file set aside: the same each time asked.
-    pub fn set_toggle_unkept(&mut self, unkept: bool) {
-        self.toggle_unkept = unkept;
-        self.toggle_told &= unkept;
-    }
-
     pub fn kept_aside(&mut self) -> bool {
         self.kept_aside |= self.typist.take_kept_aside();
         self.kept_aside
+    }
+
+    /// Whether a toggle the user turned is in no file, which is said once until one is.
+    pub fn set_toggle_unkept(&mut self, unkept: bool) {
+        self.toggle_unkept = unkept;
+        self.toggle_told &= unkept;
     }
 
     /// The answer to `e`, where it has one. None too for what comes too late or twice, or before a greeting: nobody

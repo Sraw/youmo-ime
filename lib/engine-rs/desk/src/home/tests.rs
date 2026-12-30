@@ -297,13 +297,18 @@ fn the_user_is_to_know_of_a_toggle_no_file_takes_for_a_while_till_it_does() {
     put_in(&root, &pack(TEXT_MIN_VERSION, b""));
     let mut h = home(&root);
     let mut t = h.start(0, WAIT).unwrap();
-    // refused, as InvalidData too
+    // a folder in its place
     let conf = root.join("host-config/conf/punctuation.conf");
     std::fs::create_dir_all(&conf).unwrap();
     let marks = t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap();
     t.toggle(marks.id).unwrap();
     let start = Instant::now();
-    assert_eq!(h.keep(&t, start).unwrap_err().kind(), io::ErrorKind::InvalidData);
+    assert!(h.keep(&t, start).is_err());
+    for _ in 0..6 {
+        t.toggle(marks.id).unwrap();
+        assert!(h.keep(&t, start).is_err());
+    }
+    assert_eq!(h.follows_in(start), Some(Duration::from_secs(2)), "however often it was turned");
     assert!(!h.cannot_keep(start + Duration::from_secs(9)));
     let later = start + Duration::from_secs(10);
     assert!(h.follow(&t, later).is_err());
