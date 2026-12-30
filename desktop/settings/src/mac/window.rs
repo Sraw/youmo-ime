@@ -127,15 +127,18 @@ fn on_main<T: Send + 'static>(
 fn system(app: AppHandle, run: State<'_, Run>) -> Json {
     json!({
         "installed": system::input_method().is_some(), "enabled": on_main(&app, system::enabled) == Some(true),
-        "locale": system::locale(), "page": run.first(), "build": system::build(), "diag": false, "platform": "macos",
+        "relogin": system::relogin(), "locale": system::locale(), "page": run.first(), "build": system::build(), "diag": false, "platform": "macos",
         "removable": Path::new(removal::METHOD).exists() || Path::new(removal::SETTINGS).exists(),
     })
 }
 
-/// The user does it by hand: [languages] opens the place.
+/// Whether it is on already; if not, macOS asks the user now.
 #[tauri::command(async)]
-fn enable() -> bool {
-    false
+fn enable(app: AppHandle) -> bool {
+    on_main(&app, |main| {
+        system::enable(main);
+        system::enabled(main)
+    }) == Some(true)
 }
 
 #[tauri::command(async)]

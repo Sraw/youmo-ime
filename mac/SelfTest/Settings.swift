@@ -314,19 +314,22 @@ let settingsCases: [Case] = [
         c.up()
         let asks = Asks(data: c.data.path)
         defer { asks.close() }
-        var enabled = false, engine = true, missing = "not_installed"
-        var page = "home", held: (() -> Void)?, holds = false, asked = 0
+        var enabled = false, relogin = true, engine = true, missing = "not_installed"
+        var page = "home", held: (() -> Void)?, holds = false, asked = 0, consents = 0
         var removal: [String] = [], left: String?
         let picked = c.data.appendingPathComponent("picked.youmobackup")
         let program: Pages.Answers = { name, args, then in
             switch name {
             case "system":
-                let say = { then(["installed": engine, "enabled": enabled, "locale": "zh-Hans-CN", "page": page, "build": "0", "diag": false, "platform": "macos", "removable": true] as Json) }
+                let say = { then(["installed": engine, "enabled": enabled, "relogin": relogin, "locale": "zh-Hans-CN", "page": page, "build": "0", "diag": false, "platform": "macos", "removable": true] as Json) }
                 if holds { held = say } else { say() }
             case "ask" where !engine:
                 asked += 1
                 if missing != "slow" { then(["error": missing]) }
             case "ask": asks.ask(args["request"] as! Json, then: then)
+            case "enable":
+                consents += 1
+                then(false)
             case "remove":
                 removal.append("words stay \(args["wordsStay"] as? Bool ?? false)")
                 then(left.map { ["left": $0] } ?? ["cancelled": true])
@@ -338,11 +341,21 @@ let settingsCases: [Case] = [
             }
         }
         let pages = Pages(program)
-        check(pages.shows("怎么启用"), "how it is turned on: \(pages.text.prefix(200))")
+        check(pages.shows("先注销再登录"), "to log in again first: \(pages.text.prefix(200))")
+        check(!pages.text.contains("启用输入法") && !pages.text.contains("系统没有问的话"), "and no way to turn it on before")
+        pages.shot("relogin")
+        relogin = false
+        _ = pages.says("document.querySelector('[data-id=\"nav home\"]').click(), 0")
+        check(pages.shows("系统没有问的话"), "how it is turned on: \(pages.text.prefix(200))")
+        _ = pages.says("[...document.querySelectorAll('#main button')].find(b => b.innerText == '启用输入法').click(), 0")
+        c.wait(0.7)
+        equal(consents, 1, "macOS is asked")
+        let foot = pages.says("document.querySelector('#toast').innerText") as? String ?? ""
+        check(foot.contains("或照页面上的几步自己加"), "what to do about the question: \(foot)")
         pages.shot("home")
         enabled = true
         check(pages.shows("已启用"), "it finds out by itself")
-        check(!pages.text.contains("怎么启用"), "and says no more how")
+        check(!pages.text.contains("系统没有问的话"), "and says no more how")
         for page in ["methods", "window", "keys", "words", "phrases", "common", "quick", "rare", "backup"] {
             _ = pages.says("document.querySelector('[data-id=\"nav \(page)\"]').click()")
             c.wait(0.7)

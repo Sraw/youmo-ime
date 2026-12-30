@@ -1,5 +1,4 @@
-//! What macOS has of the input method: whether it is there, whether the user has it on, and the page to turn it on. No
-//! program can do that for the user: `TISEnableInputSource` says it did, and did nothing.
+//! What macOS has of the input method: whether it is there, whether the user has it on, and the page to turn it on.
 
 use objc2::rc::Retained;
 use objc2::{AnyThread, MainThreadMarker, msg_send};
@@ -9,7 +8,7 @@ use objc2_foundation::{
     NSFileManager, NSLocale, NSNumber, NSObject, NSSearchPathDirectory, NSSearchPathDomainMask,
     NSString, NSURL, ns_string,
 };
-use std::ffi::{OsStr, c_void};
+use std::ffi::{CStr, CString, OsStr, c_void};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -24,6 +23,8 @@ const CANCELLED: isize = -128;
 const NO: i32 = 3;
 /// The argument of [take_out]'s process.
 pub const REMOVE: &str = "remove-apps";
+// mac/Installer/postinstall's, on an input method that came where there was none: when, in seconds
+const FIRST: &CStr = c"io.github.sraw.youmo.first";
 const KEYBOARD: &str = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension";
 
 #[link(name = "Carbon", kind = "framework")]
@@ -32,6 +33,7 @@ unsafe extern "C" {
     static kTISPropertyInputSourceIsEnabled: &'static CFString;
     fn TISCreateInputSourceList(which: &CFDictionary, all: u8) -> Option<NonNull<CFArray>>;
     fn TISGetInputSourceProperty(source: *const c_void, name: &CFString) -> *const CFBoolean;
+    fn TISEnableInputSource(source: *const c_void) -> i32;
     fn TISDisableInputSource(source: *const c_void) -> i32;
     fn TISRegisterInputSource(app: &NSURL) -> i32;
 }
@@ -64,6 +66,58 @@ pub fn input_method() -> Option<PathBuf> {
     .filter_map(|domain| folder(domain, NSSearchPathDirectory::LibraryDirectory))
     .map(|library| library.join(APP))
     .find(|app| app.is_dir())
+}
+
+/// Whether the user is still in the login the input method first came in: macOS starts none that was not there as it began,
+/// and what is typed with it then is lost, though it can be turned on and chosen.
+pub fn relogin() -> bool {
+    let first = input_method().and_then(|app| came(&app));
+    first
+        .zip(login())
+        .is_some_and(|(first, login)| first >= login)
+}
+
+fn came(app: &Path) -> Option<i64> {
+    let app = CString::new(app.as_os_str().as_bytes()).ok()?;
+    let mut at = [0u8; 24];
+    // SAFETY: the call is told the size of what it writes to.
+    let long = unsafe {
+        libc::getxattr(
+            app.as_ptr(),
+            FIRST.as_ptr(),
+            at.as_mut_ptr().cast(),
+            at.len(),
+            0,
+            0,
+        )
+    };
+    let said = std::str::from_utf8(at.get(..usize::try_from(long).ok()?)?).ok()?;
+    said.trim().parse().ok()
+}
+
+// when this user came to the screen
+fn login() -> Option<i64> {
+    let mut last = None;
+    // SAFETY: asked from this one place on one thread at a time; what is given is read before the next is asked for.
+    unsafe {
+        let me = libc::getpwuid(libc::getuid()).as_ref()?;
+        let me = CStr::from_ptr(me.pw_name).to_bytes();
+        libc::setutxent();
+        while let Some(one) = libc::getutxent().as_ref() {
+            let is = |field: &[libc::c_char], what: &[u8]| {
+                let field = field.iter().map(|c| *c as u8).take_while(|c| *c != 0);
+                field.eq(what.iter().copied())
+            };
+            if one.ut_type == libc::USER_PROCESS
+                && is(&one.ut_line, b"console")
+                && is(&one.ut_user, me)
+            {
+                last = last.max(Some(one.ut_tv.tv_sec));
+            }
+        }
+        libc::endutxent();
+    }
+    last
 }
 
 /// Whether a program in `app` runs, as this user.
@@ -111,6 +165,13 @@ pub fn enabled(main: MainThreadMarker) -> bool {
         let on = TISGetInputSourceProperty(source, kTISPropertyInputSourceIsEnabled);
         on.as_ref().is_some_and(CFBoolean::as_bool)
     })
+}
+
+/// macOS asks the user whether it may be on, over its own settings, and says nothing of the answer: [enabled] is told of
+/// it later. After a no it asks again only once its settings were closed.
+pub fn enable(main: MainThreadMarker) {
+    // SAFETY: the source is one of the list's.
+    any(main, |source| unsafe { TISEnableInputSource(source) == 0 });
 }
 
 /// Out of the user's input sources. macOS still has it by name where its app is gone.
@@ -232,6 +293,20 @@ pub fn locale() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn when_it_first_came_is_read_as_the_installer_wrote_it() {
+        let app = std::env::temp_dir().join(format!("youmo-first-{}.app", std::process::id()));
+        std::fs::create_dir_all(&app).unwrap();
+        assert_eq!(came(&app), None);
+        let wrote = Command::new("/usr/bin/xattr")
+            .args(["-w", FIRST.to_str().unwrap(), "1798616640"])
+            .arg(&app)
+            .status();
+        assert!(wrote.unwrap().success());
+        assert_eq!(came(&app), Some(1_798_616_640));
+        std::fs::remove_dir(&app).unwrap();
+    }
 
     #[test]
     fn what_the_password_runs_comes_to_the_shell_as_it_is() {

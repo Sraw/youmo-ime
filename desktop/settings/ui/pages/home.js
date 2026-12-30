@@ -32,25 +32,27 @@ function pack(app) {
     button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }));
 }
 
-async function turnOn() {
+async function turnOn(app) {
   if (await enable()) return t('service_enabled');
-  await languages();
+  // macOS opens its settings itself, with a question
+  if (app.system.platform !== 'macos') await languages();
   return t('service_by_hand');
 }
 
 function service(app) {
-  const { installed, enabled, platform } = app.system;
+  const { installed, enabled, platform, relogin } = app.system;
   if (platform === 'linux') return checks(app);
   if (!installed) return row({ title: t('service'), summary: t('service_missing'), mark: 'err' });
+  if (relogin) return row({ title: t('service'), summary: t('service_relogin'), mark: 'err' });
   return row({ title: t('service'), summary: t(enabled ? 'service_on' : 'service_off'), mark: enabled ? 'ok' : 'warn' },
     enabled ? button(t('service_settings'), languages)
-      : button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''));
+      : button(t('enable_ime'), () => app.does(() => turnOn(app)), app.state.open ? 'first' : ''));
 }
 
-// where it is the user who has to
-export const steps = ({ system: { platform, installed, enabled } }) => platform === 'macos' && installed && !enabled
+// where macOS does not ask, as after a no with its settings still open
+export const steps = ({ system: { platform, installed, enabled, relogin } }) => platform === 'macos' && installed && !enabled && !relogin
   && section(t('enable_steps'), h('ol', { class: 'steps' },
-    [t('enable_step_edit'), t('enable_step_add'), t('enable_step_pick'), t('enable_step_absent')].map((text) => h('li', {}, text))));
+    [t('enable_step_login'), t('enable_step_edit'), t('enable_step_add'), t('enable_step_pick')].map((text) => h('li', {}, text))));
 
 const troubles = (app) => [
   app.state.open && !app.state.keeps && row({ title: t('words_kept'), summary: t('words_elsewhere'), mark: 'err' }),

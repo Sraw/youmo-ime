@@ -285,13 +285,16 @@ they stay: a pack carries no code.
   archive with one package, which lays the two apps in `/Library/Application Support/Youmo/new`, never where they go, as
   Installer.app writes file by file and macOS drops an input method whose app is gone for a moment. `mac/Installer/postinstall` puts them in their
   places by `place` (all of it flushed to the disk first, then `renamex_np`'s swap), the settings program first, back again where the second fails, and then has
-  the settings program tell macOS (`youmo-settings register`, as the user at the screen). Neither app is relocatable: Installer.app would
+  the settings program tell macOS (`youmo-settings register`, as the user at the screen). macOS starts no input method that was not there as the login began, though it can be turned on and
+  chosen, and all that is typed with it is lost: postinstall writes when it first came on the app (`io.github.sraw.youmo.first`, an attribute an update keeps), and the
+  settings program's first page says to log out while the login is older. `TISEnableInputSource` only has macOS ask the user, over System Settings, and
+  tells nothing of the answer; after a no it asks again only once System Settings was closed, so the way by hand stays on the page. Neither app is relocatable: Installer.app would
   else update whichever copy macOS knows by that bundle id. It goes to `/Library` alone; in the user's folder macOS ends an input method while a program is
   at a password field. `check-package.py` unpacks each one made, with no installing (files, owners, modes, arm64 alone, least macOS, hardened runtime,
   signatures, no test key, no path of the machine, no name of the account's or a certificate's), and `test_package.py` holds each check to a bad sample.
-  `try-package.py <pkg> <text pack>` is run on every package before anybody gets it: in a clone of a clean virtual Mac (tart's; `YOUMO_VM` has its key and
-  password) it installs as docs/macos.md says, logs out and in, imports the pack in the settings window, adds the input method and types nihao in
-  TextEdit and Notes, by the screen, the mouse and the keys (Vision reads the screen), then deletes the clone: three minutes. The self-tests type on
+  `package.sh` wants `--try <text pack>` or `--untried`; with the first, `try-package.py` has to pass before the package is left: in a clone of a clean virtual Mac (tart's; `YOUMO_VM` has its key and
+  password) it installs as docs/macos.md says, logs out and in, imports the pack in the settings window, turns the input method on, allows it and types nihao in
+  TextEdit and Notes, by the screen, the mouse and the keys (Vision reads the screen), finds no error of ours in the system's log, then deletes the clone: four minutes. The self-tests type on
   fields of their own and passed a package that typed no Chinese in a real one.
   Ad hoc by default; `--sign` and `--notarise` take the Developer ID identities and notarytool's profile from arguments or
   the environment and print no name. The payload is the same bytes for the same tree; the archive around it has the time it was made.

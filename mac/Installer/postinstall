@@ -15,6 +15,10 @@ if ! ./place "$new" || ! ./place "$new/$settings" "$programs/$settings"; then
   /bin/rm -rf "$ours"
   exit 1
 fi
+# macOS starts no input method that was not there at the login: the settings program says so by when this one first came
+first=$(/usr/bin/xattr -p io.github.sraw.youmo.first "$methods/$input" 2>/dev/null)
+[ -e "$methods/$input" ] || first=$(/bin/date +%s)
+[ -z "$first" ] || /usr/bin/xattr -w io.github.sraw.youmo.first "$first" "$new/$input"
 if ! ./place "$new/$input" "$methods/$input"; then
   ./place "$programs/$settings" "$new/$settings"
   /bin/rm -rf "$ours"

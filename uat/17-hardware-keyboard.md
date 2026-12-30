@@ -1323,9 +1323,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M39 [P0] macOS：装安装包，照最后一页做，能打中文
 - **前提**：没装过的 Mac（虚拟机的干净克隆）；`mac/tools/package.sh` 的安装包、文字包。从浏览器下载一次，用 scp 拷一次。
-- **操作**：双击安装包，看每一页，输密码；照最后一页注销再登录，打开设置，导入文字包，启用；在备忘录里打 nihao 空格。再在 Intel 的 Mac 或 macOS 13 上双击一次（没有就不做）。
-- **预期**：欢迎页写着版本，最后一页说清注销和启用；没签名的只在浏览器下载的那次被拦，照 `docs/macos.md` 能放行。出「你好」。`/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 属主是 root，`/Library/Application Support/Youmo` 不在。设置首页的版本和安装包一样。不合要求的 Mac 上说为什么，什么都没装。
-- **自测**：`mac/tools/try-package.py`（每个安装包给人之前跑一次，在干净的虚拟机里从安装做到打出「你好」）、`mac/tools/check-package.py`（每次打包都跑）、`mac/tools/test_package.py`。
+- **操作**：双击安装包，看每一页，输密码；先不注销，打开设置看首页；照最后一页注销再登录，打开设置，导入文字包，点「启用输入法」，系统问时先点「不允许」，退出「系统设置」，再点一次「启用输入法」，点「允许」；在备忘录里打 nihao 空格。再在 Intel 的 Mac 或 macOS 13 上双击一次（没有就不做）。
+- **预期**：欢迎页写着版本，最后一页说清注销和启用，写着不注销打的字会全部丢掉；注销以前设置首页说先注销，没有「启用输入法」；不允许以后还是「还没启用」，允许以后几秒内自己变成「已启用」；没签名的只在浏览器下载的那次被拦，照 `docs/macos.md` 能放行。出「你好」。`/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 属主是 root，`/Library/Application Support/Youmo` 不在。设置首页的版本和安装包一样。不合要求的 Mac 上说为什么，什么都没装。
+- **自测**：`mac/tools/try-package.py`（`package.sh --try` 每次打包都跑，在干净的虚拟机里从安装做到打出「你好」）、`mac/tools/check-package.py`（每次打包都跑）、`mac/tools/test_package.py`。
 
 ### HK-M40 [P0] macOS：开着三个程序更新，不注销，旧的自己换成新的，词都在
 - **前提**：HK-M39 装好并启用；备忘录、Safari、终端都开着，选过几个词；设置窗口开着；一个版本号更高的安装包。

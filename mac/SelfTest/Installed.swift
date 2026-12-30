@@ -6,6 +6,12 @@ struct Disk {
     let root: URL
     var method: URL { root.appendingPathComponent("Library/Input Methods/幽默输入法.app") }
     var settings: URL { root.appendingPathComponent("Applications/幽默输入法设置.app") }
+    /// When the input method came where there was none, as the installer wrote it.
+    var first: String? {
+        var at = [UInt8](repeating: 0, count: 24)
+        let long = getxattr(method.path, "io.github.sraw.youmo.first", &at, at.count, 0, 0)
+        return long < 0 ? nil : String(decoding: at.prefix(long), as: UTF8.self)
+    }
     var ours: URL { root.appendingPathComponent("Library/Application Support/Youmo") }
     var program: URL { method.appendingPathComponent("Contents/MacOS/Youmo") }
 
@@ -101,6 +107,7 @@ private func knows(_ parent: Parent, _ data: URL, _ program: URL) {
 let installedCases: [Case] = [
     Case(name: "update", installed: true, ends: left, after: { parent, data, disk in
         equal(disk.builds, ["new", "new"], "the new ones")
+        equal(disk.first, nil, "an update of one that was there needs no new login")
         knows(parent, data, disk.program)
     }) { c in
         let disk = teaches(c)
@@ -156,6 +163,12 @@ let installedCases: [Case] = [
         check(Disk.place(whole.root.path + "/none") != 0, "what is not written is said")
         equal(whole.runs("postinstall"), 0, "where neither was")
         equal(whole.builds, ["new", "new"], "both")
+        let first = whole.first
+        check(abs((Double(first ?? "") ?? 0) - Date().timeIntervalSince1970) < 60, "when it first came: \(first ?? "nothing")")
+        c.wait(1.1)
+        whole.bring("newer")
+        equal(whole.runs("postinstall"), 0, "over it")
+        equal(whole.first, first, "kept by the next")
         half.bring("new", both: false)
         check(half.runs("postinstall") != 0, "without the input method it says so")
         equal(half.builds, ["none", "none"], "and leaves nothing")

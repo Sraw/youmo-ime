@@ -47,9 +47,15 @@ test('macOS tells how to turn it on for as long as it is off, and no other does'
     return texts.length;
   };
   assert.equal(told({ platform: 'macos', installed: true, enabled: false }), 5);
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false, relogin: true }), 0, 'not before the user has logged in again');
   assert.equal(told({ platform: 'macos', installed: true, enabled: true }), 0);
   assert.equal(told({ platform: 'macos', installed: false, enabled: false }), 0);
   assert.equal(told({ platform: 'windows', installed: true, enabled: false }), 0);
+});
+
+test('what a dialog, a word at the foot, a wait and an empty list look like is in the style sheet', () => {
+  const css = readFileSync(new URL('../ui/style.css', import.meta.url), 'utf8');
+  for (const what of ['dialog', '#toast', '.spin', '.empty']) assert.match(css, new RegExp(`(^|[\\s,}])${what.replace('.', '\\.')}[\\s,{:.\\[]`, 'm'), what);
 });
 
 test('Linux says each thing that is wrong with the way out of it, and nothing where all is well', () => {
