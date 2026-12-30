@@ -374,12 +374,19 @@ let settingsCases: [Case] = [
         check(pages.says("document.querySelectorAll('dialog').length") as? Int == 0, "with nothing open")
         left = "/x/Youmo"
         clicks("[data-id=uninstall]")
+        clicks(danger)
+        let kept = pages.says("document.querySelector('dialog')?.innerText") as? String ?? ""
+        check(["已卸载", "/x/Youmo", "engine", "host-data"].allSatisfy(kept.contains), "the words kept are not to be deleted: \(kept)")
+        check(!kept.contains("自己删除这个文件夹"), "nor the folder they are in")
+        pages.shot("uninstall-left")
+        clicks("dialog .first")
+        clicks("[data-id=uninstall]")
         clicks("dialog input[type=checkbox]")
         clicks(danger)
         let told = pages.says("document.querySelector('dialog')?.innerText") as? String ?? ""
-        check(told.contains("已卸载") && told.contains("/x/Youmo"), "what is left is said: \(told)")
+        check(told.contains("已卸载") && told.contains("/x/Youmo") && !told.contains("都删掉了"), "what is left is said: \(told)")
         clicks("dialog .first")
-        equal(removal, ["words stay true", "words stay false", "quit"], "and it ends")
+        equal(removal, ["words stay true", "words stay true", "quit", "words stay false", "quit"], "and it ends")
         engine = false
         let none = Pages(program)
         check(none.shows("没有装好"), "no engine: \(none.text.prefix(200))")

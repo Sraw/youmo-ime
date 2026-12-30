@@ -27,14 +27,31 @@ struct Disk {
         for app in both ? [method, settings] : [settings] { Self.lay(ours.appendingPathComponent("new/\(app.lastPathComponent)"), build) }
     }
 
-    /// One of the installer's scripts, as macOS runs it.
-    func runs(_ script: String) -> Int32 {
+    private static var scripts: URL { URL(fileURLWithPath: arguments[3]).deletingLastPathComponent().appendingPathComponent("scripts") }
+
+    static func place(_ paths: String...) -> Int32 { ends(scripts.appendingPathComponent("place"), paths) }
+
+    private static func ends(_ program: URL, _ arguments: [String]) -> Int32 {
         let p = Process()
-        p.executableURL = URL(fileURLWithPath: arguments[3]).deletingLastPathComponent().appendingPathComponent("scripts/\(script)")
-        p.arguments = ["youmo.pkg", "/Library/Application Support/Youmo/new", root.path + "/", "/"]
+        p.executableURL = program
+        p.arguments = arguments
         try! p.run()
         p.waitUntilExit()
         return p.terminationStatus
+    }
+
+    /// One of the installer's scripts, as macOS runs it. `writes`: false for a disk that does not take what is written.
+    func runs(_ script: String, writes: Bool = true) -> Int32 {
+        var from = Self.scripts
+        if !writes {
+            let files = FileManager.default, real = from.appendingPathComponent("place").path
+            from = root.appendingPathComponent("scripts")
+            try! files.createDirectory(at: from, withIntermediateDirectories: true)
+            try! files.copyItem(at: Self.scripts.appendingPathComponent(script), to: from.appendingPathComponent(script))
+            let stub = "#!/bin/bash\n[ $# != 1 ] || exit 1\nexec '\(real)' \"$@\"\n"
+            files.createFile(atPath: from.appendingPathComponent("place").path, contents: Data(stub.utf8), attributes: [.posixPermissions: 0o755])
+        }
+        return Self.ends(from.appendingPathComponent(script), ["youmo.pkg", "/Library/Application Support/Youmo/new", root.path + "/", "/"])
     }
 
     /// Launch Services keeps any app a program was started from.
@@ -118,6 +135,9 @@ let installedCases: [Case] = [
     Case(name: "update-fails", installed: true) { c in
         let disk = Disk(arguments[5])
         c.up()
+        disk.bring("new")
+        check(disk.runs("postinstall", writes: false) != 0, "nothing goes in that a power cut would halve")
+        equal(disk.builds, ["old", "old"], "all as it was")
         // the input method cannot take its place, once the settings program has
         disk.bring("new", both: false)
         check(disk.runs("postinstall") != 0, "it says so")
@@ -125,6 +145,21 @@ let installedCases: [Case] = [
         check(!FileManager.default.fileExists(atPath: disk.ours.path), "nothing is left beside them")
         c.wait(5)
         equal(c.put("nihao "), "你好", "typed with as before")
+    },
+    Case(name: "install") { c in
+        let whole = Disk(arguments[5] + "/whole"), half = Disk(arguments[5] + "/half")
+        for disk in [whole, half] {
+            try! FileManager.default.createDirectory(at: disk.settings.deletingLastPathComponent(), withIntermediateDirectories: true)
+        }
+        whole.bring("new")
+        equal(Disk.place(whole.ours.path), 0, "written")
+        check(Disk.place(whole.root.path + "/none") != 0, "what is not written is said")
+        equal(whole.runs("postinstall"), 0, "where neither was")
+        equal(whole.builds, ["new", "new"], "both")
+        half.bring("new", both: false)
+        check(half.runs("postinstall") != 0, "without the input method it says so")
+        equal(half.builds, ["none", "none"], "and leaves nothing")
+        for disk in [whole, half] { check(!FileManager.default.fileExists(atPath: disk.ours.path), "nothing beside them") }
     },
     // by hand, file by file, as no installer does it
     Case(name: "half-there", installed: true, ends: left) { c in
