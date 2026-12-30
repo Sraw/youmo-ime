@@ -25,6 +25,9 @@ const TITLES: [&str; 2] = ["幽默输入法", "幽默输入法（深色）"];
 // what fcitx5 had before, in the user's folder; there only while the theme is in use
 const BEFORE: &str = "fcitx5-theme.json";
 const FONT: &str = "Font";
+// in that file: the font fcitx5 has of us, and the one it is being told
+const FONT_SET: &str = "Font.set";
+const FONT_NEXT: &str = "Font.next";
 const THEME: &str = "Theme";
 const DARK_THEME: &str = "DarkTheme";
 const USE_DARK: &str = "UseDarkTheme";
@@ -122,12 +125,28 @@ impl<W: Window> Work<W> {
         let both = [THEME, DARK_THEME].into_iter().filter(|key| has_ours(&now, key));
         let mut new: Config = both.map(|key| (key.into(), now[key].clone())).collect();
         // a font the user set there since is theirs
-        if now.get(FONT) == before.get(&set(FONT)) {
-            let font = self.font(&now);
-            self.keep(before, &font)?;
-            new.insert(FONT.into(), font);
+        if has_our_font(&now, &before) {
+            new.insert(FONT.into(), self.font(&now));
         }
-        self.window.set(&new)
+        self.tell(new, &now, &before)
+    }
+
+    // What of `new` is ours is so before fcitx5 is told and after: the telling may fail, or take effect with its answer late.
+    fn tell(&self, new: Config, now: &Config, before: &Config) -> Result<(), String> {
+        let mut keep = theirs(now, before);
+        if has_our_font(now, before) {
+            keep.insert(FONT_SET.into(), now[FONT].clone());
+        }
+        if let Some(font) = new.get(FONT) {
+            keep.insert(FONT_NEXT.into(), font.clone());
+        }
+        self.keep(&keep)?;
+        self.window.set(&new)?;
+        if let Some(font) = keep.remove(FONT_NEXT) {
+            keep.insert(FONT_SET.into(), font);
+            self.keep(&keep)?;
+        }
+        Ok(())
     }
 
     fn on(&mut self) -> Result<(), String> {
@@ -139,10 +158,8 @@ impl<W: Window> Work<W> {
         if now.contains_key(DARK_THEME) {
             new.extend([(DARK_THEME.into(), NAMES[1].into()), (USE_DARK.into(), "True".into())]);
         }
-        let font = self.font(&now);
-        self.keep(theirs(&now, &before), &font)?;
-        new.insert(FONT.into(), font);
-        self.window.set(&new)
+        new.insert(FONT.into(), self.font(&now));
+        self.tell(new, &now, &before)
     }
 
     fn off(&mut self) -> Result<(), String> {
@@ -178,9 +195,7 @@ impl<W: Window> Work<W> {
         }
     }
 
-    // `font`: what is set in place of the one before
-    fn keep(&self, mut before: Config, font: &str) -> Result<(), String> {
-        before.insert(set(FONT), font.to_owned());
+    fn keep(&self, before: &Config) -> Result<(), String> {
         let file = self.data.join(BEFORE);
         put(&file, json!(before).to_string().as_bytes(), true).map_err(why)
     }
@@ -221,7 +236,7 @@ fn theirs(now: &Config, before: &Config) -> Config {
         (DARK_THEME, "default-dark", dark),
         // turned off since, by the user
         (USE_DARK, "False", dark && now.get(USE_DARK).is_some_and(|on| on == "True")),
-        (FONT, "Sans 10", now.get(FONT) == before.get(&set(FONT))),
+        (FONT, "Sans 10", has_our_font(now, before)),
     ];
     let was = |(key, first, ours): (&str, &str, bool)| {
         let now = now.get(key)?;
@@ -231,8 +246,9 @@ fn theirs(now: &Config, before: &Config) -> Config {
     is_ours.into_iter().filter_map(was).collect()
 }
 
-fn set(key: &str) -> String {
-    format!("{key}.set")
+fn has_our_font(now: &Config, before: &Config) -> bool {
+    let is = |key| before.get(key).is_some_and(|ours| now.get(FONT) == Some(ours));
+    is(FONT_SET) || is(FONT_NEXT)
 }
 
 fn why(e: io::Error) -> String {
@@ -292,7 +308,17 @@ mod tests {
     use std::cell::RefCell;
 
     #[derive(Default)]
-    struct Fake(RefCell<Config>, RefCell<u32>);
+    enum Does {
+        #[default]
+        All,
+        // told, it does nothing
+        Nothing,
+        // told, it does it, and its answer comes too late
+        Late,
+    }
+
+    #[derive(Default)]
+    struct Fake(RefCell<Config>, RefCell<u32>, RefCell<Does>);
 
     impl Window for Fake {
         fn get(&self) -> Result<Config, String> {
@@ -300,8 +326,12 @@ mod tests {
         }
         fn set(&self, some: &Config) -> Result<(), String> {
             *self.1.borrow_mut() += 1;
-            self.0.borrow_mut().extend(some.clone());
-            Ok(())
+            let late = || Err("it took too long".to_owned());
+            match *self.2.borrow() {
+                Does::Nothing => return late(),
+                Does::All | Does::Late => self.0.borrow_mut().extend(some.clone()),
+            }
+            if let Does::Late = *self.2.borrow() { late() } else { Ok(()) }
         }
     }
 
@@ -322,7 +352,11 @@ mod tests {
         let _ = fs::remove_dir_all(&top);
         fs::create_dir_all(top.join("youmo")).unwrap();
         let looks = [look(14, 0xffff_ffff), look(14, 0xff00_0000)];
-        Work { window: Fake(RefCell::new(config(all)), RefCell::default()), data: top.join("youmo"), looks }
+        Work {
+            window: Fake(RefCell::new(config(all)), RefCell::default(), RefCell::default()),
+            data: top.join("youmo"),
+            looks,
+        }
     }
 
     fn look(size: u16, paper: u32) -> Look {
@@ -382,6 +416,21 @@ mod tests {
         w.window.set(&config(&[("UseDarkTheme", "False")])).unwrap();
         w.off().unwrap();
         assert_eq!(w.window.get().unwrap(), config(&NEW));
+    }
+
+    #[test]
+    fn the_users_font_comes_back_though_the_telling_of_another_size_failed() {
+        for does in [Does::Nothing, Does::Late] {
+            let mut w = work("font", &NEW);
+            w.on().unwrap();
+            w.window.2.replace(does);
+            assert!(w.dressed([look(20, 0xffff_0000), look(20, 0xff00_ff00)]).is_err());
+            // and once more, with either of the two there
+            assert!(w.dressed([look(24, 0xffff_0000), look(24, 0xff00_ff00)]).is_err());
+            w.window.2.replace(Does::All);
+            w.off().unwrap();
+            assert_eq!((w.window.get().unwrap(), w.before()), (config(&NEW), Ok(None)));
+        }
     }
 
     #[test]
