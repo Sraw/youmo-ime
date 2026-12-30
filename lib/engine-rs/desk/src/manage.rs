@@ -137,6 +137,21 @@ impl From<String> for Fail {
     }
 }
 
+/// The user's file opened. One picked may be a pipe, which would hold whoever reads it until somebody writes; nothing
+/// else on the management door is answered meanwhile.
+fn open_file(path: &Path) -> Result<fs::File, Fail> {
+    is_file(path)?;
+    Ok(fs::File::open(path)?)
+}
+
+/// [open_file]'s question, for what opens the file itself: one that is not there is its to tell of.
+fn is_file(path: &Path) -> Result<(), Fail> {
+    match fs::metadata(path) {
+        Ok(is) if !is.is_file() => Err(fail("not_a_file")),
+        _ => Ok(()),
+    }
+}
+
 fn answer(done: Done) -> Json {
     done.unwrap_or_else(Fail::json)
 }
@@ -475,7 +490,7 @@ impl Manager {
         };
         self.stage(move || {
             let mut bytes = Vec::new();
-            fs::File::open(&path)?.take(most as u64 + 1).read_to_end(&mut bytes)?;
+            open_file(&path)?.take(most as u64 + 1).read_to_end(&mut bytes)?;
             if bytes.len() > most {
                 return Err(fail("too_large"));
             }
@@ -589,6 +604,7 @@ impl Manager {
         let (checker, dir, opens) = (at.home.checker().clone(), at.home.packs(), at.desk.is_some());
         let free = self.about.free;
         self.stage(move || {
+            is_file(&path)?;
             let checking = checker.begin(&path).map_err(|r| refused(&checker, r))?;
             let new = checking.manifest().clone();
             if new.kind != PackKind::Text {

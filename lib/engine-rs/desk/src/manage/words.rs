@@ -1,8 +1,7 @@
 //! The user's words: listed, removed, added, cleared, in and out of files, and the copies the engine keeps.
 
-use super::{Answered, Done, Fail, Here, Manager, What, fail, text};
+use super::{Answered, Done, Fail, Here, Manager, What, fail, open_file, text};
 use serde_json::{Value as Json, json};
-use std::fs::File;
 use std::path::Path;
 use youmo_typist::typist::{ItemList, ItemRow, Typist, WordKind, WordPut, WordRow};
 use youmo_typist::word_files::{ImportDone, MAX_WORDS, Prepared, Refusal, prepare};
@@ -218,7 +217,7 @@ impl Manager {
         };
         self.stage(move || {
             let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            let read = prepare(&mut File::open(&path)?, &name, &out).map_err(refused)?;
+            let read = prepare(&mut open_file(&path)?, &name, &out).map_err(refused)?;
             let (words, said) = match read {
                 Prepared::Backup { made } => (None, json!({"name": name, "made": made.map(|m| m.0)})),
                 Prepared::Words { words, .. } => (Some(words), json!({"name": name, "words": words})),

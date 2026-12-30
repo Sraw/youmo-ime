@@ -33,6 +33,9 @@ const ZONE_AGAIN: Duration = Duration::from_secs(60);
 // for a word being typed, where another build was installed
 const LAST_WORD: Duration = Duration::from_secs(5);
 
+// the settings program says so again and again while the user is in its window: one that ended says nothing more
+const IN_SETTINGS: Duration = Duration::from_secs(3);
+
 const START_AGAIN: Duration = Duration::from_secs(1);
 const LAST_ANSWER: Duration = Duration::from_millis(500);
 
@@ -88,6 +91,8 @@ struct Work<'a> {
     dark: bool,
     // when the settings were last started
     started: Option<Instant>,
+    // when the settings program last said that the user is in its window
+    in_settings: Option<Instant>,
     // when another build was installed
     replaced: Option<Instant>,
 }
@@ -121,6 +126,7 @@ impl<'a> Work<'a> {
             looked: None,
             dark: system.dark(),
             started: None,
+            in_settings: None,
             replaced: None,
         };
         let mut here = Here { home: &mut work.home, desk: &mut work.desk, offset_ms: system.offset_ms() };
@@ -159,6 +165,7 @@ impl<'a> Work<'a> {
         }
         desk.warm(WARM_MOST)?;
         desk.take_over(&mut self.blank);
+        self.tell_in_settings();
         // with no engine there was nothing to time
         if self.timing.is_none() && !self.timed && self.settings.times_level() {
             self.timing = Some(Timing::default());
@@ -210,6 +217,13 @@ impl<'a> Work<'a> {
         }
     }
 
+    fn tell_in_settings(&mut self) {
+        self.in_settings = self.in_settings.filter(|at| at.elapsed() < IN_SETTINGS);
+        if let Some(desk) = &mut self.desk {
+            desk.set_in_settings(self.in_settings.is_some());
+        }
+    }
+
     fn rests(&self) -> bool {
         self.desk.as_ref().is_none_or(Desk::rests)
     }
@@ -224,6 +238,12 @@ impl<'a> Work<'a> {
             }
             Some("leave") => {
                 self.replaced.get_or_insert_with(Instant::now);
+                let _ = reply.send(Answered::Now(json!({})));
+                return Ok(true);
+            }
+            Some("in_settings") => {
+                self.in_settings = (ask["is"] == true).then(Instant::now);
+                self.tell_in_settings();
                 let _ = reply.send(Answered::Now(json!({})));
                 return Ok(true);
             }
@@ -475,6 +495,7 @@ fn served(
             }
         }
         processes.insert(connection, process);
+        work.tell_in_settings();
         let front = OnceCell::new();
         let in_front = |c: u32| processes.get(&c).is_some_and(|p| front.get_or_init(|| system.front()).has(*p));
         let start = Instant::now();
