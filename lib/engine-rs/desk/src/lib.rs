@@ -1169,6 +1169,7 @@ impl Desk {
             self.use_habits = Some(!self.settings.use_habits);
         }
         if id == ADD_WORD {
+            self.just.menu_picked(self.focus);
             return self.add_word();
         }
         if self.methods.iter().any(|m| m == id) {
