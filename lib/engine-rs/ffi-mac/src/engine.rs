@@ -704,6 +704,9 @@ impl System for Machine {
         let done = std::fs::create_dir_all(&packs).and_then(|()| left_out_of_backups(&packs));
         done.map_err(|e| e.kind().to_string())
     }
+    fn failed(&self, line: String) {
+        self.host.note(line);
+    }
     fn ended(&self, _: i32, why: Ended) {
         self.host.note(format!("no engine: {why:?}"));
         self.host.ended(said(why).to_owned());
@@ -820,6 +823,29 @@ mod tests {
 
     fn typed(t: &mut Typing<Desk>, text: &str) -> MacShown {
         text.chars().map(|c| press(t, c as i32)).last().unwrap()
+    }
+
+    #[test]
+    fn an_error_of_the_engines_is_in_the_systems_log_and_no_note() {
+        #[derive(Default)]
+        struct App(std::sync::Mutex<Vec<String>>);
+        impl MacApp for App {
+            fn open_settings(&self) -> bool {
+                false
+            }
+            fn copy(&self, _: String) -> bool {
+                false
+            }
+            fn ended(&self, _: String) {}
+            fn note(&self, line: String) {
+                self.0.lock().unwrap().push(line);
+            }
+        }
+        let app = Arc::new(App::default());
+        let machine = Machine { host: app.clone(), run: PathBuf::new(), dark: Arc::default() };
+        machine.note("opened in 3 ms".into());
+        machine.failed("the engine ended: why".into());
+        assert_eq!(*app.0.lock().unwrap(), ["the engine ended: why"]);
     }
 
     #[test]
