@@ -126,3 +126,33 @@ ol.steps { margin: 0; padding: 12px 14px 12px 34px; line-height: 1.9; }
 }
 /* one click has it all, to copy */
 .command { display: block; margin-top: 4px; user-select: all; overflow-wrap: anywhere; }
+.empty { padding: 28px 14px; text-align: center; color: var(--muted); }
+
+dialog {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); padding: 18px 20px;
+  width: 460px; max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); overflow-y: auto;
+}
+dialog::backdrop { background: rgb(0 0 0 / .4); }
+dialog h3 { margin: 0 0 8px; font-size: 16px; }
+dialog p { margin: 0 0 10px; white-space: pre-line; user-select: text; overflow-wrap: anywhere; }
+/* a line kept for what is said, as Save would move away from under the pointer */
+dialog .said { min-height: 1.5em; }
+dialog label.field { display: block; margin: 0 0 10px; }
+dialog label.field > span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
+dialog label.field input { width: 100%; }
+label.check { display: flex; gap: 8px; align-items: center; }
+dialog label.check { margin: 0 0 10px; }
+dialog .ends { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+dialog details { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+dialog details p { margin: 6px 0 0; }
+
+#toast {
+  position: fixed; left: calc(50% + 94px); bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+  border-radius: 8px; padding: 8px 16px; max-width: 70vw; opacity: 0; pointer-events: none; transition: opacity .15s;
+  white-space: pre-line;
+}
+#toast.on { opacity: 1; }
+.wait { display: flex; align-items: center; gap: 10px; }
+.spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 800px) { body { grid-template-columns: 152px 1fr; } #main { padding-inline: 16px; } }
