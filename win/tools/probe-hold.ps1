@@ -31,14 +31,18 @@ function Detach($name) {
 # a program of ours going on by itself: what it says is in $_.Said
 function Launch($exe, $words, $as) {
     $said = "$work\said-$([guid]::NewGuid().ToString('N')).txt"
-    $with = @{ FilePath = $exe; ArgumentList = $words; PassThru = $true; RedirectStandardOutput = $said; WindowStyle = 'Hidden'; WorkingDirectory = $work }
+    $with = @{ FilePath = $exe; ArgumentList = $words; PassThru = $true; RedirectStandardOutput = $said; RedirectStandardError = "$said.err"; WindowStyle = 'Hidden'; WorkingDirectory = $work }
     if ($as) { $with.Credential = $as }
     $process = Start-Process @with
     $null = $process.Handle
     $script:started += $process
     [pscustomobject]@{ Process = $process; Said = $said }
 }
-function Finish($one) { $one.Process.WaitForExit(); Get-Content $one.Said }
+function Finish($one) {
+    $one.Process.WaitForExit()
+    Get-Content "$($one.Said).err" | ForEach-Object { Say "INFO  it said: $_" }
+    Get-Content $one.Said
+}
 function Halt($one) { if (-not $one.Process.HasExited) { $one.Process.Kill() }; $one.Process.WaitForExit() }
 
 function Tree($top) {
@@ -144,7 +148,10 @@ try {
         Tree 'V:\t'
         $place = 'V:\t\a\b\Youmo\1'
         # as in the place the installer makes: only administrators change it
-        icacls V:\t\a\b\Youmo /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /T | Out-Null
+        icacls V:\t\a\b\Youmo /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
+        # given with /T these would leave the files with no rights: (OI)(CI) is for folders
+        icacls V:\t\a\b\Youmo\* /reset /T | Out-Null
+        icacls $place\child.exe | ForEach-Object { Say "INFO  $_" }
         icacls V:\t /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
         $one = Launch $hold "start $place child.exe child $work\log.txt 8 77"
         Start-Sleep 1
