@@ -39,6 +39,11 @@ case $1-$ID in
     mkdir -p "$kept"
     quiet pacman -Syw --noconfirm --cachedir "$kept" webkit2gtk-4.1 xorg-server-xvfb xdotool fakeroot
     ;;
+  fetch-archarm)
+    # it keeps no earlier days: right after its image is built
+    mkdir -p "$kept"
+    quiet pacman -Syw --noconfirm --cachedir "$kept" webkit2gtk-4.1 xorg-server-xvfb xdotool
+    ;;
   fetch-fedora)
     mkdir -p "$kept"
     # two versions of one do not go in together
@@ -47,7 +52,10 @@ case $1-$ID in
       webkit2gtk4.1 xorg-x11-server-Xvfb xdotool rpm-build
     ;;
   fetch-*) debs -d "${lacks[@]}" ;;
-  run-arch) quiet pacman -U --noconfirm --needed "$kept"/*.pkg.tar.zst ;;
+  run-arch*)
+    mapfile -t all < <(compgen -G "$kept/*.pkg.tar.*" | grep -v '\.sig$')
+    quiet pacman -U --noconfirm --needed "${all[@]}"
+    ;;
   run-fedora) quiet dnf install -y --setopt=install_weak_deps=False --disablerepo='*' "$kept"/*.rpm ;;
   run-*)
     quiet apt-get -qq install "${on[@]}" --no-download -o "Dir::State::lists=$kept/lists" -o Debug::NoLocking=1 "${lacks[@]}"

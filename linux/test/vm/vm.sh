@@ -2,8 +2,9 @@
 # One Linux machine on this Mac, by Tart, for sessions no container has: GNOME's and Plasma's, with systemd. ../../README.md
 # says in which order.
 #   vm.sh fetch <system>       its image into $IMAGES, checked against its makers' own list; <system>: a file of systems/
-#   vm.sh create <system>      of that image: 20 GB at most, 6 GB of memory, 4 cores
-#   vm.sh up | down | delete
+#   vm.sh create <system>      of that image: as large as its file says at most
+#   vm.sh up | down | delete   up: with what the Mac has to spare, 4 to 6 cores and 4 to 8 GB
+#   vm.sh containers           docker in it, for ../box.sh (YOUMO_LINUX_HOST=vm)
 #   vm.sh ssh <command>        as its user, who may do all by sudo
 # The state (keys, the password, the address of its screen) is in $YOUMO_VM, by default ~/.cache/youmo-linux-vm.
 set -euo pipefail
@@ -17,10 +18,23 @@ cd "$YOUMO_VM"
 tart() { sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart "$@"; }
 machine() { ssh -F conf guest "$@"; }
 
+# beside one of macOS at most
 alone() {
-  local others
+  local other others
   others=$(tart list | awk -v me=$name '$NF == "running" && $2 != me {print $2}')
-  [ -z "$others" ] || { echo "another machine runs: $others" >&2; exit 3; }
+  [ "$(wc -w <<<"$others")" -le 1 ] || { echo "other machines run:" $others >&2; exit 3; }
+  for other in $others; do
+    tart get "$other" --format json | grep -q '"OS" : "darwin"' || { echo "another machine runs: $other" >&2; exit 3; }
+  done
+}
+
+# <least> <most> <what there is>
+between() { echo $(($3 < $1 ? $1 : $3 > $2 ? $2 : $3)); }
+
+# what is asked of its docker goes through the one connection
+containers() {
+  rm -f docker.sock
+  ssh -F conf -O forward -L "$YOUMO_VM/docker.sock:/run/docker.sock" guest
 }
 
 # a folder of the NAS that does not answer holds up for ever what asks it
@@ -59,7 +73,7 @@ case ${1:-} in
     alone
     ! tart list | awk '{print $2}' | grep -qx $name || { echo "it is there already" >&2; exit 3; }
     free=$(df -g "$HOME" | awk 'END {print $4}')
-    [ "$free" -ge 50 ] || { echo "$free GB free: it may take 20, and 30 are to be left" >&2; exit 3; }
+    ((free >= 40 && free - disk >= 20)) || { echo "$free GB free: it may take $disk, and 20 are to be left" >&2; exit 3; }
     checked
     [ -z "$files" ] || images 30 test -f "$IMAGES/$(basename "$files").sig" || { echo "vm.sh fetch $2 first" >&2; exit 3; }
     [ -f key ] || ssh-keygen -q -t ed25519 -N '' -f key
@@ -98,7 +112,7 @@ END
         python3 -c 'import os, sys; os.truncate(sys.argv[1], int(sys.argv[2]) * 10**9)' "$file" "$disk"
         ;;
     esac
-    tart set $name --cpu 4 --memory 6144 --display 1920x1200
+    tart set $name --display 1920x1200
     cat >conf <<END
 Host guest
   HostName 0.0.0.0
@@ -118,6 +132,10 @@ END
     [ ! -f installer ] || also=(--disk "$(cat installer):ro")
     # its screen is on this Mac's own address, under a password Tart makes anew
     if ! tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; then
+      cores=$(($(sysctl -n hw.ncpu) - $(sysctl -n vm.loadavg | awk '{print int($3)}')))
+      spare=$(vm_stat | awk '/page size/ {size = $8} /^Pages (free|inactive|speculative|purgeable)/ {n += $NF} END {print int(n * size / 1048576)}')
+      # 4 GB are the Mac's
+      tart set $name --cpu "$(between 4 6 $cores)" --memory "$(between 4096 8192 $((spare - 4096)))"
       (nohup sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart run --no-graphics \
         --vnc-experimental --no-audio --no-clipboard --no-usb-accessories --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
     fi
@@ -139,7 +157,12 @@ END
     machine '! command -v cloud-init >/dev/null || { cloud-init status --wait >/dev/null; [ $? -ne 1 ]; }'
     { printf test: && cat password; } | machine 'sudo chpasswd'
     grep -o 'vnc://[^ ]*' log | tail -1 >screen
-    machine 'uname -mr; df -h / | tail -1'
+    ! machine 'test -S /run/docker.sock' || containers
+    machine 'uname -mr; nproc; free -m | grep Mem; df -h / | tail -1'
+    ;;
+  containers)
+    machine 'sudo bash -s containers' <"$here/guest.sh"
+    containers
     ;;
   down)
     ! grep -q 'HostName 0.0.0.0' conf || { echo "its address is not known: by its screen" >&2; exit 3; }
@@ -158,5 +181,5 @@ END
     shift
     machine "$@"
     ;;
-  *) echo "fetch, create, up, down, delete or ssh" >&2; exit 2 ;;
+  *) echo "fetch, create, up, containers, down, delete or ssh" >&2; exit 2 ;;
 esac

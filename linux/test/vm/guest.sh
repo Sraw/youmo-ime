@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Inside the machine, as root, after the file of systems/ it is of: cat systems/<system>.sh guest.sh | vm.sh ssh sudo bash -s <what>
-#   compiler        a Debian 12 to compile in, as ../images/deb12.Dockerfile
-#   compiler-away   its 5 GB again
+#   containers      docker, for ../box.sh from the Mac
+#   arch-files <the files of Arch Linux ARM>    what ../images/archarm.Dockerfile begins with
+#   containers-away    their room again
 #   to-arch <the files of Arch Linux ARM>    this Debian made into it; it ends as it restarts
 #   desktops        its desktops, in Chinese, and what the cases type in; no fcitx5
-#   packages <folder>    beside Debian's in first, again and next there, this system's own
 #   put <folder>    the packages there put in, over later ones too
 #   session <kind>  logs the user in to that one; nothing is asked
 set -euo pipefail
@@ -32,40 +32,47 @@ apt_alone() {
   systemctl stop apt-daily.service apt-daily-upgrade.service 2>/dev/null || true
   quiet apt-get update
 }
-root=/srv/deb12
+# <the files of Arch Linux ARM>, whose signature is beside them
+signed() {
+  export GNUPGHOME=/tmp/keys
+  mkdir -p -m 700 $GNUPGHOME
+  # the key its makers' page names
+  local key=68B3537F39A313B3E574D06777193F152BDBE6A6
+  quiet gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys $key
+  gpg --status-fd 1 --verify "$1.sig" "$1" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG .*$key" ||
+    { echo "not signed by Arch Linux ARM" >&2; exit 1; }
+}
 home=/home/test
 
 case $1 in
-  compiler)
+  containers)
     apt_alone
-    quiet apt-get install -y --no-install-recommends debootstrap debian-archive-keyring
-    quiet debootstrap --variant=minbase bookworm $root http://deb.debian.org/debian
-    for of in proc sys dev; do mount --rbind /$of $root/$of && mount --make-rslave $root/$of; done
-    cp /etc/resolv.conf $root/etc/
-    quiet chroot $root apt-get install -y --no-install-recommends g++ cmake make pkg-config dbus python3 binutils file curl \
-      ca-certificates libfcitx5core-dev libfcitx5config-dev libfcitx5utils-dev
-    # shellcheck disable=SC2016
-    quiet chroot $root env RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo sh -c 'curl -sSf https://sh.rustup.rs |
-      sh -s -- -y --no-modify-path --profile minimal --default-toolchain "$0" -c clippy' "$2"
+    quiet apt-get install -y docker.io gpg
+    # the user's, who is there by ssh already
+    mkdir -p /etc/systemd/system/docker.socket.d
+    printf '[Socket]\nSocketGroup=test\n' >/etc/systemd/system/docker.socket.d/youmo.conf
+    systemctl daemon-reload
+    systemctl stop docker.service docker.socket
+    systemctl start docker.socket docker.service
     ;;
-  compiler-away)
-    [ -d $root ] || exit 0
-    for of in proc sys dev; do ! mountpoint -q $root/$of || umount -R $root/$of; done
-    # never through one that would not go
-    ! grep -q " $root/" /proc/mounts || { echo "still mounted" >&2; exit 1; }
-    rm -rf --one-file-system $root
+  arch-files)
+    ! docker image inspect youmo-linux:archarm >/dev/null 2>&1 || exit 0
+    signed "$2"
+    quiet docker import "$2" youmo-linux:archarm
+    rm -f "$2" "$2.sig"
+    ;;
+  containers-away)
+    command -v docker >/dev/null || exit 0
+    quiet docker system prune -af --volumes
+    quiet docker volume prune -af
+    quiet apt-get purge -y docker.io
+    rm -rf /var/lib/docker /var/lib/containerd
     ;;
   to-arch)
     # over the running system: from a program that needs none of it
     apt_alone
     quiet apt-get install -y busybox-static gpg curl
-    export GNUPGHOME=/tmp/keys
-    mkdir -m 700 $GNUPGHOME
-    # the key its makers' page names
-    key=68B3537F39A313B3E574D06777193F152BDBE6A6
-    quiet gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys $key
-    gpg --status-fd 1 --verify "$2.sig" "$2" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG .*$key" ||
-      { echo "not signed by Arch Linux ARM" >&2; exit 1; }
+    signed "$2"
     mkdir /new
     tar --numeric-owner -xpf "$2" -C /new
     for of in proc sys dev; do mount --rbind /$of /new/$of; done
@@ -161,13 +168,6 @@ END
     fi
     chown -R test:test $home/.config
     ;;
-  packages)
-    case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in *fedora*) made='*.rpm' ;; *) made='*.pkg.tar.*' ;; esac
-    [ -z "$(compgen -G "$2/first/$made")" ] || exit 0
-    cd "$(dirname "$2")"
-    ./packaging/others.sh "$2"
-    for of in first again next; do cp /out/packages/$of/* "$2/$of/"; done
-    ;;
   put)
     case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in
       *fedora* | *suse*) quiet rpm -U --oldpackage --replacepkgs "$2"/*.rpm ;;
@@ -223,5 +223,5 @@ END
     systemctl daemon-reload
     systemctl start display-manager
     ;;
-  *) echo "compiler, compiler-away, to-arch, desktops, packages, put or session" >&2; exit 2 ;;
+  *) echo "containers, arch-files, containers-away, to-arch, desktops, put or session" >&2; exit 2 ;;
 esac

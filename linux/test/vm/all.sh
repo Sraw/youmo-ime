@@ -4,7 +4,7 @@
 # again; vm.sh down and vm.sh delete end it, before which there is no other.
 #   all.sh <system> <text pack> <results> [<what cases.py is told>…]     <results>/<system> is this one's
 # IMAGES: vm.sh fetch's folder. ENGINE_DATA as for ../compile.sh. PYTHON: one with Pillow. FROM=compile, desktops or cases:
-# from there on.
+# from there on. UNTIL=compile: no further, for the tests of ../../README.md in its containers.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 system=$1 pack=$2 results=$3
@@ -38,33 +38,34 @@ fi
 if [ "$from" = compile ]; then
   # there last of all it makes
   if [ ! -f "$made/compiled" ]; then
-    inside compiler-away
-    inside compiler "$(sed -n 's/^channel = "\(.*\)"/\1/p' "$here/../../rust-toolchain.toml")"
-    BOX=$here/box.sh PACKAGES=1 "$here/../compile.sh" "$made"
+    "$vm" containers
+    # shellcheck source=/dev/null
+    of=$(. "$here/systems/arch.sh" && basename "$files")
+    for x in "" .sig; do "$vm" ssh "cat >$of$x" <"$IMAGES/$of$x"; done
+    inside arch-files "/home/test/$of"
+    export YOUMO_LINUX_HOST=vm
+    for image in deb12 fedora44 arch; do
+      "$here/../box.sh" build $image
+      "$here/../../packaging/packages.sh" fetch $image
+    done
+    PACK=$pack "$here/../../packaging/packages.sh" build "$made"
     touch "$made/compiled"
-    # its room is wanted
-    inside compiler-away
   fi
   from=desktops
 fi
+[ "${UNTIL:-}" != compile ] || exit 0
 if [ "$from" = desktops ]; then
+  # their room is wanted
+  inside containers-away
   inside desktops
   send "$made" packages
-  send "$here/../.." packaging
   # the tests' tools alone: the packages are put in by the cases
   "$vm" ssh 'sudo tar --no-same-owner -C / -xf - ./tests' <"$made/built.tar"
-  # what of them is not Debian's is made where it is of; openSUSE has Fedora's
-  # shellcheck disable=SC2154
-  case $row in
-    Fedora | Arch)
-      inside packages /home/test/work/packages
-      "$vm" ssh 'cd work && tar -cf - packages/*/*.rpm packages/*/*.pkg.tar.* 2>/dev/null || true' | tar -C "$made" -xf -
-      ;;
-  esac
   "$vm" ssh 'mkdir -p Downloads && cp work/packages/first/*.* Downloads/ && rm -f Downloads/*.tar'
   "$vm" ssh 'cat >Downloads/text.youmopack' <"$pack"
   "$vm" down
   "$vm" up
 fi
 send "$here" inside.py windows.py guest.sh
+# shellcheck disable=SC2154
 ROW=$row "${PYTHON:-python3}" "$here/cases.py" "$out" "$@"

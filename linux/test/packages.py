@@ -82,6 +82,8 @@ class Arch:
         return "\n".join(line for line in said("pacman", "-Qip", file).split("\n") if line.startswith(("Depends", "Optional")))
 
 
+TOLD = shutil.which("youmo-settings")
+# openSUSE too
 system = Fedora() if shutil.which("rpm") and not shutil.which("dpkg") else Arch() if shutil.which("pacman") else Debian()
 
 
@@ -199,6 +201,14 @@ def the_settings_window_takes_the_text_pack_in_and_nihao_types(fc):
 
 
 @case()
+def programs_lack_no_module_of_fcitx5s_where_it_is_installed_as_told(fc):
+    if not TOLD:
+        raise h.NotHere("fcitx5 is the image's")
+    now = told({**fc.where, "DISPLAY": ":7", "XDG_SESSION_TYPE": "x11"})
+    same([t["args"] for t in now["troubles"] if t["is"] == "modules"], [])
+
+
+@case()
 def nihao_typed_gives_chinese(fc):
     t = fc.field(SHOWS)
     t.type("nihao ")
@@ -300,9 +310,10 @@ def refused_without_what_it_needs():
 
 
 def main(names):
-    refused_without_what_it_needs()
-    subprocess.run(["./webkit.sh", "run"], check=True)
-    put("first")
+    if not TOLD:
+        refused_without_what_it_needs()
+        subprocess.run(["./webkit.sh", "run"], check=True)
+        put("first")
     return h.main(names)
 
 

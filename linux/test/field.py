@@ -56,12 +56,20 @@ def pids():
     found = []
     for pid in filter(str.isdigit, os.listdir("/proc")):
         try:
-            name, state = open(f"/proc/{pid}/stat").read().split("(", 1)[1].rsplit(") ", 1)
-        except (OSError, IndexError):
+            name = open(f"/proc/{pid}/comm").read().strip()
+            # killed, its first thread may end before the others, which hold the socket still
+            if name == "youmo-engine" and any(state(f"/proc/{pid}/task/{one}") != "Z" for one in os.listdir(f"/proc/{pid}/task")):
+                found.append(int(pid))
+        except OSError:
             continue
-        if name == "youmo-engine" and state[0] != "Z":
-            found.append(int(pid))
     return found
+
+
+def state(task):
+    try:
+        return open(f"{task}/stat").read().rsplit(") ", 1)[1][0]
+    except OSError:
+        return "Z"
 
 
 def kill_engine():

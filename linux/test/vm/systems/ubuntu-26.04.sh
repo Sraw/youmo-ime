@@ -1,4 +1,5 @@
-# The first of them: the packages for arm64 are compiled in it.
+# The first of them: the packages for arm64 are made in it, in containers, which take most of its room.
+disk=30
 from=https://cloud-images.ubuntu.com/releases/26.04/release
 image=ubuntu-26.04-server-cloudimg-arm64.img
 sums=SHA256SUMS

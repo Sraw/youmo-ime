@@ -2,8 +2,9 @@
 # The packages, from this checkout, in containers (../README.md): what is to be given out is in <results>/packages/first.
 #   packages.sh build <results>             Debian's, Fedora's and Arch's, and SHA256SUMS; ENGINE_DATA as for compile.sh
 #   packages.sh check <results> [<image>…]  put in, typed with, changed for later ones and taken out (test/packages.py)
+#   packages.sh told <results> [<system>…]  put in by the commands of docs/linux.md, over the network, where no fcitx5 is: in the vm alone
 #   packages.sh fetch [<image>…]            once: what each system lacks for that
-# default: every image.
+# default: every image; told: systems as they are given out, one of each family and those near them.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 test=$here/../test
@@ -14,6 +15,10 @@ results=
 images=("$@")
 if [ $# -eq 0 ]; then
   images=(deb12 debian13 ubuntu2404 ubuntu2604 deepin25 fedora44 arch)
+  # deepin has no image for arm64
+  [ "${YOUMO_LINUX_HOST:-}" != vm ] || images=(deb12 debian13 ubuntu2404 ubuntu2604 fedora44 arch)
+  [ "$what" != told ] || images=(debian:12 debian:13 ubuntu:24.04 ubuntu:26.04 fedora:44 fedora:45 youmo-linux:archarm
+    opensuse/tumbleweed:latest manjarolinux/base:latest)
 fi
 send=$(mktemp -d)
 trap 'rm -rf "$send"' EXIT
@@ -27,7 +32,7 @@ inside() {
     # shellcheck disable=SC2086
     (cd "$results/packages/$of" && cp $2 "$send/packages/$of/")
   done
-  cp "$here"/others.sh "$here"/youmo.spec "$here"/PKGBUILD.in "$results/packages/next/ask" "$send/packages/"
+  cp "$here"/others.sh "$here"/youmo.spec "$here"/PKGBUILD.in "$here/../../docs/linux.md" "$results/packages/next/ask" "$send/packages/"
   BUILT=$results/built.tar EXTRA=$send/packages "$test/in-box.sh" "$image" "$seconds" "$to" "${@:5}"
 }
 
@@ -48,14 +53,17 @@ case $what in
     cd "$results/packages/first"
     shasum -a 256 *.deb *.rpm *.pkg.tar.* | tee SHA256SUMS
     ;;
-  check)
+  check | told)
     bad=0
+    command=(dbus-run-session -- python3 packages.py)
+    [ "$what" = check ] || { command=(./told.sh) && export ONLINE=1; }
     for image in "${images[@]}"; do
-      case $image in fedora*) kind='*.rpm' ;; arch*) kind='*.pkg.tar.*' ;; *) kind='*.deb' ;; esac
+      case $image in *fedora* | opensuse*) kind='*.rpm' ;; *arch* | manjaro*) kind='*.pkg.tar.*' ;; *) kind='*.deb' ;; esac
       echo "== $image"
-      inside "$image" "$kind" 1800 "$results/check-$image" dbus-run-session -- python3 packages.py || { bad=1 && echo "$image: FAILED"; }
+      name=$(basename "${image%:latest}")
+      inside "$image" "$kind" 1800 "$results/$what-${name/:/-}" "${command[@]}" || { bad=1 && echo "$image: FAILED"; }
     done
     exit $bad
     ;;
-  *) echo "fetch, build or check" >&2; exit 2 ;;
+  *) echo "fetch, build, check or told" >&2; exit 2 ;;
 esac

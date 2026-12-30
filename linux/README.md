@@ -21,8 +21,9 @@ all below need Linux.
 
 ## Tests
 
-None needs a screen: each runs in a container of `test/images/` on the machine `YOUMO_LINUX_HOST` (`sraw-server`), one
-container at a time, by `test/box.sh`, which has the limits.
+None needs a screen: each runs in a container of `test/images/`, one at a time, by `test/box.sh`, on the machine
+`YOUMO_LINUX_HOST`. `vm`, the docker in the Mac's Linux machine below, is for all that arm64 shows as well; the home server
+(`sraw-server`, the default) for the packages for x64 and one look at them, within the limits `box.sh` has.
 
 | What | Command, in `linux/test` |
 |---|---|
@@ -38,6 +39,7 @@ container at a time, by `test/box.sh`, which has the limits.
 | GNOME; `EXTRA=<checkout of gnome-shell-extension-kimpanel, named kimpanel>` for the candidate window | `BUILT=… EXTRA=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 gnome.py` |
 | KWin, which starts fcitx5 itself | `BUILT=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 kde.py` |
 | The packages made, into `<results>/packages/first`; put in, the text pack taken in by their window, typed with, changed for later ones and taken out on each system. What the systems lack for it is fetched once, by `packages.sh fetch` | `ENGINE_DATA=… ../packaging/packages.sh build <results>`, then `../packaging/packages.sh check <results> [<image>...]` |
+| The same put in by the very commands of `docs/linux.md`, over the network, where there is no fcitx5: Debian, Ubuntu, Fedora, Arch, openSUSE and Manjaro as they are given out (`told.sh`); in the `vm` alone | `../packaging/packages.sh told <results> [<system>...]` |
 | X11 programs by XIM and GTK 2's module | `BUILT=… ./in-box.sh deb12 300 <results> dbus-run-session -- python3 x11.py` |
 
 What needs a whole desktop with systemd is looked at in one Linux machine at a time on a Mac, by Tart: `test/vm/`, a system for
@@ -45,13 +47,13 @@ each file of `test/vm/systems/` (its image, its desktops' packages, its sessions
 in, and has `cases.py` type in them by the machine's screen, first as `docs/linux.md` says: the candidates' place at 100% and
 200% in GTK, Qt, Firefox and a terminal, Shift and Ctrl+Space, what the engine copies, the settings' window, its dialog and
 dark, the engine killed and changed for a later one with the settings open, out and in again; where SELinux enforces, what it
-refused. The machine takes 20 GB of disk and 6 GB of memory; `vm.sh delete` ends it, before which there is no other.
+refused. The machine takes 20 GB of disk, the first 30, and up to 6 cores and 8 GB of memory; one of macOS may run beside it. `vm.sh delete` ends it, before which there is no other.
 
 `IMAGES=<folder> test/vm/vm.sh fetch <system>`, then
 `IMAGES=… ENGINE_DATA=… PYTHON=<one with Pillow> test/vm/all.sh <system> <text pack> <results>`
 
-The first one compiles the packages for arm64, in a Debian 12 inside it, into `<results>/made`, where the others find them;
-Fedora makes the rpm, so it comes before openSUSE. Arch Linux ARM has no image: Debian's machine is changed into it. deepin and
+The first one, Ubuntu 26.04, makes the packages for arm64 in containers inside it, into `<results>/made`, where the others
+find them; with `UNTIL=compile` it stops there, and `YOUMO_LINUX_HOST=vm` runs the tests above in it, before its desktops take the room. Arch Linux ARM has no image: Debian's machine is changed into it. deepin and
 openKylin have installers alone: they are put in by hand through the machine's screen (`vnc.py`), then `FROM=desktops`.
 
 `headless.py`, `settings.py`, `packages.py`, `look.py`, `pages.py`, `window.py` and `gnome.py settings` fail by themselves; the other sessions end well whatever they saw: a line with `WRONG` is what failed, and the rest is to be read. `direct.rs` gives the engine a script of
