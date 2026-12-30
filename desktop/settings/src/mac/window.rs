@@ -6,7 +6,8 @@ use serde_json::{Value as Json, json};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::sync_channel;
-use tauri::menu::{Menu, PredefinedMenuItem as Item, Submenu};
+use std::sync::{Mutex, TryLockError};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem as Item, Submenu};
 use tauri::webview::PageLoadEvent;
 use tauri::{
     AppHandle, Manager, RunEvent, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
@@ -16,6 +17,7 @@ use youmo_settings::door::Door;
 use youmo_settings::{kinds, passed, removal};
 
 const MAIN: &str = "main";
+const QUIT: &str = "quit";
 // where Tauri serves the page from
 const HOST: &str = "localhost";
 /// Those that can be asked for from outside, the first where none is.
@@ -23,6 +25,21 @@ const PAGES: [&str; 3] = ["home", "quick", "add"];
 
 /// The user's folder.
 struct Data(PathBuf);
+
+/// Held while the input method is taken out: with the apps gone nobody else would do the rest, so this program stays.
+#[derive(Default)]
+struct Removing(Mutex<()>);
+
+impl Removing {
+    fn on(&self) -> bool {
+        matches!(self.0.try_lock(), Err(TryLockError::WouldBlock))
+    }
+
+    /// Returns once none is going on.
+    fn over(&self) {
+        drop(self.0.lock());
+    }
+}
 
 struct Run {
     dir: PathBuf,
@@ -124,17 +141,26 @@ fn languages() -> bool {
 /// The two apps go, by the password, then the user's files, but for the words where they stay; `left`: the folder, where
 /// some of it could not be deleted.
 #[tauri::command(async)]
-fn remove(app: AppHandle, data: State<'_, Data>, words_stay: bool) -> Json {
+fn remove(
+    app: AppHandle,
+    data: State<'_, Data>,
+    removing: State<'_, Removing>,
+    words_stay: bool,
+) -> Json {
+    let going = removing.0.lock();
     match system::remove_apps() {
         Ok(true) => {}
         Ok(false) => return json!({"cancelled": true}),
         Err(why) => return json!({"error": "io", "why": why}),
     }
-    on_main(&app, system::disable);
     let cleaned = removal::clean(&data.0, words_stay, removal::LEAVES);
     if let Some(library) = data.0.ancestors().nth(2) {
         let _ = removal::after(std::process::id(), library);
     }
+    // the main thread may be waiting for this one to be over
+    drop(going);
+    // not before the engine has written: macOS may end the input method's process with it
+    on_main(&app, system::disable);
     json!({"left": cleaned.is_err().then(|| data.0.display().to_string())})
 }
 
@@ -148,7 +174,13 @@ pub fn run(door: Door, run: PathBuf, data: PathBuf) {
         .manage(door)
         .manage(Run::new(run))
         .manage(Data(data))
+        .manage(Removing::default())
         .menu(menu)
+        .on_menu_event(|app, item| {
+            if item.id() == QUIT {
+                app.exit(0);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             ask, file, system, enable, languages, remove, quit
         ])
@@ -167,6 +199,13 @@ pub fn run(door: Door, run: PathBuf, data: PathBuf) {
             event: WindowEvent::Focused(true),
             ..
         } => show(app),
+        RunEvent::WindowEvent {
+            event: WindowEvent::CloseRequested { api, .. },
+            ..
+        } if app.state::<Removing>().on() => api.prevent_close(),
+        RunEvent::ExitRequested { api, .. } if app.state::<Removing>().on() => api.prevent_exit(),
+        // the Dock's 退出 and logging out ask nobody
+        RunEvent::Exit => app.state::<Removing>().over(),
         _ => {}
     });
 }
@@ -245,7 +284,14 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
                     &Item::hide_others(app, say("隐藏其他", "Hide Others"))?,
                     &Item::show_all(app, say("全部显示", "Show All"))?,
                     &line()?,
-                    &Item::quit(app, say("退出幽默输入法设置", "Quit Youmo Settings"))?,
+                    // macOS's own could not be told to wait
+                    &MenuItem::with_id(
+                        app,
+                        QUIT,
+                        say("退出幽默输入法设置", "Quit Youmo Settings").unwrap_or_default(),
+                        true,
+                        Some("Cmd+Q"),
+                    )?,
                 ],
             )?,
             &Submenu::with_items(
@@ -278,6 +324,27 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    #[test]
+    fn the_program_stays_until_the_removal_is_over() {
+        let removing = Arc::new(Removing::default());
+        assert!(!removing.on());
+        removing.over();
+        let going = removing.0.lock().unwrap();
+        assert!(removing.on());
+        let (to, ended) = sync_channel(1);
+        let waits = removing.clone();
+        std::thread::spawn(move || {
+            waits.over();
+            to.send(()).unwrap();
+        });
+        assert!(ended.recv_timeout(Duration::from_millis(200)).is_err());
+        drop(going);
+        ended.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(!removing.on());
+    }
 
     #[test]
     fn the_page_asked_for_is_the_first_or_told_later_but_not_lost() {

@@ -30,16 +30,20 @@ const NAMES: [&str; 3] = [
 ];
 
 /// What the administrator's password runs. Each app goes from its place whole, so that macOS starts none of which half is
-/// gone. `root`: before every path, empty but in a test.
+/// gone; where the second cannot, the first is put back, to be typed with. `root`: before every path, empty but in a test.
 pub fn command(root: &str) -> String {
     format!(
         "set -e
 ours='{root}{OURS}'
 /bin/rm -rf \"$ours\"
 /bin/mkdir -p \"$ours/old\"
-for app in '{root}{METHOD}' '{root}{SETTINGS}'; do
-  if [ -e \"$app\" ]; then /bin/mv \"$app\" \"$ours/old/\"; fi
-done
+method='{root}{METHOD}' settings='{root}{SETTINGS}'
+if [ -e \"$method\" ]; then /bin/mv \"$method\" \"$ours/old/method\"; fi
+if [ -e \"$settings\" ] && ! /bin/mv \"$settings\" \"$ours/old/settings\"; then
+  if [ -e \"$ours/old/method\" ]; then /bin/mv \"$ours/old/method\" \"$method\"; fi
+  /bin/rm -rf \"$ours\"
+  exit 1
+fi
 /bin/rm -rf \"$ours\"
 /usr/sbin/pkgutil --volume '{root}/' --forget {RECEIPT} >/dev/null 2>&1 || :"
     )
@@ -172,6 +176,33 @@ mod tests {
             assert_eq!(root.files(), others);
             assert!(!root.0.join("Library/Application Support/Youmo").exists());
         }
+    }
+
+    #[test]
+    fn an_app_that_cannot_go_leaves_both_where_they_were() {
+        let root = Place::new("stuck");
+        let apps = [
+            &format!("{SETTINGS}/Contents/x")[1..],
+            &format!("{METHOD}/Contents/x")[1..],
+        ];
+        root.write(&apps);
+        let stuck = root.0.join(&SETTINGS[1..]);
+        let flags = |to: &str| {
+            let done = Command::new("/usr/bin/chflags")
+                .arg(to)
+                .arg(&stuck)
+                .status();
+            assert!(done.unwrap().success());
+        };
+        flags("uchg");
+        let line = command(root.0.to_str().unwrap());
+        let done = Command::new("/bin/sh")
+            .args(["-c", &line])
+            .output()
+            .unwrap();
+        flags("nouchg");
+        assert!(!done.status.success());
+        assert_eq!(root.files(), apps);
     }
 
     const ALL: [&str; 7] = [
