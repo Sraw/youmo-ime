@@ -2,9 +2,10 @@
 # One image built, or one command run in one, on the home server, within what was agreed for it: one container at a time,
 # half the cores and none of the fast ones, no swap, no port, no directory of the server's, no network but for a build.
 #   box.sh build <image>                       from images/<image>.Dockerfile
-#   box.sh run <image> <seconds> <command>     standard input is the command's; MEMORY=3g
+#   box.sh run <image> <seconds> <command>     standard input is the command's; MEMORY=3g. <image>: one of ours, or a
+#                                              system as it is given out, with its tag (debian:12)
 # For run, CACHE=rw: compiling, with the network and the two volumes of what cargo fetched and made; CACHE=ro: with what
-# it made to read, at /cache/target.
+# it made to read, at /cache/target, and NET=bridge the network.
 set -euo pipefail
 cd "$(dirname "$0")"
 host=${YOUMO_LINUX_HOST:-sraw-server}
@@ -33,7 +34,8 @@ case $what in
   run)
     seconds=$3
     shift 3
-    net=none
+    net=${NET:-none}
+    case $image in *:*) ;; *) image=youmo-linux:$image ;; esac
     volumes=()
     case ${CACHE:-} in
       rw)
@@ -47,7 +49,7 @@ case $what in
     esac
     timeout $((seconds + 30)) docker --context "$host" run --rm -i --init --label youmo-linux=1 --name youmo-linux \
       --network "$net" "${limits[@]}" ${volumes[@]+"${volumes[@]}"} --pids-limit 1000 --shm-size 512m --security-opt no-new-privileges \
-      "youmo-linux:$image" timeout -k 5 "$seconds" "$@"
+      "$image" timeout -k 5 "$seconds" "$@"
     ;;
   *) echo "build or run" >&2; exit 2 ;;
 esac

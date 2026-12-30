@@ -1394,7 +1394,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-L50 [P0] Linux：首页说清楚为什么打不了字
 - **前提**：一台没装 fcitx5 的、一台只有 Flatpak 版的、一台 KDE（Wayland）没选虚拟键盘的、一台装好的。
 - **操作**：各打开设置看首页。
-- **预期**：没装：说没装，给这个发行版的安装命令；Flatpak：说装不进去，给换掉的命令；KDE：说去「系统设置 › 键盘 › 虚拟键盘」选 Fcitx 5，按钮能打开那一页；fcitx5 5.1.7 以前配 Plasma 6.7 说 Shift、Ctrl 可能失灵；装好的只说已启用；fcitx5 卡住不答：说没有回答，不叫人重启。
+- **预期**：没装：说没装，给这个发行版的安装命令；Flatpak：说装不进去，给换掉的命令；X11 上缺 GTK、Qt 模块：说这些程序里可能打不了，给安装命令，仍算已启用；KDE：说去「系统设置 › 键盘 › 虚拟键盘」选 Fcitx 5，按钮能打开那一页；fcitx5 5.1.7 以前配 Plasma 6.7 说 Shift、Ctrl 可能失灵；装好的只说已启用；fcitx5 卡住不答：说没有回答，不叫人重启。
 - **容器**：`each_thing_that_is_wrong_is_said_by_itself`、`kde_that_has_not_chosen_fcitx5_is_told_of_and_nothing_once_it_has`、`versions_that_do_not_go_together_are_told_of`、`nothing_is_said_where_all_is_well`。
 
 ### HK-L51 [P1] Linux：在设置里启用，把 Shift 交给幽默
@@ -1428,7 +1428,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **容器**：`an_engine_killed_while_the_settings_are_open_is_started_for_the_next_question`、`an_engine_killed_over_a_question_is_told_of_and_the_next_is_answered`、`a_settings_program_that_was_replaced_says_so_and_starts_no_engine`、`a_data_folder_that_cannot_be_is_why_no_engine_starts`；从托盘打开的窗口留得住，要有 systemd 的用户会话才看得到。
 
 ### HK-L56 [P0] Linux：两个包装上、升级、卸载、再装
-- **前提**：每个系统（Debian 12、13，Ubuntu 24.04、26.04，deepin 25，Fedora，Arch）一次，有 fcitx5。
-- **操作**：装 `youmo` 和 `fcitx5-youmo`，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
-- **预期**：不缺库；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；卸载后系统里没有留下文件，引擎退出，学到的词还在；再装上接着用。单装 `youmo` 不会带进 fcitx5。
-- **容器**：`packages.py` 的七条，每个系统各一遍（`linux/packaging/packages.sh check`）。
+- **前提**：每个系统（Debian 12、13，Ubuntu 24.04、26.04，deepin 25，Fedora，Arch）一次，有 fcitx5；Debian、Fedora、Arch 再各一次，新装的系统，没有 fcitx5，照 `docs/linux.md` 的命令联网装。
+- **操作**：装 `youmo` 和 `fcitx5-youmo`，打开设置窗口导入文字包，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
+- **预期**：缺 WebKitGTK 时装不上，包里写明要它和 GTK 3；不缺库；设置窗口打得开，导入后 nihao 空格出「你好」；照说明装的，首页不说缺模块；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；旧引擎不替新的设置程序做事；卸载后系统里没有留下文件和文件夹，引擎退出，学到的词还在；再装上接着用。单装 `youmo` 不会带进 fcitx5。
+- **容器**：`packages.py` 全部，每个系统各一遍（`linux/packaging/packages.sh check`）；照说明装的三个系统（`packages.sh told`）。

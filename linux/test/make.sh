@@ -68,7 +68,13 @@ tar -C "$work" --exclude ./share -cf - . | tar -C $next -xf -
 proto=$next/lib/engine-rs/wire/src/lib.rs
 now=$(sed -n 's/^pub const PROTO: u16 = \([0-9]*\);/\1/p' $proto)
 sed -i "s/^pub const PROTO: u16 = $now;/pub const PROTO: u16 = $((now + 1));/" $proto
-sed -i "s/^version = \"$version\"/version = \"$(later 99)\"/" $next/linux/Cargo.toml $next/linux/Cargo.lock
+sed -i "s/^version = \"$version\"/version = \"$(later 99)\"/" $next/linux/Cargo.toml
+# ours alone: another's crate may be of the same version
+sed -i "/^name = \"youmo-/{n;s/^version = \"$version\"/version = \"$(later 99)\"/}" $next/linux/Cargo.lock
+# by which the settings and the engine know each other
+scene=$next/lib/engine-rs/scene/src/lib.rs
+sed -i 's/^\(pub const APP_VERSION: &str = "[0-9]*\.[0-9]*\)\.[0-9]*";/\1.99";/' $scene
+grep -q '^pub const APP_VERSION: &str = ".*\.99";' $scene
 programs $next/linux /tmp/laid-next ${log[@]+"${log[@]}"}
 packages /tmp/laid-next "$(later 99)" "$out/packages/next"
 cp "$made/examples/ask" "$out/packages/next/"

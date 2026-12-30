@@ -37,7 +37,8 @@ container at a time, by `test/box.sh`, which has the limits.
 | Our own window under GNOME, which names no program; WebKitGTK as above | `BUILT=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 gnome.py settings` |
 | GNOME; `EXTRA=<checkout of gnome-shell-extension-kimpanel, named kimpanel>` for the candidate window | `BUILT=… EXTRA=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 gnome.py` |
 | KWin, which starts fcitx5 itself | `BUILT=… ./in-box.sh ubuntu2604 300 <results> dbus-run-session -- python3 kde.py` |
-| The packages made, into `<results>/packages/first`; put in, typed with, changed for later ones and taken out on each system. What the systems lack for it is fetched once, by `packages.sh fetch` | `ENGINE_DATA=… ../packaging/packages.sh build <results>`, then `../packaging/packages.sh check <results> [<image>...]` |
+| The packages made, into `<results>/packages/first`; put in, the text pack taken in by their window, typed with, changed for later ones and taken out on each system. What the systems lack for it is fetched once, by `packages.sh fetch` | `ENGINE_DATA=… ../packaging/packages.sh build <results>`, then `../packaging/packages.sh check <results> [<image>...]` |
+| The same put in by the very commands of `docs/linux.md`, over the network, where there is no fcitx5: Debian, Fedora and Arch as they are given out (`told.sh`) | `../packaging/packages.sh told <results> [<system>...]` |
 | X11 programs by XIM and GTK 2's module | `BUILT=… ./in-box.sh deb12 300 <results> dbus-run-session -- python3 x11.py` |
 
 `headless.py`, `settings.py`, `packages.py`, `look.py`, `pages.py`, `window.py` and `gnome.py settings` fail by themselves; the other sessions end well whatever they saw: a line with `WRONG` is what failed, and the rest is to be read. `direct.rs` gives the engine a script of

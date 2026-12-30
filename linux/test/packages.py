@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""The packages as a user has them: put in where fcitx5 is, typed with, changed for later ones with fcitx5 running, taken
-out and put in again. In a container of each system, by ../packaging/packages.sh check; ../extra/packages has first,
-again (the same programs, a later version) and next (an engine and an addon that speak anew)."""
+"""The packages as a user has them: put in where fcitx5 is, the text pack taken in by their window, typed with, changed
+for later ones with fcitx5 running, taken out and put in again. In a container of each system, by
+../packaging/packages.sh check; ../extra/packages has first, again (the same programs, a later version) and next (an
+engine and an addon that speak anew). By told.sh they are in already."""
 import configparser
 import glob
 import os
+import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -12,11 +15,15 @@ import sys
 import field as f
 import headless as h
 from headless import NO_SHIFT, SHOWS, case, holds, same, type_on
-from settings import Program
+from screen import OUT, run, settle, start
+from settings import Program, told
 
 h.CASES.clear()
 HERE = "../extra/packages"
 OURS = ("youmo", "fcitx5-youmo")
+WEBKIT, GTK = r"webkit2gtk-?4\.1", r"gtk-?3"
+# as many Tabs as there are pages at the left, and one
+TO_THE_PACK = 11
 
 
 def said(*command):
@@ -75,6 +82,7 @@ class Arch:
         return "\n".join(line for line in said("pacman", "-Qip", file).split("\n") if line.startswith(("Depends", "Optional")))
 
 
+TOLD = shutil.which("youmo-settings")
 system = Fedora() if shutil.which("rpm") and not shutil.which("dpkg") else Arch() if shutil.which("pacman") else Debian()
 
 
@@ -142,6 +150,62 @@ def nothing_is_missing_and_everything_is_in_its_place(_fc):
     holds(all(name in notices for name in ("tauri:", "zbus:", "Permission is hereby granted")), "the licences")
 
 
+def screen():
+    os.environ.update(DISPLAY=":7", NO_AT_BRIDGE="1")
+    if not os.path.exists("/tmp/.X11-unix/X7"):
+        # its picture stays in /out
+        start(["Xvfb", ":7", "-screen", "0", "1040x760x24", "-fbdir", OUT])
+        holds(f.wait(lambda: os.path.exists("/tmp/.X11-unix/X7")), "no screen")
+
+
+def windows():
+    return set(run("xdotool", "search", "--onlyvisible", "--name", ".").split())
+
+
+def keys(window, *what):
+    # no window manager gives it the focus
+    run("xdotool", "windowfocus", window)
+    settle(0.3)
+    run("xdotool", *what)
+    settle(0.5)
+
+
+@case(pack=False)
+def the_settings_window_takes_the_text_pack_in_and_nihao_types(fc):
+    screen()
+    before = windows()
+    # the path is not to be typed in Chinese
+    program = start(["/usr/bin/youmo-settings"], {**fc.where, "GTK_IM_MODULE": "gtk-im-context-simple"}, "settings")
+    try:
+        holds(f.wait(lambda: windows() - before, 40), ("no window", program.poll()))
+        window = (windows() - before).pop()
+        settle(4)
+        keys(window, "key", "--delay", "80", *["Tab"] * TO_THE_PACK)
+        keys(window, "key", "space")
+        holds(f.wait(lambda: windows() - before - {window}, 10), "no dialog")
+        dialog = (windows() - before - {window}).pop()
+        settle(1)
+        # from the first / on it has a place for a path
+        keys(dialog, "key", "slash")
+        keys(dialog, "key", "ctrl+a")
+        keys(dialog, "type", "--delay", "30", f.PACK)
+        keys(dialog, "key", "Return")
+        holds(f.wait(lambda: os.path.exists(f"{fc.data}/packs/current"), 240), "the pack is not taken in")
+        holds(f.wait(lambda: types(fc), 30), "no Chinese")
+        same(program.poll(), None, "the window")
+    finally:
+        program.terminate()
+        program.wait(10)
+
+
+@case()
+def programs_lack_no_module_of_fcitx5s_where_it_is_installed_as_told(fc):
+    if not TOLD:
+        raise h.NotHere("fcitx5 is the image's")
+    now = told({**fc.where, "DISPLAY": ":7", "XDG_SESSION_TYPE": "x11"})
+    same([t["args"] for t in now["troubles"] if t["is"] == "modules"], [])
+
+
 @case()
 def nihao_typed_gives_chinese(fc):
     t = fc.field(SHOWS)
@@ -156,14 +220,23 @@ def the_engine_and_the_settings_bring_no_fcitx5_with_them(_fc):
     holds("fcitx5" in fcitx5s and "youmo" in fcitx5s, fcitx5s)
 
 
+@case()
+def the_settings_say_they_need_webkitgtk_and_gtk(_fc):
+    mine, fcitx5s = (system.needs(file) for file in files("first"))
+    holds(re.search(WEBKIT, mine) and re.search(GTK, mine), mine)
+    # rpm finds these by itself, in programs alone
+    holds(not isinstance(system, Fedora) or "libstdc++" in fcitx5s, fcitx5s)
+
+
 @case(config=NO_SHIFT)
 def taken_out_nothing_is_left_but_the_users_words_which_are_there_again(fc):
     word = teach(fc)
     all_, kept = ours(), set(fc.learned())
+    folders = {str(p) for at in all_ for p in pathlib.Path(at).parents if "youmo" in p.name}
     try:
         system.remove(system.names)
         same([at for at in all_ if os.path.exists(at)], [])
-        holds(not os.path.exists("/usr/share/youmo") and not os.path.exists("/usr/libexec/youmo"), "a folder is left")
+        same([at for at in folders if os.path.exists(at)], [], "a folder is left")
         holds(f.wait(lambda: not f.pids(), 15), "the engine stays")
         same(fc.process.poll(), None, "fcitx5")
         holds(kept <= set(fc.learned()), (kept, fc.learned().keys()))
@@ -206,6 +279,11 @@ def a_version_that_speaks_anew_says_so_and_types_once_fcitx5_alone_is_started_ag
 @case()
 def the_settings_of_a_later_version_are_answered_by_no_earlier_engine(fc):
     holds(types(fc), "你好")
+    one = Program(fc.where, f"{HERE}/next/ask")
+    # nothing was put in, so that the engine does not leave by itself: the greeting alone tells
+    holds("error" in one.ask(do="state"), "an earlier one answered")
+    one.close()
+    holds(f.wait(lambda: types(fc), 20), "no Chinese after")
     before = f.pids()
     try:
         put("next")
@@ -217,9 +295,23 @@ def the_settings_of_a_later_version_are_answered_by_no_earlier_engine(fc):
         put("first")
 
 
+def refused_without_what_it_needs():
+    try:
+        system.install(files("first")[:1])
+    except RuntimeError as e:
+        holds(re.search(WEBKIT, str(e)), e)
+    else:
+        raise AssertionError("put in without WebKitGTK")
+    if isinstance(system, Debian):
+        # there, but not set up
+        said("dpkg", "--purge", "--force-all", "youmo")
+
+
 def main(names):
-    subprocess.run(["./webkit.sh", "run"], check=True)
-    put("first")
+    if not TOLD:
+        refused_without_what_it_needs()
+        subprocess.run(["./webkit.sh", "run"], check=True)
+        put("first")
     return h.main(names)
 
 
