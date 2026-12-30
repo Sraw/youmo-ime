@@ -364,7 +364,7 @@ fn left(place: Place) {
 
 /// All builds but the installed one are taken away, in their places and under Program Files, with the text packs no build
 /// is left of. `all`: that one too. In a place the user chose only what is written down goes: another Windows of the
-/// computer may have its own there. The places something of ours is left in, as where the drive is not there; true:
+/// computer may have its own there, and then no text pack does. The places something of ours is left in, as where the drive is not there; true:
 /// programs have some of it in use still, and Windows deletes that as it starts next.
 pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
     let root = folders::root()?;
@@ -407,10 +407,13 @@ pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
 // The files of `build` in the place, its text pack where no other build has it, then its record. False: something is left,
 // and the record with it.
 fn taken(place: &Place, build: &str, names: &[String]) -> bool {
-    let packs: Vec<_> = installed::records().into_iter().filter_map(|b| Some((installed::pack_of(&b)?, b))).collect();
+    let written = installed::records();
+    let folders: Vec<_> = fs::read_dir(&place.path).into_iter().flatten().flatten().map(|f| f.path()).collect();
+    let shared = order::has_unknown(&folders, &written);
+    let packs: Vec<_> = written.into_iter().filter_map(|b| Some((installed::pack_of(&b)?, b))).collect();
     // under Program Files [packs_gone] does it
-    let pack =
-        order::own_pack(&packs, build).filter(|p| !is_fixed(place) && p.parent().is_some_and(|t| same(t, &place.path)));
+    let pack = order::own_pack(&packs, build)
+        .filter(|p| !shared && !is_fixed(place) && p.parent().is_some_and(|t| same(t, &place.path)));
     emptied(place, build, names)
         && pack.is_none_or(|p| removed(p, Instant::now() + ENDS))
         && installed::unrecord(build).is_ok()

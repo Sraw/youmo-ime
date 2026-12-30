@@ -956,7 +956,8 @@ function itself 7–300 ns.
   before `youmo-setup check` looks again until the last is written, `install` holds it itself, makes all of it the
   administrators', flushes it and looks as the starter will before anything points there, and `sweep`, once the new build
   is in use, deletes the builds before by the names in their `files.txt`, never all there is. In a place outside Program Files only
-  builds and text packs that this Windows has written down go: another Windows of the computer may have its own there. The
+  builds and text packs that this Windows has written down go: another Windows of the computer may have its own there, and
+  while a build it does not know lies there no text pack goes. The
   text pack is in the installer as it was published; `install` checks it and writes it STORED, as the engine maps it, under
   its name last, one there that is not whole moved into the build's folder first (`text.old`), as an engine may have it mapped.
   NSIS itself deletes nothing in the place. A build whose drive is away stays written down and goes at a later install.

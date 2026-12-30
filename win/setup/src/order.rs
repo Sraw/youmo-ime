@@ -57,6 +57,13 @@ pub fn own_pack<'a>(packs: &'a [(PathBuf, String)], build: &str) -> Option<&'a P
     (!shared).then_some(pack)
 }
 
+/// Whether one of the `folders` is a build that is not written down: another Windows of the computer may have it, and use a
+/// text pack beside it that has the same name for both.
+pub fn has_unknown(folders: &[PathBuf], written: &[String]) -> bool {
+    let known = |f: &Path| f.file_name().is_some_and(|n| written.iter().any(|b| n.eq_ignore_ascii_case(b)));
+    folders.iter().any(|f| Build::of(f).is_some() && !known(f))
+}
+
 pub fn is_pack(file: &Path) -> bool {
     let digest = file.file_name().and_then(|n| n.to_str()?.strip_prefix("text-")?.strip_suffix(".youmopack"));
     digest.is_some_and(|d| d.len() == 12 && d.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -404,6 +411,16 @@ mod tests {
         assert_eq!(own_pack(&packs, "2"), Some(pack('A').as_path()));
         packs[0].0 = Path::new("Youmo").join("photo.jpg");
         assert_eq!(own_pack(&packs, "2"), None);
+    }
+
+    #[test]
+    fn a_build_that_is_not_written_down_is_another_windows() {
+        let (ours, theirs) = ("0.8.2-01dc0a1b2c3d4e5f", "0.8.2-01dc0a1b2c3d4e60");
+        let folders = |names: &[&str]| names.iter().map(|n| Path::new("Youmo").join(n)).collect::<Vec<_>>();
+        let written = [ours.to_uppercase()];
+        assert!(!has_unknown(&folders(&[ours, "photos", "text-fa2ccdcc14f8.youmopack"]), &written));
+        assert!(has_unknown(&folders(&[ours, theirs]), &written));
+        assert!(has_unknown(&folders(&[ours]), &[]));
     }
 
     #[test]
