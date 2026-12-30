@@ -495,7 +495,7 @@ impl Desk {
             self.just.passed(self.focus, key);
         }
         if self.opens_settings == Some(ADD_WORD) {
-            self.just.ask(self.focus);
+            self.just.ask(id, self.focus);
         }
         if !self.holds(id) {
             return Some(self.elsewhere());

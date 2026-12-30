@@ -104,12 +104,17 @@ pub fn common_words_text(list: &[CommonWord], file: &str) -> Result<String, Stri
     Ok(CommonWords::merged(&read, &words(list)?, &read).format())
 }
 
+/// More lines than an import takes: no list of common words.
+pub fn too_long(text: &str) -> bool {
+    // a line may end in \r alone, as the parse has it
+    text.replace("\r\n", "\n").split_terminator(['\n', '\r']).nth(MAX_LINES).is_some()
+}
+
 impl Typist {
     /// [bytes], a user's file, laid over [list]; words it gives no pinyin take the dictionary's.
     pub fn import_common_words(&self, list: &[CommonWord], bytes: &[u8]) -> Result<CommonImport, String> {
         let text = word_lists::picked_text(bytes)?;
-        // a line may end in \r alone, as the parse has it
-        if text.replace("\r\n", "\n").split_terminator(['\n', '\r']).nth(MAX_LINES).is_some() {
+        if too_long(&text) {
             return Err(format!("这不像常用词文件：超过 {MAX_LINES} 行"));
         }
         let guess = |asked: &[String]| {

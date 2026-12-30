@@ -1,6 +1,6 @@
 // 候选窗: its shape and its theme.
 import { button, choice, confirm, h, row, section, toggle } from '../dom.js';
-import { ask, askFile } from '../door.js';
+import { ask, askFile, ofTheme } from '../door.js';
 import { t } from '../text.js';
 import { theme as fcitx5sTheme } from './fcitx5.js';
 
@@ -58,7 +58,7 @@ function grid(app, all, key, dark) {
 async function importTheme() {
   const read = await askFile('theme.file', t('theme_add_import'), t('words_reading'));
   if (!read) return;
-  if (!await confirm(t('theme_pack_import_title', read.name), read.said, t('theme_pack_import'))) {
+  if (!await confirm(t('theme_pack_import_title', read.name), ofTheme(read), t('theme_pack_import'))) {
     await ask('cancel');
     return;
   }

@@ -19,16 +19,15 @@ export async function edit(title, fields, put) {
   return dialog(title, [...fields, wrong], [[t('cancel'), false], [t('save'), done, 'first']]);
 }
 
-/** A file picked for `ask`, put in once the user has seen what `told` says of it. */
+/** A file picked for `ask`, put in once the user has seen what `told` says of it; said again once it is `done`. */
 export async function bring(name, title, told) {
   const read = await askFile(`${name}.file`, title, t('working'));
   if (!read) return;
-  const line = told(read);
+  const line = told(read, false);
   if (read.added === 0) {
     await dialog(t('import_file'), [line], [[t('close'), false, 'first']]);
   } else if (await confirm(t('import_file'), [line], t('import_file'))) {
-    await ask(`${name}.import`, { token: read.token });
-    return line;
+    return told(await ask(`${name}.import`, { token: read.token }), true);
   }
   await ask('cancel');
 }
@@ -39,9 +38,12 @@ export const files = (app, name, title, told, some) => [
   some && button(t('export_file'), () => app.does(async () => (await askFile(`${name}.export`, title, t('working')) ? t('export_words_done') : undefined)), '', { 'data-id': 'export' }),
 ];
 
-export function told({ added, over, most }) {
-  const said = t('phrases_import_counts', added);
-  return over === 0 ? said : t('import_over_limit', said, over, most);
+/** How many an import would put in, or did. */
+export const counted = (added, done) => (added === 0 ? t('import_nothing') : t(done ? 'import_done' : 'import_to_do', added));
+
+export function told({ added, over, most }, done) {
+  const said = counted(added, done);
+  return over > 0 ? t('import_no_room', said, over, most) : said;
 }
 
 async function open(old) {

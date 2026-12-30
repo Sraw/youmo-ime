@@ -2428,7 +2428,11 @@ fn of_one_connection_for_all_programs_the_characters_just_typed_stay_in_the_one_
         enter(&mut r, context, first);
         let typed = r.typed(context, "ni ").commit;
         enter(&mut r, context, first);
-        assert_eq!(from_menu(&mut r, context), typed, "the same field: {first}");
+        // one that is not known may be another behind the same field, as GNOME has one for all
+        let same = if first == 0 { "" } else { &typed };
+        assert_eq!(from_menu(&mut r, context), same, "the same field: {first}");
+        r.tap(context, KeySyms::RETURN);
+        let typed = r.typed(context, "ni ").commit;
         enter(&mut r, context + 1, second);
         assert_eq!(from_menu(&mut r, context + 1), if has { &typed } else { "" }, "{first} {second}");
     }
@@ -2438,6 +2442,31 @@ fn of_one_connection_for_all_programs_the_characters_just_typed_stay_in_the_one_
     enter(&mut r, 2, 8);
     enter(&mut r, 3, 7);
     assert_eq!(from_menu(&mut r, 3), "");
+}
+
+#[test]
+fn of_a_connection_a_program_the_characters_just_typed_are_its_own_with_no_field_too() {
+    let mut r = Room::new("add-word-no-field");
+    assert!(r.hello(2, 2));
+    let from_menu = |r: &mut Room, connection: u32, context: Option<u32>| {
+        r.shown(connection, Request::MenuPick { context, id: ADD_WORD.into() });
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        r.desk.take_to_add()
+    };
+    let no_field = || Request::Focus { context: None, field: Kind::default() };
+    r.shown(1, told(1, false, false));
+    let typed = r.typed(1, "ni ").commit;
+    // the menu has the focus; the field is the same as it comes back
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 1, None), typed);
+    r.shown(1, told(1, false, false));
+    assert_eq!(from_menu(&mut r, 1, Some(1)), typed, "the same connection and field");
+    // a program with no field in front, whether or not the first has said that it lost its own
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program");
+    r.shown(1, told(1, false, false));
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, none held");
+    assert_eq!(from_menu(&mut r, 1, None), typed, "the first asks again");
 }
 
 #[test]

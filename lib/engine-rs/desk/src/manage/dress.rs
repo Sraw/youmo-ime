@@ -5,7 +5,7 @@ use crate::settings::{self, Settings};
 use serde_json::{Value as Json, json};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use youmo_themes::said::{self, Shows};
+use youmo_themes::said::{self, Lang, Shows};
 use youmo_themes::{BUILT_IN, Codec, Import, Slots};
 use youmo_wire::message::Look;
 
@@ -123,14 +123,17 @@ impl Manager {
             is_file(&path)?;
             let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
             let how = Import { layouts: None, built_in: false };
-            let opened = youmo_themes::open(&path, &name, &themes, how, &Heads)
-                .map_err(|r| Fail::with("theme.refused", json!({"said": said::refused(&r, &name)})))?;
-            let shows =
-                Shows {
-                    keyboard: "候选窗", picture: false, sounds: false, pet: false, effects: false, no_boards: &[]
-                };
-            let asks =
-                json!({"name": opened.name, "replaces": opened.replaces, "said": said::confirm(&opened, &shows)});
+            let opened = youmo_themes::open(&path, &name, &themes, how, &Heads).map_err(|r| {
+                let said = |l| said::refused_in(l, &r, &name);
+                Fail::with("theme.refused", json!({"said": said(Lang::Chinese), "said_english": said(Lang::English)}))
+            })?;
+            let said = |l, keyboard| {
+                let shows =
+                    Shows { keyboard, picture: false, sounds: false, pet: false, effects: false, no_boards: &[] };
+                said::confirm_in(l, &opened, &shows)
+            };
+            let asks = json!({"name": opened.name, "replaces": opened.replaces,
+                "said": said(Lang::Chinese, "候选窗"), "said_english": said(Lang::English, "the candidate window")});
             Ok((What::Theme(Box::new(opened), themes), asks))
         })
     }

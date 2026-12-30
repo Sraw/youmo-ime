@@ -147,6 +147,12 @@ pub trait System {
 
     /// For the log of a build that has one: times, sizes and errors, never what is typed.
     fn note(&self, _line: String) {}
+
+    /// An error an engine did not start or ended by, for a system whose log is always kept; as [System::note]'s, never what
+    /// is typed.
+    fn failed(&self, line: String) {
+        self.note(line);
+    }
 }
 
 /// Where an engine's process has its things.
