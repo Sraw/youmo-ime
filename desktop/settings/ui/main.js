@@ -125,20 +125,22 @@ function failed(e) {
 
 // what the engine's process says changes by itself too: a pack put in, an engine started again
 let polls = false;
-// The last question had no answer. Each one starts an engine where there is none, so the next waits for the user.
+// The last question had no answer.
 let waits = false;
+// Each question starts an engine that is not there: Windows' program does so once in a while, elsewhere the next waits for the user.
+const starts = () => app.system.platform !== 'windows';
 const put = ({ enabled, troubles }) => JSON.stringify([enabled, troubles]);
 // a page made anew would take what is typed with it
 const still = () => !document.hidden && !document.querySelector('dialog') && !document.activeElement?.matches('textarea, input');
 async function poll() {
   // one that waits for an engine holds up the next, and what the user asks
-  if (polls || waits || !still()) return;
+  if (polls || (waits && starts()) || !still()) return;
   polls = true;
   try {
     const now = await ask('state');
     // turned on in the system's own settings, or a step nearer to it
     const on = current === 'home' && !app.system.enabled && put(await system()) !== put(app.system);
-    if (on || JSON.stringify(now) !== JSON.stringify(app.state)) await show();
+    if (on || waits || JSON.stringify(now) !== JSON.stringify(app.state)) await show();
   } catch {
     waits = true;
   } finally {
