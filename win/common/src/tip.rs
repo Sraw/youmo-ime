@@ -34,8 +34,8 @@ const CATEGORIES: [GUID; 7] = [
     GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
 ];
 
-// It may be activated in the sign-in screen, where it does nothing (tsf-win's secure.rs). Without it Windows starts with a
-// US keyboard after each restart where this is the only Chinese input method.
+// It may be activated in the sign-in screen, where it does nothing (tsf-win's secure.rs). Windows starts a session with the
+// input method the sign-in screen had: where this is the only Chinese one and is not let in there, that is a US keyboard.
 const SECURE: GUID = GUID_TFCAT_TIPCAP_SECUREMODE;
 
 /// As the user's list of input methods names it.

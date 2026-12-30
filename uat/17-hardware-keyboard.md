@@ -1130,7 +1130,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   3. 右键记事本点「以管理员身份运行」，在弹出的窗口里（标准用户账户）打管理员的密码。
   4. 看 `C:\Windows\System32\config\systemprofile\AppData\Local` 里有没有 `Youmo`。
   5. 装上一个版本再装新的，做第 1 步；再运行 `0.8.1-test.10` 的安装包；卸载，看 `HKLM\SOFTWARE\Microsoft\CTF\TIP` 里有没有幽默的 `{DECA756F-…}`、有没有 `HKLM\SOFTWARE\Youmo`。
-- **预期**：1 两次登录后右下角都是幽默，不是 ENG，上屏 `你`。2、3 密码按键盘上的字母原样进去，一次就对；没有候选窗，没有幽默的图标、菜单和程序。4 没有。5 升级后和第 1 步一样；旧安装包说不能装，不改动什么；卸载后两处都没有。
+- **预期**：1 两次登录后右下角都是幽默，不是 ENG，上屏 `你`。2、3 密码按键盘上的字母原样进去，一次就对；没有候选窗，没有幽默的图标、菜单和程序。4 没有。5 升级后和第 1 步一样；旧安装包说不能装，不改动什么；卸载后两处都没有。安装程序的日志（`C:\Program Files\Youmo\logs`）里，装完是 `let into the sign-in screen: Ok(()), listed there: Ok(true)`，卸载时是 `kept out of the sign-in screen: Ok(())`。
 - **Rust**：youmo-tip 的 `secure::tests::any_sign_of_the_sign_in_screen_is_enough_and_an_ordinary_program_has_none`、`service::tests::in_the_sign_in_screen_nothing_of_the_text_service_begins_however_it_is_activated`；youmo-setup 的 `order::tests::wherever_it_is_cut_off_no_text_service_that_types_there_is_let_into_the_sign_in_screen`、`order::tests::an_older_build_is_put_back_only_once_it_is_kept_out`。
 
 ### HK-W126 [P0] Windows：真的重启电脑，终端的中文标点还是上次切的

@@ -90,10 +90,16 @@ impl order::Machine for Here<'_> {
         installed::leave()
     }
 
+    fn floor(&mut self) -> Option<[u32; 4]> {
+        installed::floor().map(|f| f.0)
+    }
+
     fn raise_floor(&mut self) -> Result<()> {
         let floor = (version::numbers(FLOOR).ok_or(Error::empty())?, FLOOR.to_owned());
         let (numbers, name) = installed::floor().filter(|old| old.0 > floor.0).unwrap_or(floor);
-        installed::set_floor(numbers, &name)
+        let raised = installed::set_floor(numbers, &name);
+        diag::note(|| format!("floor {name}: {raised:?}"));
+        raised
     }
 
     fn forget(&mut self) -> Result<()> {
@@ -101,7 +107,9 @@ impl order::Machine for Here<'_> {
     }
 
     fn let_in(&mut self) -> Result<()> {
-        tip::let_in()
+        let let_in = tip::let_in();
+        diag::note(|| format!("let into the sign-in screen: {let_in:?}, listed there: {:?}", tip::is_let_in()));
+        let_in
     }
 
     fn keep_out(&mut self) -> Result<()> {

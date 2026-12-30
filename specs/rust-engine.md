@@ -853,7 +853,8 @@ function itself 7–300 ns.
   secure mode, the program is the system's, or the desktop is `Winlogon`. An older build
   would work there, so the category is registered last of all, after the floor that keeps older installers out, and is out
   (looked at, not taken from the call's answer) before an older build is put back or the floor goes. `win/setup/src/order.rs`
-  has that order, tested with every step cut off or failing.
+  has that order, tested with every step cut off or failing. A build whose floor or category cannot be written is installed
+  without the category.
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
   leave the program; Chromium marks a private window's fields `IS_PRIVATE`). In the same session, for the first letter of

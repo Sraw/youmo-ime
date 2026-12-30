@@ -53,6 +53,7 @@ pub trait Machine {
     fn tell(&mut self, build: &Build) -> Result<(), Self::Error>;
     /// Those of all builds end; the floor stays.
     fn leave(&mut self) -> Result<(), Self::Error>;
+    fn floor(&mut self) -> Option<[u32; 4]>;
     /// To [FLOOR], never lowered.
     fn raise_floor(&mut self) -> Result<(), Self::Error>;
     /// What [Machine::leave] does, and the floor goes.
@@ -61,7 +62,7 @@ pub trait Machine {
     fn let_in(&mut self) -> Result<(), Self::Error>;
     /// An error where it is let in still, or that is not known.
     fn keep_out(&mut self) -> Result<(), Self::Error>;
-    /// Whether it is known to be let in still.
+    /// Whether it is known to be let in still; false too where nothing tells.
     fn is_let_in(&mut self) -> bool;
     /// All that programs know of it.
     fn unregister(&mut self) -> Result<(), Self::Error>;
@@ -73,9 +74,12 @@ pub fn install<M: Machine>(m: &mut M, own: &Build, before: Option<&Build>) -> Re
         put_back(m, before);
         return Err(e);
     }
-    // once it is in use: a build put back after a failure keeps the floor it was installed under
-    m.raise_floor()?;
-    m.let_in()
+    // Once it is in use: a build put back after a failure keeps the floor it was installed under. It is installed whether
+    // these can be done or not: what is missing without them is the sign-in screen's.
+    if m.raise_floor().is_ok() {
+        let _ = m.let_in();
+    }
+    Ok(())
 }
 
 fn put_in<M: Machine>(m: &mut M, build: &Build) -> Result<(), M::Error> {
@@ -89,11 +93,14 @@ fn put_in<M: Machine>(m: &mut M, build: &Build) -> Result<(), M::Error> {
 // What was in use is again, or nothing points into the folder the installer then deletes.
 fn put_back<M: Machine>(m: &mut M, before: Option<&Build>) {
     match before {
-        Some(b) if b.is_secure() || m.keep_out().is_ok() => drop(put_in(m, b)),
+        // under a lower floor none was ever let in, and nothing need tell
+        Some(b) if b.is_secure() || m.floor() < version::numbers(SECURE_SINCE) || m.keep_out().is_ok() => {
+            drop(put_in(m, b));
+        }
         _ => {
-            let _ = m.unregister();
+            let unregistered = m.unregister();
             let _ = m.unlist();
-            let _ = forget(m);
+            let _ = if unregistered.is_ok() { forget(m) } else { m.leave() };
         }
     }
 }
@@ -124,6 +131,9 @@ mod tests {
     const OLD: &str = "0.8.1-test.10";
     const NEW: [&str; 2] = [SECURE_SINCE, "0.8.1"];
 
+    // no more in one run
+    const STEPS: usize = 14;
+
     #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
     struct State {
         // the 64-bit programs' and the 32-bit ones'
@@ -146,22 +156,30 @@ mod tests {
         Well,
         // nothing after that many steps, as with the power
         CutAfter(usize),
-        // that step alone does not work
-        FailsAt(usize),
+        // those two steps alone do not work
+        FailsAt(usize, usize),
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Category {
+        Goes,
+        // whatever is done
+        Stays,
+        // Windows neither takes it out nor lists it: it goes with the registry's key alone
+        Unknown,
     }
 
     struct Fake {
         state: State,
         goes: Goes,
-        // the category stays whatever is done
-        stuck: bool,
+        category: Category,
         steps: usize,
         seen: Vec<State>,
     }
 
     impl Fake {
-        fn new(state: &State, goes: Goes, stuck: bool) -> Fake {
-            Fake { state: state.clone(), goes, stuck, steps: 0, seen: Vec::new() }
+        fn new(state: &State, goes: Goes, category: Category) -> Fake {
+            Fake { state: state.clone(), goes, category, steps: 0, seen: Vec::new() }
         }
 
         fn step(&mut self, change: impl FnOnce(&mut State)) -> Result<(), ()> {
@@ -169,7 +187,7 @@ mod tests {
             self.steps += 1;
             match self.goes {
                 Goes::CutAfter(after) if n >= after => return Err(()),
-                Goes::FailsAt(at) if n == at => return Err(()),
+                Goes::FailsAt(a, b) if n == a || n == b => return Err(()),
                 _ => change(&mut self.state),
             }
             self.seen.push(self.state.clone());
@@ -204,6 +222,10 @@ mod tests {
             self.step(|s| s.folder = None)
         }
 
+        fn floor(&mut self) -> Option<[u32; 4]> {
+            self.state.floor
+        }
+
         fn raise_floor(&mut self) -> Result<(), ()> {
             self.step(|s| s.floor = s.floor.max(version::numbers(FLOOR)))
         }
@@ -217,18 +239,20 @@ mod tests {
         }
 
         fn keep_out(&mut self) -> Result<(), ()> {
-            let stuck = self.stuck;
-            self.step(|s| s.let_in &= stuck)?;
-            if self.state.let_in { Err(()) } else { Ok(()) }
+            let goes = self.category == Category::Goes;
+            self.step(|s| s.let_in &= !goes)?;
+            if self.state.let_in || self.category == Category::Unknown { Err(()) } else { Ok(()) }
         }
 
         fn is_let_in(&mut self) -> bool {
-            self.state.let_in
+            self.state.let_in && self.category != Category::Unknown
         }
 
         fn unregister(&mut self) -> Result<(), ()> {
             let _ = self.keep_out();
-            (0..2).try_for_each(|kind| self.step(|s| s.loaded[kind] = None))
+            (0..2).try_for_each(|kind| self.step(|s| s.loaded[kind] = None))?;
+            let stays = self.category == Category::Stays;
+            self.step(|s| s.let_in &= stays)
         }
     }
 
@@ -258,14 +282,17 @@ mod tests {
         let mut reached = HashSet::from([State::default()]);
         let mut from = vec![State::default()];
         while let Some(state) = from.pop() {
-            for (what, stuck) in (0..4).flat_map(|w| [(w, false), (w, true)]) {
-                let ends = (0..24).flat_map(|n| [Goes::CutAfter(n), Goes::FailsAt(n)]);
+            for (what, category) in
+                (0..4).flat_map(|w| [Category::Goes, Category::Stays, Category::Unknown].map(|c| (w, c)))
+            {
+                let failing = (0..STEPS).flat_map(|a| (a..STEPS).map(move |b| Goes::FailsAt(a, b)));
+                let ends = (0..STEPS).map(Goes::CutAfter).chain(failing);
                 for goes in ends.chain([Goes::Well]) {
-                    let mut m = Fake::new(&state, goes, stuck);
+                    let mut m = Fake::new(&state, goes, category);
                     does(what, &mut m);
-                    assert!(m.steps < 24);
+                    assert!(m.steps <= STEPS);
                     for s in m.seen {
-                        assert!(s.is_safe(), "{what} {goes:?} stuck {stuck}: {state:?} to {s:?}");
+                        assert!(s.is_safe(), "{what} {goes:?} {category:?}: {state:?} to {s:?}");
                         if reached.insert(s.clone()) {
                             from.push(s);
                         }
@@ -279,7 +306,7 @@ mod tests {
     #[test]
     fn installed_it_is_let_in_and_removed_nothing_is_left() {
         for before in [None, Some(OLD), Some(NEW[0])] {
-            let mut m = Fake::new(&State::default(), Goes::Well, false);
+            let mut m = Fake::new(&State::default(), Goes::Well, Category::Goes);
             if let Some(before) = before {
                 if is_secure(before) { does(1, &mut m) } else { does(0, &mut m) }
             }
@@ -296,12 +323,32 @@ mod tests {
     fn an_older_build_is_put_back_only_once_it_is_kept_out() {
         let old = Some(OLD.to_owned());
         let let_in = State { let_in: true, floor: version::numbers(FLOOR), ..State::default() };
-        for (stuck, loaded) in [(false, [old.clone(), old]), (true, [None, None])] {
-            let mut m = Fake::new(&let_in, Goes::Well, stuck);
-            put_back(&mut m, Some(&build(OLD)));
-            assert_eq!((m.state.let_in, &m.state.loaded), (stuck, &loaded));
+        for (category, loaded, stays, floor) in [
+            (Category::Goes, [old.clone(), old.clone()], false, let_in.floor),
             // it stays let in, and so does the floor
-            assert_eq!(m.state.floor, let_in.floor);
+            (Category::Stays, [None, None], true, let_in.floor),
+            // it went with its key
+            (Category::Unknown, [None, None], false, None),
+        ] {
+            let mut m = Fake::new(&let_in, Goes::Well, category);
+            put_back(&mut m, Some(&build(OLD)));
+            assert_eq!((m.state.let_in, &m.state.loaded, m.state.floor), (stays, &loaded, floor), "{category:?}");
+        }
+        // under a lower floor it was never let in
+        for floor in [None, version::numbers("0.8.0")] {
+            let mut m = Fake::new(&State { floor, ..State::default() }, Goes::Well, Category::Unknown);
+            put_back(&mut m, Some(&build(OLD)));
+            assert_eq!((&m.state.loaded, &m.state.folder), (&[old.clone(), old.clone()], &old));
+        }
+    }
+
+    #[test]
+    fn it_is_installed_though_the_floor_or_the_category_cannot_be_written() {
+        // after the two kinds of program, the list, the tasks and the folder
+        for (fails, floor) in [(5, None), (6, version::numbers(FLOOR))] {
+            let mut m = Fake::new(&State::default(), Goes::FailsAt(fails, fails), Category::Goes);
+            assert_eq!(install(&mut m, &build(NEW[1]), None), Ok(()));
+            assert_eq!((m.state.folder.as_deref(), m.state.floor, m.state.let_in), (Some(NEW[1]), floor, false));
         }
     }
 
