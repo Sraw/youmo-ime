@@ -10,7 +10,11 @@ final class CandidateWindow {
     private let drawing = PictureView()
     /// Tests have no desktop to put it on.
     var order: (NSPanel, Bool) -> Void = { $1 ? $0.orderFrontRegardless() : $0.orderOut(nil) }
+    /// Taken off the screen only once no word follows for this long.
+    var later: (@escaping () -> Void) -> Void = { DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: $0) }
+    var read: () -> Bool = { NSWorkspace.shared.isVoiceOverEnabled }
     private(set) var shown = false
+    private var hidden = 0
     var did: (MacDid) -> Void = { _ in }
     /// To a screen reader, which hears nothing of a window that takes no focus.
     var say: (String) -> Void = {
@@ -22,8 +26,8 @@ final class CandidateWindow {
     /// The list is another one, for a screen reader that keeps it.
     var changed: (CandidateView) -> Void = {
         guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        // no selectedChildrenChanged: the chosen one would be read twice, `say` has it
         NSAccessibility.post(element: $0, notification: .layoutChanged)
-        NSAccessibility.post(element: $0, notification: .selectedChildrenChanged)
     }
 
     func show(_ scene: Scene, _ laid: MacWindow, on display: Display, over level: Int) {
@@ -45,7 +49,9 @@ final class CandidateWindow {
             // over the program's own, a menu's or the search field's of the system too
             one.level = NSWindow.Level(rawValue: level + 1)
             order(one, true)
+            one.alphaValue = 1
         }
+        panel.ignoresMouseEvents = false
         shown = true
         changed(view)
         if news { say(laid.said) }
@@ -53,9 +59,19 @@ final class CandidateWindow {
 
     func hide() {
         guard shown, let picture, let panel else { return }
-        order(panel, false)
-        order(picture, false)
+        // orderOut waits for the window server, half a second a word where words come fast: the program waits with it
+        panel.ignoresMouseEvents = true
+        panel.alphaValue = 0
+        picture.alphaValue = 0
         shown = false
+        hidden += 1
+        let leave = { [weak self, hidden] in
+            guard let self, !shown, hidden == self.hidden else { return }
+            order(panel, false)
+            order(picture, false)
+        }
+        // a screen reader's cursor stays in a window till it is off the screen
+        if read() { leave() } else { later(leave) }
         view.clear()
         drawing.scene = nil
     }
@@ -85,6 +101,11 @@ final class CandidateWindow {
         p.isExcludedFromWindowsMenu = true
         self.view.did = { [weak self] in self?.did($0) }
         p.contentView = view
+        if !mouse {
+            // VoiceOver tells of it after each word: a system dialog with nothing in it
+            p.setAccessibilityElement(false)
+            p.setAccessibilityHidden(true)
+        }
         return p
     }
 }
