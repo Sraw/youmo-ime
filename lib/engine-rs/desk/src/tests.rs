@@ -2418,10 +2418,20 @@ fn the_characters_a_word_is_asked_for_of_wait_for_the_page_alone() {
     r.shown(1, told(2, false, false));
     r.typed(2, "shi ");
     assert_eq!(r.desk.take_to_add(), "", "a word went into another field");
-    for (secret, private) in [(true, false), (false, true)] {
-        let (mut r, _) = ask(if secret { "asked-secret" } else { "asked-private" });
-        r.shown(1, told(2, secret, private));
-        assert_eq!(r.desk.take_to_add(), "", "{secret} {private}");
+    let (mut r, _) = ask("asked-secret");
+    r.shown(1, told(2, true, false));
+    assert_eq!(r.desk.take_to_add(), "");
+    // on Windows the page's own field says it is a private window's
+    let (mut r, last) = ask("asked-page-private");
+    r.shown(1, told(2, false, true));
+    r.press(2, 'A' as i32, HARD | KeyStates::SHIFT, true);
+    r.press(2, 0xffe3, 0, true);
+    assert_eq!(r.desk.take_to_add(), last);
+    for code in ["n", ",", "ni "] {
+        let (mut r, _) = ask("asked-private");
+        r.shown(1, told(2, false, true));
+        r.typed(2, code);
+        assert_eq!(r.desk.take_to_add(), "", "{code} was typed in a private field");
     }
     let (mut r, _) = ask("asked-gone");
     r.desk.gone(1);
