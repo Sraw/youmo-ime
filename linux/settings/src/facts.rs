@@ -11,7 +11,7 @@ use zbus::zvariant::OwnedValue;
 
 const FLATPAK: &str = "org.fcitx.Fcitx5";
 const ADDON: &str = "fcitx5/addon/youmo.conf";
-const LIBRARIES: [&str; 3] = ["usr/lib", "usr/lib64", "usr/lib/x86_64-linux-gnu"];
+const LIBRARIES: [&str; 4] = ["usr/lib", "usr/lib64", "usr/lib/x86_64-linux-gnu", "usr/lib/aarch64-linux-gnu"];
 // each toolkit by its library, and where fcitx5's module for it may be
 const TOOLKITS: [(&str, &[&str], &[&str]); 2] = [
     ("GTK", &["libgtk-3.so.0"], &["gtk-3.0/3.0.0/immodules/im-fcitx5.so"]),
