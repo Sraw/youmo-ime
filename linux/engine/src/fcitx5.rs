@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 use youmo_desk::manage::Answered;
 use youmo_wire::message::Look;
@@ -25,10 +25,15 @@ const TITLES: [&str; 2] = ["幽默输入法", "幽默输入法（深色）"];
 // what fcitx5 had before, in the user's folder; there only while the theme is in use
 const BEFORE: &str = "fcitx5-theme.json";
 const FONT: &str = "Font";
+// in that file: the font fcitx5 has of us, and the one it is being told
+const FONT_SET: &str = "Font.set";
+const FONT_NEXT: &str = "Font.next";
 const THEME: &str = "Theme";
 const DARK_THEME: &str = "DarkTheme";
 const USE_DARK: &str = "UseDarkTheme";
 const WAIT: Duration = Duration::from_secs(5);
+// until one that was away, as it starts again, is told anew
+const AGAIN: Duration = Duration::from_secs(10);
 
 type Config = BTreeMap<String, String>;
 
@@ -50,7 +55,8 @@ impl Skin {
     /// `data`: the user's folder.
     pub fn new(data: &Path) -> Skin {
         let (to, from) = channel();
-        let work = Work { window: Bus, data: data.to_owned(), looks: Default::default() };
+        let mut work =
+            Work { window: Bus, data: data.to_owned(), looks: Default::default(), untold: false, again: AGAIN };
         std::thread::spawn(move || work.serve(&from));
         Skin(to)
     }
@@ -76,11 +82,27 @@ struct Work<W> {
     window: W,
     data: PathBuf,
     looks: [Look; 2],
+    // fcitx5 has the theme and not these looks yet
+    untold: bool,
+    again: Duration,
 }
 
 impl<W: Window> Work<W> {
-    fn serve(mut self, from: &Receiver<Said>) {
-        while let Ok(said) = from.recv() {
+    fn serve(&mut self, from: &Receiver<Said>) {
+        loop {
+            let said = if self.untold {
+                from.recv_timeout(self.again)
+            } else {
+                from.recv().map_err(|_| RecvTimeoutError::Disconnected)
+            };
+            let said = match said {
+                Ok(said) => said,
+                Err(RecvTimeoutError::Timeout) => {
+                    let _ = self.dressed(self.looks.clone());
+                    continue;
+                }
+                Err(RecvTimeoutError::Disconnected) => return,
+            };
             match said {
                 Said::Looks(looks) => {
                     if let Err(e) = self.dressed(looks) {
@@ -105,46 +127,84 @@ impl<W: Window> Work<W> {
     }
 
     fn dressed(&mut self, looks: [Look; 2]) -> Result<(), String> {
-        if self.looks == looks {
+        if self.looks == looks && !self.untold {
             return Ok(());
         }
         self.looks = looks;
-        let Some(before) = self.before() else { return Ok(()) };
+        let told = self.dress();
+        self.untold = told.is_err();
+        told
+    }
+
+    fn dress(&self) -> Result<(), String> {
+        let before = match self.before()? {
+            Some(before) => before,
+            None if self.themes().join(NAMES[0]).exists() => Config::new(),
+            None => return Ok(()),
+        };
+        let files = self.new_files();
         // as an engine starts nothing is new, and fcitx5 is not asked
-        if !self.write()? {
+        if files.is_empty() && !before.contains_key(FONT_NEXT) {
             return Ok(());
         }
+        // before they are written, which are new to the next engine too while fcitx5 is away
         let now = self.window.get()?;
         if !ours(&now) {
             return Ok(());
         }
-        let mut new = Config::from([(THEME.into(), now[THEME].clone())]);
+        write(files)?;
+        // the user may have put one of the two away
+        let both = [THEME, DARK_THEME].into_iter().filter(|key| has_ours(&now, key));
+        let mut new: Config = both.map(|key| (key.into(), now[key].clone())).collect();
         // a font the user set there since is theirs
-        if now.get(FONT) == before.get(&set(FONT)) {
-            let font = self.font(&now);
-            self.keep(before, &font)?;
-            new.insert(FONT.into(), font);
+        if has_our_font(&now, &before) {
+            new.insert(FONT.into(), self.font(&now));
         }
-        self.window.set(&new)
+        self.tell(new, &now, &before)
     }
 
-    fn on(&mut self) -> Result<(), String> {
+    // What of `new` is ours is so before fcitx5 is told and after: the telling may fail, or take effect with its answer late.
+    fn tell(&self, new: Config, now: &Config, before: &Config) -> Result<(), String> {
+        let mut keep = theirs(now, before);
+        if has_our_font(now, before) {
+            keep.insert(FONT_SET.into(), now[FONT].clone());
+        }
+        if let Some(font) = new.get(FONT) {
+            keep.insert(FONT_NEXT.into(), font.clone());
+        }
+        self.keep(&keep)?;
+        self.window.set(&new)?;
+        if let Some(font) = keep.remove(FONT_NEXT) {
+            keep.insert(FONT_SET.into(), font);
+            self.keep(&keep)?;
+        }
+        Ok(())
+    }
+
+    fn on(&self) -> Result<(), String> {
         let now = self.window.get()?;
-        self.write()?;
+        let before = self.before_of(&now)?;
+        self.put_on(&now, &before).inspect_err(|_| {
+            if !ours(&now) {
+                let _ = self.off();
+            }
+        })
+    }
+
+    fn put_on(&self, now: &Config, before: &Config) -> Result<(), String> {
+        write(self.new_files())?;
         let mut new = Config::from([(THEME.into(), NAMES[0].into())]);
         // 5.0.21 has one theme
         if now.contains_key(DARK_THEME) {
             new.extend([(DARK_THEME.into(), NAMES[1].into()), (USE_DARK.into(), "True".into())]);
         }
-        let font = self.font(&now);
-        self.keep(self.theirs(&now), &font)?;
-        new.insert(FONT.into(), font);
-        self.window.set(&new)
+        new.insert(FONT.into(), self.font(now));
+        self.tell(new, now, before)
     }
 
-    fn off(&mut self) -> Result<(), String> {
+    fn off(&self) -> Result<(), String> {
         let now = self.window.get()?;
-        let mut back = self.theirs(&now);
+        let mut back = theirs(&now, &self.before_of(&now)?);
         back.retain(|key, was| now.get(key) != Some(was));
         if !back.is_empty() {
             self.window.set(&back)?;
@@ -155,63 +215,80 @@ impl<W: Window> Work<W> {
         gone(fs::remove_file(self.data.join(BEFORE)))
     }
 
-    // the user's own, of what is changed here: what `now` has, but where that is ours
-    fn theirs(&self, now: &Config) -> Config {
-        let before = self.before().unwrap_or_default();
-        let dark = now.get(DARK_THEME).is_some_and(|t| t == NAMES[1]);
-        let is_ours = [
-            (THEME, "default", ours(now)),
-            (DARK_THEME, "default-dark", dark),
-            (USE_DARK, "False", dark),
-            (FONT, "Sans 10", now.get(FONT) == before.get(&set(FONT))),
-        ];
-        let was = |(key, first, ours): (&str, &str, bool)| {
-            let now = now.get(key)?;
-            let was = if ours { before.get(key).map_or(first, |v| v) } else { now };
-            Some((key.to_owned(), was.to_owned()))
-        };
-        is_ours.into_iter().filter_map(was).collect()
-    }
-
     fn font(&self, now: &Config) -> String {
         theme::font(now.get(FONT).map_or("Sans", |f| f), self.looks[0].size)
     }
 
-    fn before(&self) -> Option<Config> {
-        serde_json::from_slice(&fs::read(self.data.join(BEFORE)).ok()?).ok()
+    fn before(&self) -> Result<Option<Config>, String> {
+        match fs::read(self.data.join(BEFORE)) {
+            Ok(kept) => serde_json::from_slice(&kept).map(Some).map_err(|e| format!("{BEFORE}: {e}")),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(why(e)),
+        }
     }
 
-    // `font`: what is set in place of the one before
-    fn keep(&self, mut before: Config, font: &str) -> Result<(), String> {
-        before.insert(set(FONT), font.to_owned());
-        put(&self.data.join(BEFORE), json!(before).to_string().as_bytes()).map_err(why)
+    // what is kept and cannot be read is not guessed at, until the user has another theme there
+    fn before_of(&self, now: &Config) -> Result<Config, String> {
+        match self.before() {
+            Err(_) if !ours(now) => Ok(Config::new()),
+            before => Ok(before?.unwrap_or_default()),
+        }
     }
 
-    // whether any file is another than before
-    fn write(&self) -> Result<bool, String> {
-        let mut new = false;
+    fn keep(&self, before: &Config) -> Result<(), String> {
+        let file = self.data.join(BEFORE);
+        put(&file, json!(before).to_string().as_bytes(), true).map_err(why)
+    }
+
+    // those of the themes that are not there as they are to be
+    fn new_files(&self) -> Vec<(PathBuf, Vec<u8>)> {
+        let mut new = Vec::new();
         for (i, look) in self.looks.iter().enumerate() {
             let dir = self.themes().join(NAMES[i]);
-            fs::create_dir_all(&dir).map_err(why)?;
-            for (name, bytes) in theme::files(look, TITLES[i]) {
-                let file = dir.join(name);
-                if fs::read(&file).is_ok_and(|there| there == bytes) {
-                    continue;
-                }
-                put(&file, &bytes).map_err(why)?;
-                new = true;
-            }
+            let all = theme::files(look, TITLES[i]).into_iter().map(|(name, bytes)| (dir.join(name), bytes));
+            new.extend(all.filter(|(file, bytes)| !fs::read(file).is_ok_and(|there| there == *bytes)));
         }
-        Ok(new)
+        new
     }
 }
 
-fn ours(now: &Config) -> bool {
-    now.get(THEME).is_some_and(|t| NAMES.contains(&&**t))
+fn write(files: Vec<(PathBuf, Vec<u8>)>) -> Result<(), String> {
+    for (file, bytes) in files {
+        file.parent().map_or(Ok(()), fs::create_dir_all).and_then(|()| put(&file, &bytes, false)).map_err(why)?;
+    }
+    Ok(())
 }
 
-fn set(key: &str) -> String {
-    format!("{key}.set")
+// whether the window has our theme, on a light desktop or a dark one
+fn ours(now: &Config) -> bool {
+    has_ours(now, THEME) || has_ours(now, DARK_THEME)
+}
+
+fn has_ours(now: &Config, key: &str) -> bool {
+    now.get(key).is_some_and(|t| NAMES.contains(&&**t))
+}
+
+// the user's own, of what is changed here: what `now` has, but where that is ours
+fn theirs(now: &Config, before: &Config) -> Config {
+    let dark = has_ours(now, DARK_THEME);
+    let is_ours = [
+        (THEME, "default", has_ours(now, THEME)),
+        (DARK_THEME, "default-dark", dark),
+        // turned off since, by the user
+        (USE_DARK, "False", dark && now.get(USE_DARK).is_some_and(|on| on == "True")),
+        (FONT, "Sans 10", has_our_font(now, before)),
+    ];
+    let was = |(key, first, ours): (&str, &str, bool)| {
+        let now = now.get(key)?;
+        let was = if ours { before.get(key).map_or(first, |v| v) } else { now };
+        Some((key.to_owned(), was.to_owned()))
+    };
+    is_ours.into_iter().filter_map(was).collect()
+}
+
+fn has_our_font(now: &Config, before: &Config) -> bool {
+    let is = |key| before.get(key).is_some_and(|ours| now.get(FONT) == Some(ours));
+    is(FONT_SET) || is(FONT_NEXT)
 }
 
 fn why(e: io::Error) -> String {
@@ -222,10 +299,18 @@ fn gone(done: io::Result<()>) -> Result<(), String> {
     done.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(why(e)) })
 }
 
-fn put(file: &Path, bytes: &[u8]) -> io::Result<()> {
+// `safe`: on the disk before it takes the old one's place, and its name after
+fn put(file: &Path, bytes: &[u8], safe: bool) -> io::Result<()> {
     let new = file.with_extension("new");
     fs::write(&new, bytes)?;
-    fs::rename(new, file)
+    if safe {
+        fs::File::open(&new)?.sync_all()?;
+    }
+    fs::rename(new, file)?;
+    match file.parent() {
+        Some(dir) if safe => fs::File::open(dir)?.sync_all(),
+        _ => Ok(()),
+    }
 }
 
 /// The fcitx5 there is, never one started by asking: on a desktop with IBus there may be none.
@@ -267,16 +352,38 @@ mod tests {
     use std::cell::RefCell;
 
     #[derive(Default)]
-    struct Fake(RefCell<Config>, RefCell<u32>);
+    enum Does {
+        #[default]
+        All,
+        // told, it does nothing
+        Nothing,
+        // told, it does it, and its answer comes too late
+        Late,
+        // not there when it is asked this many times
+        Away(u32),
+    }
+
+    #[derive(Default)]
+    struct Fake(RefCell<Config>, RefCell<u32>, RefCell<Does>);
 
     impl Window for Fake {
         fn get(&self) -> Result<Config, String> {
-            Ok(self.0.borrow().clone())
+            match &mut *self.2.borrow_mut() {
+                Does::Away(left @ 1..) => {
+                    *left -= 1;
+                    Err("no such name".to_owned())
+                }
+                _ => Ok(self.0.borrow().clone()),
+            }
         }
         fn set(&self, some: &Config) -> Result<(), String> {
             *self.1.borrow_mut() += 1;
-            self.0.borrow_mut().extend(some.clone());
-            Ok(())
+            let late = || Err("it took too long".to_owned());
+            match *self.2.borrow() {
+                Does::Nothing => return late(),
+                Does::All | Does::Late | Does::Away(_) => self.0.borrow_mut().extend(some.clone()),
+            }
+            if let Does::Late = *self.2.borrow() { late() } else { Ok(()) }
         }
     }
 
@@ -297,7 +404,8 @@ mod tests {
         let _ = fs::remove_dir_all(&top);
         fs::create_dir_all(top.join("youmo")).unwrap();
         let looks = [look(14, 0xffff_ffff), look(14, 0xff00_0000)];
-        Work { window: Fake(RefCell::new(config(all)), RefCell::default()), data: top.join("youmo"), looks }
+        let window = Fake(RefCell::new(config(all)), RefCell::default(), RefCell::default());
+        Work { window, data: top.join("youmo"), looks, untold: false, again: Duration::from_millis(1) }
     }
 
     fn look(size: u16, paper: u32) -> Look {
@@ -318,7 +426,7 @@ mod tests {
 
     #[test]
     fn on_and_off_again_leaves_it_as_it_was() {
-        let mut w = work("on", &NEW);
+        let w = work("on", &NEW);
         w.on().unwrap();
         // asked for twice, what was before is still the user's
         w.on().unwrap();
@@ -327,15 +435,127 @@ mod tests {
         assert_eq!([has("Theme"), has("DarkTheme"), has("UseDarkTheme")], ["youmo", "youmo-dark", "True"]);
         assert_eq!((has("Font"), has("MenuFont"), there(&w)), ("Noto Sans 10.5", "Sans 9", true));
         w.off().unwrap();
-        assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, None));
+        assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, Ok(None)));
         w.off().unwrap();
         assert_eq!(w.window.get().unwrap(), config(&NEW));
     }
 
     #[test]
+    fn a_dark_desktop_still_has_it_where_only_the_light_theme_was_put_away() {
+        let mut w = work("dark", &NEW);
+        w.on().unwrap();
+        w.window.set(&config(&[("Theme", "Gruvbox")])).unwrap();
+        assert!(ours(&w.window.get().unwrap()));
+        let sets = *w.window.1.borrow();
+        w.dressed([look(20, 0xffff_0000), look(20, 0xff00_ff00)]).unwrap();
+        let on = w.window.get().unwrap();
+        assert_eq!((&*on["Theme"], &*on["Font"], *w.window.1.borrow()), ("Gruvbox", "Noto Sans 15", sets + 1));
+        w.off().unwrap();
+        let mut left = config(&NEW);
+        left.insert("Theme".into(), "Gruvbox".into());
+        assert_eq!(w.window.get().unwrap(), left);
+        assert!(!ours(&left));
+    }
+
+    #[test]
+    fn a_dark_theme_the_user_turned_off_meanwhile_stays_off() {
+        let w = work("light", &NEW);
+        w.window.set(&config(&[("UseDarkTheme", "True")])).unwrap();
+        w.on().unwrap();
+        w.window.set(&config(&[("UseDarkTheme", "False")])).unwrap();
+        w.off().unwrap();
+        assert_eq!(w.window.get().unwrap(), config(&NEW));
+    }
+
+    #[test]
+    fn the_users_font_comes_back_though_the_telling_of_another_size_failed() {
+        for does in [Does::Nothing, Does::Late] {
+            let mut w = work("font", &NEW);
+            w.on().unwrap();
+            w.window.2.replace(does);
+            assert!(w.dressed([look(20, 0xffff_0000), look(20, 0xff00_ff00)]).is_err());
+            // and once more, with either of the two there
+            assert!(w.dressed([look(24, 0xffff_0000), look(24, 0xff00_ff00)]).is_err());
+            w.window.2.replace(Does::All);
+            w.off().unwrap();
+            assert_eq!((w.window.get().unwrap(), w.before()), (config(&NEW), Ok(None)));
+        }
+    }
+
+    #[test]
+    fn a_look_that_changed_while_fcitx5_was_away_is_told_when_it_is_there_again() {
+        let bigger = [look(20, 0xffff_0000), look(20, 0xff00_ff00)];
+        let mut w = work("away", &NEW);
+        w.on().unwrap();
+        w.window.2.replace(Does::Away(3));
+        let (to, from) = channel();
+        to.send(Said::Looks(bigger.clone())).unwrap();
+        let wait = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(500));
+            drop(to);
+        });
+        w.serve(&from);
+        wait.join().unwrap();
+        assert_eq!((w.window.get().unwrap()["Font"].as_str(), *w.window.1.borrow()), ("Noto Sans 15", 2));
+        // by the next engine, whether fcitx5 was away or did not answer
+        for (size, does) in [(24, Does::Away(1)), (28, Does::Nothing)] {
+            let bigger = [look(size, 0xffff_0000), look(size, 0xff00_ff00)];
+            w.window.2.replace(does);
+            assert!(w.dressed(bigger.clone()).is_err());
+            w.window.2.replace(Does::All);
+            (w.looks, w.untold) = Default::default();
+            w.dressed(bigger).unwrap();
+            assert_eq!(w.window.get().unwrap()["Font"], theme::font("Noto Sans", size));
+        }
+    }
+
+    #[test]
+    fn the_look_is_followed_though_what_was_before_is_no_longer_known() {
+        let mut w = work("gone", &NEW);
+        w.on().unwrap();
+        fs::remove_file(w.data.join(BEFORE)).unwrap();
+        w.dressed([look(14, 0xffff_0000), look(14, 0xff00_ff00)]).unwrap();
+        assert_eq!(*w.window.1.borrow(), 2);
+        w.off().unwrap();
+        let off = w.window.get().unwrap();
+        assert_eq!((&*off["Theme"], &*off["DarkTheme"], there(&w)), ("default", "default-dark", false));
+    }
+
+    #[test]
+    fn one_that_could_not_be_had_leaves_nothing_behind() {
+        for does in [Does::Nothing, Does::Late] {
+            let late = matches!(does, Does::Late);
+            let w = work("undone", &NEW);
+            w.window.2.replace(does);
+            assert!(w.on().is_err());
+            if late {
+                // nor could it be undone: all is there to do it later
+                w.window.2.replace(Does::All);
+                w.off().unwrap();
+            }
+            assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, Ok(None)));
+        }
+    }
+
+    #[test]
+    fn what_was_there_is_not_guessed_at_where_it_cannot_be_read() {
+        let w = work("broken", &NEW);
+        w.on().unwrap();
+        fs::write(w.data.join(BEFORE), "").unwrap();
+        let on = w.window.get().unwrap();
+        assert!(w.off().is_err() && w.on().is_err());
+        assert_eq!((w.window.get().unwrap(), there(&w), w.before().is_err()), (on, true, true));
+        // the user chose anew there, and nothing is ours to give back
+        w.window.set(&config(&NEW)).unwrap();
+        w.on().unwrap();
+        w.off().unwrap();
+        assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, Ok(None)));
+    }
+
+    #[test]
     fn the_old_fcitx5_is_told_no_setting_it_has_not() {
         let old = [("Theme", "default"), ("Font", "Sans 10")];
-        let mut w = work("old", &old);
+        let w = work("old", &old);
         w.on().unwrap();
         assert_eq!(w.window.get().unwrap(), config(&[("Theme", "youmo"), ("Font", "Sans 10.5")]));
         w.off().unwrap();
@@ -359,7 +579,6 @@ mod tests {
         w.dressed([look(16, 0xffff_0000), look(16, 0xff00_ff00)]).unwrap();
         assert_eq!(w.window.get().unwrap()["Font"], "Kai 18");
         w.window.set(&config(&[("Theme", "Gruvbox")])).unwrap();
-        w.dressed([look(18, 0xffff_0000), look(18, 0xff00_ff00)]).unwrap();
         // asked for again after another theme was chosen there
         w.on().unwrap();
         assert_eq!(w.window.get().unwrap()["Theme"], "youmo");

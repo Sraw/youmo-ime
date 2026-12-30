@@ -5,7 +5,7 @@ use crate::starts::Starts;
 use std::time::Instant;
 use youmo_desk_ui::keys::{acts, is_letter};
 use youmo_desk_ui::reply::fit;
-use youmo_wire::link::{Link, Ports};
+use youmo_wire::link::{Link, Ports, Wait};
 use youmo_wire::message::{
     Answer, BEFORE_MOST, Before, Candidate, Card, Field, Key, MenuLine, Program, Request, Shown,
 };
@@ -28,6 +28,8 @@ pub struct Door<P: Ports> {
     composing: bool,
     // a word was begun that the engine was not told of, and goes on in the program
     unheard: bool,
+    // the engine went with a word half typed, and the program was not given its letters yet
+    lost: bool,
     // the user was told here that there is no engine; whether the word it was said over goes on
     said: Option<bool>,
     notes: bool,
@@ -58,6 +60,7 @@ impl<P: Ports> Door<P> {
             field: None,
             composing: false,
             unheard: false,
+            lost: false,
             said: None,
             notes: false,
             engine_us: 0,
@@ -80,6 +83,7 @@ impl<P: Ports> Door<P> {
             self.unheard = false;
         }
         if self.unheard && is_letter(&key) {
+            self.lost = false;
             return None;
         }
         let began = Instant::now();
@@ -120,23 +124,36 @@ impl<P: Ports> Door<P> {
     }
 
     /// The menu of the candidate at `index`. The engine shows it in the candidates' place, where nothing can be picked:
-    /// fcitx5 has a menu of its own for it, and does not tell when that is put away, so it is shut at once.
+    /// fcitx5 has a menu of its own for it, and does not tell when that is put away, so it is shut at once. None takes
+    /// nothing off the field: the word goes in with what is asked next.
     pub fn held(&mut self, context: u32, page: u32, index: u32) -> Option<Held> {
         if self.rows.is_some() {
             return None;
         }
-        let shown = self.ask(Request::Hold { context, page, index })?;
+        let composing = self.composing || self.lost;
+        let held = self.looked_at(context, page, index);
+        self.lost = held.is_none() && composing;
+        held
+    }
+
+    fn looked_at(&mut self, context: u32, page: u32, index: u32) -> Option<Held> {
+        self.settled(false);
+        // one click, and one wait for all of it
+        let wait = self.link.wait_from_now();
+        let shown = self.ask_in(Request::Hold { context, page, index }, wait)?;
         let Some(card) = shown.card else { return Some(Held { page: shown.page, lines: Vec::new() }) };
         let lines = card.rows.into_iter().filter_map(|r| Some((r.id?, labelled(r.text, &r.comment)))).collect();
-        let shut = self.ask(Request::Choose { context, page: shown.page, row: SHUT })?;
+        let shut = self.ask_in(Request::Choose { context, page: shown.page, row: SHUT }, wait)?;
         Some(Held { page: shut.page, lines })
     }
 
     /// The line `row` of that menu.
     pub fn act(&mut self, context: u32, page: u32, index: u32, row: u32) -> Option<Shown> {
-        let shown = self.ask(Request::Hold { context, page, index })?;
+        self.settled(false);
+        let wait = self.link.wait_from_now();
+        let shown = self.ask_in(Request::Hold { context, page, index }, wait)?;
         let shown = if shown.card.is_some() {
-            self.ask(Request::Choose { context, page: shown.page, row })
+            self.ask_in(Request::Choose { context, page: shown.page, row }, wait)
         } else {
             Some(shown)
         };
@@ -184,6 +201,7 @@ impl<P: Ports> Door<P> {
         }
         let same = was.is_some_and(|w| w.0 == context);
         self.unheard &= same;
+        self.composing &= same;
         self.said = self.said.filter(|_| same);
         self.before = None;
         self.rows = None;
@@ -209,7 +227,7 @@ impl<P: Ports> Door<P> {
     }
 
     pub fn reset(&mut self, context: u32) {
-        self.unheard = false;
+        (self.unheard, self.composing, self.lost) = (false, false, false);
         self.rows = None;
         self.ask(Request::Reset { context });
     }
@@ -235,15 +253,28 @@ impl<P: Ports> Door<P> {
             self.met = Some(now);
             self.notes = welcome.notes;
             self.chinese = welcome.chinese;
+            if std::mem::take(&mut self.composing) {
+                (self.lost, self.unheard) = (true, true);
+            }
             // it knows nothing of the field yet
             if let (Some((context, field)), false) = (self.field, tells_field) {
-                self.call(Request::Focus { context: Some(context), field });
+                self.call(Request::Focus { context: Some(context), field }, self.link.wait_from_now());
             }
         }
     }
 
     fn ask(&mut self, request: Request) -> Option<Shown> {
+        // a new engine is told of the field in a wait of its own
         self.settled(matches!(request, Request::Focus { .. }));
+        let wait = self.link.wait_from_now();
+        self.ask_in(request, wait)
+    }
+
+    fn ask_in(&mut self, request: Request, wait: Wait) -> Option<Shown> {
+        // the field was left or changed, and its letters seen to, or it is given them now
+        if std::mem::take(&mut self.lost) && !matches!(request, Request::Focus { .. } | Request::Reset { .. }) {
+            return None;
+        }
         if let Request::Key { context, key } = &request
             && !key.up
             && !self.composing
@@ -253,11 +284,11 @@ impl<P: Ports> Door<P> {
             // not waited for
             self.link.tell(Request::Before { context: *context, text: text.clone() });
         }
-        self.call(request)
+        self.call(request, wait)
     }
 
-    fn call(&mut self, request: Request) -> Option<Shown> {
-        let reply = self.link.call(request);
+    fn call(&mut self, request: Request, wait: Wait) -> Option<Shown> {
+        let reply = self.link.call_in(request, wait);
         self.engine_us = reply.as_ref().map_or(0, |r| r.engine_us);
         let shown = match reply.map(|r| r.answer) {
             Some(Answer::Shown(shown)) => Some(fit(shown, false)),
@@ -320,6 +351,8 @@ mod tests {
         heard: Vec<Request>,
         refuses: bool,
         chinese: bool,
+        // how long each answer takes
+        takes: u64,
     }
 
     type Shared = Rc<RefCell<World>>;
@@ -369,8 +402,11 @@ mod tests {
             Some(())
         }
 
-        fn receive(&mut self, _: u64) -> Option<Vec<u8>> {
-            self.1.pop_front()
+        fn receive(&mut self, wait: u64) -> Option<Vec<u8>> {
+            let mut w = self.0.borrow_mut();
+            let takes = w.takes;
+            w.now += takes.min(wait);
+            self.1.pop_front().filter(|_| takes <= wait)
         }
     }
 
@@ -505,6 +541,19 @@ mod tests {
     }
 
     #[test]
+    fn a_click_holds_the_program_up_no_longer_than_a_key_may() {
+        let clicks: [fn(&mut Door<Ours>) -> bool; 2] = [|d| d.held(1, 4, 2).is_some(), |d| d.act(1, 4, 2, 3).is_some()];
+        for click in clicks {
+            for (takes, done, took) in [(150, true, 300), (300, false, 400)] {
+                let (world, mut door, _) = door(true);
+                door.focus(1, PLAIN);
+                world.borrow_mut().takes = takes;
+                assert_eq!((click(&mut door), world.borrow().now), (done, took));
+            }
+        }
+    }
+
+    #[test]
     fn the_mode_is_as_last_told_and_the_menu_takes_nothing_off_what_is_typed() {
         let (_, mut door, _) = door(true);
         door.focus(1, PLAIN);
@@ -514,6 +563,92 @@ mod tests {
         assert_eq!(letter(&mut door, 'i').as_deref(), Some("ni"));
         door.menu_pick(Some(1), "english");
         assert!(!door.chinese());
+    }
+
+    // a word whose engine went as a menu was asked for, and another is there
+    fn lost_in(menu: fn(&mut Door<Ours>)) -> (Shared, Door<Ours>) {
+        let (world, mut door, _) = door(true);
+        door.focus(1, PLAIN);
+        letter(&mut door, 'n');
+        letter(&mut door, 'i');
+        world.borrow_mut().up = false;
+        menu(&mut door);
+        *world.borrow_mut() = World { up: true, now: 60_000, ..World::default() };
+        (world, door)
+    }
+
+    #[test]
+    fn a_word_whose_engine_went_as_a_menu_was_asked_for_is_the_programs_whatever_comes_next() {
+        let menus: [fn(&mut Door<Ours>); 2] =
+            [|door| assert!(door.menu().is_none()), |door| assert!(door.held(1, 4, 2).is_none())];
+        for menu in menus {
+            for next in ['h', ' '] {
+                let (_, mut door) = lost_in(menu);
+                assert_eq!(letter(&mut door, next), None, "{next:?} has the program given its letters");
+                assert_eq!(letter(&mut door, 'a').is_none(), next == 'h', "the rest of the word");
+                assert!(letter(&mut door, ' ').is_some(), "once");
+                assert_eq!(letter(&mut door, 'm').as_deref(), Some("m"));
+            }
+            type Next = fn(&mut Door<Ours>) -> Option<Shown>;
+            let nexts: [Next; 4] =
+                [|d| d.pick(1, 4, 0), |d| d.turn(1, 4, true), |d| d.act(1, 4, 0, 3), |d| d.menu_pick(Some(1), "wubi")];
+            for next in nexts {
+                let (_, mut door) = lost_in(menu);
+                assert!(next(&mut door).is_none());
+                assert!(letter(&mut door, 'h').is_none(), "the rest of the word");
+                assert!(next(&mut door).is_some(), "once");
+            }
+            // the menus asked for again, now with an engine, take nothing off it
+            let (_, mut door) = lost_in(menu);
+            assert!(door.menu().is_some());
+            assert!(door.held(1, 4, 2).is_none());
+            assert_eq!(letter(&mut door, ' '), None);
+        }
+    }
+
+    #[test]
+    fn a_word_that_was_lost_is_not_another_fields_nor_one_the_program_put_away() {
+        let away: [fn(&mut Door<Ours>); 3] = [|d| d.reset(1), |d| _ = d.focus(2, PLAIN), |d| d.left(1)];
+        for away in away {
+            let (world, mut door) = lost_in(|door| assert!(door.menu().is_none()));
+            away(&mut door);
+            door.focus(2, PLAIN);
+            let told = Request::Focus { context: Some(2), field: PLAIN };
+            assert_eq!(world.borrow().heard.iter().filter(|r| **r == told).count(), 1);
+            assert_eq!(letter(&mut door, 'h').as_deref(), Some("h"));
+        }
+        // the same one as another kind has them, and its engine is told of it
+        let (world, mut door) = lost_in(|door| assert!(door.menu().is_none()));
+        let private = Field { private: true, ..PLAIN };
+        assert!(door.focus(1, private));
+        assert_eq!(world.borrow().heard, [Request::Focus { context: Some(1), field: private }]);
+        letter(&mut door, ' ');
+        assert_eq!(letter(&mut door, 'h').as_deref(), Some("h"));
+    }
+
+    #[test]
+    fn the_next_word_of_a_field_the_program_reset_is_the_engines() {
+        let menus: [fn(&mut Door<Ours>); 2] = [|d| assert!(d.menu().is_none()), |d| assert!(d.held(1, 4, 2).is_none())];
+        for menu in menus {
+            let (_, mut door) = lost_in(menu);
+            door.reset(1);
+            assert_eq!(letter(&mut door, 'h').as_deref(), Some("h"));
+        }
+    }
+
+    #[test]
+    fn telling_a_new_engine_of_the_field_takes_nothing_off_the_wait_for_what_is_asked() {
+        let asks: [fn(&mut Door<Ours>) -> bool; 3] =
+            [|d| letter(d, ' ').is_some(), |d| d.held(1, 4, 2).is_some(), |d| d.act(1, 4, 2, 3).is_some()];
+        for ask in asks {
+            let (world, mut door, _) = door(true);
+            door.focus(1, PLAIN);
+            // one that hung, after which waits are short
+            world.borrow_mut().takes = 1_000;
+            assert_eq!(letter(&mut door, 'n'), None);
+            world.borrow_mut().takes = 100;
+            assert!(ask(&mut door));
+        }
     }
 
     #[test]

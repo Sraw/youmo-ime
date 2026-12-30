@@ -846,7 +846,7 @@ function itself 7–300 ns.
   (`held`, `act`), and the mode's menu under its icon in the tray. `engine/src/theme.rs` turns a `Look` into a theme of
   fcitx5's, which `fcitx5.rs` puts in place where the user asks for it and takes out again, leaving what was there before. fcitx5 types for every program: a panic stops at the door and another is
   opened, twice; its threads may outlive the addon (it is never unloaded). A word begun while no engine answers is the
-  program's to its end. After three engines in a row that did not serve for a minute the door starts no more, and says
+  program's to its end, and one whose engine went in the middle is given it with the next key or click. After three engines in a row that did not serve for a minute the door starts no more, and says
   why over a word: an engine that ends puts `Ended`'s name into `ended` beside the sockets, as the bus passes no exit
   code on. The text before the cursor comes from fcitx5's surrounding text and is told, unanswered, as a word is begun,
   of an ordinary program's field alone; one from before the engine's last commit, or a key the program had, is not.
