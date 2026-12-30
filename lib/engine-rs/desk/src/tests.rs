@@ -1727,6 +1727,20 @@ fn learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while() {
 }
 
 #[test]
+fn a_toggle_no_file_takes_is_said_once_until_one_did() {
+    let mut r = Room::new("desk-toggle-unkept");
+    for _ in 0..2 {
+        r.desk.set_toggle_unkept(true);
+        assert_eq!(said_over_a_word(&mut r), super::TOGGLE_UNKEPT);
+        r.time += super::TELLS_MS;
+        r.desk.set_toggle_unkept(true);
+        assert_eq!(said_over_a_word(&mut r), "");
+        r.desk.set_toggle_unkept(false);
+    }
+    assert_eq!(said_over_a_word(&mut r), "");
+}
+
+#[test]
 fn an_engine_on_memory_alone_never_says_that_nothing_is_kept() {
     let dir = scratch("desk-memory");
     opened(&dir).close(1_000).unwrap();

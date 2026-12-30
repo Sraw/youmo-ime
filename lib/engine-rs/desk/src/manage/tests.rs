@@ -50,6 +50,18 @@ impl Engine {
         e
     }
 
+    // a restore or an undo that cannot be finished
+    fn till_it_can_be_given_up(mut self, root: &Path) -> Engine {
+        for _ in 0..10 {
+            if self.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] == json!(true) {
+                return self;
+            }
+            self.close();
+            self = Engine::open(root);
+        }
+        panic!("never to be given up");
+    }
+
     fn hear(&mut self, ask: Json) -> Answered {
         let Engine { home, desk, manager } = self;
         let answered = manager.hear(&mut Here { home, desk, offset_ms: 0 }, &ask);
@@ -233,10 +245,7 @@ fn a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be() 
         };
         stuck(&mut e);
         assert_eq!(e.error(json!({"do": "backup.abandon"})), "backup.busy", "not after one failure");
-        while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
-            e.close();
-            e = Engine::open(&root);
-        }
+        e = e.till_it_can_be_given_up(&root);
         fs::remove_dir(&block).unwrap();
         let said = e.ok(json!({"do": "backup.abandon"}));
         assert!(said["restore"]["pending"].is_null(), "{said}");
@@ -268,10 +277,7 @@ fn giving_up_a_restore_that_went_through_meanwhile_says_so_and_changes_nothing()
     fs::create_dir(&block).unwrap();
     let read = e.ok(json!({"do": "backup.file", "path": theirs}));
     e.ok(json!({"do": "backup.restore", "token": read["token"]}));
-    while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
-        e.close();
-        e = Engine::open(&root);
-    }
+    e = e.till_it_can_be_given_up(&root);
     // the page is still as it was made before this
     fs::remove_dir(&block).unwrap();
     e.close();
@@ -476,6 +482,129 @@ fn a_pack_the_user_is_asked_about_outlives_an_engine_opened_again() {
     assert_eq!(e.ok(json!({"do": "state"}))["pack"]["version"], json!(TEXT_MIN_VERSION + 2));
     let packs = fs::read_dir(root.join("packs")).unwrap().count();
     assert_eq!(packs, 2, "the one in use and its name");
+    e.close();
+}
+
+// what the user turns while a restore or an undo waits, or after it, is theirs at every start
+#[test]
+fn a_restore_or_an_undo_puts_the_marks_back_once_however_often_the_engine_starts() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-once-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=False\n").unwrap();
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+
+    let is = |e: &Engine| {
+        let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+        all.into_iter().find(|t| t.name == "punctuation").unwrap()
+    };
+    let turn = |e: &mut Engine| {
+        let id = is(e).id;
+        let typist = &mut e.desk.as_mut().unwrap().typist;
+        typist.toggle(id).unwrap();
+        e.home.keep(typist, std::time::Instant::now()).unwrap();
+    };
+    let root = scratch("manage-once");
+    let mut e = Engine::open(&root);
+    assert!(is(&e).on);
+    for restores in [true, false] {
+        // settings.json cannot be written while its new one is a folder
+        let block = root.join("settings.json.new");
+        fs::create_dir(&block).unwrap();
+        let ask = if restores {
+            let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+            json!({"do": "backup.restore", "token": read["token"]})
+        } else {
+            json!({"do": "backup.undo"})
+        };
+        assert!(!e.ok(ask)["restore"]["pending"].is_null());
+        assert_eq!(is(&e).on, !restores, "put back, though the rest waits");
+        turn(&mut e);
+        for start in 0..4 {
+            e.close();
+            if start == 2 {
+                fs::remove_dir(&block).unwrap();
+            }
+            e = Engine::open(&root);
+            assert_eq!(e.ok(json!({"do": "state"}))["restore"]["pending"].is_null(), start >= 2);
+            assert_eq!(is(&e).on, restores, "start {start}");
+        }
+        assert_eq!(e.is("PageSize") == json!(9), restores);
+        // as before, for the undo, and done with
+        turn(&mut e);
+        e.close();
+        e = Engine::open(&root);
+        assert_eq!(is(&e).on, !restores);
+    }
+    e.close();
+}
+
+#[test]
+fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_after_it() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-owed-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=True\nEnabledInTerminal=True\n").unwrap();
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+    let root = scratch("manage-owed");
+    let mut e = Engine::open(&root);
+    // its new file's name is a folder's
+    let block = marks(&root).with_extension("conf.new");
+    fs::create_dir_all(&block).unwrap();
+    let typist = &mut e.desk.as_mut().unwrap().typist;
+    let id = typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().id;
+    typist.toggle(id).unwrap();
+    assert!(e.home.keep(typist, std::time::Instant::now()).is_err());
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    fs::remove_dir(&block).unwrap();
+    e.home.keep_last(None).unwrap();
+    for _ in 0..2 {
+        let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+        assert!(all.into_iter().find(|t| t.name == "punctuation").unwrap().on);
+        e.close();
+        e = Engine::open(&root);
+    }
+    e.close();
+}
+
+#[test]
+fn a_toggle_no_file_had_yet_does_not_win_over_a_restore_given_up() {
+    let marks = |root: &Path| root.join("host-config/conf/punctuation.conf");
+    let other = scratch("manage-given-up-other");
+    let mut e = Engine::open(&other);
+    fs::create_dir_all(marks(&other).parent().unwrap()).unwrap();
+    fs::write(marks(&other), "Enabled=True\nEnabledInTerminal=True\n").unwrap();
+    let theirs = other.join("theirs");
+    e.ok(json!({"do": "backup.export", "path": theirs}));
+    e.close();
+    let root = scratch("manage-given-up-owed");
+    let mut e = Engine::open(&root);
+    // settings.json cannot be written while its new one is a folder
+    fs::create_dir(root.join("settings.json.new")).unwrap();
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    e = e.till_it_can_be_given_up(&root);
+    let block = marks(&root).with_extension("conf.new");
+    fs::create_dir(&block).unwrap();
+    let typist = &mut e.desk.as_mut().unwrap().typist;
+    let id = typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().id;
+    typist.toggle(id).unwrap();
+    assert!(e.home.keep(typist, std::time::Instant::now()).is_err());
+    fs::remove_dir(root.join("settings.json.new")).unwrap();
+    e.ok(json!({"do": "backup.abandon"}));
+    fs::remove_dir(&block).unwrap();
+    e.home.keep_last(None).unwrap();
+    let all = e.desk.as_ref().unwrap().typist().toggles().unwrap();
+    assert!(all.into_iter().find(|t| t.name == "punctuation").unwrap().on);
+    assert!(!marks(&root).exists(), "as before the restore");
     e.close();
 }
 

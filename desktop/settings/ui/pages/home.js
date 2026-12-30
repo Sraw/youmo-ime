@@ -1,6 +1,6 @@
 // 首页: what is missing and one button for each, and where to try it.
 import { button, choice, confirm, dialog, h, row, section, toast, waiting } from '../dom.js';
-import { ask, askFile, diagnosis, enable, languages, quit, remove, system, why } from '../door.js';
+import { ask, askFile, diagnosis, enable, languages, licenses, quit, remove, system, why } from '../door.js';
 import { megabytes, t } from '../text.js';
 import { checks } from './fcitx5.js';
 
@@ -81,6 +81,11 @@ export const removal = (app) => app.system.removable
   && row({ title: t('uninstall_title'), summary: t('uninstall_summary') },
     button(t('uninstall'), () => app.does(uninstall), 'danger', { 'data-id': 'uninstall' }));
 
+/** What it is made of, where the system says which file has it. */
+export const made = (app) => app.system.licenses
+  && row({ title: t('licenses'), summary: t('licenses_about', app.system.licenses) },
+    button(t('licenses_open'), () => app.does(licenses), '', { 'data-id': 'licenses' }));
+
 const LANGUAGES = () => [['', t('language_follow_system')], ['zh-CN', '简体中文'], ['en', 'English']];
 
 export async function home(app) {
@@ -101,6 +106,7 @@ export async function home(app) {
       row({ title: t('version_line', app.system.build, app.state.version) }),
       app.system.diag && row({ title: t('diagnosis'), summary: t('diagnosis_about') },
         button(t('diagnosis'), () => app.does(async () => t('diagnosis_done', (await diagnosis()).file)), '', { 'data-id': 'diagnosis' })),
+      made(app),
       removal(app)),
   ];
 }

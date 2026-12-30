@@ -55,16 +55,16 @@ impl GivenPhrases {
     }
 
     fn give(&mut self, typist: &Typist) -> Result<(), String> {
-        let had = self.confs.as_ref().and_then(Confs::marks);
+        let had = self.confs.as_ref().map(Confs::had);
         let now = self.files.files().map(|mut now| {
             now.extend(self.confs.iter().flat_map(Confs::files));
             now
         });
         self.unread = now.is_err() && self.given.is_none();
         // the host turned them since they were given, and another process since that
-        let marks = self.confs.as_ref().and_then(Confs::marks) != had;
+        let turned = self.confs.as_ref().map(Confs::had) != had;
         if let Ok(now) = now
-            && (marks || self.given.as_ref() != Some(&now))
+            && (turned || self.given.as_ref() != Some(&now))
         {
             typist.set_files(&now)?;
             self.given = Some(now);

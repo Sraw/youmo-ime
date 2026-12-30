@@ -7,7 +7,7 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { gone, removal, steps } from '../ui/pages/home.js';
+import { gone, made, removal, steps } from '../ui/pages/home.js';
 import { bring as bringCommon, done, told } from '../ui/pages/common.js';
 import { bring, told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -79,6 +79,15 @@ test('Linux says each thing that is wrong with the way out of it, and nothing wh
   assert.deepEqual(told(false, { is: 'keyboard' }, { is: 'off' }).length, 4);
   assert.ok(told(true, { is: 'plasma', args: ['5.1.7', '6.7'] }).some((text) => text.includes('5.1.7') && text.includes('6.7')));
   for (const is of ['silent', 'flatpak', 'addon', 'stopped', 'stopped_bare', 'relogin', 'restart', 'old', 'kimpanel', 'modules', 'variables', 'variables_bare']) assert.equal(told(false, { is, args: ['5'] }).length, 1, is);
+});
+
+test('the licences are told of with their file, where there is one', () => {
+  const texts = [];
+  globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
+  assert.ok(!made({ system: {} }) && !made({ system: { licenses: null } }));
+  const file = 'C:\\Program Files\\Youmo\\0.8.1\\licenses.txt';
+  made({ system: { licenses: file } });
+  assert.deepEqual(texts.sort(), [t('licenses'), t('licenses_about', file), t('licenses_open')].sort());
 });
 
 test('each way an engine ends without having begun has its words', () => {
