@@ -6,7 +6,7 @@ struct Disk {
     let root: URL
     var method: URL { root.appendingPathComponent("Library/Input Methods/幽默输入法.app") }
     var settings: URL { root.appendingPathComponent("Applications/幽默输入法设置.app") }
-    /// When the input method came where there was none, as the installer wrote it.
+    /// The logins the input method first came in, as the installer wrote them.
     var first: String? {
         var at = [UInt8](repeating: 0, count: 24)
         let long = getxattr(method.path, "io.github.sraw.youmo.first", &at, at.count, 0, 0)
@@ -24,6 +24,9 @@ struct Disk {
         }
         try! files.copyItem(atPath: CommandLine.arguments[0], toPath: contents.appendingPathComponent("MacOS/Youmo").path)
         try! Data(build.utf8).write(to: contents.appendingPathComponent("Resources/build"))
+        // the settings program tells the installer who is logged in
+        files.createFile(atPath: contents.appendingPathComponent("MacOS/youmo-settings").path,
+                         contents: Data("#!/bin/sh\n[ $1 = logins ] && echo 501:\(build)\n".utf8), attributes: [.posixPermissions: 0o755])
     }
 
     func install(_ build: String) { [method, settings].forEach { Self.lay($0, build) } }
@@ -164,8 +167,7 @@ let installedCases: [Case] = [
         equal(whole.runs("postinstall"), 0, "where neither was")
         equal(whole.builds, ["new", "new"], "both")
         let first = whole.first
-        check(abs((Double(first ?? "") ?? 0) - Date().timeIntervalSince1970) < 60, "when it first came: \(first ?? "nothing")")
-        c.wait(1.1)
+        equal(first, "501:new", "the logins it first came in")
         whole.bring("newer")
         equal(whole.runs("postinstall"), 0, "over it")
         equal(whole.first, first, "kept by the next")

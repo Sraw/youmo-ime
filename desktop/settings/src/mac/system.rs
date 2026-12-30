@@ -23,7 +23,7 @@ const CANCELLED: isize = -128;
 const NO: i32 = 3;
 /// The argument of [take_out]'s process.
 pub const REMOVE: &str = "remove-apps";
-// mac/Installer/postinstall's, on an input method that came where there was none: when, in seconds
+// mac/Installer/postinstall's, on an input method that came where there was none: the logins of then
 const FIRST: &CStr = c"io.github.sraw.youmo.first";
 const KEYBOARD: &str = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension";
 
@@ -68,18 +68,32 @@ pub fn input_method() -> Option<PathBuf> {
     .find(|app| app.is_dir())
 }
 
-/// Whether the user is still in the login the input method first came in: macOS starts none that was not there as it began,
-/// and what is typed with it then is lost, though it can be turned on and chosen.
-pub fn relogin() -> bool {
-    let first = input_method().and_then(|app| came(&app));
-    first
-        .zip(login())
-        .is_some_and(|(first, login)| first >= login)
+/// Whether the user is still in a login the input method first came in: "yes", "maybe" where it cannot be told, None: no.
+/// macOS starts none that was not there as the login began, and what is typed with it then is lost, though it can be
+/// turned on and chosen.
+pub fn relogin() -> Option<&'static str> {
+    // SAFETY: it only tells.
+    let me = unsafe { libc::getuid() };
+    within(&came(&input_method()?)?, &logins(Some(me)))
 }
 
-fn came(app: &Path) -> Option<i64> {
+// by which login it is and not by when it was, as a clock may be set right in between
+fn within(first: &str, mine: &[String]) -> Option<&'static str> {
+    if first == "none" {
+        return None;
+    }
+    let there = |one: &String| first.split(',').any(|other| other == one);
+    match mine.iter().filter(|one| there(one)).count() {
+        0 if first.contains(':') && !mine.is_empty() => None,
+        some if some > 0 && some == mine.len() => Some("yes"),
+        _ => Some("maybe"),
+    }
+}
+
+// what the installer wrote of the logins there were; None: an update, or no installer's
+fn came(app: &Path) -> Option<String> {
     let app = CString::new(app.as_os_str().as_bytes()).ok()?;
-    let mut at = [0u8; 24];
+    let mut at = [0u8; 1024];
     // SAFETY: the call is told the size of what it writes to.
     let long = unsafe {
         libc::getxattr(
@@ -91,33 +105,38 @@ fn came(app: &Path) -> Option<i64> {
             0,
         )
     };
-    let said = std::str::from_utf8(at.get(..usize::try_from(long).ok()?)?).ok()?;
-    said.trim().parse().ok()
+    let Ok(long) = usize::try_from(long) else {
+        let none = std::io::Error::last_os_error().raw_os_error() == Some(libc::ENOATTR);
+        return (!none).then(String::new);
+    };
+    Some(String::from_utf8_lossy(&at[..long]).trim().to_owned())
 }
 
-// when this user came to the screen
-fn login() -> Option<i64> {
-    let mut last = None;
-    // SAFETY: asked from this one place on one thread at a time; what is given is read before the next is asked for.
+/// Each login at the screen, those in the background too, of `whose` alone if given: the user's number and when it began.
+pub fn logins(whose: Option<libc::uid_t>) -> Vec<String> {
+    let mut all = Vec::new();
+    // SAFETY: asked by one thread at a time; what is given is read before the next is asked for.
     unsafe {
-        let me = libc::getpwuid(libc::getuid()).as_ref()?;
-        let me = CStr::from_ptr(me.pw_name).to_bytes();
         libc::setutxent();
         while let Some(one) = libc::getutxent().as_ref() {
-            let is = |field: &[libc::c_char], what: &[u8]| {
+            let text = |field: &[libc::c_char]| {
                 let field = field.iter().map(|c| *c as u8).take_while(|c| *c != 0);
-                field.eq(what.iter().copied())
+                CString::new(field.collect::<Vec<_>>()).unwrap_or_default()
             };
-            if one.ut_type == libc::USER_PROCESS
-                && is(&one.ut_line, b"console")
-                && is(&one.ut_user, me)
-            {
-                last = last.max(Some(one.ut_tv.tv_sec));
+            if one.ut_type != libc::USER_PROCESS || text(&one.ut_line).as_bytes() != b"console" {
+                continue;
+            }
+            let Some(user) = libc::getpwnam(text(&one.ut_user).as_ptr()).as_ref() else {
+                continue;
+            };
+            if whose.is_none_or(|whose| whose == user.pw_uid) {
+                let at = one.ut_tv;
+                all.push(format!("{}:{}.{}", user.pw_uid, at.tv_sec, at.tv_usec));
             }
         }
         libc::endutxent();
     }
-    last
+    all
 }
 
 /// Whether a program in `app` runs, as this user.
@@ -295,17 +314,46 @@ mod tests {
     use super::*;
 
     #[test]
-    fn when_it_first_came_is_read_as_the_installer_wrote_it() {
+    fn only_a_login_the_installer_saw_is_to_be_left() {
+        let mine = |all: &[&str]| all.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let saw = "501:100.5,502:90.1";
+        assert_eq!(within(saw, &mine(&["501:100.5"])), Some("yes"));
+        // whatever the clock said then and says now
+        assert_eq!(within(saw, &mine(&["501:50.5"])), None);
+        assert_eq!(within(saw, &mine(&["501:200.5"])), None);
+        assert_eq!(within(saw, &mine(&["502:100.5"])), None, "another's");
+        assert_eq!(within("none", &mine(&["501:100.5"])), None);
+        assert_eq!(within("none", &[]), None);
+        // never surely where it is not known
+        for first in ["unknown", "", "1798616640"] {
+            assert_eq!(
+                within(first, &mine(&["501:100.5"])),
+                Some("maybe"),
+                "{first}"
+            );
+        }
+        assert_eq!(within(saw, &[]), Some("maybe"));
+        assert_eq!(
+            within(saw, &mine(&["501:100.5", "501:200.5"])),
+            Some("maybe")
+        );
+    }
+
+    #[test]
+    fn the_logins_are_read_as_the_installer_wrote_them() {
         let app = std::env::temp_dir().join(format!("youmo-first-{}.app", std::process::id()));
         std::fs::create_dir_all(&app).unwrap();
         assert_eq!(came(&app), None);
         let wrote = Command::new("/usr/bin/xattr")
-            .args(["-w", FIRST.to_str().unwrap(), "1798616640"])
+            .args(["-w", FIRST.to_str().unwrap(), "501:100.5"])
             .arg(&app)
             .status();
         assert!(wrote.unwrap().success());
-        assert_eq!(came(&app), Some(1_798_616_640));
+        assert_eq!(came(&app).as_deref(), Some("501:100.5"));
         std::fs::remove_dir(&app).unwrap();
+        for one in logins(None) {
+            assert_eq!(within(&one, std::slice::from_ref(&one)), Some("yes"));
+        }
     }
 
     #[test]

@@ -286,8 +286,9 @@ they stay: a pack carries no code.
   Installer.app writes file by file and macOS drops an input method whose app is gone for a moment. `mac/Installer/postinstall` puts them in their
   places by `place` (all of it flushed to the disk first, then `renamex_np`'s swap), the settings program first, back again where the second fails, and then has
   the settings program tell macOS (`youmo-settings register`, as the user at the screen). macOS starts no input method that was not there as the login began, though it can be turned on and
-  chosen, and all that is typed with it is lost: postinstall writes when it first came on the app (`io.github.sraw.youmo.first`, an attribute an update keeps), and the
-  settings program's first page says to log out while the login is older. `TISEnableInputSource` only has macOS ask the user, over System Settings, and
+  chosen, and all that is typed with it is lost: postinstall writes on the app which logins there are as it first comes (`io.github.sraw.youmo.first`, an attribute an update keeps; the logins are
+  utmpx's, by user and time, asked of `youmo-settings logins`), and the settings program's first page says to log out while its own login is one of them. Logins are
+  compared, not clocks, which may be set right in between; where it cannot be told, the page says what to do if nothing is typed and bars nothing. `TISEnableInputSource` only has macOS ask the user, over System Settings, and
   tells nothing of the answer; after a no it asks again only once System Settings was closed, so the way by hand stays on the page. Neither app is relocatable: Installer.app would
   else update whichever copy macOS knows by that bundle id. It goes to `/Library` alone; in the user's folder macOS ends an input method while a program is
   at a password field. `check-package.py` unpacks each one made, with no installing (files, owners, modes, arm64 alone, least macOS, hardened runtime,

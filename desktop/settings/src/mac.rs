@@ -3,6 +3,7 @@
 //! method's menu, as macOS brings a program that runs to the front with no word of why.
 //!
 //! `youmo-settings register`: for the installer, no window: macOS is told of the two apps in their places.
+//! `youmo-settings logins`: for it too: who is logged in at the screen ([system::logins]).
 //! `youmo-settings remove-apps`: asks for an administrator's password and takes them out ([system::remove_apps]).
 
 mod files;
@@ -21,6 +22,10 @@ pub fn main() {
         let (method, settings) = (Path::new(removal::METHOD), Path::new(removal::SETTINGS));
         match what.as_str() {
             "register" => std::process::exit(i32::from(!system::register(main, method, settings))),
+            "logins" => {
+                println!("{}", system::logins(None).join(","));
+                std::process::exit(0)
+            }
             system::REMOVE => std::process::exit(system::take_out(main)),
             _ => {}
         }

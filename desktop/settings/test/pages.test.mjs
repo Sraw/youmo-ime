@@ -46,8 +46,9 @@ test('macOS tells how to turn it on for as long as it is off, and no other does'
     steps({ system });
     return texts.length;
   };
-  assert.equal(told({ platform: 'macos', installed: true, enabled: false }), 5);
-  assert.equal(told({ platform: 'macos', installed: true, enabled: false, relogin: true }), 0, 'not before the user has logged in again');
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false }), 7);
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false, relogin: 'maybe' }), 7, 'where it is not known the way stays open');
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false, relogin: 'yes' }), 0, 'not before the user has logged in again');
   assert.equal(told({ platform: 'macos', installed: true, enabled: true }), 0);
   assert.equal(told({ platform: 'macos', installed: false, enabled: false }), 0);
   assert.equal(told({ platform: 'windows', installed: true, enabled: false }), 0);
