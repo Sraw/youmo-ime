@@ -17,7 +17,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{HSTRING, w};
 use youmo_settings::front::{Looks, Next, came};
-use youmo_settings::{first::First, kinds};
+use youmo_settings::{downloads, first::First, kinds};
 use youmo_win_common::{diag, installed, label};
 
 const MAIN: &str = "main";
@@ -151,6 +151,12 @@ fn enable() -> bool {
     system::enable().is_ok() && on()
 }
 
+/// Where a pack is downloaded, in the user's browser.
+#[tauri::command(async)]
+fn download(from: String) -> Json {
+    downloads::open(&from, system::browse)
+}
+
 #[tauri::command(async)]
 fn languages() -> bool {
     system::open_languages()
@@ -166,7 +172,7 @@ pub fn run(page: &'static str, alone: Alone, data: &Path) {
         .manage(Engine::default())
         .manage(First::new(page))
         .invoke_handler(tauri::generate_handler![
-            ask, file, system, enable, languages, licenses, diagnosis
+            ask, file, system, enable, languages, licenses, download, diagnosis
         ])
         .setup(|app| {
             open(app.handle(), browser)?;

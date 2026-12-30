@@ -89,8 +89,8 @@ LangString About ${EN} "An offline Chinese input method. It never goes online, a
 LangString NoPack ${ZH} "$\r$\n"
 LangString NoPack ${EN} "$\r$\n"
 !else
-LangString NoPack ${ZH} "$\r$\n$\r$\n装好后要在设置里导入文字包，没有它不能打中文。"
-LangString NoPack ${EN} "$\r$\n$\r$\nImport the text pack in the settings afterwards: without it no Chinese can be typed."
+LangString NoPack ${ZH} "$\r$\n$\r$\n装好后在设置里下载（GitHub 或 123 云盘）并导入文字包，没有它不能打中文。"
+LangString NoPack ${EN} "$\r$\n$\r$\nDownload the text pack (GitHub or 123pan) and import it in the settings afterwards: without it no Chinese can be typed."
 !endif
 !ifdef DIAG
 LangString Test ${ZH} "$\r$\n$\r$\n这是没有签名的测试版。"

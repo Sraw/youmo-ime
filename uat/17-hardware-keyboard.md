@@ -1249,3 +1249,32 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   3. 用「中」的菜单点 **中文标点** 切回去，再重启一次，再打。把一个终端放进「启动」文件夹，让它比引擎先开，在它里面也打。
 - **预期**：每次切换后文件里 `EnabledInTerminal` 跟着变；重启后和重启前一样，先开的那个终端里也一样。
 - **Rust**：youmo-kept 的 `confs::tests::one_held_open_without_sharing_is_read_and_written_once_it_is_let_go`（只在 Windows 上）。
+
+### HK-W150 [P0] Windows：设置首页列出文字包的两个下载渠道
+- **前提**：B0-Windows；全新安装，没有文字包；有默认浏览器。
+- **操作**：
+  1. 在记事本里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  2. 点 **GitHub 下载**，再点 **123 云盘下载**。
+  3. 导入文字包，再看这一行，两个按钮再各点一次。
+  4. 在虚拟机快照里把能打开 https 的程序都去掉，再点一次 **123 云盘下载**，把窗口里的网址选中复制。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 Windows 自己问用什么程序打开，也算通过；没有问的话，弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
+- **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
+
+### HK-M50 [P0] macOS：设置首页列出文字包的两个下载渠道
+- **前提**：macOS 虚拟机，输入法已启用；全新安装，没有文字包；有默认浏览器。
+- **操作**：
+  1. 在「文本编辑」里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  2. 点 **GitHub 下载**，再点 **123 云盘下载**。
+  3. 导入文字包，再看这一行，两个按钮再各点一次。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。
+- **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
+
+### HK-L60 [P0] Linux：设置首页列出文字包的两个下载渠道
+- **前提**：Linux 虚拟机，输入法已启用；全新安装，没有文字包；有默认浏览器。
+- **操作**：
+  1. 在文本编辑器里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  2. 点 **GitHub 下载**，再点 **123 云盘下载**。
+  3. 导入文字包，再看这一行，两个按钮再各点一次。
+  4. 把默认浏览器卸掉（或在没有 `xdg-open` 和 portal 的系统上），再点一次 **123 云盘下载**，把窗口里的网址选中复制。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
+- **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
