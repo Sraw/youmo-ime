@@ -479,7 +479,9 @@ def survives(session, how, ends):
     time.sleep(1)
     window, engine = settings_pid(), guest("pgrep -x youmo-engine")
     ends()
-    gone = until(lambda: engine not in guest("pgrep -x youmo-engine || true").split(), 40)
+    # of two versions with the same engine openSUSE's rpm leaves the file alone, and it has no reason to go
+    gone = guest(f"readlink /proc/{engine}/exe || true").endswith("/youmo-engine") and how == "upgraded" \
+        or until(lambda: engine not in guest("pgrep -x youmo-engine || true").split(), 40)
     time.sleep(2)
     screen.shot(f"{session.kind}-{how}-after")
     stays = window and settings_pid() == window

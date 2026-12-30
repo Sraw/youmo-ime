@@ -23,7 +23,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 |---|---|
 | Debian、Ubuntu、deepin | `sudo apt install ./youmo_*.deb ./fcitx5-youmo_*.deb` |
 | Fedora | `sudo dnf install ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
-| openSUSE Tumbleweed（只在容器里试过） | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
+| openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
 | Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
 
 还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian、deepin 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
