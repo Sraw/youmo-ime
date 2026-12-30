@@ -135,8 +135,20 @@ bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumas
     }
     buf[0] = ggml_backend_alloc_ctx_tensors_from_buft(cx[0], ggml_backend_cpu_buffer_type());
     if (n_repacked) buf[1] = ggml_backend_alloc_ctx_tensors_from_buft(cx[1], rb);
+    // ggml has no Q8_0 layout for every CPU (none of x86's), says so by no traits alone, and setting such a weight crashes
+    bool laid_out = true;
+    for (ggml_tensor *w = ggml_get_first_tensor(cx[1]); buf[1] && w; w = ggml_get_next_tensor(cx[1], w)) laid_out &= w->extra != nullptr;
+    if (!laid_out) {
+        ggml_backend_buffer_free(buf[1]);
+        for (ggml_tensor *w = ggml_get_first_tensor(cx[1]); w; w = ggml_get_next_tensor(cx[1], w)) {
+            w->buffer = nullptr;
+            w->data = w->extra = nullptr;
+        }
+        n_repacked = 0;
+        buf[1] = ggml_backend_alloc_ctx_tensors_from_buft(cx[1], ggml_backend_cpu_buffer_type());
+    }
     int fd = open(path, O_RDONLY | O_CLOEXEC);
-    bool ok = fd >= 0 && buf[0] && (buf[1] || !n_repacked);
+    bool ok = fd >= 0 && buf[0] && (buf[1] || !ggml_get_first_tensor(cx[1]));
     const uint64_t off0 = gguf_get_data_offset(gg);
     // a repack buffer converts each weight on the thread that sets it: KleidiAI's requantizing is ~0.3 s on one. Several
     // threads may set tensors only while each set touches its own tensor alone, as at the pinned llama.cpp: recheck on a new pin

@@ -29,7 +29,7 @@ enum { FA_MAX_SAMPLES = 960000 };
 enum { FA_REPACK_ENC = 1, FA_REPACK_LLM = 2 };
 
 /* fa_cpu_missing's bits: what the CPU lacks of armv8.2-a+dotprod+fp16, which the CPU backends are built for */
-enum { FA_CPU_ASIMDDP = 1, FA_CPU_ASIMDHP = 2, FA_CPU_FPHP = 4 };
+enum { FA_CPU_ASIMDDP = 1, FA_CPU_ASIMDHP = 2, FA_CPU_FPHP = 4, FA_CPU_AVX2 = 8 };
 
 typedef struct {
     float enc_ms, prefill_ms, dec_ms;
