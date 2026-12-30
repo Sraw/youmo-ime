@@ -204,10 +204,14 @@ export const OWN = {
   words_by_use: ['常用的在前', 'Most used first'],
 
   'e_phrases.key': ['输入码只能是字母，不能有空格', 'What is typed is letters alone, with no space'],
-  // said before an import and after it
-  phrases_import_counts: ['导入 %d 条短语', { one: '%d new phrase', other: '%d new phrases' }],
-  quick_import_counts: ['导入 %1$d 条，跳过 %2$d 条重复', '%1$d new, %2$d duplicates left out'],
-  quick_import_counts_long: ['导入 %1$d 条，跳过 %2$d 条重复、%3$d 条超过 %4$d 字', '%1$d new, %2$d duplicates and %3$d over %4$d characters left out'],
+  common_words_import_done: ['已新增 %1$d 个，更新 %2$d 个，跳过 %3$d 行', '%1$d added, %2$d updated, %3$d skipped'],
+  import_to_do: ['将导入 %d 条', '%d to import'],
+  import_done: ['已导入 %d 条', '%d imported'],
+  import_nothing: ['没有新的可以导入', 'Nothing new to import'],
+  // after either
+  import_duplicates: ['%1$s；重复的 %2$d 条跳过', '%1$s; duplicates skipped: %2$d'],
+  import_too_long: ['%1$s；超过 %3$d 字的 %2$d 条跳过', '%1$s; over %3$d characters, skipped: %2$d'],
+  import_no_room: ['%1$s；放不下的 %2$d 条跳过：导入最多加到 %3$d 条', '%1$s; no room for %2$d: an import fills the list to %3$d at most'],
   phrase_place: ['第 %d 个候选', 'candidate %d'],
   phrase_new: ['新加短语', 'New phrase'],
   phrase_order_hint: ['1 是第一个候选', '1 is the first candidate'],

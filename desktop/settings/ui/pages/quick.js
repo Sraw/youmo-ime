@@ -2,7 +2,7 @@
 import { button, confirm, field, h, row, section, toggle } from '../dom.js';
 import { ask } from '../door.js';
 import { t } from '../text.js';
-import { edit, files } from './phrases.js';
+import { counted, edit, files } from './phrases.js';
 
 const TABLES = { 'emoji.mb': 'quick_phrase_built_in_emoji', 'emoji-eac.mb': 'quick_phrase_built_in_emoji_eac', 'latex.mb': 'quick_phrase_built_in_latex' };
 
@@ -11,12 +11,14 @@ const [MOST, LONGEST, KEY, NOTE] = [5000, 5000, 30, 30];
 
 let find = '';
 
-/** What an import would do, and did. */
-export function told({ added, duplicates, too_long: long, bad_key: bad, keyless, over }) {
+/** What an import would do, or did. */
+export function told({ added, duplicates, too_long: long, bad_key: bad, keyless, over }, done) {
   if (added + duplicates + long + over + bad === 0) return t('quick_phrase_import_none');
-  let said = long === 0 ? t('quick_import_counts', added, duplicates) : t('quick_import_counts_long', added, duplicates, long, LONGEST);
+  let said = counted(added, done);
+  if (duplicates > 0) said = t('import_duplicates', said, duplicates);
+  if (long > 0) said = t('import_too_long', said, long, LONGEST);
   if (bad > 0) said = t('quick_phrase_import_bad_key', said, bad, KEY, NOTE);
-  if (over > 0) said = t('import_over_limit', said, over, MOST);
+  if (over > 0) said = t('import_no_room', said, over, MOST);
   return keyless > 0 ? t('quick_import_keyless', said, keyless) : said;
 }
 

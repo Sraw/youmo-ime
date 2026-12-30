@@ -8,7 +8,7 @@ import { about as aboutBase, described, progress, reads } from '../ui/pages/base
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { gone, removal } from '../ui/pages/home.js';
-import { told } from '../ui/pages/common.js';
+import { done, told } from '../ui/pages/common.js';
 import { told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
 import { keys, leave } from '../ui/pages/keys.js';
@@ -16,7 +16,7 @@ import { checks } from '../ui/pages/fcitx5.js';
 import { auxTables, schemes } from '../ui/pages/methods.js';
 import { about, box } from '../ui/pages/rare.js';
 import { addTyped } from '../ui/pages/words.js';
-import { t } from '../ui/text.js';
+import { setLanguage, t } from '../ui/text.js';
 
 test('a system with its own place to uninstall from has none on the page', () => {
   for (const system of [{ platform: 'windows' }, { platform: 'macos', removable: false }]) assert.ok(!removal({ system }));
@@ -88,6 +88,7 @@ test('an import of common words tells of eight lines at most, and of more with a
   const line = (n) => ({ line: n, text: `x${n}${'y'.repeat(60)}`, what: 'no_pinyin' });
   const few = told({ added: 1, updated: 2, passed: 2, skipped: [line(3)], full: ['米'] });
   assert.deepEqual(few, [t('common_words_import_counts', 1, 2, 2), t('common_words_import_line', 3, `x3${'y'.repeat(22)}`, t('word_pinyin_unknown')), t('common_words_import_full', '米')]);
+  assert.equal(done({ added: 1, updated: 2, passed: 2 }), '已新增 1 个，更新 2 个，跳过 2 行');
   const many = told({ added: 0, updated: 0, passed: 20_000, skipped: [1, 2, 3, 4, 5, 6, 7, 8].map(line), full: ['米'] });
   assert.equal(many.length, 10);
   assert.equal(many.at(-1), '…');
@@ -137,13 +138,25 @@ test('a dictionary read is told of as on the phones, and one listed by its state
 });
 
 test('an import of phrases or quick input says what of the file it takes and what not', () => {
-  assert.equal(phraseCounts({ added: 3, over: 0, most: 5000 }), '导入 3 条短语');
-  assert.equal(phraseCounts({ added: 3, over: 2, most: 5000 }), '导入 3 条短语；另有 2 条没导入：导入最多加到 5000 条');
   const none = { added: 0, duplicates: 0, too_long: 0, bad_key: 0, keyless: 0, over: 0 };
+  globalThis.document = { documentElement: {} };
+  // both lists in the same words, before the user has agreed and once it is done
+  for (const counts of [phraseCounts, quickCounts]) {
+    const of = (more, done) => counts({ ...none, most: 5000, ...more }, done);
+    assert.equal(of({ added: 3 }, false), '将导入 3 条');
+    assert.equal(of({ added: 3 }, true), '已导入 3 条');
+    assert.equal(of({ added: 3, over: 2 }, false), '将导入 3 条；放不下的 2 条跳过：导入最多加到 5000 条');
+    assert.equal(of({ over: 2 }, false), '没有新的可以导入；放不下的 2 条跳过：导入最多加到 5000 条');
+    setLanguage('en');
+    assert.equal(of({ added: 1 }, false), '1 to import');
+    assert.equal(of({ added: 1 }, true), '1 imported');
+    setLanguage('zh');
+  }
+  assert.equal(phraseCounts({ added: 0, over: 0, most: 5000 }, false), '没有新的可以导入');
   assert.equal(quickCounts(none), '这个文件里没有快速输入：每行是关键词、空格、内容');
-  assert.equal(quickCounts({ ...none, bad_key: 1 }), '导入 0 条，跳过 0 条重复；另跳过 1 条没有关键词或关键词、注释太长的（关键词最多 30 个字符，注释最多 30 个字）');
-  assert.equal(quickCounts({ ...none, added: 4, duplicates: 1, too_long: 2, over: 3, keyless: 1 }),
-    '导入 4 条，跳过 1 条重复、2 条超过 5000 字；另有 3 条没导入：导入最多加到 5000 条；其中 1 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上');
+  assert.equal(quickCounts({ ...none, bad_key: 1 }), '没有新的可以导入；另跳过 1 条没有关键词或关键词、注释太长的（关键词最多 30 个字符，注释最多 30 个字）');
+  assert.equal(quickCounts({ ...none, added: 4, duplicates: 1, too_long: 2, over: 3, keyless: 1 }, true),
+    '已导入 4 条；重复的 1 条跳过；超过 5000 字的 2 条跳过；放不下的 3 条跳过：导入最多加到 5000 条；其中 1 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上');
 });
 
 test('a word asked for over a dialog comes once it is closed, and one time', (at) => {

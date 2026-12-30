@@ -20,6 +20,9 @@ export function told(read) {
   return [t('common_words_import_counts', read.added, read.updated, read.passed), ...reasons.slice(0, SHOWN), ...(read.passed > Math.min(reasons.length, SHOWN) ? ['…'] : [])];
 }
 
+/** The same once it is done. */
+export const done = (read) => t('common_words_import_done', read.added, read.updated, read.passed);
+
 async function open(old) {
   const word = h('input', { type: 'text', value: old?.text ?? '', maxlength: 64 });
   const pinyin = h('input', { type: 'text', value: old?.pinyin ?? '', maxlength: 200, spellcheck: 'false' });
@@ -64,7 +67,7 @@ async function bring() {
     await dialog(t('import_file'), lines, [[t('close'), false, 'first']]);
   } else if (await confirm(t('import_file'), lines, t('import_file'))) {
     await ask('common.import', { token: read.token, sure: true });
-    return lines[0];
+    return done(would);
   }
   await ask('cancel');
 }
