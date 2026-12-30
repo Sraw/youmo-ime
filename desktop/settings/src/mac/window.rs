@@ -6,7 +6,7 @@ use serde_json::{Value as Json, json};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::sync_channel;
-use std::sync::{Mutex, TryLockError};
+use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem as Item, Submenu};
 use tauri::webview::PageLoadEvent;
 use tauri::{
@@ -27,17 +27,22 @@ const PAGES: [&str; 3] = ["home", "quick", "add"];
 struct Data(PathBuf);
 
 /// Held while the input method is taken out: with the apps gone nobody else would do the rest, so this program stays.
+/// True: the apps are gone, and macOS still lists the input method.
 #[derive(Default)]
-struct Removing(Mutex<()>);
+struct Removing(Mutex<bool>);
 
 impl Removing {
     fn on(&self) -> bool {
         matches!(self.0.try_lock(), Err(TryLockError::WouldBlock))
     }
 
-    /// Returns once none is going on.
-    fn over(&self) {
-        drop(self.0.lock());
+    fn hold(&self) -> MutexGuard<'_, bool> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Returns once none is going on; true, once: the input method is to be taken off macOS's list.
+    fn over(&self) -> bool {
+        std::mem::take(&mut *self.hold())
     }
 }
 
@@ -147,9 +152,9 @@ fn remove(
     removing: State<'_, Removing>,
     words_stay: bool,
 ) -> Json {
-    let going = removing.0.lock();
+    let mut going = removing.hold();
     match system::remove_apps() {
-        Ok(true) => {}
+        Ok(true) => *going = true,
         Ok(false) => return json!({"cancelled": true}),
         Err(why) => return json!({"error": "io", "why": why}),
     }
@@ -160,8 +165,15 @@ fn remove(
     // the main thread may be waiting for this one to be over
     drop(going);
     // not before the engine has written: macOS may end the input method's process with it
-    on_main(&app, system::disable);
+    let ends = app.clone();
+    on_main(&app, move |main| listed_no_more(&ends, main));
     json!({"left": cleaned.is_err().then(|| data.0.display().to_string())})
+}
+
+fn listed_no_more(app: &AppHandle, main: MainThreadMarker) {
+    if app.state::<Removing>().over() {
+        system::disable(main);
+    }
 }
 
 #[tauri::command(async)]
@@ -205,7 +217,11 @@ pub fn run(door: Door, run: PathBuf, data: PathBuf) {
         } if app.state::<Removing>().on() => api.prevent_close(),
         RunEvent::ExitRequested { api, .. } if app.state::<Removing>().on() => api.prevent_exit(),
         // the Dock's 退出 and logging out ask nobody
-        RunEvent::Exit => app.state::<Removing>().over(),
+        RunEvent::Exit => {
+            if let Some(main) = MainThreadMarker::new() {
+                listed_no_more(app, main);
+            }
+        }
         _ => {}
     });
 }
@@ -331,19 +347,20 @@ mod tests {
     fn the_program_stays_until_the_removal_is_over() {
         let removing = Arc::new(Removing::default());
         assert!(!removing.on());
-        removing.over();
-        let going = removing.0.lock().unwrap();
+        assert!(!removing.over(), "nothing was removed");
+        let mut going = removing.hold();
         assert!(removing.on());
         let (to, ended) = sync_channel(1);
         let waits = removing.clone();
         std::thread::spawn(move || {
-            waits.over();
-            to.send(()).unwrap();
+            to.send(waits.over()).unwrap();
         });
         assert!(ended.recv_timeout(Duration::from_millis(200)).is_err());
+        *going = true;
         drop(going);
-        ended.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(ended.recv_timeout(Duration::from_secs(5)).unwrap());
         assert!(!removing.on());
+        assert!(!removing.over(), "once");
     }
 
     #[test]
