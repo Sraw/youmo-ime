@@ -196,6 +196,7 @@ impl<'a> Work<'a> {
                 }
             }
         }
+        self.system.keys_with_alt(&self.settings.shortcuts.with_alt());
         self.dress();
         taken
     }
