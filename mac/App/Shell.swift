@@ -98,8 +98,10 @@ final class Shell {
             typing?.away = false
             if talking { ask(after: 1) }
         }
-        if let engine, typing?.cut == true {
-            typing?.cut = false
+        let cut = typing?.cut == true
+        typing?.cut = false
+        // a talk goes on after what was left
+        if let engine, cut, !talking {
             let shown = engine.clicked()
             speaks(shown)
             if changes(shown) { show(shown, client) }

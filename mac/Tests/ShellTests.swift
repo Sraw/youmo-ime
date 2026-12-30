@@ -764,10 +764,13 @@ final class ShellTests: XCTestCase {
         engine.spoken = Array(repeating: says("", "今"), count: 20)
         voiceKey(down: true)
         around.pass(100)
-        YoumoController().deactivateServer(field)
-        YoumoController().activateServer(field)
+        around.pass(90)
         let before = asked
-        around.pass(100)
+        YoumoController().deactivateServer(field)
+        around.pass(20)
+        XCTAssertEqual(asked, before)
+        YoumoController().activateServer(field)
+        around.pass(10)
         XCTAssertEqual(asked, before + 1)
     }
 

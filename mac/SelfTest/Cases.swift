@@ -213,6 +213,61 @@ private let typingCases: [Case] = [
         equal(c.put { c.hands.type("ni"); c.click() }, "ni", "a click puts it in")
         equal(c.put("hao "), "好", "and the next word is one")
     },
+    // the real process that listens, with made-up words: 今天天气不错，hello world，…
+    Case(name: "voice") { c in
+        c.up()
+        func key(down: Bool) {
+            c.around.modifiers = down ? 0x80040 : 0
+            let press = Press(code: 61, flags: c.around.modifiers, modifier: true, up: false, repeat: false, typed: "", plain: "", timeMs: c.around.now())
+            check(!YoumoController().handle(press, client: c.field), "the key is the program's")
+        }
+        func tap() {
+            key(down: true)
+            c.wait(0.08)
+            key(down: false)
+        }
+        c.hands.type("nihao")
+        tap()
+        equal(c.field.text, "nihao", "what was typed goes in first")
+        c.wait(1.2)
+        check(c.window.shown, "said that it listens")
+        check(!c.field.marked.isEmpty, "underlined as it is said: \(c.field.marked)")
+        c.wait(3.2)
+        check(c.field.text.hasPrefix("nihao今天天气不错，") && c.field.marked.contains("hello w"), "\(c.field.text)|\(c.field.marked)")
+        let shown = c.field.text + c.field.marked
+        tap()
+        check(!c.field.marked.isEmpty, "waited for")
+        c.wait(1.2)
+        check(c.field.marked.isEmpty && c.field.text.hasPrefix(shown), "\(c.field.text)")
+        let after = c.field.text
+        c.wait(1)
+        equal(c.field.text, after, "over")
+        check(!c.window.shown, "and the window gone")
+
+        let held = c.put {
+            key(down: true)
+            c.wait(2)
+            equal(c.field.text, after, "nothing before the lift")
+            // the lift never comes, only the system knows
+            c.around.modifiers = 0
+            c.wait(1.2)
+        }
+        check(!held.isEmpty && "今天天气不错，hello world，".hasPrefix(held), "let go unheard of: \(held)")
+
+        c.hands.type("nihao ")
+        check(c.field.text.hasSuffix("你好"), "and typing is as before")
+        let first = c.field, second = FakeField()
+        second.name = "second"
+        tap()
+        c.wait(1.5)
+        YoumoController().deactivateServer(first)
+        let left = first.text
+        c.hands.field = second
+        YoumoController().activateServer(second)
+        c.wait(2)
+        equal(second.text + second.marked, "", "nothing in another field")
+        equal(first.text, left, "nor more in the first")
+    },
     // a field that is left by the system's order: macOS tells of the first one late, and may give another client
     Case(name: "fields") { c in
         c.up()

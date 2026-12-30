@@ -18,6 +18,9 @@ final class Machine: Around {
     override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
     var click: Int64 = -1
     override func clickedAt() -> Int64 { click }
+    override func wheeledAt() -> Int64 { -1 }
+    var modifiers: UInt64 = 0
+    override func flags() -> UInt64 { modifiers }
     override func quit() { quits += 1 }
     override func displays() -> [Display] { screens }
     override func holder() -> Holder { held }

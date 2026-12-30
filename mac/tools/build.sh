@@ -72,21 +72,25 @@ lend() {
 
 info() { sed -e "s/@VERSION@/$YOUMO_VERSION/" -e "s/@BUILD@/$YOUMO_BUILD/" -e "s/@SHOWN@/$YOUMO_SHOWN/" "$MAC/App/$1"; }
 
+# <folder>: the process that listens
+voice() {
+  . "$repo/tools/rust.sh"
+  (
+    no_paths
+    cd "$RS"
+    "$CARGO" build --locked --release -p youmo-desk-voice
+  )
+  cp "$RS/target/release/youmo-voice" "$1/"
+  strip -S "$1/youmo-voice"
+  codesign --force --sign - --options runtime "$1/youmo-voice"
+}
+
 app() {
   local to=$OUT/幽默输入法.app
   rm -rf "$to"
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources"
   compile "$to/Contents/MacOS/Youmo" -O -module-name Youmo "$MAC/App/main.swift"
-  if [ "${VOICE:-}" = fake ]; then
-    (
-      . "$repo/tools/rust.sh"
-      no_paths
-      cd "$RS"
-      "$CARGO" build --locked --release -p youmo-desk-voice
-    )
-    cp "$RS/target/release/youmo-voice" "$to/Contents/MacOS/"
-    codesign --force --sign - --options runtime "$to/Contents/MacOS/youmo-voice"
-  fi
+  [ "${VOICE:-}" != fake ] || voice "$to/Contents/MacOS"
   # the linker names every object file by its path on this Mac, for a debugger
   strip -S "$to/Contents/MacOS/Youmo"
   info Info.plist > "$to/Contents/Info.plist"
@@ -164,10 +168,11 @@ self() {
   [ $# -gt 0 ] && [ -f "$1" ] || { echo "usage: $0 self <text pack> [case]..." >&2; exit 2; }
   local pack=$1
   shift
-  library faults --features faults
+  library faults --features faults --features fake-voice
   GENERATED=$OUT/faults compile "$OUT/SelfTest" -O -module-name SelfTest "$MAC/Tests/Fakes.swift" "$MAC"/SelfTest/*.swift
   desktop build --example ask
   cp "$repo/win/target/debug/examples/ask" "$OUT/"
+  voice "$OUT"
   rm -rf "$OUT/lent"
   mkdir -p "$OUT/lent"
   lend "$OUT/lent"
