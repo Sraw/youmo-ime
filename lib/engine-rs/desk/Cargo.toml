@@ -11,6 +11,7 @@ publish.workspace = true
 serde_json = "1"
 youmo-backup = { path = "../backup" }
 youmo-board = { path = "../board" }
+youmo-desk-voice = { path = "../desk-voice" }
 youmo-engine = { path = "../core" }
 youmo-host = { path = "../host" }
 youmo-kept = { path = "../kept" }
@@ -24,6 +25,7 @@ youmo-wire = { path = "../wire" }
 youmo-zip = { path = "../zip" }
 
 [dev-dependencies]
+youmo-desk-ui = { path = "../desk-ui" }
 youmo-typist = { path = "../typist", features = ["testing"] }
 youmo-os-file = { path = "../os-file", features = ["testing"] }
 ed25519-dalek = { version = "3", default-features = false }

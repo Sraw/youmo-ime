@@ -17,7 +17,7 @@ const CODED: [&str; 7] = [
     "engine/table/zrm.data",
 ];
 
-fn typist(name: &str) -> Typist {
+pub(crate) fn typist(name: &str) -> Typist {
     let t = opened(&scratch(name));
     t.set_options("HIGH", &[("PageSize".into(), "5".into())]).unwrap();
     t

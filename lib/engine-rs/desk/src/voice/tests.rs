@@ -1,0 +1,515 @@
+//! A talk from the key to the field: the engine's side, the shells' shared part, and a program's field as one may be.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use youmo_desk_ui::voice::Talk;
+use youmo_desk_voice::fake::Fake;
+use youmo_wire::message::{Answer, Envelope, Field as Kind, Request};
+
+use super::*;
+use crate::{Desk, Shortcuts, tests::typist};
+
+const VOICE: i32 = 0xffe4;
+const KEY: i32 = 'c' as i32;
+const SAID: &str = "今天天气不错，";
+
+/// The made-up words as the process tells them, its microphone closing as there after a second unasked.
+#[derive(Default)]
+struct Inside {
+    talk: Option<(u32, Fake)>,
+    asked: u64,
+    mic: bool,
+    begun: u32,
+}
+
+#[derive(Clone, Default)]
+struct Listens(Rc<RefCell<Inside>>);
+
+impl Speech for Listens {
+    fn order(&mut self, order: Order, now_ms: u64) {
+        let mut i = self.0.borrow_mut();
+        i.asked = now_ms;
+        match order {
+            Order::Begin(talk) => (i.talk, i.mic, i.begun) = (Some((talk, Fake::new(now_ms))), true, i.begun + 1),
+            Order::Asked => {}
+            Order::Lift => {
+                i.mic = false;
+                i.talk.iter_mut().for_each(|t| t.1.lift(now_ms));
+            }
+            Order::Typed => i.talk.iter_mut().for_each(|t| t.1.typed()),
+            Order::Stop => (i.talk, i.mic) = (None, false),
+        }
+    }
+
+    fn said(&mut self, now_ms: u64) -> Vec<(u32, Said)> {
+        let mut i = self.0.borrow_mut();
+        let unasked = i.asked + 1_000;
+        if i.mic && now_ms > unasked {
+            i.mic = false;
+            i.talk.iter_mut().for_each(|t| t.1.lift(unasked));
+        }
+        let Some((talk, fake)) = &mut i.talk else { return Vec::new() };
+        let talk = *talk;
+        fake.said(now_ms).into_iter().map(|s| (talk, s)).collect()
+    }
+}
+
+struct Room {
+    desk: Desk,
+    listens: Listens,
+    shell: Talk,
+    now: u64,
+    seq: u64,
+    connection: u32,
+    context: u32,
+    kind: Kind,
+    // the system's word of the voice key
+    down: Option<bool>,
+    // the text in each field, and what is underlined in the one typed in
+    fields: Vec<String>,
+    marked: String,
+    // the program takes no text now
+    refuses: bool,
+    // answers are lost on the way
+    deaf: bool,
+    tip: String,
+}
+
+impl Room {
+    fn new(name: &str) -> Room {
+        let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
+        let listens = Listens::default();
+        desk.set_voice(Some(Voice::new(VOICE, Box::new(listens.clone()), 1)));
+        let mut r = Room {
+            desk,
+            listens,
+            shell: Talk::default(),
+            now: 10_000,
+            seq: 0,
+            connection: 0,
+            context: 0,
+            kind: Kind::default(),
+            down: None,
+            fields: vec![String::new(); 2],
+            marked: String::new(),
+            refuses: false,
+            deaf: false,
+            tip: String::new(),
+        };
+        r.greet(youmo_wire::PROTO);
+        r.enter(0);
+        r
+    }
+
+    fn mic(&self) -> bool {
+        let i = self.listens.0.borrow();
+        i.mic && self.now <= i.asked + 1_000
+    }
+
+    fn say(&mut self, request: Request) -> Option<Answer> {
+        self.seq += 1;
+        let e = Envelope { seq: self.seq, expires_ms: self.now, request };
+        self.desk.hear(self.connection, false, &e, self.now, |_| true)
+    }
+
+    // the same shell over a new connection
+    fn greet(&mut self, proto: u16) {
+        self.desk.gone(self.connection);
+        self.connection += 1;
+        self.say(Request::Hello { proto, client: 11, version: String::new() });
+    }
+
+    // as a shell does with every answer
+    fn show(&mut self, request: Request) -> Option<Shown> {
+        let answer = self.say(request);
+        if self.deaf {
+            if !self.shell.missed(self.now) {
+                self.leave_tail();
+            }
+            return None;
+        }
+        let Some(Answer::Shown(shown)) = answer else { panic!("{answer:?}") };
+        let at = self.context as usize;
+        if let Some(piece) = self.shell.heard(&shown)
+            && !self.refuses
+        {
+            self.fields[at] += &piece.text;
+            self.shell.put(piece);
+        }
+        self.fields[at] += &shown.commit;
+        self.marked.clone_from(&shown.preedit);
+        if !shown.tip.is_empty() {
+            self.tip.clone_from(&shown.tip);
+        }
+        Some(shown)
+    }
+
+    fn leave_tail(&mut self) {
+        let tail = std::mem::take(&mut self.marked);
+        self.fields[self.context as usize] += &tail;
+    }
+
+    fn enter(&mut self, context: u32) {
+        self.context = context;
+        self.show(Request::Focus { context: Some(context), field: self.kind });
+    }
+
+    // as Windows and macOS leave one: the underlined words stay there
+    fn leave(&mut self) {
+        self.leave_tail();
+        self.shell.over();
+        self.show(Request::Focus { context: None, field: Kind::default() });
+    }
+
+    fn key(&mut self, sym: i32, up: bool) -> bool {
+        let key = Key { sym, up, time_ms: self.now as i64, ..Key::default() };
+        self.show(Request::Key { context: self.context, key }).is_some_and(|s| s.taken)
+    }
+
+    // `ms` go by, the shell asking whenever it is due
+    fn pass(&mut self, ms: u64) {
+        let end = self.now + ms;
+        while let Some(again) = self.shell.again_ms().map(u64::from).filter(|a| self.now + a <= end) {
+            self.now += again;
+            let ask = self.shell.ask(self.context, self.kind, self.down);
+            self.show(Request::Voice(ask));
+        }
+        self.now = end;
+    }
+
+    fn tap(&mut self) {
+        self.key(VOICE, false);
+        self.pass(80);
+        self.key(VOICE, true);
+    }
+
+    // held for `ms`, not let go
+    fn hold(&mut self, ms: u64) {
+        self.key(VOICE, false);
+        self.pass(ms);
+    }
+
+    fn text(&self) -> &str {
+        &self.fields[0]
+    }
+}
+
+#[test]
+fn held_nothing_goes_in_before_the_lift_and_then_all_of_it_once() {
+    let mut r = Room::new("voice-held");
+    r.hold(200);
+    assert!(!r.mic(), "no microphone before it is known to be held");
+    r.pass(4_000);
+    assert!(r.mic());
+    assert_eq!(r.text(), "");
+    assert!(r.marked.starts_with("今天天气不错，hello"), "{}", r.marked);
+    let shown = r.marked.clone();
+    r.key(VOICE, true);
+    assert!(!r.mic(), "the lift closes it at once");
+    assert_eq!(r.text(), "", "the last words are waited for");
+    r.pass(1_000);
+    assert!(r.text().starts_with(&shown), "{}", r.text());
+    assert_eq!((r.marked.as_str(), r.shell.again_ms()), ("", None), "and it is over");
+}
+
+#[test]
+fn tapped_sentences_go_in_as_they_are_said_and_the_second_tap_waits_for_the_last_words() {
+    let mut r = Room::new("voice-tapped");
+    r.tap();
+    r.pass(3_200);
+    assert_eq!(r.text(), SAID);
+    assert!(!r.marked.is_empty());
+    let shown = format!("{}{}", r.text(), r.marked);
+    r.key(VOICE, false);
+    assert!(!r.mic());
+    r.key(VOICE, true);
+    r.pass(300);
+    assert_eq!((r.text(), r.marked.is_empty()), (SAID, false), "underlined until they are known");
+    r.pass(700);
+    assert!(r.text().starts_with(&shown) && r.marked.is_empty(), "{}", r.text());
+    assert_eq!(r.listens.0.borrow().begun, 1, "the second tap begins no other");
+}
+
+#[test]
+fn any_key_while_the_last_words_are_waited_for_puts_in_what_shows() {
+    let mut r = Room::new("voice-key-ends");
+    r.tap();
+    r.pass(3_200);
+    let shown = format!("{}{}", r.text(), r.marked);
+    r.key(VOICE, false);
+    r.key(VOICE, true);
+    r.pass(100);
+    let marked = format!("{}{}", r.text(), r.marked);
+    assert!(marked.starts_with(&shown));
+    assert!(!r.key(0xff0d, false), "Return is the program's, after the words");
+    assert_eq!((r.text(), r.marked.as_str()), (marked.as_str(), ""));
+    r.pass(2_000);
+    assert_eq!(r.text(), marked, "nothing after them");
+}
+
+#[test]
+fn a_key_that_never_came_up_is_let_go_and_never_a_tap() {
+    let mut r = Room::new("voice-lost-lift");
+    r.down = Some(true);
+    r.hold(2_000);
+    assert!(r.mic());
+    r.down = Some(false);
+    r.pass(150);
+    assert!(!r.mic());
+    r.pass(1_000);
+    assert_ne!(r.text(), "");
+    // and before it was known to be held
+    let mut r = Room::new("voice-lost-lift-early");
+    r.down = Some(false);
+    r.hold(3_000);
+    assert_eq!((r.mic(), r.text(), r.listens.0.borrow().begun), (false, "", 0));
+}
+
+#[test]
+fn with_another_key_or_a_click_it_is_no_voice_key() {
+    let mut r = Room::new("voice-combo");
+    r.key(VOICE, false);
+    r.pass(80);
+    let ctrl = Key { sym: KEY, states: 4, time_ms: r.now as i64, ..Key::default() };
+    let shown = r.show(Request::Key { context: 0, key: ctrl }).unwrap();
+    assert!(!shown.taken, "Ctrl+C is the program's");
+    r.pass(1_000);
+    r.key(VOICE, true);
+    r.pass(1_000);
+    assert_eq!((r.listens.0.borrow().begun, r.text()), (0, ""));
+
+    r.key(VOICE, false);
+    r.shell.clicked();
+    r.pass(1_000);
+    r.key(VOICE, true);
+    assert_eq!((r.listens.0.borrow().begun, r.text()), (0, ""));
+}
+
+#[test]
+fn a_click_or_a_key_in_a_held_talk_keeps_what_was_heard() {
+    for click in [true, false] {
+        let mut r = Room::new(if click { "voice-held-click" } else { "voice-held-key" });
+        r.hold(2_500);
+        let shown = r.marked.clone();
+        assert!(!shown.is_empty());
+        if click {
+            r.shell.clicked();
+            r.pass(100);
+        } else {
+            r.key(0xff51, false);
+        }
+        assert!(!r.mic());
+        r.pass(1_000);
+        assert!(r.text().starts_with(&shown) && r.marked.is_empty(), "{click} {}", r.text());
+    }
+}
+
+#[test]
+fn the_voice_key_itself_is_always_the_programs() {
+    let mut r = Room::new("voice-key-through");
+    assert!(!r.key(VOICE, false));
+    r.pass(1_000);
+    assert!(!r.key(VOICE, true));
+}
+
+#[test]
+fn esc_drops_what_is_underlined_and_nothing_else() {
+    let mut r = Room::new("voice-esc");
+    r.tap();
+    r.pass(3_200);
+    assert!(!r.marked.is_empty());
+    assert!(r.key(0xff1b, false), "it is the talk's");
+    r.pass(1_000);
+    assert_eq!((r.text(), r.marked.as_str(), r.mic()), (SAID, "", false));
+    assert!(!r.key(0xff1b, false), "and the program's again");
+}
+
+#[test]
+fn a_piece_the_program_refused_or_whose_answer_was_lost_comes_again_and_once() {
+    let mut r = Room::new("voice-again");
+    r.tap();
+    r.refuses = true;
+    r.pass(2_500);
+    assert_eq!(r.text(), "");
+    r.refuses = false;
+    r.pass(200);
+    assert_eq!(r.text(), SAID);
+
+    let mut r = Room::new("voice-lost-answer");
+    r.tap();
+    r.pass(1_700);
+    assert_eq!((r.text(), r.marked.as_str()), ("", SAID));
+    // the piece is in the answers lost, and the words are underlined in the field all the while
+    r.deaf = true;
+    r.pass(700);
+    assert_eq!((r.text(), r.marked.as_str()), ("", SAID));
+    r.deaf = false;
+    r.pass(200);
+    assert_eq!(r.text(), SAID);
+    assert!(!r.marked.contains(SAID), "one of it in the field: {}", r.marked);
+}
+
+#[test]
+fn a_key_before_the_shell_told_of_a_piece_does_not_bring_it_again() {
+    let mut r = Room::new("voice-key-after-piece");
+    r.tap();
+    while r.text().is_empty() {
+        r.pass(100);
+    }
+    r.key(KEY, false);
+    r.key(KEY, true);
+    r.pass(500);
+    assert_eq!((r.text(), r.marked.as_str()), (SAID, "c"));
+}
+
+#[test]
+fn another_field_typed_in_closes_the_microphone_at_once() {
+    let mut r = Room::new("voice-straight-over");
+    r.hold(1_500);
+    r.leave_tail();
+    r.shell.over();
+    r.enter(1);
+    assert!(!r.listens.0.borrow().mic);
+    r.pass(2_000);
+    assert_eq!(r.fields[1], "");
+}
+
+#[test]
+fn a_talk_goes_on_over_a_new_connection_and_its_words_are_in_the_field_once() {
+    let mut r = Room::new("voice-reconnect");
+    r.tap();
+    r.pass(1_700);
+    r.deaf = true;
+    r.pass(600);
+    r.greet(youmo_wire::PROTO);
+    r.deaf = false;
+    r.pass(300);
+    assert!(r.mic());
+    assert_eq!(r.text(), SAID);
+    assert!(!r.marked.contains(SAID), "{}", r.marked);
+}
+
+#[test]
+fn an_engine_gone_for_long_leaves_the_words_in_the_field_and_does_not_give_them_again() {
+    let mut r = Room::new("voice-gone-long");
+    r.tap();
+    r.pass(1_700);
+    r.deaf = true;
+    r.pass(7_000);
+    assert_eq!((r.text(), r.marked.as_str(), r.shell.again_ms()), (SAID, "", None));
+    assert!(!r.mic(), "with nobody asking it closed");
+}
+
+#[test]
+fn nobody_asking_closes_the_microphone_and_the_words_wait_for_the_same_field() {
+    let mut r = Room::new("voice-unasked");
+    r.hold(1_500);
+    let shown = r.marked.clone();
+    // the program hangs, and comes back
+    r.now += 4_000;
+    r.pass(300);
+    assert!(!r.mic());
+    r.pass(1_000);
+    assert!(r.text().starts_with(&shown) && !shown.is_empty(), "{}", r.text());
+    let mut r = Room::new("voice-forgotten");
+    r.hold(1_500);
+    r.now += 11_000;
+    r.pass(1_000);
+    assert_eq!(r.text(), "", "too long ago");
+}
+
+#[test]
+fn nothing_goes_into_another_field_and_what_was_shown_stays_in_the_first() {
+    let mut r = Room::new("voice-other-field");
+    r.tap();
+    r.pass(3_200);
+    let shown = format!("{}{}", r.text(), r.marked);
+    r.leave();
+    assert!(!r.mic());
+    r.enter(1);
+    r.pass(3_000);
+    r.key(KEY, false);
+    assert_eq!((r.fields[0].as_str(), r.fields[1].as_str()), (shown.as_str(), ""));
+}
+
+#[test]
+fn a_piece_waits_for_its_field_and_is_given_there_alone() {
+    let mut r = Room::new("voice-waits-field");
+    r.tap();
+    r.refuses = true;
+    r.pass(2_500);
+    r.marked.clear();
+    r.shell.over();
+    r.show(Request::Focus { context: None, field: Kind::default() });
+    r.refuses = false;
+    r.enter(1);
+    r.pass(500);
+    assert_eq!(r.fields[1], "");
+    r.shell.over();
+    r.enter(0);
+    r.pass(500);
+    assert_eq!(r.text(), SAID);
+}
+
+#[test]
+fn a_field_turned_into_a_passwords_gets_nothing_and_closes_the_microphone() {
+    let mut r = Room::new("voice-secret");
+    r.hold(2_000);
+    r.kind.secret = true;
+    r.pass(150);
+    assert_eq!((r.mic(), r.text(), r.marked.as_str()), (false, "", ""));
+    r.key(VOICE, true);
+    r.hold(2_000);
+    assert_eq!((r.mic(), r.text(), r.listens.0.borrow().begun), (false, "", 1), "nor is any begun there");
+}
+
+#[test]
+fn words_the_program_took_with_the_cursor_moved_are_not_typed_again() {
+    let mut r = Room::new("voice-tail-left");
+    r.tap();
+    r.pass(1_200);
+    let left = r.marked.clone();
+    assert!(!left.is_empty());
+    r.leave_tail();
+    r.shell.tail_left();
+    r.pass(1_500);
+    assert_eq!(r.text(), SAID);
+}
+
+#[test]
+fn spaces_said_stay_and_what_was_typed_before_goes_in_as_letters() {
+    let mut r = Room::new("voice-spaces");
+    for c in "nihao".chars() {
+        r.key(c as i32, false);
+        r.key(c as i32, true);
+    }
+    assert_eq!(r.marked, "ni hao");
+    r.tap();
+    assert_eq!((r.text(), r.marked.as_str()), ("nihao", ""));
+    r.pass(3_600);
+    assert!(r.marked.contains("hello w") && r.shell.spoken(), "{}", r.marked);
+}
+
+#[test]
+fn a_screen_reader_leaves_only_the_held_key() {
+    let mut r = Room::new("voice-reader");
+    let mut voice = Voice::new(VOICE, Box::new(r.listens.clone()), 1);
+    voice.set_taps(false);
+    r.desk.set_voice(Some(voice));
+    r.tap();
+    r.pass(1_000);
+    assert_eq!((r.mic(), r.shell.again_ms()), (false, None));
+    r.hold(1_000);
+    assert!(r.mic());
+}
+
+#[test]
+fn an_older_text_service_hears_of_no_talk() {
+    let mut r = Room::new("voice-older");
+    r.greet(youmo_wire::message::VOICE_PROTO - 1);
+    r.enter(0);
+    r.hold(1_000);
+    r.key(VOICE, true);
+    assert_eq!((r.listens.0.borrow().begun, r.shell.again_ms()), (0, None));
+}

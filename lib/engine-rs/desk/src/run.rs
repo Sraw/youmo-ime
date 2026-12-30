@@ -598,6 +598,7 @@ fn turns(request: &Request) -> &'static str {
         Request::Mode { context: Some(_), .. } => "the switch, in a field",
         Request::Mode { context: None, .. } => "the switch, in no field",
         Request::MenuPick { .. } => "the menu",
+        Request::Voice(_) => "a talk",
         _ => "something else",
     }
 }

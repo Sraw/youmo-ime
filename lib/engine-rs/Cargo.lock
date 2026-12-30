@@ -1303,6 +1303,8 @@ dependencies = [
  "sha2",
  "youmo-backup",
  "youmo-board",
+ "youmo-desk-ui",
+ "youmo-desk-voice",
  "youmo-engine",
  "youmo-host",
  "youmo-kept",
@@ -1346,6 +1348,7 @@ name = "youmo-desk-voice"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "youmo-desk",
 ]
 
 [[package]]
