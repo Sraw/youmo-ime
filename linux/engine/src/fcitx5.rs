@@ -181,20 +181,28 @@ impl<W: Window> Work<W> {
         Ok(())
     }
 
-    fn on(&mut self) -> Result<(), String> {
+    fn on(&self) -> Result<(), String> {
         let now = self.window.get()?;
         let before = self.before_of(&now)?;
+        self.put_on(&now, &before).inspect_err(|_| {
+            if !ours(&now) {
+                let _ = self.off();
+            }
+        })
+    }
+
+    fn put_on(&self, now: &Config, before: &Config) -> Result<(), String> {
         write(self.new_files())?;
         let mut new = Config::from([(THEME.into(), NAMES[0].into())]);
         // 5.0.21 has one theme
         if now.contains_key(DARK_THEME) {
             new.extend([(DARK_THEME.into(), NAMES[1].into()), (USE_DARK.into(), "True".into())]);
         }
-        new.insert(FONT.into(), self.font(&now));
-        self.tell(new, &now, &before)
+        new.insert(FONT.into(), self.font(now));
+        self.tell(new, now, before)
     }
 
-    fn off(&mut self) -> Result<(), String> {
+    fn off(&self) -> Result<(), String> {
         let now = self.window.get()?;
         let mut back = theirs(&now, &self.before_of(&now)?);
         back.retain(|key, was| now.get(key) != Some(was));
@@ -414,7 +422,7 @@ mod tests {
 
     #[test]
     fn on_and_off_again_leaves_it_as_it_was() {
-        let mut w = work("on", &NEW);
+        let w = work("on", &NEW);
         w.on().unwrap();
         // asked for twice, what was before is still the user's
         w.on().unwrap();
@@ -447,7 +455,7 @@ mod tests {
 
     #[test]
     fn a_dark_theme_the_user_turned_off_meanwhile_stays_off() {
-        let mut w = work("light", &NEW);
+        let w = work("light", &NEW);
         w.window.set(&config(&[("UseDarkTheme", "True")])).unwrap();
         w.on().unwrap();
         w.window.set(&config(&[("UseDarkTheme", "False")])).unwrap();
@@ -510,8 +518,24 @@ mod tests {
     }
 
     #[test]
+    fn one_that_could_not_be_had_leaves_nothing_behind() {
+        for does in [Does::Nothing, Does::Late] {
+            let late = matches!(does, Does::Late);
+            let w = work("undone", &NEW);
+            w.window.2.replace(does);
+            assert!(w.on().is_err());
+            if late {
+                // nor could it be undone: all is there to do it later
+                w.window.2.replace(Does::All);
+                w.off().unwrap();
+            }
+            assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, Ok(None)));
+        }
+    }
+
+    #[test]
     fn what_was_there_is_not_guessed_at_where_it_cannot_be_read() {
-        let mut w = work("broken", &NEW);
+        let w = work("broken", &NEW);
         w.on().unwrap();
         fs::write(w.data.join(BEFORE), "").unwrap();
         let on = w.window.get().unwrap();
@@ -527,7 +551,7 @@ mod tests {
     #[test]
     fn the_old_fcitx5_is_told_no_setting_it_has_not() {
         let old = [("Theme", "default"), ("Font", "Sans 10")];
-        let mut w = work("old", &old);
+        let w = work("old", &old);
         w.on().unwrap();
         assert_eq!(w.window.get().unwrap(), config(&[("Theme", "youmo"), ("Font", "Sans 10.5")]));
         w.off().unwrap();
