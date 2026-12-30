@@ -809,7 +809,9 @@ function itself 7–300 ns.
   `engine.lock`), the host's files (`host-config/`, `host-data/`), `packs/`, `themes/` (a user's theme each, its
   `theme.xml`), `settings.json`. `packs`: a pack put in as `packs/text.youmopack` is read through and checked, written
   as `text-<digest>.youmopack`, and named in `current` only once an engine opened on it, so a kill or a bad pack leaves
-  the one in use; where that one does not open at the start, the one put in is tried, an older one too. `settings`: one
+  the one in use; where that one does not open at the start, the one put in is tried, an older one too. A pack that
+  came with the program (`Setup::shared`) is read where it lies: the user's own goes before it where it is newer, or is named
+  in `chosen` as taken over that very one, and is deleted only when the user asks. `settings`: one
   flat JSON object by the settings schema's keys (`Store::Engine`, `learning.use_habits`, `hardware_switch_shortcuts`,
   the candidate window's direction and font size, the themes) with `input_methods` beside them; a wrong line is left out
   and said, the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. A key not in it is
