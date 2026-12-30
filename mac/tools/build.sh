@@ -6,21 +6,21 @@
 #   mac/tools/build.sh rust    the library and its Swift alone
 #   mac/tools/build.sh app     mac/build/幽默输入法.app, on the library already built
 #   mac/tools/build.sh settings   mac/build/幽默输入法设置.app, the settings program (desktop/settings)
+#   mac/tools/build.sh scripts <folder>   what the installer runs (mac/Installer), made there
 #   mac/tools/build.sh test    the tests, on the library already built
 #   mac/tools/build.sh settings-test   all of the settings program compiled, and its tests
 #   mac/tools/build.sh self <text pack> [case]...   the self-test, with a library of its own that can be broken on purpose
 # ENGINE_DATA: the app/build/generated of another checkout, where this one's has not been made (:app:assembleDebug).
 # PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
 # Launch Services is not told of the app either, so xcodebuild is not used, which tells it; starting the app from its
-# bundle does too (lsregister -u <app> takes it out). The version: ios/tools/version.sh.
+# bundle does too (lsregister -u <app> takes it out). TEST and the version: mac/tools/version.sh; the installer: package.sh.
 set -euo pipefail
 MAC=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$MAC/.." && pwd)
 OUT=$MAC/build
 RS=$repo/lib/engine-rs
-. "$repo/ios/tools/version.sh"
-# Info.plist's LSMinimumSystemVersion
-export MACOSX_DEPLOYMENT_TARGET=14.0
+. "$MAC/tools/version.sh"
+export MACOSX_DEPLOYMENT_TARGET=$YOUMO_LEAST_MACOS
 TARGET=arm64-apple-macos$MACOSX_DEPLOYMENT_TARGET
 what=${1:-all}
 PROFILE=${PROFILE:-release}
@@ -68,18 +68,29 @@ lend() {
   cp "$repo/app/src/main/host-assets/pkgdata/unicode/charselectdata" "$repo/app/src/main/res/raw/"builtin_theme_*.theme "$1/"
 }
 
+info() { sed -e "s/@VERSION@/$YOUMO_VERSION/" -e "s/@BUILD@/$YOUMO_BUILD/" -e "s/@SHOWN@/$YOUMO_SHOWN/" "$MAC/App/$1"; }
+
 app() {
   local to=$OUT/幽默输入法.app
   rm -rf "$to"
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources"
   compile "$to/Contents/MacOS/Youmo" -O -module-name Youmo "$MAC/App/main.swift"
-  sed -e "s/@VERSION@/$YOUMO_VERSION/" -e "s/@BUILD@/$YOUMO_BUILD/" "$MAC/App/Info.plist" > "$to/Contents/Info.plist"
+  # the linker names every object file by its path on this Mac, for a debugger
+  strip -S "$to/Contents/MacOS/Youmo"
+  info Info.plist > "$to/Contents/Info.plist"
   lend "$to/Contents/Resources"
   cp "$MAC"/App/Resources/* "$to/Contents/Resources/"
   plutil -lint "$to/Contents/Info.plist" >&2
   codesign --force --sign - --options runtime "$to"
   codesign --verify --strict "$to"
   echo "$to"
+}
+
+scripts() {
+  mkdir -p "$1"
+  xcrun --sdk macosx swiftc -O -target "$TARGET" -file-prefix-map "$repo=/youmo" "$MAC/Installer/place.swift" -o "$1/place"
+  strip -S "$1/place"
+  cp "$MAC/Installer/preinstall" "$MAC/Installer/postinstall" "$1/"
 }
 
 # <cargo command> <flag>...: the settings program is of the desktops' workspace, win/
@@ -99,7 +110,8 @@ settings() {
   rm -rf "$to" "$icons"
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources" "$icons"
   cp "$repo/win/target/release/youmo-settings" "$to/Contents/MacOS/"
-  sed -e "s/@VERSION@/$YOUMO_VERSION/" -e "s/@BUILD@/$YOUMO_BUILD/" "$MAC/App/Settings.plist" > "$to/Contents/Info.plist"
+  strip -S "$to/Contents/MacOS/youmo-settings"
+  info Settings.plist > "$to/Contents/Info.plist"
   for size in 16 32 128 256 512; do
     sips -z $size $size "$repo/ios/App/Assets.xcassets/AppIcon.appiconset/icon.png" --out "$icons/icon_${size}x$size.png" >/dev/null
     sips -z $((size * 2)) $((size * 2)) "$repo/ios/App/Assets.xcassets/AppIcon.appiconset/icon.png" \
@@ -145,6 +157,7 @@ self() {
   rm -rf "$OUT/lent"
   mkdir -p "$OUT/lent"
   lend "$OUT/lent"
+  scripts "$OUT/scripts"
   "$OUT/SelfTest" "$pack" "$OUT/lent" "$@"
 }
 
@@ -153,8 +166,9 @@ case $what in
   rust) library generated ;;
   app) app ;;
   settings) settings ;;
+  scripts) scripts "$2" ;;
   test) tests ;;
   settings-test) desktop test --all-targets ;;
   self) shift; self "$@" ;;
-  *) echo "usage: $0 [rust|app|settings|test|settings-test|self]" >&2; exit 2 ;;
+  *) echo "usage: $0 [rust|app|settings|scripts|test|settings-test|self]" >&2; exit 2 ;;
 esac
