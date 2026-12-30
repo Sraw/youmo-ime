@@ -112,6 +112,8 @@ impl Open {
         let told = to(&self.mode, mode | i32::from(chinese));
         let open = self.now.closed.get().is_some() || to(&self.open, 1);
         self.now.own.set(own);
+        // where the change is told to nobody, the next one is not taken for none
+        self.now.was.set(number(&self.open).map(|v| v != 0));
         told && open
     }
 
