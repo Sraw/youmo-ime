@@ -638,6 +638,8 @@ impl TaggerModel for TaggerOrt {
 // Every model's here, where Android's have two and three: in a Mate X8's keyboard process a decode on two threads or more
 // took eleven times as long as on one, and in the App's as long as on one
 pub const THREADS: i32 = 1;
+// a computer's cores are its own: the enhanced recognizer's sentences wait for each other on one
+const FUN_THREADS: i32 = if cfg!(target_env = "ohos") { THREADS } else { 4 };
 const BEAM: i32 = 16;
 const RULE2_SILENCE_S: f32 = 1.2;
 const FA_REPACK: u32 = 1 | 2;
@@ -825,7 +827,7 @@ impl Loader for PackLoader {
                 unsafe { (door.sherpa_on_thread_start)(None) };
                 (Some(r.map_err(no_model)?), None)
             }
-            Engine::Fun => (None, Some(Box::new(Self::fun(&dir, THREADS)?))),
+            Engine::Fun => (None, Some(Box::new(Self::fun(&dir, FUN_THREADS)?))),
         };
         // voice input without the polish rather than none
         let polish = Self::polish(&dir).inspect_err(|e| crate::voice_log(&format!("polish: {e}"))).ok();
