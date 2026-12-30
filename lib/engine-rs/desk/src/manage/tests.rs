@@ -1246,6 +1246,10 @@ fn a_file_of_common_words_is_counted_before_it_is_laid_over_the_list() {
         (vec!["你泥".into(), "亭乩".into()], &json!(["泥"]))
     );
     assert_eq!(e.error(json!({"do": "common.import", "token": read["token"], "sure": true})), "gone");
+    fs::write(&file, "x 尼\n".repeat(20_001)).unwrap();
+    let read = e.ok(json!({"do": "common.file", "path": file}));
+    let said = e.ask(json!({"do": "common.import", "token": read["token"]}));
+    assert_eq!(said, json!({"error": "common.too_long", "most": 20_000}));
     e.close();
 }
 

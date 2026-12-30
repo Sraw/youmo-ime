@@ -46,7 +46,7 @@ export const wrongWord = (what) => t({
 }[what] ?? 'learning_try_again');
 
 /** What the engine says of a theme's file, which it has in both languages. */
-export const ofTheme = (it) => (isEnglish() ? it.said_english : it.said);
+export const ofTheme = (it) => (isEnglish() ? it.said_english ?? it.said : it.said);
 
 /** What to say of a failure. */
 export function why(e) {
@@ -72,6 +72,8 @@ export function why(e) {
     case 'quick.wrong': return t(`e_quick.${said.what}`);
     case 'common.wrong': return wrongWord(said.what);
     case 'common.listed': return t('common_word_listed');
+    case 'common.too_long': return t('e_common.too_long', said.most);
+    case 'bases.left': return t('e_bases.left', said.name);
     case 'common.newer': return t('common_words_newer');
     case 'rare.newer': return t('rare_chars_newer');
     case 'rare.unavailable': return t('rare_chars_unavailable');
@@ -80,7 +82,7 @@ export function why(e) {
     case 'not_started': return t('e_not_started', has(`ended_${said.code}`) ? t(`ended_${said.code}`, said.why) : said.why);
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
     case 'fcitx5': return t('e_fcitx5', said.why);
-    case 'io': return has(`e_io.${said.kind}`) ? t(`e_io.${said.kind}`) : t('e_failed', said.why ?? '');
+    case 'io': return has(`e_io.${said.kind}`) ? t(`e_io.${said.kind}`, said.why) : t('e_failed', said.why ?? '');
     case 'failed': return t('e_failed', said.why ?? '');
     default: return t(has(`e_${said.error}`) ? `e_${said.error}` : 'learning_try_again');
   }

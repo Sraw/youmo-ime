@@ -154,7 +154,7 @@ test('an import of phrases or quick input says what of the file it takes and wha
   }
   assert.equal(phraseCounts({ added: 0, over: 0, most: 5000 }, false), '没有新的可以导入');
   assert.equal(quickCounts(none), '这个文件里没有快速输入：每行是关键词、空格、内容');
-  assert.equal(quickCounts({ ...none, bad_key: 1 }), '没有新的可以导入；另跳过 1 条没有关键词或关键词、注释太长的（关键词最多 30 个字符，注释最多 30 个字）');
+  assert.equal(quickCounts({ ...none, bad_key: 1 }), '没有新的可以导入；没有关键词或关键词、注释太长的 1 条跳过（关键词最多 30 个字符，注释最多 30 个字）');
   assert.equal(quickCounts({ ...none, added: 4, duplicates: 1, too_long: 2, over: 3, keyless: 1 }, true),
     '已导入 4 条；重复的 1 条跳过；超过 5000 字的 2 条跳过；放不下的 3 条跳过：导入最多加到 5000 条；其中 1 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上');
 });

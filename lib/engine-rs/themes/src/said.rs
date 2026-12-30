@@ -136,7 +136,7 @@ pub fn confirm_in(l: Lang, o: &Opened, shows: &Shows) -> String {
     if !o.made.is_empty() {
         let names = o.made.iter().map(|m| m.name.as_str()).collect::<Vec<_>>().join(l.of("、", ", "));
         out.push(if o.notes.is_some() {
-            say!(l, "这个皮肤带 {} 块键位：{names}。勾上「一起导入」，导入后放进 外观 → 布局，要用时点它 → 用在…。", "This skin brings {} boards of keys: {names}. With “Import its layouts too” they are put in Look → Layouts: tap one there, then Use for…, to type on it.",
+            say!(l, "这个皮肤带 {} 块键位：{names}。勾上「一起导入」，导入后放进 外观 → 布局，要用时点它 → 用在…。", "Boards of keys this skin brings ({}): {names}. With “Import its layouts too” they are put in Look → Layouts: tap one there, then Use for…, to type on it.",
                 o.made.len()
             )
         } else {
@@ -379,7 +379,7 @@ pub fn refused_in(l: Lang, r: &Refused, name: &str) -> String {
                 match e.detail.as_str() {
                     format::SHOUXIN => l.of("手心输入法的皮肤", "Shouxin Input skins"),
                     format::GBOARD => l.of("Gboard 的主题", "Gboard themes"),
-                    format::CANG => l.of("仓、元书输入法的皮肤", "Cang and Yuanshu Input skins"),
+                    format::CANG => l.of("仓、元书输入法的皮肤", "Hamster (仓) and Yuanshu Input skins"),
                     format::APK => l.of("安装包（APK）里的主题", "Themes inside an app (APK)"),
                     other => other,
                 }

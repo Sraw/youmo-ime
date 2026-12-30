@@ -138,7 +138,7 @@ impl From<io::Error> for Fail {
 // what an engine failed at
 impl From<String> for Fail {
     fn from(why: String) -> Fail {
-        // the one sentence among them, in one language
+        // a sentence, not a reason: it has a name
         if why == NOT_TEXT { fail("not_text") } else { Fail::with("failed", json!({"why": why})) }
     }
 }

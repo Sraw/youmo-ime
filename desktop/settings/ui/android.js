@@ -318,7 +318,6 @@ export const ANDROID = {
   quick_phrase_content: ["内容", "Content"],
   quick_phrase_deleted: ["已删除", "Deleted"],
   quick_phrase_folder: ["目录：%s", "Folder: %s"],
-  quick_phrase_import_bad_key: ["%1$s；另跳过 %2$d 条没有关键词或关键词、注释太长的（关键词最多 %3$d 个字符，注释最多 %4$d 个字）", "%1$s; %2$d lines with no key, or a key or note too long (keys %3$d characters at most, notes %4$d), skipped"],
   quick_phrase_import_none: ["这个文件里没有快速输入：每行是关键词、空格、内容", "No quick input in this file: each line is a key, a space, then the text"],
   quick_phrase_key: ["关键词", "Key"],
   quick_phrase_new: ["新加快速输入", "New quick input"],

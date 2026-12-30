@@ -17,7 +17,7 @@ export function told({ added, duplicates, too_long: long, bad_key: bad, keyless,
   let said = counted(added, done);
   if (duplicates > 0) said = t('import_duplicates', said, duplicates);
   if (long > 0) said = t('import_too_long', said, long, LONGEST);
-  if (bad > 0) said = t('quick_phrase_import_bad_key', said, bad, KEY, NOTE);
+  if (bad > 0) said = t('import_bad_key', said, bad, KEY, NOTE);
   if (over > 0) said = t('import_no_room', said, over, MOST);
   return keyless > 0 ? t('quick_import_keyless', said, keyless) : said;
 }
