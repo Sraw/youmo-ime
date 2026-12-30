@@ -2,6 +2,8 @@
 
 use crate::manage::Answered;
 use serde_json::Value as Json;
+
+use crate::bindings::Combo;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -116,6 +118,10 @@ pub trait System {
     fn clipboard(&self) -> Option<fn(&str) -> bool> {
         None
     }
+
+    /// The shortcuts pressed with Alt, at the start and whenever they changed, for a text service that has to ask its
+    /// programs for them ahead.
+    fn keys_with_alt(&self, _keys: &[Combo]) {}
 
     /// Starts the settings program on `page`, or brings the one there to the front.
     fn open_settings(&self, page: &str) -> Result<(), String>;

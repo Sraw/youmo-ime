@@ -117,6 +117,7 @@ kbd {
 .cell[aria-pressed="true"] { background: none; border-style: dashed; }
 .cell[aria-pressed="true"] .char { color: var(--muted); text-decoration: line-through; }
 .cell:disabled { cursor: default; }
+.command { display: block; margin-top: 4px; user-select: text; overflow-wrap: anywhere; }
 .empty { padding: 28px 14px; text-align: center; color: var(--muted); }
 
 dialog {

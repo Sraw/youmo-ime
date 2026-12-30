@@ -1,11 +1,14 @@
 use super::*;
+use crate::bindings::Combo;
 use crate::home::tests::{checker, pack};
 use crate::system::{Front, Setup};
+use youmo_host::key::KeyStates;
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_wire::message::{Field, Key, Shown};
 
 thread_local! {
+    static KEYS: std::cell::RefCell<Vec<Vec<Combo>>> = const { std::cell::RefCell::new(Vec::new()) };
     static NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     static PAPERS: std::cell::RefCell<Vec<[u32; 2]>> = const { std::cell::RefCell::new(Vec::new()) };
 }
@@ -40,6 +43,9 @@ impl System for Machine {
     fn open_settings(&self, _: &str) -> Result<(), String> {
         Ok(())
     }
+    fn keys_with_alt(&self, keys: &[Combo]) {
+        KEYS.with_borrow_mut(|all| all.push(keys.to_vec()));
+    }
     fn note(&self, line: String) {
         NOTES.with_borrow_mut(|all| all.push(line));
     }
@@ -56,6 +62,23 @@ fn said(answered: Answered) -> Json {
     };
     assert!(said.get("error").is_none(), "{said}");
     said
+}
+
+#[test]
+fn the_shortcuts_with_alt_are_told_at_the_start_and_as_the_user_changes_them() {
+    let data = scratch("keys-with-alt");
+    let set = data.join("settings.json");
+    std::fs::write(&set, r#"{"desk_shortcuts": "unicode_name=;add_word=Ctrl+Alt+78"}"#).unwrap();
+    KEYS.take();
+    let mut work = Work::new(&Machine, setup(&data).into(), &mut |_| {}).unwrap();
+    let combo = |held, vk| Combo { held, vk };
+    let n = combo(KeyStates::CTRL | KeyStates::ALT, 78);
+    assert_eq!(KEYS.take(), [[n]]);
+    std::fs::write(&set, r#"{"desk_shortcuts": "unicode_name=;add_word="}"#).unwrap();
+    work.settings(&mut |_| {});
+    assert_eq!(KEYS.take(), [[]]);
+    work.settings(&mut |_| {});
+    assert!(KEYS.take().is_empty(), "nothing changed");
 }
 
 #[test]

@@ -2,6 +2,7 @@
 import { button, choice, confirm, h, row, section, toast, waiting } from '../dom.js';
 import { ask, askFile, diagnosis, enable, languages, system, why } from '../door.js';
 import { megabytes, t } from '../text.js';
+import { checks } from './fcitx5.js';
 
 export async function importPack(app) {
   const read = await askFile('pack.file', t('pack_import_text'), t('pack_checking'));
@@ -38,7 +39,8 @@ async function turnOn() {
 }
 
 function service(app) {
-  const { installed, enabled } = app.system;
+  const { installed, enabled, platform } = app.system;
+  if (platform === 'linux') return checks(app);
   if (!installed) return row({ title: t('service'), summary: t('service_missing'), mark: 'err' });
   return row({ title: t('service'), summary: t(enabled ? 'service_on' : 'service_off'), mark: enabled ? 'ok' : 'warn' },
     enabled ? button(t('service_settings'), languages)
