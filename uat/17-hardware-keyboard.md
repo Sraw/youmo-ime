@@ -1255,7 +1255,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **容器**：`look.py` 最后一段；`a_candidates_menu_is_looked_at_and_shut_and_a_line_of_it_opens_it_again`。
 
 ### HK-L42 [P1] Linux：托盘里 fcitx5 图标的菜单和「中」「英」
-- **前提**：普通框，任务栏能显示托盘图标；幽默里开着拼音和五笔。
+- **前提**：普通框，任务栏能显示托盘图标；幽默里开着拼音和五笔；fcitx5 的「临时切换输入法」里没有左 Shift（有的话 Shift 换到 fcitx5 的键盘，不归幽默）。
 - **操作**：点开图标的菜单，点「繁體」，打 guojia 空格，再点一次；用 Shift 切到英文再切回来；按 Shift+空格；点「五笔」；换到别的输入法。
 - **预期**：菜单里有拼音、五笔、全角、繁體、中文标点、设置…，在用的打着勾；点「繁體」后打出「國家」；切到英文图标变成「英」，切回变「中」；全角打上勾；五笔打上勾；别的输入法的菜单里没有这几行。
 - **容器**：`the_menu_under_the_icon_is_the_engines`。
