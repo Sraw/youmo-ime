@@ -34,8 +34,15 @@ between() { echo $(($3 < $1 ? $1 : $3 > $2 ? $2 : $3)); }
 
 # Its disk grows as it is written to: it is shut down before the Mac has less than 20 GB, whoever else took them.
 guard() {
+  local free trimmed=-600
   while tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; do
-    if [ "$(df -g "$HOME" | awk 'END {print $4}')" -lt 20 ]; then
+    free=$(df -g "$HOME" | awk 'END {print $4}')
+    # what the machine has deleted is the Mac's again only once it is trimmed
+    if ((free < 25 && SECONDS - trimmed >= 600)); then
+      trimmed=$SECONDS
+      machine 'docker image prune -f; docker builder prune -f; sudo fstrim /' </dev/null >/dev/null 2>&1 || true
+      echo "$(date +%T) $free GB free on the Mac: trimmed, now $(df -g "$HOME" | awk 'END {print $4}')"
+    elif ((free < 20)); then
       echo "$(date +%T) under 20 GB free on the Mac: stopped" | tee stopped
       tart stop $name
     fi
