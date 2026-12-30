@@ -20,10 +20,14 @@ for of in mdpi:48 hdpi:72 xhdpi:96 xxxhdpi:192; do
   size=${of#*:}x${of#*:}
   install -Dm644 "$top/app/src/main/res/mipmap-${of%:*}/ic_launcher.png" "$to/usr/share/icons/hicolor/$size/apps/youmo.png"
 done
-install -Dm644 "$top/LICENSE" "$to/usr/share/doc/youmo/copyright"
-# of both packages' programs: the other is never without this one
-python3 "$top/app/licenses/licenses.py" linux "$to/usr/share/doc/youmo/third-party.txt" "$(rustc -vV | sed -n 's/^host: //p')"
-chmod 644 "$to/usr/share/doc/youmo/third-party.txt"
+# Others' too, of both packages' programs, as the other is never without this one; and in the one file, as it is the only
+# one of a package's documents that small installs of Ubuntu keep.
+python3 "$top/app/licenses/licenses.py" linux "$out/others.txt" "$(rustc -vV | sed -n 's/^host: //p')"
+mkdir -p "$to/usr/share/doc/youmo"
+{ cat "$top/LICENSE" && printf '\n\n%072d\n\n' 0 | tr 0 = && cat "$out/others.txt"; } \
+  >"$to/usr/share/doc/youmo/copyright"
+chmod 644 "$to/usr/share/doc/youmo/copyright"
+rm "$out/others.txt"
 
 to=$out/fcitx5-youmo
 install -Dm644 "$addon" "$to/addon/youmo.so"

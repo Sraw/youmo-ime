@@ -29,6 +29,10 @@ cp -a %{laid}/youmo/. %{laid}/fcitx5-youmo/. %{buildroot}
 mkdir -p %{buildroot}%{_libdir}/fcitx5
 mv %{buildroot}/addon/youmo.so %{buildroot}%{_libdir}/fcitx5/
 rmdir %{buildroot}/addon
+# what is in the documents' folder is left out where a system is put in without them, as containers are
+mkdir -p %{buildroot}%{_licensedir}
+mv %{buildroot}%{_datadir}/doc/* %{buildroot}%{_licensedir}/
+rmdir %{buildroot}%{_datadir}/doc
 chmod -R u=rwX,go=rX %{buildroot}
 
 %files
@@ -39,9 +43,8 @@ chmod -R u=rwX,go=rX %{buildroot}
 %{_datadir}/dbus-1/services/io.github.sraw.youmo.Engine.service
 %{_datadir}/icons/hicolor/*/apps/youmo.png
 %{_prefix}/lib/systemd/user/youmo-engine.service
-%dir %{_datadir}/doc/youmo
-%license %{_datadir}/doc/youmo/copyright
-%license %{_datadir}/doc/youmo/third-party.txt
+%dir %{_licensedir}/youmo
+%license %{_licensedir}/youmo/copyright
 
 %files -n fcitx5-youmo
 # what it needs is looked for in programs alone
@@ -49,5 +52,5 @@ chmod -R u=rwX,go=rX %{buildroot}
 %{_datadir}/fcitx5/addon/youmo.conf
 %{_datadir}/fcitx5/inputmethod/youmo.conf
 %{_datadir}/icons/hicolor/scalable/apps/youmo-*.svg
-%dir %{_datadir}/doc/fcitx5-youmo
-%license %{_datadir}/doc/fcitx5-youmo/copyright
+%dir %{_licensedir}/fcitx5-youmo
+%license %{_licensedir}/fcitx5-youmo/copyright

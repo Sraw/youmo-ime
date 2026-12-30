@@ -91,4 +91,4 @@ XMODIFIERS=@im=fcitx
 
 都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。候选窗用幽默的主题时，另有画给 fcitx5 的主题，在 `~/.local/share/fcitx5/themes` 里名字以 `youmo` 开头的文件夹。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
 
-用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/third-party.txt`（Arch 上在 `/usr/share/licenses/youmo-bin/`）。
+用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/copyright` 的后半（Fedora、openSUSE 上是 `/usr/share/licenses/youmo/copyright`，Arch 上是 `/usr/share/licenses/youmo-bin/copyright`）。

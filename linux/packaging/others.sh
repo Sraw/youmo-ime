@@ -29,8 +29,8 @@ for of in first again next; do
       dir=$(mktemp -d)
       cp "$to/PKGBUILD" $of/*.deb "$dir/"
       chown -R nobody "$dir"
-      # not as root, which makepkg refuses; what it depends on is looked at as it is installed
-      (cd "$dir" && runuser -u nobody -- env HOME="$dir" makepkg --nodeps >makepkg.log 2>&1) || { tail -30 "$dir/makepkg.log"; exit 1; }
+      # in one form, which Arch Linux ARM's own is not; not as root, which makepkg refuses; what it depends on is looked at as it is installed
+      (cd "$dir" && runuser -u nobody -- env HOME="$dir" PKGEXT=.pkg.tar.zst makepkg --nodeps >makepkg.log 2>&1) || { tail -30 "$dir/makepkg.log"; exit 1; }
       cp "$dir"/*.pkg.tar.* "$to/"
       ;;
   esac

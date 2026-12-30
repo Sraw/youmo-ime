@@ -147,8 +147,9 @@ def nothing_is_missing_and_everything_is_in_its_place(_fc):
     # the name of its window on Wayland is the program's
     holds(f"/usr/share/applications/{entry['Exec']}.desktop" in all_, all_)
     holds(any(at.endswith(f"/apps/{entry['Icon']}.png") for at in all_), entry["Icon"])
-    notices = open(next(at for at in all_ if at.endswith("/third-party.txt")), encoding="utf-8").read()
-    holds(all(name in notices for name in ("tauri:", "zbus:", "Permission is hereby granted")), "the licences")
+    # its folder is the package's name, which Arch's has more of
+    notices = open(next(at for at in all_ if re.search(r"/youmo(-bin)?/copyright$", at)), encoding="utf-8").read()
+    holds(all(name in notices for name in ("GNU LESSER GENERAL PUBLIC LICENSE", "tauri:", "zbus:", "Permission is hereby granted")), "the licences")
 
 
 def screen():
