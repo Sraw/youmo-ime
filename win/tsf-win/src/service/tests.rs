@@ -2380,7 +2380,10 @@ fn activated_in_an_ordinary_program_the_text_service_begins() {
     let _engine = Engine::start();
     let (manager, client) = framework(0);
     let service = ComObject::new(TextService::new());
-    assert!(!secure::passes(&secure::place(&manager, 0)), "{:?}", secure::place(&manager, 0));
+    let place = secure::place(&manager, 0);
+    assert!(!secure::passes(&place), "{place:?}");
+    // one that is not known is no sign, and would go unseen
+    assert_eq!(place.desktop.as_deref(), Some("Default"));
     service.to_interface::<ITfTextInputProcessorEx>();
     service.turn_on(&manager, client).unwrap();
     assert!(service.on.borrow().is_some() && service.link.borrow().is_some());
