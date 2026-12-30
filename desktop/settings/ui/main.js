@@ -99,8 +99,10 @@ export async function show(from) {
   let made;
   try {
     await refresh();
+    waits = false;
     made = await PAGES[current](app);
   } catch (e) {
+    waits = true;
     made = failed(e);
   }
   if (number !== shown) return;
@@ -123,10 +125,12 @@ function failed(e) {
 
 // what the engine's process says changes by itself too: a pack put in, an engine started again
 let polls = false;
+// The last question had no answer. Each one starts an engine where there is none, so the next waits for the user.
+let waits = false;
 const put = ({ enabled, troubles }) => JSON.stringify([enabled, troubles]);
 async function poll() {
   // one that waits for an engine holds up the next, and what the user asks; a page made anew would take what is typed with it
-  if (polls || document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
+  if (polls || waits || document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
   polls = true;
   try {
     const now = await ask('state');
@@ -134,14 +138,23 @@ async function poll() {
     const on = current === 'home' && !app.system.enabled && put(await system()) !== put(app.system);
     if (on || JSON.stringify(now) !== JSON.stringify(app.state)) await show();
   } catch {
-    // said once the user does something
+    waits = true;
   } finally {
     polls = false;
   }
 }
 
+// back in the window, from where the user may have mended it
+window.addEventListener('focus', () => {
+  if (waits && !document.querySelector('dialog')) void show();
+});
 // `add`: a word to add, over the page of the words
-window.addEventListener('page', (e) => (e.detail === 'add' ? addTyped(app) : afterDialogs(() => app.go(e.detail), false)));
+const asked = (page) => (page === 'add' ? addTyped(app) : afterDialogs(() => app.go(page), false));
+let told = false;
+window.addEventListener('page', (e) => {
+  told = true;
+  asked(e.detail);
+});
 // out of a page within the page, as its ‹ does: Alt+← as a browser's back, Esc where nothing else takes it
 window.addEventListener('keydown', (e) => {
   const back = (e.altKey && e.key === 'ArrowLeft') || (e.key === 'Escape' && !document.activeElement?.matches('input, textarea, select'));
@@ -151,14 +164,16 @@ window.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('contextmenu', (e) => {
-  if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
+  if (!e.target.closest('input, textarea, .command')) e.preventDefault();
 });
 
 main.replaceChildren(h('p', { class: 'muted' }, '…'));
 app.system = await system();
 setComputer(app.system.platform);
+document.documentElement.dataset.platform = app.system.platform;
 setLanguage('', app.system.locale);
 current ??= app.system.page in PAGES ? app.system.page : 'home';
 side();
-await (app.system.page === 'add' ? addTyped(app) : show());
+// one asked for while this waited was heard above, and the program may give the same
+await (!told && app.system.page === 'add' ? addTyped(app) : show());
 setInterval(poll, POLL_MS);
