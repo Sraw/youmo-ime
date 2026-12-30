@@ -62,7 +62,8 @@ pub struct Field {
     pub address: bool,
     /// Where one connection is for every program, as an input method framework's is.
     pub program: Program,
-    /// There too: which of them it is, by [number]. 0: it cannot tell.
+    /// There too: which of them it is, by [number]. 0: it cannot tell. All that one electron, python3 or java runs are the
+    /// same one, where that is the name it goes by.
     pub of: u64,
 }
 
