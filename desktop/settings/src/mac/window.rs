@@ -128,6 +128,7 @@ fn system(app: AppHandle, run: State<'_, Run>) -> Json {
     json!({
         "installed": system::input_method().is_some(), "enabled": on_main(&app, system::enabled) == Some(true),
         "relogin": system::relogin(), "locale": system::locale(), "page": run.first(), "build": system::build(), "diag": false, "platform": "macos",
+        "licenses": system::licences(),
         "removable": Path::new(removal::METHOD).exists() || Path::new(removal::SETTINGS).exists(),
     })
 }
@@ -139,6 +140,17 @@ fn enable(app: AppHandle) -> bool {
         system::enable(main);
         system::enabled(main)
     }) == Some(true)
+}
+
+#[tauri::command(async)]
+fn licenses() -> Json {
+    let opened = system::licences()
+        .ok_or_else(|| "licenses.txt".to_owned())
+        .and_then(|file| system::open_in_front(file.as_os_str()));
+    match opened {
+        Ok(()) => json!({}),
+        Err(why) => json!({"error": "io", "why": why}),
+    }
 }
 
 #[tauri::command(async)]
@@ -197,7 +209,7 @@ pub fn run(door: Door, run: PathBuf, data: PathBuf) {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            ask, file, system, enable, languages, remove, quit
+            ask, file, system, enable, languages, licenses, remove, quit
         ])
         .setup(|app| Ok(open(app.handle())?))
         .build(tauri::generate_context!());

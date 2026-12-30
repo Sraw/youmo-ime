@@ -278,12 +278,27 @@ fn as_administrator(line: &str, why: &str) -> String {
 
 /// As a click on it in the Finder would, but for the front.
 pub fn open(what: &[&OsStr]) -> Result<(), String> {
-    let done = Command::new("/usr/bin/open").arg("-g").args(what).output();
-    match done {
+    opens(Command::new("/usr/bin/open").arg("-g").args(what))
+}
+
+/// As a click on it in the Finder would.
+pub fn open_in_front(what: &OsStr) -> Result<(), String> {
+    opens(Command::new("/usr/bin/open").arg(what))
+}
+
+fn opens(what: &mut Command) -> Result<(), String> {
+    match what.output() {
         Ok(d) if d.status.success() => Ok(()),
         Ok(d) => Err(String::from_utf8_lossy(&d.stderr).trim().to_owned()),
         Err(e) => Err(e.to_string()),
     }
+}
+
+/// The file of what the two apps hold of others'; None: not in a bundle.
+pub fn licences() -> Option<PathBuf> {
+    let at = NSBundle::mainBundle()
+        .pathForResource_ofType(Some(ns_string!("licenses")), Some(ns_string!("txt")))?;
+    Some(PathBuf::from(at.to_string()))
 }
 
 /// 系统设置 › 键盘, where the input sources are.

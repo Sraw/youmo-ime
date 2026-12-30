@@ -78,4 +78,4 @@ Mac 版还在测试，没有正式发布。打字用的是和手机、Windows �
 
 都在 `~/Library/Application Support/Youmo/`，只有你能读；文字包不进时间机器的备份（能重新导入）。装进系统的只有 `/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 这两样。
 
-用到的开源软件和数据的许可在 `幽默输入法设置.app` 里：在「应用程序」里右键点它，选 **显示包内容**，打开 `Contents/Resources/licenses.txt`。
+用到的开源软件和数据的许可：打开幽默输入法设置，在首页「关于」里点「开源软件许可」旁边的 **打开**。
