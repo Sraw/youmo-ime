@@ -85,12 +85,13 @@ pub fn program(build: &str, own: &Path, name: &str) -> Result<Program> {
     if same(&place, own) {
         return Ok(Program { file, _held: None });
     }
+    // the file first: while it is open nothing above it is renamed, and what is looked at after stays so
+    let program = Held::file(&file)?.administrators()?;
     let folder = Held::folder(&place)?.administrators()?;
     // the administrators have the same number on every computer: another disk under this letter may have one prepared
     if !folder.is_on(installed::volume_of(build).as_deref())? {
         return Err(refused());
     }
-    let program = Held::file(&file)?.administrators()?;
     Ok(Program { file, _held: Some((folder, program)) })
 }
 
@@ -212,7 +213,7 @@ mod tests {
         assert!(outer.starts_with(r"\\?\Volume{"), "{outer}");
         assert_eq!((name(&root), format!(r"{outer}\in")), (outer, inner.clone()));
         let held = Held::folder(&root.join("in")).unwrap();
-        assert!(held.is_on(Some(&inner.to_uppercase())).unwrap());
+        assert!(held.is_on(Some(&inner.to_ascii_uppercase())).unwrap());
         assert!(!held.is_on(Some(&inner.replace("Volume{", "Volume{0"))).unwrap() && !held.is_on(None).unwrap());
         drop(held);
         fs::remove_dir_all(&root).unwrap();

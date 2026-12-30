@@ -49,6 +49,14 @@ pub fn pack_name(digest: &str) -> String {
     format!("text-{}.youmopack", &digest[..12])
 }
 
+/// The text pack `build` has, where no other of the builds written down (`packs`: theirs) has it too.
+pub fn own_pack<'a>(packs: &'a [(PathBuf, String)], build: &str) -> Option<&'a Path> {
+    let same = |a: &Path, b: &Path| a.as_os_str().eq_ignore_ascii_case(b.as_os_str());
+    let (pack, _) = packs.iter().find(|(p, b)| b.eq_ignore_ascii_case(build) && is_pack(p))?;
+    let shared = packs.iter().any(|(p, b)| !b.eq_ignore_ascii_case(build) && same(p, pack));
+    (!shared).then_some(pack)
+}
+
 pub fn is_pack(file: &Path) -> bool {
     let digest = file.file_name().and_then(|n| n.to_str()?.strip_prefix("text-")?.strip_suffix(".youmopack"));
     digest.is_some_and(|d| d.len() == 12 && d.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -383,6 +391,19 @@ mod tests {
         ] {
             assert_eq!(is_pack(&Path::new("Youmo").join(name)), ours, "{name}");
         }
+    }
+
+    #[test]
+    fn a_text_pack_goes_with_the_last_build_that_has_it() {
+        let pack = |digit: char| Path::new("Youmo").join(pack_name(&digit.to_string().repeat(12)));
+        let mut packs = vec![(pack('a'), "1".to_owned()), (pack('A'), "2".to_owned()), (pack('b'), "3".to_owned())];
+        assert_eq!((own_pack(&packs, "1"), own_pack(&packs, "2")), (None, None));
+        assert_eq!(own_pack(&packs, "3"), Some(pack('b').as_path()));
+        assert_eq!(own_pack(&packs, "4"), None, "it has none");
+        packs.remove(0);
+        assert_eq!(own_pack(&packs, "2"), Some(pack('A').as_path()));
+        packs[0].0 = Path::new("Youmo").join("photo.jpg");
+        assert_eq!(own_pack(&packs, "2"), None);
     }
 
     #[test]

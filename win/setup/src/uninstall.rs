@@ -23,7 +23,7 @@ pub fn uninstall(quiet: bool) -> Result<()> {
     let root = folders::root()?;
     folders::own()?;
     let words_go = !quiet && asked()?;
-    let Ok(_alone) = files::Lock::alone() else {
+    let Ok(alone) = files::Lock::alone() else {
         if !quiet {
             let (title, text) = if chinese() {
                 ("现在不能卸载", "幽默输入法的安装程序还开着。等它装完或者关掉它，再卸载一次。")
@@ -63,6 +63,8 @@ pub fn uninstall(quiet: bool) -> Result<()> {
         folders::later(&root);
     };
     order::remove(&mut Here { icon: &folders::icon(&root) }, users, files)?;
+    // an installer may begin while the last window is still open
+    drop(alone);
     if !quiet {
         done(words_go && !matches!(left, Ok(Some(task::LEFT))), &places);
     }

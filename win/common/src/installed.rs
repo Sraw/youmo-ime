@@ -132,8 +132,12 @@ pub fn leave() -> Result<()> {
     }
 }
 
-/// The floor too.
+/// The floor too; only builds stay that something is left of, for a later installer.
 pub fn forget() -> Result<()> {
+    if !records().is_empty() {
+        let key = Key::open_to_change(HKEY_LOCAL_MACHINE, KEY, View::Bits64)?;
+        return [FOLDER, FLOOR, FLOOR_NAME].into_iter().try_for_each(|name| key.delete_value(name));
+    }
     Key::open_to_change(HKEY_LOCAL_MACHINE, SOFTWARE, View::Bits64)?.delete("Youmo")
 }
 

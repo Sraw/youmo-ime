@@ -393,7 +393,7 @@ Function letGo
     StrCpy $Open ""
   ${EndIf}
   ${If} $Place != ""
-    ExecWait '"$INSTDIR\youmo-setup.exe" drop "$Place"'
+    ExecWait '"$INSTDIR\youmo-setup.exe" drop'
   ${EndIf}
   RMDir /r $INSTDIR
   StrCpy $INSTDIR ""
@@ -428,9 +428,12 @@ Section
     SetCompress auto
   ${EndIf}
 !endif
-  SetDetailsPrint textonly
-  DetailPrint "$(Registering)"
-  SetDetailsPrint none
+  ; with a text pack that came, most of what youmo-setup does now is to write it as it is mapped
+  ${If} $Said != "write"
+    SetDetailsPrint textonly
+    DetailPrint "$(Registering)"
+    SetDetailsPrint none
+  ${EndIf}
   SetOutPath $Root
   ClearErrors
 !ifdef PACK

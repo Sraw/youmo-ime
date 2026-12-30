@@ -4,7 +4,7 @@
 //! `youmo-setup place <MB> <pack> <its MB> <place>`
 //!                                  makes the folder the user chose ready, or says why it is refused
 //! `youmo-setup check`              whether it still is that one, now that the installer has a file open there
-//! `youmo-setup drop <folder>`      what the installer put there goes again
+//! `youmo-setup drop`               what the installer put there goes again
 //! `youmo-setup install [pack]`     the build in this program's folder is the one in use from now on
 //! `youmo-setup sweep`              the builds before it go
 //! `youmo-setup done <new|update|again> [reopen]`
@@ -53,7 +53,7 @@ fn main() {
             done => done.map(|_| ()),
         },
         ["check"] => files::check(),
-        ["drop", folder] => files::drop_this(folder),
+        ["drop"] => files::drop_this(),
         ["sweep"] => files::Lock::busy().and_then(|_busy| files::sweep(false)).map(|_| ()),
         ["install"] | ["install", _] => match install::install(words.get(1).map(String::as_str)) {
             Ok(()) => Ok(()),

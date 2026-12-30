@@ -94,6 +94,7 @@ mod win {
     use windows::Win32::System::WindowsProgramming::DRIVE_FIXED;
     use windows::Win32::UI::Shell::FOLDERID_Windows;
     use windows::core::{HSTRING, Result};
+    use youmo_win_common::engine::refused;
     use youmo_win_common::held::{Held, on_volume, true_path};
     use youmo_win_common::{descriptor, known};
 
@@ -179,11 +180,17 @@ mod win {
     impl Place {
         /// The place at `path`, a true one, where an installer made it before.
         pub fn open(path: &Path) -> Result<Place> {
-            let held = Held::folder(path)?.administrators()?;
+            // before anything is put into it, and again once nothing above it is renamed any more
+            let ours = || Held::folder(path)?.administrators();
+            drop(ours()?);
+            let name = path.join(format!("open-{}", std::process::id()));
             let mut open = File::options();
             open.write(true).create_new(true).share_mode(0).custom_flags(FILE_FLAG_DELETE_ON_CLOSE.0);
-            let file = Some(open.open(path.join(format!("open-{}", std::process::id())))?);
-            Ok(Place { path: path.to_owned(), held, file, above: Vec::new() })
+            let file = open.open(&name)?;
+            if !true_path(&file)?.as_os_str().eq_ignore_ascii_case(name.as_os_str()) {
+                return Err(refused());
+            }
+            Ok(Place { path: path.to_owned(), held: ours()?, file: Some(file), above: Vec::new() })
         }
 
         /// The one under Program Files, where the folders above are Windows' own.

@@ -11,18 +11,19 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use windows::Win32::Foundation::{E_FAIL, HANDLE, LocalFree};
+use windows::Win32::Foundation::{E_FAIL, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, HANDLE, LocalFree};
 use windows::Win32::Security::Authorization::{ConvertStringSidToSidW, SE_FILE_OBJECT, SetSecurityInfo};
 use windows::Win32::Security::{
     DACL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION, PROTECTED_DACL_SECURITY_INFORMATION, PSID,
     SetKernelObjectSecurity,
 };
-use windows::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, WRITE_DAC, WRITE_OWNER};
+use windows::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_READ, WRITE_DAC, WRITE_OWNER};
 use windows::core::{Error, Result, w};
 use youmo_pack::built::checker;
-use youmo_pack::manifest::PackKind;
+use youmo_pack::manifest::{Manifest, PackKind};
 use youmo_win_common::engine::{ENGINE, refused};
-use youmo_win_common::{descriptor, diag, held, installed};
+use youmo_win_common::held::{self, Held};
+use youmo_win_common::{descriptor, diag, installed};
 
 /// The names of a build's files in its place, a line each: under Program Files, and once more in the place for a build
 /// whose folder there is gone.
@@ -30,10 +31,11 @@ const LIST: &str = "files.txt";
 // what the installer reads after a `place`, in this program's folder
 const SAID: &str = "said";
 // in the build's folder in the place: the installer's own, open from before [check] till it ends, the text pack as it came,
-// and as it is mapped
+// as it is mapped, and one of its name that was not whole
 const OPEN: &str = "installing";
 const CAME: &str = "text.came";
 const PART: &str = "text.part";
+const OLD: &str = "text.old";
 // beside the builds under Program Files: the installer has the one open for as long as it runs, this program the other
 // while it changes something, as it may outlive an installer that is ended
 const LOCKS: [&str; 2] = ["installing", "busy"];
@@ -42,6 +44,8 @@ const LOOK: Duration = Duration::from_millis(100);
 // for an engine, a settings window that is ending by itself
 const ENDS: Duration = Duration::from_secs(5);
 const BUSY: Duration = Duration::from_secs(120);
+// for a scanner that has a file just written open
+const SCANNED: Duration = Duration::from_secs(3);
 
 fn same(a: &Path, b: &Path) -> bool {
     a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
@@ -60,7 +64,7 @@ impl Lock {
         let _ = administrators_only(&root.join(LOCKS[0]));
         let until = Instant::now() + BUSY;
         loop {
-            match locked(&root.join(LOCKS[1])) {
+            match locked(&root.join(LOCKS[1]), 0) {
                 Err(_) if Instant::now() < until => std::thread::sleep(LOOK),
                 taken => return Ok(Lock { _files: vec![taken?] }),
             }
@@ -69,15 +73,16 @@ impl Lock {
 
     /// Against installers too: refused at once where one is open.
     pub fn alone() -> Result<Lock> {
-        let installers = locked(&folders::root()?.join(LOCKS[0]))?;
+        // shared with who only reads: a user may have it open since before it was the administrators' alone
+        let installers = locked(&folders::root()?.join(LOCKS[0]), FILE_SHARE_READ.0)?;
         let mut lock = Lock::busy()?;
         lock._files.push(installers);
         Ok(lock)
     }
 }
 
-fn locked(path: &Path) -> Result<File> {
-    let file = File::options().write(true).create(true).truncate(false).share_mode(0).open(path)?;
+fn locked(path: &Path, share: u32) -> Result<File> {
+    let file = File::options().write(true).create(true).truncate(false).share_mode(share).open(path)?;
     let _ = administrators_only(path);
     Ok(file)
 }
@@ -94,25 +99,52 @@ fn administrators_only(path: &Path) -> Result<()> {
     }
 }
 
-// `volume`: the one it was on, where that is written down
-fn open(top: &Path, volume: Option<&str>) -> Result<Place> {
+fn open(top: &Path, volume: &str) -> Result<Place> {
     // that under Program Files is as Windows has it
     if same(top, &folders::root()?) {
         return Place::fixed(top);
     }
     let place = Place::open(top)?;
-    if volume.is_none_or(|v| place.on_volume().is_ok_and(|on| on.eq_ignore_ascii_case(v))) {
-        Ok(place)
-    } else {
-        Err(refused())
+    if place.on_volume()?.eq_ignore_ascii_case(volume) { Ok(place) } else { Err(refused()) }
+}
+
+// The place of a build that is written down, by its path and by the volume's own name: two disks may have had one letter.
+fn top_of(build: &str) -> Option<(PathBuf, String)> {
+    let top = installed::place_of(build)?.parent()?.to_owned();
+    Some((top, installed::volume_of(build)?.rsplit_once('\\')?.0.to_owned()))
+}
+
+fn open_of(build: &str) -> Result<Place> {
+    let (top, volume) = top_of(build).ok_or_else(refused)?;
+    open(&top, &volume)
+}
+
+// tried again while a scanner may be what is in the way
+fn patient<T>(mut go: impl FnMut() -> Result<T>) -> Result<T> {
+    let until = Instant::now() + SCANNED;
+    let in_the_way = [ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION].map(|e| e.to_hresult());
+    loop {
+        match go() {
+            Err(e) if in_the_way.contains(&e.code()) && Instant::now() < until => std::thread::sleep(LOOK),
+            done => return done,
+        }
     }
 }
 
-// that of a build which is written down, its folder's name taken off
-fn open_of(build: &str, folder: &Path) -> Result<Place> {
-    let volume = installed::volume_of(build).ok_or_else(refused)?;
-    let top = volume.rsplit_once('\\').ok_or_else(refused)?.0;
-    open(folder.parent().ok_or_else(refused)?, Some(top))
+fn is_fixed(place: &Place) -> bool {
+    folders::root().is_ok_and(|root| same(&place.path, &root))
+}
+
+// Whether the text pack `name` lies in the place, read through, as the engine maps it, and nobody else may change it: one
+// may have been put there before the place was ours.
+fn whole(place: &Place, name: &str) -> bool {
+    let path = place.path.join(name);
+    if !path.is_file() {
+        return false;
+    }
+    let held = patient(|| Held::file(&path)).and_then(|h| if is_fixed(place) { Ok(h) } else { h.administrators() });
+    let ours = |m: &Manifest| m.kind == PackKind::Text && order::pack_name(&m.content_sha256()) == name;
+    held.is_ok() && checker().installed(&path).is_ok() && checker().check_file(&path).is_ok_and(|m| ours(&m))
 }
 
 /// `youmo-setup place <megabytes> <pack or -> <its megabytes> <place>`: the place made ready for this build. What came of
@@ -146,8 +178,7 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
     } else {
         Place::make(&path).map_err(|why| (why, 0))?
     };
-    // all of it read: its name says only that it once was whole
-    let there = pack.is_some_and(|(name, _)| checker().check_file(&place.path.join(name)).is_ok());
+    let there = pack.is_some_and(|(name, _)| whole(&place, name));
     // the one to be brought along from the place before
     let brought = installed::folder()
         .filter(|_| pack.is_none())
@@ -161,11 +192,17 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
         return Err((Refused::Room, need));
     }
     let folder = place.path.join(&build);
-    // written down first: what is there and is not would never go again
-    let made = || if same(&folder, own) { Ok(()) } else { made(&folder) };
+    // written down first, and the list the first file: what is there and is in neither would never go again
+    let made = || {
+        if !same(&folder, own) {
+            made(&folder)?;
+            fs::copy(own.join(LIST), folder.join(LIST))?;
+        }
+        Ok(())
+    };
     let record = |top: String| installed::record(&build, &folder, &format!(r"{top}\{build}"));
     if place.on_volume().and_then(record).and_then(|()| made()).is_err() {
-        let _ = installed::unrecord(&build);
+        taken(&place, &build, &listed(own));
         place.leave();
         return Err((Refused::Other, 0));
     }
@@ -181,9 +218,14 @@ pub fn check() -> Result<()> {
     if same(&folder, &own) {
         return Ok(());
     }
-    let held = held::Held::folder(&folder)?.administrators()?;
-    let open = || File::options().write(true).open(folder.join(OPEN)).is_err_and(|e| e.kind() != ErrorKind::NotFound);
-    if held.is_on(installed::volume_of(&build).as_deref())? && open() { Ok(()) } else { Err(refused()) }
+    // the file first: while it is open nothing above it is renamed, and what is looked at after stays so
+    let open = File::open(folder.join(OPEN))?;
+    if !same(&held::true_path(&open)?, &folder.join(OPEN)) {
+        return Err(refused());
+    }
+    let held = Held::folder(&folder)?.administrators()?;
+    let installers = || File::options().write(true).open(folder.join(OPEN)).is_err();
+    if held.is_on(installed::volume_of(&build).as_deref())? && installers() { Ok(()) } else { Err(refused()) }
 }
 
 /// Everything the installer has written is on the disk and the administrators', the starter would start it, and the build's
@@ -192,8 +234,7 @@ pub fn check() -> Result<()> {
 pub fn finish(own: &Path, pack: Option<&str>, before: Option<&str>) -> Result<Place> {
     let build = installed_name(own)?;
     let folder = installed::place_of(&build).ok_or_else(refused)?;
-    let place = open_of(&build, &folder)?;
-    let fixed = same(&folder, own);
+    let place = open_of(&build)?;
     owned(own)?;
     for file in fs::read_dir(own)?.flatten().map(|f| f.path()).filter(|f| f.is_file()) {
         owned(&file)?;
@@ -202,9 +243,8 @@ pub fn finish(own: &Path, pack: Option<&str>, before: Option<&str>) -> Result<Pl
             flushed(&file)?;
         }
     }
-    if !fixed {
+    if !same(&folder, own) {
         owned(&folder)?;
-        fs::copy(own.join(LIST), folder.join(LIST))?;
         for name in listed(own).iter().map(String::as_str).chain([LIST]) {
             owned(&folder.join(name))?;
             flushed(&folder.join(name))?;
@@ -212,24 +252,22 @@ pub fn finish(own: &Path, pack: Option<&str>, before: Option<&str>) -> Result<Pl
     }
     // as the starter will, for every user
     for name in [ENGINE, installed::SETTINGS] {
-        if !held::program(&build, own, name)?.file.is_file() {
+        if !patient(|| held::program(&build, own, name))?.file.is_file() {
             return Err(refused());
         }
     }
     let pack = match pack {
-        Some(name) => Some(put(&place, &folder, &folder.join(CAME), name)?),
-        None => before.and_then(|b| Some((b, installed::pack_of(b)?))).and_then(|(b, p)| bring(&place, &folder, b, &p)),
+        Some(name) => Some(put(&place, &build, &folder.join(CAME), name)?),
+        None => before.and_then(|b| Some((b, installed::pack_of(b)?))).and_then(|(b, p)| bring(&place, &build, b, &p)),
     };
     diag::note(|| format!("the text pack: {pack:?}"));
-    if let Some(pack) = pack {
-        installed::set_pack(&build, &pack)?;
-    }
     Ok(place)
 }
 
 // An administrator's own where a policy makes who writes a file its owner, who may change its rights.
 fn owned(path: &Path) -> Result<()> {
-    let file = File::options().access_mode(WRITE_OWNER.0).custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0).open(path)?;
+    let open = || File::options().access_mode(WRITE_OWNER.0).custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0).open(path);
+    let file = patient(|| Ok(open()?))?;
     let mut administrators = PSID::default();
     // SAFETY: an open file and a SID the system made, small enough to be left to the process's end.
     unsafe {
@@ -240,43 +278,45 @@ fn owned(path: &Path) -> Result<()> {
 }
 
 fn flushed(path: &Path) -> Result<()> {
-    Ok(File::options().write(true).open(path)?.sync_all()?)
+    patient(|| Ok(File::options().write(true).open(path)?.sync_all()?))
 }
 
-// The pack at `from` checked whole and written as it is mapped, then under its `name`: whatever is cut off before leaves
-// nothing of that name. One there already is whole, [place] having read it.
-fn put(place: &Place, folder: &Path, from: &Path, name: &str) -> Result<PathBuf> {
-    let (part, to) = (folder.join(PART), place.path.join(name));
-    if from.is_file() {
-        let begun = checker().begin(from).ok().filter(|c| c.manifest().kind == PackKind::Text);
-        let written = begun.map(|c| c.write_to(&part));
-        if !matches!(&written, Some(Ok(m)) if order::pack_name(&m.content_sha256()) == name) {
-            diag::note(|| format!("the text pack that came: {written:?}"));
-            let _ = fs::remove_file(&part);
-            return Err(E_FAIL.into());
-        }
-        owned(&part)?;
-        flushed(&part)?;
-        youmo_os_file::rename(&part, &to)?;
-        if same(from, &folder.join(CAME)) {
-            let _ = fs::remove_file(from);
-        }
+// The text pack `name` in the place, for `build`: the one that is there, else that at `from`, checked and written as it is
+// mapped, then given its name, so that whatever is cut off before leaves nothing of that name.
+fn put(place: &Place, build: &str, from: &Path, name: &str) -> Result<PathBuf> {
+    let folder = place.path.join(build);
+    let (part, to, old) = (folder.join(PART), place.path.join(name), folder.join(OLD));
+    if whole(place, name) {
+        installed::set_pack(build, &to)?;
+        return Ok(to);
     }
-    if !to.is_file() {
+    let begun = checker().begin(from).ok().filter(|c| c.manifest().kind == PackKind::Text);
+    let written = begun.map(|c| c.write_to(&part));
+    if !matches!(&written, Some(Ok(m)) if order::pack_name(&m.content_sha256()) == name) {
+        diag::note(|| format!("the text pack that came: {written:?}"));
+        let _ = fs::remove_file(&part);
         return Err(E_FAIL.into());
     }
-    owned(&to)?;
+    owned(&part)?;
+    flushed(&part)?;
+    // an engine that has it mapped lets it be renamed, but not replaced
+    let aside = to.exists() && youmo_os_file::rename(&to, &old).is_ok();
+    // written down before it is there: what is cut off here is taken away with the build
+    let done = installed::set_pack(build, &to).and_then(|()| Ok(youmo_os_file::rename(&part, &to)?));
+    if done.is_err() && aside {
+        let _ = youmo_os_file::rename(&old, &to);
+    }
+    done?;
+    if same(from, &folder.join(CAME)) {
+        let _ = fs::remove_file(from);
+    }
     Ok(to)
 }
 
 // None: that pack cannot be had any more, and the user is asked for one as where none came
-fn bring(place: &Place, folder: &Path, before: &str, from: &Path) -> Option<PathBuf> {
-    let top = from.parent()?;
-    if same(top, &place.path) {
-        return from.is_file().then(|| from.to_owned());
-    }
-    let _held = open_of(before, &installed::place_of(before)?).ok()?;
-    put(place, folder, from, from.file_name()?.to_str()?).ok()
+fn bring(place: &Place, build: &str, before: &str, from: &Path) -> Option<PathBuf> {
+    let _held = if same(from.parent()?, &place.path) { None } else { Some(open_of(before).ok()?) };
+    put(place, build, from, from.file_name()?.to_str()?).ok()
 }
 
 // plain names only
@@ -286,41 +326,46 @@ fn listed(folder: &Path) -> Vec<String> {
     list.lines().map(str::trim).filter(plain).map(str::to_owned).collect()
 }
 
-/// `youmo-setup drop <folder>`: the installer gives up, and what was put into `folder`, this build's in the place, goes.
-pub fn drop_this(folder: &str) -> Result<()> {
+// The names of the files a build has in the place. An installer before places takes the list under Program Files away.
+fn names_of(place: &Place, build: &str) -> Vec<String> {
+    let names = folders::root().map(|root| listed(&root.join(build))).unwrap_or_default();
+    let folder = place.path.join(build);
+    if names.is_empty() && Held::folder(&folder).and_then(Held::administrators).is_ok() {
+        return listed(&folder);
+    }
+    names
+}
+
+/// `youmo-setup drop`: the installer gives up, and what was put into this build's folder in the place goes.
+pub fn drop_this() -> Result<()> {
     let own = folders::own()?;
     let _busy = Lock::busy()?;
     let build = installed_name(&own)?;
     if installed::folder().is_some_and(|f| same(&f, &own)) {
         return Ok(());
     }
-    let folder = Path::new(folder);
-    // a first install that failed has taken all that was written down away
-    let place = match installed::place_of(&build) {
-        Some(written) => open_of(&build, &written)?,
-        None if folder.file_name().is_some_and(|n| n.eq_ignore_ascii_case(&build)) => {
-            open(folder.parent().ok_or_else(refused)?, None)?
-        }
-        None => return Err(refused()),
-    };
-    let names = listed(&own);
-    let gone = emptied(&place, &build, &names);
-    packs_gone(&place, Some(&build));
+    let place = open_of(&build)?;
+    let gone = taken(&place, &build, &listed(&own));
     diag::note(|| format!("not installed; all of it gone: {gone}"));
-    if gone {
-        let _ = installed::unrecord(&build);
+    if is_fixed(&place) {
+        packs_gone(&place);
     }
     left(place);
+    // of a first installation nothing stays
+    if installed::folder().is_none() && installed::floor().is_none() {
+        let _ = installed::forget();
+    }
     Ok(())
 }
 
 fn left(place: Place) {
-    if folders::root().is_ok_and(|root| same(&place.path, &root)) { drop(place) } else { place.leave() }
+    if is_fixed(&place) { drop(place) } else { place.leave() }
 }
 
 /// All builds but the installed one are taken away, in their places and under Program Files, with the text packs no build
-/// is left of. `all`: that one too. The places something is left in, as where the drive is not there; true: programs have
-/// some of it in use still, and Windows deletes that as it starts next.
+/// is left of. `all`: that one too. In a place the user chose only what is written down goes: another Windows of the
+/// computer may have its own there. The places something of ours is left in, as where the drive is not there; true:
+/// programs have some of it in use still, and Windows deletes that as it starts next.
 pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
     let root = folders::root()?;
     let folder = installed::folder();
@@ -329,66 +374,46 @@ pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
         return Ok((Vec::new(), false));
     }
     let keeps = keeps.filter(|_| !all);
-    let written = installed::records();
-    let mut stay = order::others(&written, keeps);
-    let mut places: Vec<(PathBuf, Option<Place>)> = Vec::new();
-    for build in &written {
-        let Some(folder) = installed::place_of(build) else { continue };
-        let Some(top) = folder.parent() else { continue };
-        if !places.iter().any(|(p, held)| same(p, top) && held.is_some()) {
-            let held = open_of(build, &folder);
-            diag::note(|| format!("{}: {:?}", top.display(), held.as_ref().err()));
-            places.push((top.to_owned(), held.ok()));
-        }
-    }
+    let mut stay = order::others(&installed::records(), keeps);
+    let mut places: Vec<((PathBuf, String), Option<Place>)> = Vec::new();
     stay.retain(|build| {
-        let folder = installed::place_of(build);
-        let place = places.iter().find(|(p, _)| folder.as_deref().and_then(Path::parent).is_some_and(|t| same(p, t)));
-        // written down without a place, it has nothing anywhere
-        let gone = match place {
-            Some((_, Some(place))) => emptied(place, build, &listed(&root.join(build))),
-            Some((_, None)) => false,
-            None => true,
+        let Some(top) = top_of(build) else {
+            // written down without a place, it has nothing anywhere
+            return installed::unrecord(build).is_err();
         };
-        !(gone && installed::unrecord(build).is_ok())
+        let is_it = |(p, v): &(PathBuf, String)| same(p, &top.0) && v.eq_ignore_ascii_case(&top.1);
+        let at = places.iter().position(|(p, _)| is_it(p)).unwrap_or_else(|| {
+            let place = open_of(build);
+            diag::note(|| format!("{}: {:?}", top.0.display(), place.as_ref().err()));
+            places.push((top.clone(), place.ok()));
+            places.len() - 1
+        });
+        !places[at].1.as_ref().is_some_and(|place| taken(place, build, &names_of(place, build)))
     });
-    let mut full = Vec::new();
-    for (path, held) in places {
-        let fixed = same(&path, &root);
-        let Some(place) = held else {
-            full.push(path);
-            continue;
-        };
-        if !fixed {
-            strays(&place, keeps);
-        }
-        packs_gone(&place, None);
-        left(place);
-        // what is still in use there goes as Windows starts
-        if all && !fixed && path.exists() {
-            full.push(path);
-        }
+    places.into_iter().filter_map(|(_, place)| place).for_each(left);
+    if let Some((_place, build)) = keeps.and_then(|k| Some((open_of(k).ok()?, k))) {
+        // the engine that had it open has ended by now
+        let _ = installed::place_of(build).is_some_and(|f| removed(&f.join(OLD), Instant::now() + ENDS));
     }
+    packs_gone(&Place::fixed(&root)?);
+    let mut full: Vec<PathBuf> = stay.iter().filter_map(|b| top_of(b)).map(|t| t.0).collect();
+    full.retain(|p| !same(p, &root));
+    full.sort();
     full.dedup_by(|a, b| same(a, b));
     let waits = folders::sweep(&root, keeps, if all { &[] } else { &stay });
     Ok((full, waits))
 }
 
-// builds nothing says anything of any more: Windows was installed anew, or an installer before places swept them away
-fn strays(place: &Place, keeps: Option<&str>) {
-    let written = installed::records();
-    for folder in fs::read_dir(&place.path).into_iter().flatten().flatten().map(|f| f.path()) {
-        let Some(name) = folder.file_name().and_then(|n| n.to_str()) else { continue };
-        let known = written.iter().map(String::as_str).chain(keeps).any(|b| b.eq_ignore_ascii_case(name));
-        if order::Build::of(&folder).is_none() || known {
-            continue;
-        }
-        // a link is no folder of ours, and is not looked into
-        if held::Held::folder(&folder).and_then(held::Held::administrators).is_ok() {
-            let gone = emptied(place, name, &listed(&folder));
-            diag::note(|| format!("{name}, written down nowhere: gone {gone}"));
-        }
-    }
+// The files of `build` in the place, its text pack where no other build has it, then its record. False: something is left,
+// and the record with it.
+fn taken(place: &Place, build: &str, names: &[String]) -> bool {
+    let packs: Vec<_> = installed::records().into_iter().filter_map(|b| Some((installed::pack_of(&b)?, b))).collect();
+    // under Program Files [packs_gone] does it
+    let pack =
+        order::own_pack(&packs, build).filter(|p| !is_fixed(place) && p.parent().is_some_and(|t| same(t, &place.path)));
+    emptied(place, build, names)
+        && pack.is_none_or(|p| removed(p, Instant::now() + ENDS))
+        && installed::unrecord(build).is_ok()
 }
 
 // The files of `build` in the place, named in `names`; under Program Files its folder goes whole later. True: nothing of it
@@ -398,35 +423,33 @@ fn emptied(place: &Place, build: &str, names: &[String]) -> bool {
     let folder = place.path.join(build);
     let mut gone = true;
     // every one is tried, whichever of them stays
-    for name in [CAME, PART, OPEN] {
+    for name in [CAME, PART, OLD, OPEN] {
         gone &= removed(&folder.join(name), until);
     }
-    if folders::root().is_ok_and(|root| same(&place.path, &root)) {
+    if is_fixed(place) {
         return gone;
     }
     for name in names.iter().filter(|n| *n != LIST) {
         gone &= removed(&folder.join(name), until);
     }
-    // last: it says what else there is
-    if gone {
-        gone = removed(&folder.join(LIST), until) && tried(until, || fs::remove_dir(&folder));
+    // last: it says what else there is, but where it was not read
+    if gone && !names.is_empty() {
+        gone = removed(&folder.join(LIST), until);
     }
-    gone
+    gone && tried(until, || fs::remove_dir(&folder))
 }
 
-// Every text pack in the place that no build, or none but `but`, has written down.
-fn packs_gone(place: &Place, but: Option<&str>) {
-    let written = installed::records();
-    let used: Vec<PathBuf> =
-        written.iter().filter(|b| Some(b.as_str()) != but).filter_map(|b| installed::pack_of(b)).collect();
-    let fixed = folders::root().is_ok_and(|root| same(&place.path, &root));
+// Every text pack under Program Files that no build has written down.
+fn packs_gone(place: &Place) {
+    let used: Vec<PathBuf> = installed::records().iter().filter_map(|b| installed::pack_of(b)).collect();
     for file in fs::read_dir(&place.path).into_iter().flatten().flatten().map(|f| f.path()) {
         if !order::is_pack(&file) || used.iter().any(|p| same(p, &file)) || removed(&file, Instant::now() + ENDS) {
             continue;
         }
         // By a name no later installer finds: Windows deletes it by that as it starts next.
-        let aside = place.path.join(format!("pack-{}.old", std::process::id()));
-        if fixed && fs::rename(&file, &aside).is_ok() {
+        let spare = |n: u32| place.path.join(format!("pack-{}-{n}.old", std::process::id()));
+        let aside = (0..).map(spare).find(|p| !p.exists());
+        if let Some(aside) = aside.filter(|aside| fs::rename(&file, aside).is_ok()) {
             folders::later(&aside);
         }
     }
@@ -476,12 +499,14 @@ mod tests {
         let build = "0.8.2-01dc0a1b2c3d4e5f";
         let folder = place.path.join(build);
         made(&folder).unwrap();
-        for name in ["engine", CAME, PART, "photo"] {
+        for name in ["engine", CAME, PART, OLD, "photo"] {
             fs::write(folder.join(name), "x").unwrap();
         }
         fs::write(folder.join(LIST), "engine\r\n..\\up\nC:\\x\n.hidden\n\ngone").unwrap();
         fs::write(place.path.join("up"), "x").unwrap();
         assert_eq!(listed(&folder), ["engine", "gone"]);
+        assert_eq!(names_of(&place, build), ["engine", "gone"], "there is none under Program Files");
+        assert!(!emptied(&place, build, &[]) && folder.join(LIST).is_file(), "it was not read");
         assert!(!emptied(&place, build, &listed(&folder)), "the photo is in the way");
         let left = fs::read_dir(&folder).unwrap().flatten().map(|f| f.file_name()).collect::<Vec<_>>();
         assert_eq!(left, ["photo"]);
