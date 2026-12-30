@@ -3,7 +3,7 @@
 #   packages.sh build <results>             Debian's, Fedora's and Arch's, and SHA256SUMS; ENGINE_DATA as for compile.sh
 #   packages.sh check <results> [<image>…]  put in, typed with, changed for later ones and taken out (test/packages.py)
 #   packages.sh told <results> [<system>…]  put in by the commands of docs/linux.md, over the network, where no fcitx5 is: in the vm alone
-#   packages.sh fetch [<image>…]            once: what each system lacks for that
+#   packages.sh fetch [<image>…]            once: what each system lacks for that; fetch.py
 # default: every image; told: systems as they are given out, one of each family and those near them.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -39,7 +39,12 @@ inside() {
 case $what in
   fetch)
     for image in "${images[@]}"; do
-      [ "$image" = deb12 ] || CACHE=rw "$test/box.sh" run "$image" 900 bash -s fetch <"$test/webkit.sh"
+      [ "$image" != deb12 ] || continue
+      if [ "${YOUMO_LINUX_HOST:-}" = vm ]; then
+        CACHE=rw "$test/box.sh" run "$image" 900 bash -s fetch <"$test/webkit.sh"
+      else
+        "$here/fetch.py" "$image"
+      fi
     done
     ;;
   build)
