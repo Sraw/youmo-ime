@@ -25,8 +25,8 @@ use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LBUTTON, VK_LWIN, VK_MENU,
-    VK_PACKET, VK_RMENU, VK_RWIN, VK_SHIFT,
+    GetFocus, GetKeyState, GetKeyboardLayout, MAPVK_VK_TO_VSC, MapVirtualKeyW, ToUnicodeEx, VK_CAPITAL, VK_CONTROL,
+    VK_LBUTTON, VK_LWIN, VK_MENU, VK_PACKET, VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
     GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
@@ -36,7 +36,7 @@ use windows::Win32::UI::TextServices::{
     ITfTextInputProcessor_Impl, ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl, ITfTextLayoutSink,
     ITfTextLayoutSink_Impl, ITfThreadFocusSink, ITfThreadFocusSink_Impl, ITfThreadMgr, ITfThreadMgrEventSink,
     ITfThreadMgrEventSink_Impl, TF_E_NOLAYOUT, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC,
-    TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
+    TF_PRESERVEDKEY, TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetCursorPos, GetForegroundWindow, GetGUIThreadInfo, IsChild,
@@ -47,6 +47,9 @@ use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
+#[cfg(not(test))]
+use youmo_win_common::held_keys;
+use youmo_win_common::held_keys::HeldKey;
 use youmo_win_common::now_ms;
 use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
@@ -57,6 +60,22 @@ use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown};
 type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
+
+// a held key's next message comes sooner, the longest first wait Windows can be set to being a second
+const REPEATS_WITHIN: Duration = Duration::from_millis(1_200);
+
+fn kept_id(key: HeldKey) -> GUID {
+    const FIRST: GUID = GUID::from_u128(0x6f0c0000_52b1_4f0e_9d0a_6c1b7e2f9a41);
+    GUID { data2: key.held as u16, data3: key.vk, ..FIRST }
+}
+
+// the shortcuts pressed with Alt, as the engine wrote them last
+fn held_keys_now() -> Option<Vec<HeldKey>> {
+    #[cfg(test)]
+    return tests::held_keys();
+    #[cfg(not(test))]
+    held_keys::read()
+}
 
 // Turns over at each press of the mouse's left button, which may move the cursor.
 fn clicks() -> i16 {
@@ -140,6 +159,9 @@ pub struct State {
     // where the window was put last, for a field not laid out yet
     at: Cell<RECT>,
     pane: Pane,
+    // the shortcuts TSF keeps for this, and the last of them pressed: with its toggle, and when
+    kept: RefCell<Vec<HeldKey>>,
+    kept_last: Cell<Option<((u16, bool), Instant)>>,
 }
 
 impl Deref for TextService {
@@ -213,6 +235,8 @@ impl TextService {
             list: RefCell::default(),
             at: Cell::default(),
             pane: Pane::default(),
+            kept: RefCell::default(),
+            kept_last: Cell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
     }
@@ -596,6 +620,10 @@ impl TextService_Impl {
         let (field, entered) = self.enter(context);
         if !entered && !again {
             return;
+        }
+        // the user may have set another since
+        if let Some(keys) = held_keys_now().filter(|_| field.is_some()) {
+            self.keep_keys(keys);
         }
         if let Some(field) = &field {
             self.read_kind(field, None);
@@ -1127,6 +1155,29 @@ impl TextService_Impl {
         unsafe { manager.cast::<ITfKeystrokeMgr>()?.AdviseKeyEventSink(client, &keys, true) }
     }
 
+    // Asks TSF for the shortcuts pressed with Alt, and gives back those that are none now: Windows 11's Notepad and the
+    // browsers give a text service no other key of that kind. A key kept so never reaches the program, taken or not, so
+    // none is kept but what the user set.
+    fn keep_keys(&self, now: Vec<HeldKey>) {
+        let Some((keys, client)) =
+            self.on.borrow().as_ref().and_then(|on| Some((on.manager.cast::<ITfKeystrokeMgr>().ok()?, on.client)))
+        else {
+            return;
+        };
+        let was = self.kept.replace(now.clone());
+        let told = |k: &HeldKey| (kept_id(*k), TF_PRESERVEDKEY { uVKey: k.vk.into(), uModifiers: k.held });
+        for (id, key) in was.iter().filter(|k| !now.contains(k)).map(told) {
+            // SAFETY: as long as the call.
+            let _ = unsafe { keys.UnpreserveKey(&id, &key) };
+        }
+        for (id, key) in now.iter().filter(|k| !was.contains(k)).map(told) {
+            // SAFETY: as above.
+            if let Err(e) = unsafe { keys.PreserveKey(client, &id, &key, &[]) } {
+                self.note(|| format!("not kept: {key:?} {e}"));
+            }
+        }
+    }
+
     // the field TSF has in focus on this thread
     fn focused_context(&self) -> Option<ITfContext> {
         let manager = self.on.borrow().as_ref()?.manager.clone();
@@ -1136,6 +1187,7 @@ impl TextService_Impl {
 
     fn turn_off(&self) {
         self.focus(None, false);
+        self.keep_keys(Vec::new());
         self.link.take();
         // outside the borrow: its end sends messages
         let window = self.window.take();
@@ -1212,8 +1264,24 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         self.key(context, w, l, true)
     }
 
-    fn OnPreservedKey(&self, _: Ref<ITfContext>, _: *const GUID) -> Result<BOOL> {
-        Ok(false.into())
+    fn OnPreservedKey(&self, context: Ref<ITfContext>, id: *const GUID) -> Result<BOOL> {
+        // SAFETY: TSF's own, for this call.
+        let id = unsafe { id.as_ref() };
+        let Some(vk) = id.and_then(|id| self.kept.borrow().iter().find(|k| kept_id(**k) == *id).map(|k| k.vk)) else {
+            return Ok(false.into());
+        };
+        // SAFETY: plain questions.
+        let (scan, toggled) = unsafe { (MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC), GetKeyState(vk.into()) & 1 != 0) };
+        // TSF does not say whether the key is held; its toggle turns over with each press and not with its repeats
+        let (press, now) = ((vk, toggled), Instant::now());
+        let before = self.kept_last.replace(Some((press, now)));
+        let repeat = before.is_some_and(|(p, at)| p == press && now - at < REPEATS_WITHIN);
+        let (w, l) = (WPARAM(vk.into()), LPARAM((scan << 16 | u32::from(repeat) << 30 | 1) as isize));
+        let context = context.cloned();
+        if !self.would_take(context.as_ref().into(), w, l, false)?.as_bool() {
+            return Ok(false.into());
+        }
+        self.key(context.as_ref().into(), w, l, false)
     }
 }
 

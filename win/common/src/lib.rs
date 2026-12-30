@@ -3,6 +3,7 @@
 
 pub mod diag;
 pub mod engine;
+pub mod held_keys;
 pub mod installed;
 pub mod label;
 pub mod pipe;

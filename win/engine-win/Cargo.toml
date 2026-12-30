@@ -17,6 +17,7 @@ test-key = ["youmo-pack/test-key"]
 
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
+youmo-host = { path = "../../lib/engine-rs/host" }
 youmo-pack = { path = "../../lib/engine-rs/pack" }
 youmo-scene = { path = "../../lib/engine-rs/scene" }
 youmo-win-common = { path = "../common" }

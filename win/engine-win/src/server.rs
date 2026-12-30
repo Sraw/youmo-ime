@@ -11,11 +11,14 @@ use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegG
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, w};
+use youmo_desk::bindings::Combo;
 use youmo_desk::run::{self, Heard};
 use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_host::key::KeyStates;
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_win_common::diag::{self, Log};
+use youmo_win_common::held_keys::{self, HeldKey};
 use youmo_win_common::place::{Door, Place};
 use youmo_win_common::{engine, installed, label, now_ms, program, who};
 use youmo_wire::message::Program;
@@ -102,6 +105,15 @@ impl System for Windows {
 
     fn clipboard(&self) -> Option<fn(&str) -> bool> {
         Some(clipboard::put)
+    }
+
+    fn keys_with_alt(&self, keys: &[Combo]) {
+        let has = |k: &Combo, state: i32| k.held & state != 0;
+        let keys: Vec<HeldKey> =
+            keys.iter().map(|k| HeldKey::new(has(k, KeyStates::CTRL), has(k, KeyStates::SHIFT), k.vk)).collect();
+        if let Err(e) = held_keys::write(&keys) {
+            self.note(format!("the shortcuts with Alt are not told: {e}"));
+        }
     }
 
     fn open_settings(&self, page: &str) -> Result<(), String> {

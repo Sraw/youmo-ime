@@ -19,7 +19,7 @@ use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern, IUIAutomationSelectionItemPattern,
     TreeScope_Children, UIA_InvokePatternId, UIA_SelectionItemPatternId,
 };
-use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
+use windows::Win32::UI::Input::KeyboardAndMouse::{SetKeyboardState, VK_CONTROL, VK_MENU, VK_SHIFT};
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, EnumThreadWindows, GetWindowRect, HTCLIENT, HTTRANSPARENT,
@@ -41,6 +41,11 @@ static MADE: AtomicU32 = AtomicU32::new(0);
 
 thread_local! {
     static OVER: Cell<bool> = const { Cell::new(true) };
+    static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
+}
+
+pub fn held_keys() -> Option<Vec<HeldKey>> {
+    Some(HELD_KEYS.with_borrow(Vec::clone))
 }
 
 // whether the mouse is over the program: no window of a test's is under it
@@ -52,9 +57,16 @@ pub fn engine() -> Option<String> {
     ENGINE.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
 
+fn is_shortcut(key: &Key) -> bool {
+    const ALL: i32 = 1 | 1 << 2 | 1 << 3;
+    !key.up && key.states & ALL == ALL
+}
+
 // Letters make a code, its syllables two letters each; a space commits it in capitals, Escape drops it.
 #[derive(Default)]
 struct Model {
+    // the shortcuts heard, and whether each press was a repeat
+    shortcuts: Vec<(u16, bool)>,
     code: String,
     cursor: usize,
     english: bool,
@@ -122,7 +134,12 @@ impl Model {
                 self.clear();
                 Answer::Welcome { proto: 1, version: "t".into(), chinese: !self.english, notes: false }
             }
+            Request::WouldTake { key, .. } if is_shortcut(key) => Answer::Would(true),
             Request::WouldTake { key, .. } => Answer::Would(self.would(key) || Some(key.sym) == self.leaves),
+            Request::Key { key, .. } if is_shortcut(key) => {
+                self.shortcuts.push((key.vk, key.repeat));
+                Answer::Shown(Shown { taken: true, ..self.shown() })
+            }
             Request::Key { key, .. } => {
                 let mut commit = String::new();
                 let taken = self.would(key) && Some(key.sym) != self.leaves;
@@ -255,7 +272,7 @@ impl Engine {
     // whether what was offered had been given up before the last key was asked about
     fn gave_up_first(&self) -> bool {
         let model = self.model();
-        let asked = model.heard.iter().rposition(|r| matches!(r, Request::WouldTake { .. })).unwrap();
+        let asked = model.heard.iter().rposition(|r| matches!(r, Request::WouldTake { key, .. } if !key.up)).unwrap();
         model.heard[..asked].iter().any(|r| matches!(r, Request::Reset { .. }))
     }
 
@@ -746,6 +763,40 @@ fn letters_compose_and_a_space_commits() {
     p.press(0x1b);
     assert_eq!(p.field.text(), "NIH");
     assert!(p.service.field().is_some_and(|f| !f.text.composing()));
+}
+
+#[test]
+fn a_shortcut_with_alt_is_heard_from_a_program_that_tells_of_no_such_key() {
+    let p = Program::new();
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (a, n) = (HeldKey::new(true, true, 0x41), HeldKey::new(true, false, 0x4e));
+    let again = |all: &[HeldKey]| {
+        HELD_KEYS.set(all.to_vec());
+        p.service.focus(Some(&p.context), true);
+    };
+    again(&[a]);
+    let press = |toggled: u8| {
+        let mut held = [0; 256];
+        for key in [VK_SHIFT, VK_CONTROL, VK_MENU] {
+            held[usize::from(key.0)] = 0x80;
+        }
+        held[0x41] = 0x80 | toggled;
+        // SAFETY: this thread's own state.
+        unsafe { SetKeyboardState(&held).unwrap() };
+        // SAFETY: on the service's thread.
+        let taken = unsafe { keys.OnPreservedKey(&p.context, &kept_id(a)) }.unwrap().as_bool();
+        // SAFETY: as above.
+        unsafe { SetKeyboardState(&[0; 256]).unwrap() };
+        taken
+    };
+    // pressed and held, and pressed again
+    assert!([1, 1, 0].map(press).iter().all(|&taken| taken));
+    assert_eq!(p.engine.model().shortcuts, [(0x41, false), (0x41, true), (0x41, false)]);
+    again(&[n]);
+    assert!(!press(1), "the user set another");
+    // TSF keeps keys for a text service it activated itself, which this is not
+    assert_eq!(*p.service.kept.borrow(), [n]);
+    HELD_KEYS.take();
 }
 
 #[test]
