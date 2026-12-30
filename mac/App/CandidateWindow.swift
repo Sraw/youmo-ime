@@ -12,6 +12,7 @@ final class CandidateWindow {
     var order: (NSPanel, Bool) -> Void = { $1 ? $0.orderFrontRegardless() : $0.orderOut(nil) }
     /// Taken off the screen only once no word follows for this long.
     var later: (@escaping () -> Void) -> Void = { DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: $0) }
+    var read: () -> Bool = { NSWorkspace.shared.isVoiceOverEnabled }
     private(set) var shown = false
     private var hidden = 0
     var did: (MacDid) -> Void = { _ in }
@@ -64,11 +65,13 @@ final class CandidateWindow {
         picture.alphaValue = 0
         shown = false
         hidden += 1
-        later { [weak self, hidden] in
+        let leave = { [weak self, hidden] in
             guard let self, !shown, hidden == self.hidden else { return }
             order(panel, false)
             order(picture, false)
         }
+        // a screen reader's cursor stays in a window till it is off the screen
+        if read() { leave() } else { later(leave) }
         view.clear()
         drawing.scene = nil
     }

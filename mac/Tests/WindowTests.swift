@@ -116,6 +116,17 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(ordered, [false, false])
     }
 
+    func testAScreenReaderIsNotLeftInAWindowThatIsGone() throws {
+        _ = try up()
+        let window = try XCTUnwrap(keep.last)
+        var ordered: [Bool] = []
+        window.order = { ordered.append($1) }
+        window.later = { _ in XCTFail("its cursor stays there till the window leaves the screen") }
+        window.read = { true }
+        window.hide()
+        XCTAssertEqual(ordered, [false, false])
+    }
+
     func testAppKitHasNothingToTellSpotlightOf() throws {
         _ = try up()
         let window = try XCTUnwrap(keep.last)
