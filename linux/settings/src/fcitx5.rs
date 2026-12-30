@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 use zbus::blocking::{Connection, Proxy, connection::Builder};
-use zbus::proxy::MethodFlags;
 use zbus::zvariant::{DynamicType, OwnedValue, Value};
 
 /// Our input method's name there, its file's in `addon/data`.
@@ -26,17 +25,26 @@ pub fn session() -> zbus::Result<Connection> {
     Builder::session()?.method_timeout(WAIT).build()
 }
 
+// the bus's own word on who has fcitx5's name
+fn who<R>(bus: &Connection, what: &'static str) -> zbus::Result<R>
+where
+    R: for<'d> zbus::zvariant::DynamicDeserialize<'d>,
+{
+    Proxy::new(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")?.call(what, &NAME)
+}
+
 /// The number of the process that has fcitx5's name; None: none runs.
 pub fn process(bus: &Connection) -> Option<u32> {
-    let all = Proxy::new(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus").ok()?;
-    all.call("GetConnectionUnixProcessID", &NAME).ok()
+    who(bus, "GetConnectionUnixProcessID").ok()
 }
 
 pub struct Fcitx5(Proxy<'static>);
 
 impl Fcitx5 {
     pub fn new(bus: &Connection) -> zbus::Result<Fcitx5> {
-        Proxy::new(bus, NAME, "/controller", "org.fcitx.Fcitx.Controller1").map(Fcitx5)
+        // By its number, which starts none: zbus's flag against that has no timeout, and one that hangs would hang us.
+        let owner: String = who(bus, "GetNameOwner")?;
+        Proxy::new(bus, owner, "/controller", "org.fcitx.Fcitx.Controller1").map(Fcitx5)
     }
 
     fn call<B, R>(&self, what: &'static str, body: &B) -> zbus::Result<R>
@@ -44,7 +52,7 @@ impl Fcitx5 {
         B: serde::ser::Serialize + DynamicType,
         R: for<'d> zbus::zvariant::DynamicDeserialize<'d>,
     {
-        self.0.call_with_flags(what, MethodFlags::NoAutoStart.into(), body)?.ok_or(zbus::Error::InvalidReply)
+        self.0.call(what, body)
     }
 
     /// Whether it has read our addon.

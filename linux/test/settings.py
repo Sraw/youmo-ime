@@ -33,7 +33,9 @@ class Program:
     def ask(self, **what):
         self.process.stdin.write(json.dumps(what) + "\n")
         self.process.stdin.flush()
-        holds(select.select([self.process.stdout], [], [], 180)[0], f"{what}: no answer")
+        if not select.select([self.process.stdout], [], [], 180)[0]:
+            self.process.kill()
+            raise AssertionError(f"{what}: no answer")
         return json.loads(self.process.stdout.readline())
 
     def ok(self, **what):
@@ -128,6 +130,10 @@ def each_thing_that_is_wrong_is_said_by_itself(fc):
     os.kill(fc.process.pid, signal.SIGSTOP)
     try:
         same(names(told(fc.where)), ["silent"], "it runs and says nothing")
+        # by the engine too
+        one = Program(fc.where)
+        same(one.ask(do="fcitx5.theme").get("error"), "fcitx5", "its theme")
+        one.close()
     finally:
         os.kill(fc.process.pid, signal.SIGCONT)
     same(names(told(fc.where)), [], "all as it was")

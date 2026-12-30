@@ -39,6 +39,7 @@ pub fn now() -> Facts {
         let fcitx5 = fcitx5::Fcitx5::new(bus.as_ref().filter(|_| process.is_some())?).ok()?;
         what(&fcitx5).ok()
     };
+    let known = asked(fcitx5::Fcitx5::knows_us);
     Facts {
         packages: std::fs::read_to_string("/etc/os-release").map_or(Packages::Other, |text| packages(&text)),
         kde,
@@ -53,8 +54,9 @@ pub fn now() -> Facts {
         },
         version: version_of("fcitx5"),
         addon: shared("XDG_DATA_DIRS", "/usr/local/share:/usr/share").any(|dir| dir.join(ADDON).is_file()),
-        known: asked(fcitx5::Fcitx5::knows_us),
-        on: asked(fcitx5::Fcitx5::has_us),
+        known,
+        // one that gave no answer is not waited for twice
+        on: known.and_then(|_| asked(fcitx5::Fcitx5::has_us)),
         keyboard: kde && keyboard(),
         plasma: if kde { version_of("plasmashell") } else { None },
         kimpanel: bus.as_ref().filter(|_| gnome).and_then(kimpanel),

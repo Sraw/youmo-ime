@@ -13,7 +13,6 @@ use std::time::Duration;
 use youmo_desk::manage::Answered;
 use youmo_wire::message::Look;
 use zbus::blocking::{Proxy, connection::Builder};
-use zbus::proxy::MethodFlags;
 use zbus::zvariant::{OwnedValue, Value};
 
 /// What the settings program asks: whether the candidate window has the theme, or with `on` that it has it from now on.
@@ -322,11 +321,13 @@ const CLASSIC_UI: &str = "fcitx://config/addon/classicui";
 type Described = Vec<(String, Vec<(String, String, String, OwnedValue, HashMap<String, OwnedValue>)>)>;
 
 impl Bus {
-    fn ask<R>(&self, asked: impl FnOnce(&Proxy<'_>) -> zbus::Result<Option<R>>) -> Result<R, String> {
+    fn ask<R>(&self, asked: impl FnOnce(&Proxy<'_>) -> zbus::Result<R>) -> Result<R, String> {
         let asked = || {
             let bus = Builder::session()?.method_timeout(WAIT).build()?;
-            let controller = Proxy::new(&bus, "org.fcitx.Fcitx5", "/controller", "org.fcitx.Fcitx.Controller1")?;
-            asked(&controller)?.ok_or(zbus::Error::InvalidReply)
+            // by its number, which starts none: zbus's flag against that has no timeout
+            let all = Proxy::new(&bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")?;
+            let owner: String = all.call("GetNameOwner", &"org.fcitx.Fcitx5")?;
+            asked(&Proxy::new(&bus, owner, "/controller", "org.fcitx.Fcitx.Controller1")?)
         };
         asked().map_err(|e| e.to_string())
     }
@@ -334,15 +335,14 @@ impl Bus {
 
 impl Window for Bus {
     fn get(&self) -> Result<Config, String> {
-        let (all, _): (OwnedValue, Described) =
-            self.ask(|c| c.call_with_flags("GetConfig", MethodFlags::NoAutoStart.into(), &CLASSIC_UI))?;
+        let (all, _): (OwnedValue, Described) = self.ask(|c| c.call("GetConfig", &CLASSIC_UI))?;
         let all: HashMap<String, OwnedValue> = all.try_into().map_err(|e: zbus::zvariant::Error| e.to_string())?;
         Ok(all.into_iter().filter_map(|(k, v)| Some((k, String::try_from(v).ok()?))).collect())
     }
 
     fn set(&self, some: &Config) -> Result<(), String> {
         let some: HashMap<&str, Value> = some.iter().map(|(k, v)| (&**k, Value::from(&**v))).collect();
-        self.ask(|c| c.call_with_flags("SetConfig", MethodFlags::NoAutoStart.into(), &(CLASSIC_UI, Value::from(some))))
+        self.ask(|c| c.call("SetConfig", &(CLASSIC_UI, Value::from(some))))
     }
 }
 
