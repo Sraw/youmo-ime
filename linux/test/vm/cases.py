@@ -25,8 +25,9 @@ PACK = "/home/test/Downloads/text.youmopack"
 GSETTINGS = "gsettings set org.gnome.desktop.interface color-scheme prefer-{}"
 GNOME_ENDS = "gnome-session-quit --logout --no-prompt"
 # each system has it by a name of its own
-PLASMA_ENDS = ("$(ls /usr/bin/qdbus6 /usr/bin/qdbus-qt6 /usr/lib/qt6/bin/qdbus /usr/bin/qdbus 2>/dev/null | head -1) "
-               "org.kde.Shutdown /Shutdown logout")
+# systemd-run takes what begins with a dollar for a variable
+PLASMA_ENDS = ("by=$(ls /usr/bin/qdbus6 /usr/bin/qdbus-qt6 /usr/lib/qt6/bin/qdbus /usr/bin/qdbus 2>/dev/null | head -1); "
+               "$by org.kde.Shutdown /Shutdown logout")
 # the program that is there once it is up, whether it is on X11, how it is left, and its terminal
 SESSIONS = {
     "gnome": ("gnome-shell", False, GNOME_ENDS, "gnome"),
@@ -321,7 +322,7 @@ def settings_pid():
 def picked(session, line):
     """A line of the menu under fcitx5's icon. On GNOME that is Kimpanel's own, which only a pointer can open."""
     if not session.gnome:
-        return inside("tray", ("加词", "设置")[line])
+        return inside("tray", ("加词…", "设置…")[line])
     if not session.icon:
         # what turns with Shift, at the right of the bar
         right = (screen.size[0] // 2, 0, screen.size[0], 32)
@@ -353,10 +354,17 @@ def settings(session, page=None):
     if page:
         start("settings", "youmo-settings", page)
     else:
+        if not session.gnome:
+            # ours are its lines where ours is on
+            opened("gtk4")
+            on()
         look(f"{session.kind}: the menu's 设置…", picked(session, 1))
     if not until(settings_pid, 20):
         look(f"{session.kind}: the settings open", False)
     time.sleep(5)
+    if not page and not session.gnome:
+        stop("window")
+        time.sleep(1)
 
 
 def to_a_field():
@@ -387,14 +395,14 @@ def given(session):
     """What 加词 has with it: what was just typed in the program that is in front, and no other's."""
     def asked(what, how, *may):
         how()
-        until(settings_pid, 20)
-        time.sleep(5)
-        # with a figure behind it, as of nothing nothing is copied
-        screen.press("End")
+        there = until(settings_pid, 20)
+        until(lambda: any("youmo-settings" in ic for ic in inside("focused")), 10)
+        time.sleep(3)
+        # with a figure before it, as of nothing nothing is copied; the cursor is at its front
         screen.type("7")
         got = in_the_field()
         guest("pkill -x youmo-settings; true")
-        look(f"{session.kind}: 加词 {what}", got in [m + "7" for m in may], repr(got))
+        look(f"{session.kind}: 加词 {what}", there and got in ["7" + m for m in may], repr(got))
 
     def menu():
         picked(session, 0)
@@ -405,9 +413,7 @@ def given(session):
         screen.type("nihao ")
         time.sleep(1)
 
-    guest("pkill -x youmo-settings; true")
-    picked(session, 1)
-    until(settings_pid, 20)
+    settings(session)
     guest("pkill -x youmo-settings; true")
     time.sleep(1.5)
     # the desktop that names no program may bring nothing
@@ -418,7 +424,7 @@ def given(session):
     typed_in("gtk4")
     terminal(session)
     time.sleep(5)
-    look(f"{session.kind}: 加词, another program is in front", inside("focused"), inside("focused"))
+    look(f"{session.kind}: 加词, another program is in front", on(), inside("focused"))
     asked("by the menu, in another program", menu, "")
     stop("terminal")
     stop("window")
@@ -631,6 +637,7 @@ def without(session):
 
 def by_kwin(session):
     """KWin lets fcitx5 type once it is chosen; the first page says so before."""
+    guest("kwriteconfig6 --file kwinrc --group Wayland --key InputMethod --delete")
     before = told()
     look("plasma: told that KDE has not chosen fcitx5", before[:1] == ["keyboard"], before)
     guest("kwriteconfig6 --file kwinrc --group Wayland --key InputMethod "

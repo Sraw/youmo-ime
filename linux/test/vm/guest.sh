@@ -199,7 +199,8 @@ END
     name=
     for of in $names; do [ -n "$name" ] || [ ! -f "/usr/share/$of.desktop" ] || name=${of#*/}; done
     [ -n "$name" ] || { echo "no session of $2 here" >&2; exit 2; }
-    unit=$(basename "$(compgen -G "/usr/lib/systemd/system/$by*.service" | head -1)")
+    unit=$by.service
+    [ -f "/usr/lib/systemd/system/$unit" ] || unit=${by}3.service
     systemctl stop display-manager 2>/dev/null || true
     # with all it had, and what its systemd was told: whoever is there by ssh too, so this is run by the system's own
     loginctl terminate-user test 2>/dev/null || true
@@ -215,7 +216,8 @@ END
         ;;
       sddm)
         mkdir -p /etc/sddm.conf.d
-        printf '[Autologin]\nUser=test\nSession=%s\n' $name >/etc/sddm.conf.d/youmo.conf
+        # its own look: another's takes the first key of the password for one that wakes it
+        printf '[Autologin]\nUser=test\nSession=%s\n[Theme]\nCurrent=\n[General]\nInputMethod=\n' $name >/etc/sddm.conf.d/youmo.conf
         ;;
       lightdm)
         mkdir -p /etc/lightdm/lightdm.conf.d
