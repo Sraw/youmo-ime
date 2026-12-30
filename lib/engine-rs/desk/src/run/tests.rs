@@ -580,3 +580,20 @@ fn a_toggle_not_written_yet_is_as_the_engine_ends() {
     e.ends();
     assert!(std::fs::read_to_string(&marks).unwrap().starts_with("Enabled=False\n"));
 }
+
+#[test]
+fn an_error_of_the_engines_is_written_down_and_not_what_it_quotes() {
+    let data = scratch("engine-errors");
+    let noted = (0..100).any(|_| {
+        let (to, heard) = channel();
+        drop(to);
+        crate::errors::listen();
+        youmo_typist::typist::to_sink(youmo_typist::typist::Level::Error, "a test's", "nihao");
+        // another test's engine in this process may have it first
+        assert_eq!(serve(&Machine, setup(&data), &heard), Ok(()));
+        let notes = NOTES.take();
+        assert!(!notes.iter().any(|l| l.contains("nihao")), "{notes:?}");
+        notes.iter().any(|l| l == "Error: a test's")
+    });
+    assert!(noted);
+}

@@ -32,7 +32,9 @@ fn opened(dir: &Path) -> Typist {
         let names = parity.join("../../../app/src/main/host-assets/pkgdata/unicode/charselectdata");
         files.push(("unicode/charselectdata", std::fs::read(names).unwrap()));
     }
-    for name in CODED {
+    // a pack with no 仓颉, whose keys then fail
+    let lacks = dir.to_string_lossy().contains("lacking");
+    for name in CODED.into_iter().filter(|n| !lacks || !n.contains("cj")) {
         files.push((name, std::fs::read(parity.join("engine/files").join(name)).unwrap()));
     }
     let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (*n, b.as_slice())).collect();
@@ -2753,4 +2755,49 @@ fn the_report_of_a_candidate_is_copied_where_there_is_a_clipboard() {
     r.desk.set_clipboard(Some(|_| false));
     let copy = copies(&mut r).unwrap();
     assert_eq!(r.choose(copy).tip, "没复制成，再试一次");
+}
+
+impl Room {
+    // a key told to be the engine's, at which it then fails
+    fn fails_at(&mut self, sym: i32) -> Shown {
+        self.desk.typist.host_types_with("engine-cangjie");
+        self.time += 20;
+        let key = Key { sym, time_ms: self.time, ..Key::default() };
+        let failures = self.desk.typist.failed_calls();
+        let shown = self.shown(1, Request::Key { context: 1, key });
+        assert_ne!(self.desk.typist.failed_calls(), failures);
+        self.desk.typist.host_types_with("engine-pinyin");
+        shown
+    }
+}
+
+#[test]
+fn a_key_the_engine_fails_at_leaves_the_letters_and_itself_once_and_the_next_word_is_right() {
+    for (key, left) in [('h', "nihaoh"), (' ', "nihao "), (',', "nihao,")] {
+        let mut r = Room::new(&format!("lacking-{}", key as i32));
+        assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+        let shown = r.fails_at(key as i32);
+        // taken: a program that types what is not would put the key in a second time
+        assert_eq!((shown.commit.as_str(), shown.taken, shown.preedit.as_str()), (left, true, ""), "{key:?}");
+        assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+        assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
+    }
+}
+
+#[test]
+fn a_key_that_types_nothing_leaves_the_letters_where_the_engine_fails_at_it() {
+    let mut r = Room::new("lacking-backspace");
+    r.typed(1, "nihao");
+    let shown = r.fails_at(KeySyms::BACKSPACE);
+    assert_eq!((shown.commit.as_str(), shown.taken), ("nihao", false));
+}
+
+#[test]
+fn a_failure_with_no_key_costs_the_next_key_nothing() {
+    let mut r = Room::new("lacking-between");
+    // in the field already, the word before being over
+    r.typed(1, "ni ");
+    r.desk.typist.fails_between_keys("engine-cangjie");
+    assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+    assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
 }

@@ -6,7 +6,7 @@ use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
 use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
-use crate::{Desk, Shortcuts};
+use crate::{Desk, Shortcuts, errors};
 use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
 use std::collections::HashMap;
@@ -447,6 +447,7 @@ fn served(
     heard: &Receiver<Heard>,
     mut note: impl FnMut(String),
 ) -> Result<(), String> {
+    errors::listen();
     let start = Instant::now();
     let mut work = Work::new(system, setup, &mut note).inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));
@@ -457,6 +458,7 @@ fn served(
     if let Some(desk) = work.desk.filter(|_| done.is_ok()) {
         desk.close();
     }
+    errors::take().into_iter().for_each(note);
     done
 }
 
@@ -468,6 +470,7 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
     let mut managers = 0_u32;
     // what was learned is written down then, and the next engine started is the other build's
     while !work.replaced.is_some_and(|at| work.rests() || at.elapsed() > LAST_WORD) {
+        errors::take().into_iter().for_each(&mut *note);
         let next = if work.timing.is_some() {
             match heard.try_recv() {
                 Err(TryRecvError::Empty) => {

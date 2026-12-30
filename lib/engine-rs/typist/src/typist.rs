@@ -884,6 +884,35 @@ impl Typist {
         self.host.failures().map_or(0, |f| f.values().sum())
     }
 
+    /// The host types with `im` behind the typist's back: where the pack lacks its data each key fails until it is
+    /// another's again.
+    #[cfg(feature = "testing")]
+    pub fn host_types_with(&mut self, im: &str) {
+        self.host.set_current_input_method(self.time(), im.into()).unwrap();
+    }
+
+    /// A call of the engine's that fails with no key of the desk's.
+    #[cfg(feature = "testing")]
+    pub fn fails_between_keys(&mut self, lacking: &str) {
+        let im = in_host(&self.im).to_string();
+        self.host_types_with(lacking);
+        self.host.send_key(self.time(), 'g' as i32, KeyStates::VIRTUAL, false, true, 0, None).unwrap();
+        self.host_types_with(&im);
+    }
+
+    /// The engine's calls that failed so far, each with how often: which call, never what was typed.
+    pub fn failed_calls(&self) -> String {
+        let mut calls: Vec<_> = self.host.failures().into_iter().flatten().collect();
+        calls.sort_unstable();
+        calls.iter().map(|(call, times)| format!("{call}: {times}")).collect::<Vec<_>>().join(", ")
+    }
+
+    /// Whether a call failed since the last answer: from here on it is not the next one's.
+    pub fn failed_between(&self) -> bool {
+        let failures = self.failed();
+        self.failures.swap(failures, Ordering::Relaxed) < failures
+    }
+
     // as [told], the field's text noted
     fn did<const N: usize>(&mut self, outs: [Result<RsHostOut, EngineError>; N]) -> Result<Reply, String> {
         let r = self.told(outs)?;

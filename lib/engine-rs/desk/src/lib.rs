@@ -6,6 +6,7 @@ mod before;
 pub mod bindings;
 pub mod blank;
 mod card;
+mod errors;
 pub mod home;
 pub mod look;
 pub mod manage;
@@ -406,8 +407,14 @@ impl Desk {
         {
             self.just.private();
         }
+        if let Request::WouldTake { key, .. } = &e.request {
+            return Some(Answer::Would(self.would_take(key)));
+        }
+        if self.typist.failed_between() {
+            to_sink(Level::Error, &format!("failed between requests: {}", self.typist.failed_calls()), "");
+        }
+        let before = self.typist.shown_now().preedit;
         let shown = match &e.request {
-            Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
             Request::Key { key, .. } => {
                 self.tells(key);
                 self.key(key)
@@ -473,15 +480,25 @@ impl Desk {
             | Request::Choose { .. }
             | Request::Focus { .. }
             | Request::Reset { .. } => Ok(Shown::default()),
-            Request::Hello { .. } | Request::Before { .. } | Request::Note(_) => return None,
+            Request::Hello { .. } | Request::Before { .. } | Request::WouldTake { .. } | Request::Note(_) => {
+                return None;
+            }
         };
         let shown = shown.unwrap_or_else(|failure| {
-            // an engine that failed takes nothing, and the next key starts clean
-            to_sink(Level::Error, "desk", &failure);
+            // its kind alone: the rest may quote what was typed
+            let kind = failure.split(|c: char| !c.is_alphanumeric()).next().unwrap_or_default();
+            to_sink(Level::Error, &format!("a request failed: {kind}, {}", self.typist.failed_calls()), &failure);
             let _ = self.typist.reset();
             self.card = None;
             self.stands = Stands::default();
-            Shown::default()
+            // what was typed stays as its letters, without the spaces put between syllables, and the next key starts clean
+            let letters = Shown { commit: before.replace(' ', ""), ..Shown::default() };
+            match &e.request {
+                Request::Key { key, .. } => typed_after(letters, key),
+                // the program has them already
+                Request::Reset { .. } => Shown::default(),
+                _ => letters,
+            }
         });
         self.stands.put(&shown.commit, shown.cursor_back, self.mode());
         if self.learns() && self.settings.use_habits && !shown.commit.is_empty() {
