@@ -106,8 +106,8 @@ def stop(name):
     guest(f"systemctl --user stop test-{name} 2>/dev/null; true")
 
 
-def parts(before, after, cell=4):
-    """The boxes of what is another on the second picture, the largest first; what is within three cells is one."""
+def parts(before, after, near_x=3, near_y=3, cell=4):
+    """The boxes of what is another on the second picture, the largest first; what is within so many cells is one."""
     small = ImageChops.difference(before, after).convert("L").point(lambda v: 255 if v > 24 else 0).reduce(cell)
     pixels, (w, h) = small.load(), small.size
     there = {(x, y) for x in range(w) for y in range(h) if pixels[x, y] > 8}
@@ -117,7 +117,7 @@ def parts(before, after, cell=4):
         while todo:
             x, y = todo.pop()
             box.append((x, y))
-            near = {(x + i, y + j) for i in range(-3, 4) for j in range(-3, 4)} & there
+            near = {(x + i, y + j) for i in range(-near_x, near_x + 1) for j in range(-near_y, near_y + 1)} & there
             there -= near
             todo += near
         xs, ys = [x for x, _ in box], [y for _, y in box]
@@ -240,13 +240,16 @@ def placed(session, name):
     # but for the desktop's bar, whose clock goes on
     bar, (width, height) = 40 * session.scale, screen.size
     left = (0, bar if session.gnome or session.kind == "xfce" else 0, width, height if session.gnome else height - bar - 8)
+    # GNOME's candidates are white on white: a word's gap to the next is wider than theirs to the text
+    near = 6 * session.scale, 2 * session.scale - 1
     before = screen.shot().crop(left)
     screen.type("nihao")
     time.sleep(1.5)
-    shown = parts(before, screen.shot(f"{session.kind}-{session.scale * 100}-{name}").crop(left))
+    shown = parts(before, screen.shot(f"{session.kind}-{session.scale * 100}-{name}").crop(left), *near)
     screen.press("space")
     time.sleep(1)
-    text = parts(before, screen.shot().crop(left))
+    # not a bar to scroll by, which goes meanwhile
+    text = [b for b in parts(before, screen.shot().crop(left)) if b[3] - b[1] < 64 * session.scale]
     window, text = shown[0] if shown else (0, 0, 0, 0), text[0] if text else None
     off = apart(window, text) if text else None
     is_so = text and off <= 48 * session.scale and window[2] - window[0] > 100 * session.scale \
@@ -422,6 +425,8 @@ def given(session):
 
 
 def survives(session, how, ends):
+    # fcitx5 takes no line of its menu while the field that was typed in last is gone with its program
+    guest("pkill -x youmo-settings; true")
     # an engine that did not serve for a minute counts as one that fell, and the third is the last
     opened("gtk4")
     on()
