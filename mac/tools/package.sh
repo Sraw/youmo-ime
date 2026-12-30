@@ -13,6 +13,7 @@
 #   `xcrun notarytool store-credentials`. The package goes to Apple.
 # The certificates' names are a person's: none is printed, and none belongs in this repository.
 # ENGINE_DATA: as mac/tools/build.sh.
+# Before anybody gets it: mac/tools/try-package.py.
 set -euo pipefail
 MAC=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$MAC/.." && pwd)

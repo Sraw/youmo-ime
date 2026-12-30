@@ -289,6 +289,10 @@ they stay: a pack carries no code.
   else update whichever copy macOS knows by that bundle id. It goes to `/Library` alone; in the user's folder macOS ends an input method while a program is
   at a password field. `check-package.py` unpacks each one made, with no installing (files, owners, modes, arm64 alone, least macOS, hardened runtime,
   signatures, no test key, no path of the machine, no name of the account's or a certificate's), and `test_package.py` holds each check to a bad sample.
+  `try-package.py <pkg> <text pack>` is run on every package before anybody gets it: in a clone of a clean virtual Mac (tart's; `YOUMO_VM` has its key and
+  password) it installs as docs/macos.md says, logs out and in, imports the pack in the settings window, adds the input method and types nihao in
+  TextEdit and Notes, by the screen, the mouse and the keys (Vision reads the screen), then deletes the clone: three minutes. The self-tests type on
+  fields of their own and passed a package that typed no Chinese in a real one.
   Ad hoc by default; `--sign` and `--notarise` take the Developer ID identities and notarytool's profile from arguments or
   the environment and print no name. The payload is the same bytes for the same tree; the archive around it has the time it was made.
 - **The App Store's build** is `ios/tools/release.sh`: pack, data and engine made, an archive in Release without the tests'

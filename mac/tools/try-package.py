@@ -10,6 +10,7 @@ youmo-clean, of tart's; macOS in English). Neither is ever printed. macOS runs t
 import os
 import pathlib
 import re
+import shutil
 import socket
 import struct
 import subprocess
@@ -115,7 +116,8 @@ class Screen:
 
     def find(self, text, within=None, last=False):
         """The middle of the line of just that text, None where there is none. `text`: a pattern. `within`: x, y, x2, y2."""
-        found = [(x + w // 2, y + h // 2) for x, y, w, h, t in self.read() if re.fullmatch(text, t.strip())]
+        # a button's edge may be read as one letter more
+        found = [(x + w // 2, y + h // 2) for x, y, w, h, t in self.read() if re.fullmatch(f"(?:{text}).?", t.strip())]
         a, b, c, d = within or (0, 0, self.w, self.h)
         found = [(x, y) for x, y in found if a <= x <= c and b <= y <= d]
         return found[-1 if last else 0] if found else None
@@ -389,6 +391,8 @@ def main():
             print(f"kept: {guest.name}, test@{getattr(guest, 'address', '')}, {folder}")
         else:
             guest.delete()
+            if not code:
+                shutil.rmtree(folder)
     sys.exit(code)
 
 
