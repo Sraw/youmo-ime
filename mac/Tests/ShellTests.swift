@@ -651,16 +651,19 @@ final class ShellTests: XCTestCase {
     }
 
     func testAWordSaidForAMomentGoesByItself() {
-        engine.tips = true
-        press(56, "", .shift, type: .flagsChanged)
-        press(56, "", [], type: .flagsChanged)
-        XCTAssertTrue(shell.window.shown)
-        around.pass(1000)
-        XCTAssertTrue(shell.window.shown)
-        around.pass(1000)
-        XCTAssertFalse(shell.window.shown)
-        press(56, "", .shift, type: .flagsChanged)
-        press(56, "", [], type: .flagsChanged)
+        for ms: UInt32 in [8000, 1500] {
+            engine.tips = ms
+            press(56, "", .shift, type: .flagsChanged)
+            press(56, "", [], type: .flagsChanged)
+            around.pass(Int64(ms) - 100)
+            XCTAssertTrue(shell.window.shown, "\(ms)")
+            around.pass(200)
+            XCTAssertFalse(shell.window.shown, "\(ms)")
+        }
+        for _ in ["英", "中"] {
+            press(56, "", .shift, type: .flagsChanged)
+            press(56, "", [], type: .flagsChanged)
+        }
         _ = type("ni")
         around.pass(5000)
         XCTAssertTrue(shell.window.shown, "the candidates' window is another")

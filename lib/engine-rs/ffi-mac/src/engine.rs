@@ -24,7 +24,7 @@ use youmo_scene::scene::Scene;
 use youmo_scene::shape::Rect;
 use youmo_scene::wire::{FORMAT, scene_bytes};
 use youmo_wire::link::{Link, Ports};
-use youmo_wire::message::{Answer, Field, Key, MenuLine, Program, Request, Shown};
+use youmo_wire::message::{Answer, Field, Key, MenuLine, Program, Request, Shown, TELLS_MS};
 
 /// What the engine asks of the app, on the engine's thread.
 #[uniffi::export(with_foreign)]
@@ -69,8 +69,8 @@ pub struct MacShown {
     pub cursor: u32,
     /// Whether there is anything to have a window for.
     pub window: bool,
-    /// It is a word said for a moment, which no later key takes away.
-    pub passing: bool,
+    /// How long a line said by itself is there, which no later key may take away; 0: nothing is.
+    pub passes_ms: u32,
 }
 
 /// The window laid out: its scene's bytes, its upper left corner in px of the display, and what its shadow takes beyond it.
@@ -181,6 +181,8 @@ struct Typing<P: Ports> {
     passed: Option<(bool, bool)>,
     // as last told; the system's menu bar does not show it
     chinese: Option<bool>,
+    // the line said is a sentence to read, not a mode's name
+    notice: bool,
 }
 
 fn program(field: &MacField) -> Program {
@@ -209,6 +211,7 @@ impl<P: Ports> Typing<P> {
             unheard: false,
             passed: None,
             chinese: None,
+            notice: false,
         }
     }
 
@@ -327,7 +330,7 @@ impl<P: Ports> Typing<P> {
         if letter.is_some() {
             self.passed = letter.filter(|_| !taken);
         }
-        let done = self.apply(shown);
+        let done = self.apply(shown, key.states == 0);
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
         let follows = !self.shown.candidates.is_empty() && self.shown.aux.is_empty() && page::predicts(&self.shown);
@@ -342,20 +345,29 @@ impl<P: Ports> Typing<P> {
         MacShown { put: done.put + &left, window: false, ..MacShown::default() }
     }
 
-    fn apply(&mut self, shown: Shown) -> MacShown {
+    // `typed`: a key that no shortcut is on brought it.
+    fn apply(&mut self, shown: Shown, typed: bool) -> MacShown {
         let mut shown = fit(shown, false);
         let turned = self.chinese.replace(shown.chinese).is_some_and(|was| was != shown.chinese);
         if turned && shown.preedit.is_empty() && !page::on_show(&shown) {
             shown.tip = if shown.chinese { "中" } else { "英" }.to_owned();
         }
+        if shown.tip != self.shown.tip {
+            self.notice = typed && !turned;
+        }
         let window = page::on_show(&shown);
+        let alone = window && shown.preedit.is_empty() && shown.candidates.is_empty() && shown.card.is_none();
         let done = MacShown {
             taken: shown.taken,
             put: shown.commit.clone(),
             preedit: shown.preedit.clone(),
             cursor: shown.preedit_cursor,
             window,
-            passing: window && shown.preedit.is_empty() && shown.candidates.is_empty() && shown.card.is_none(),
+            passes_ms: match (alone, self.notice) {
+                (false, _) => 0,
+                (_, true) => mac_notice_ms(),
+                (_, false) => MOMENT_MS,
+            },
         };
         self.shown = shown;
         done
@@ -439,7 +451,7 @@ impl<P: Ports> Typing<P> {
         self.passed = None;
         let left = self.orphan();
         let done = match self.link.call(request).map(|r| r.answer) {
-            Some(Answer::Shown(shown)) => self.apply(shown),
+            Some(Answer::Shown(shown)) => self.apply(shown, false),
             _ => {
                 let left = self.lost();
                 self.cut(None, &left.put);
@@ -554,6 +566,15 @@ impl MacEngine {
         })
         .flatten()
     }
+}
+
+// a mode's name, seen at a glance
+const MOMENT_MS: u32 = 1_500;
+
+/// How long [mac_notice]'s line is there.
+#[uniffi::export]
+pub fn mac_notice_ms() -> u32 {
+    TELLS_MS as u32
 }
 
 /// A line of the shell's own in the window, with no engine to draw one, in the plain colours.
@@ -739,6 +760,7 @@ mod tests {
         there: bool,
         composed: String,
         english: bool,
+        tip: String,
         said: Vec<Request>,
         now: u64,
         answer: Option<Vec<u8>>,
@@ -761,7 +783,7 @@ mod tests {
                 }
                 Request::Key { key, .. } => {
                     let letter = keys::types(key.sym, key.states).filter(|c| c.is_ascii_lowercase() && !m.english);
-                    let mut shown = Shown::default();
+                    let mut shown = Shown { tip: m.tip.clone(), ..Shown::default() };
                     if key.up {
                     } else if let Some(c) = letter {
                         let space = c == 'h' && !m.composed.is_empty();
@@ -1061,10 +1083,28 @@ mod tests {
         for tip in ["英", "中"] {
             assert!(!shift(&mut t, false).window);
             let s = shift(&mut t, true);
-            assert!(s.window && s.passing && !s.taken);
+            assert!(s.window && s.passes_ms == MOMENT_MS && !s.taken);
             assert_eq!(t.shown.tip, tip);
         }
-        assert!(!typed(&mut t, "n").passing);
+        assert_eq!(typed(&mut t, "n").passes_ms, 0);
+    }
+
+    #[test]
+    fn a_sentence_said_as_a_word_is_typed_is_there_as_long_as_any_notice() {
+        let (desk, mut t) = typing();
+        let say = |tip: &str| desk.0.borrow_mut().tip = tip.into();
+        let ctrl =
+            |t: &mut Typing<Desk>| t.key(&MacKey { sym: '.' as i32, states: 4, ..MacKey::default() }, None).passes_ms;
+        say("why");
+        assert_eq!(typed(&mut t, "ni").passes_ms, 0, "over the word");
+        assert_eq!(press(&mut t, 0x20).passes_ms, mac_notice_ms());
+        let up = MacKey { sym: 0x20, up: true, ..MacKey::default() };
+        assert_eq!(t.key(&up, None).passes_ms, mac_notice_ms());
+        say("全角");
+        assert_eq!(ctrl(&mut t), MOMENT_MS);
+        say("why");
+        assert_eq!(press(&mut t, 0x31).passes_ms, mac_notice_ms());
+        assert_eq!(ctrl(&mut t), mac_notice_ms(), "still the one the letters brought");
     }
 
     // two calls, then a new connection to an engine that has nothing

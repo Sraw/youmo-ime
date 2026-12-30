@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-// a store to an atomic, and an empty value: nothing in them panics
-const PLAIN: [&str; 2] = ["pub fn dark(", "pub fn new("];
+// a store to an atomic, an empty value and a number: nothing in them panics
+const PLAIN: [&str; 3] = ["pub fn dark(", "pub fn new(", "pub fn mac_notice_ms("];
 
 fn uncaught(file: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(file).unwrap();

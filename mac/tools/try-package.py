@@ -353,7 +353,7 @@ def try_it(guest, pkg, pack):
     say(f"installed; macOS {'stopped it first' if stopped else 'let it through at once'}")
     guest.says("open -a 幽默输入法设置")
     s.wait(".*Just installed: ?log out.*", 60)
-    if s.find("Enable Input Method"):
+    if s.find("Enable ?Input ?Method"):
         raise Failed("it can be turned on before the user has logged in again")
     say("the settings program says to log out")
     logout(guest)
