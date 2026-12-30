@@ -240,8 +240,9 @@ def opened(window, *more):
     start("window", "python3", "/home/test/work/windows.py", window, *more)
     if window == "web":
         # Ubuntu's own may not speak with fcitx5 on X11; docs/linux.md has the way round it
-        xim = desk('[ "$XDG_SESSION_TYPE" != x11 ] || ! snap list firefox >/dev/null 2>&1 || echo env GTK_IM_MODULE=xim').split()
-        start("firefox", *xim, "firefox", "--new-window", "http://127.0.0.1:8123/")
+        xim = desk('[ "$XDG_SESSION_TYPE" != x11 ] || ! snap list firefox >/dev/null 2>&1 || echo GTK_IM_MODULE=xim').split()
+        # ended as it is here, it would ask whether to begin with less
+        start("firefox", "env", "MOZ_DISABLE_AUTO_SAFE_MODE=1", *xim, "firefox", "--new-window", "http://127.0.0.1:8123/")
     until(lambda: inside("focused"), 60 if window == "web" else 20, 1)
     time.sleep(8 if window == "web" else 2)
 
