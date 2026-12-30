@@ -872,6 +872,33 @@ fn an_alt_with_ctrl_held_leaves_the_words_that_may_follow() {
     assert!(!p.engine.model().heard.iter().any(|r| matches!(r, Request::Reset { .. })));
 }
 
+// the shortcut to add a word, given up half way or pressed: what it is asked for with stays till then
+#[test]
+fn an_alt_that_ctrl_or_shift_joins_leaves_the_words_that_may_follow() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("nih ");
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let alt = WPARAM(VK_MENU.0.into());
+    // SAFETY: on the service's thread.
+    let down = |w: WPARAM| unsafe { keys.OnTestKeyDown(&p.context, w, LPARAM(1)).unwrap() };
+    // SAFETY: as above.
+    let up = |w: WPARAM| unsafe { keys.OnTestKeyUp(&p.context, w, LPARAM(0xc000_0001_u32 as isize)).unwrap() };
+    for joins in [VK_CONTROL, VK_SHIFT] {
+        down(alt);
+        assert!(p.service.window_visible());
+        held(&[VK_MENU]);
+        down(WPARAM(joins.0.into()));
+        up(WPARAM(joins.0.into()));
+        held(&[]);
+        up(alt);
+        assert!(p.service.window_visible(), "{joins:?}");
+    }
+    down(alt);
+    up(alt);
+    assert!(!p.service.window_visible());
+}
+
 #[test]
 fn a_cursor_moved_in_the_code_moves_in_the_field() {
     let p = Program::new();

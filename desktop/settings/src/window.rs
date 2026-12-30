@@ -29,6 +29,8 @@ const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenPro
     --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
 
 const LOOK_AGAIN: Duration = Duration::from_millis(300);
+// longer than a shortcut is held
+const LOOKS: u32 = 10;
 
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
@@ -207,20 +209,24 @@ fn in_front(window: &WebviewWindow) -> bool {
     window.hwnd().is_ok_and(|own| own.0 == front.0)
 }
 
-// Asked for twice: any key pressed since this program was let come to the front takes the leave back, a held one's
-// repeats too.
+// Asked for more than once: any key pressed since this program was let come to the front takes the leave back, a held
+// one's repeats too.
 fn to_front(window: &WebviewWindow) {
     let _ = window.set_focus();
     let window = window.clone();
     std::thread::spawn(move || {
-        sleep(LOOK_AGAIN);
-        let at_once = in_front(&window);
-        if !at_once {
-            let _ = window.set_focus();
+        let came = (1..=LOOKS).find(|look| {
             sleep(LOOK_AGAIN);
-        }
-        let now = in_front(&window);
-        diag::note(|| format!("in front at once: {at_once}, now: {now}"));
+            let there = in_front(&window);
+            if !there && *look < LOOKS {
+                let _ = window.set_focus();
+            }
+            there
+        });
+        diag::note(|| match came {
+            Some(look) => format!("in front at look {look}"),
+            None => format!("not in front after {LOOKS} looks"),
+        });
     });
 }
 

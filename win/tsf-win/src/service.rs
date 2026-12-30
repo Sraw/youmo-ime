@@ -197,6 +197,8 @@ pub struct State {
     // the shortcuts TSF keeps for this, and the last of them pressed: with its toggle, and when
     kept: RefCell<Vec<HeldKey>>,
     kept_last: Cell<Option<((u16, bool), Instant)>>,
+    // Ctrl or Shift was pressed over the Alt held now: the beginning of a shortcut
+    alt_joined: Cell<bool>,
 }
 
 impl Deref for TextService {
@@ -272,6 +274,7 @@ impl TextService {
             pane: Pane::default(),
             kept: RefCell::default(),
             kept_last: Cell::default(),
+            alt_joined: Cell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
     }
@@ -1008,8 +1011,9 @@ impl TextService_Impl {
             return;
         };
         if let Some(chinese) = open.is().filter(|c| *c != shown) {
-            self.note(|| format!("the system's switch turned: chinese {chinese}"));
+            let greeted = self.notes.get();
             self.turn(chinese);
+            self.note(|| format!("{}: the system's switch turned: chinese {chinese}, greeted before {greeted}", program()));
         }
     }
 
@@ -1033,10 +1037,14 @@ impl TextService_Impl {
         }
     }
 
-    // Alt goes to the program's menu, which in Edge is told to nobody; of it Edge gives here only that it is let go.
+    // Alt goes to the program's menu as it is let go, which in Edge is told to nobody; of it Edge gives here only that.
     fn leaves_what_is_offered(&self, key: &Key, up: bool) -> bool {
         let follows = |shown: &Shown| !shown.candidates.is_empty() && shown.aux.is_empty() && predicts(shown);
-        (!up && keys::acts(key.sym)) || (keys::is_for_menu(key) && follows(&self.shown.borrow()))
+        if !up {
+            self.alt_joined.set(keys::joins_alt(key, self.alt_joined.get()));
+            return keys::acts(key.sym);
+        }
+        keys::is_for_menu(key) && !self.alt_joined.take() && follows(&self.shown.borrow())
     }
 
     // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates

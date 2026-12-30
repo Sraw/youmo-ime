@@ -73,6 +73,9 @@ class LicensesTest(unittest.TestCase):
         self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "onnxruntime" in n])
         released = licenses.read(licenses.REPO / "win/tools/stage-release.sh")
         self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", released)), set(licenses.APPS["windows"][1]["win"]))
+        # the installer has all of the folder that script fills
+        self.assertRegex(released, r'licenses\.py" windows "\$dir/licenses\.txt"')
+        self.assertIn('File "${FILES}/*"', licenses.read(licenses.REPO / "win/setup/installer/youmo.nsi"))
 
     def test_a_crate_with_no_licence_text_is_no_page(self):
         with tempfile.TemporaryDirectory() as folder:
