@@ -72,6 +72,11 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.filter { $0.hasPrefix("focus") }, ["focus 1"])
     }
 
+    func testAMouseNeverClickedIsLongAgo() {
+        for since in [Double.infinity, .greatestFiniteMagnitude, .nan] { XCTAssertEqual(Around.ms(ago: since), 1_000_000_000_000) }
+        XCTAssertEqual(Around.ms(ago: 1.5), 1500)
+    }
+
     // later it would take the keyboard back from the field entered
     func testAFieldLetGoHasItsLettersAtOnce() {
         _ = type("ni")

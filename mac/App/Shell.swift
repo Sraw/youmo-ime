@@ -371,8 +371,11 @@ class Around {
     /// When a button of the mouse last went down, in any program.
     func clickedAt() -> Int64 {
         let since = [CGEventType.leftMouseDown, .rightMouseDown].map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) }
-        return now() - Int64(since.min()! * 1000)
+        return now() - Self.ms(ago: since.min()!)
     }
+
+    /// Of a button never pressed it may be told as any number there is.
+    static func ms(ago seconds: Double) -> Int64 { seconds < 1e9 ? Int64(seconds * 1000) : 1_000_000_000_000 }
 
     func after(_ seconds: Double, _ work: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
