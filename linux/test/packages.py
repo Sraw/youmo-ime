@@ -83,6 +83,7 @@ class Arch:
 
 
 TOLD = shutil.which("youmo-settings")
+# openSUSE too
 system = Fedora() if shutil.which("rpm") and not shutil.which("dpkg") else Arch() if shutil.which("pacman") else Debian()
 
 

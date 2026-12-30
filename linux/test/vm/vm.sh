@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # One Linux machine on this Mac, by Tart, for sessions no container has: GNOME's and Plasma's, with systemd. ../../README.md
 # says in which order.
-#   vm.sh create <Ubuntu's cloud image, arm64>   20 GB at most, 6 GB of memory, 4 cores; checked against <image>.SHA256SUMS
+#   vm.sh fetch <system>       its image into $IMAGES, checked against its makers' own list; <system>: a file of systems/
+#   vm.sh create <system>      of that image: 20 GB at most, 6 GB of memory, 4 cores
 #   vm.sh up | down | delete
 #   vm.sh ssh <command>        as its user, who may do all by sudo
 # The state (keys, the password, the address of its screen) is in $YOUMO_VM, by default ~/.cache/youmo-linux-vm.
 set -euo pipefail
 export YOUMO_VM=${YOUMO_VM:-$HOME/.cache/youmo-linux-vm}
 name=youmo-linux
+here=$(cd "$(dirname "$0")" && pwd)
 umask 077
 mkdir -p "$YOUMO_VM"
 cd "$YOUMO_VM"
@@ -21,15 +23,39 @@ alone() {
   [ -z "$others" ] || { echo "another machine runs: $others" >&2; exit 3; }
 }
 
+# a folder of the NAS that does not answer holds up for ever what asks it
+images() { timeout "$1" "${@:2}"; }
+
+system() {
+  image="" from="" sums="" disk=20
+  # shellcheck source=/dev/null
+  . "$here/systems/$1.sh"
+  at=${IMAGES:?a folder for the images}/$image
+}
+
+checked() {
+  local line want of=256
+  line=$(images 30 grep -F "$image" "$at.sums" | grep -v '^#' | grep -vF "$image." | head -1)
+  want=$(grep -oE '\b([0-9a-f]{128}|[0-9a-f]{64})\b' <<<"$line" | head -1)
+  [ ${#want} != 128 ] || of=512
+  [ -n "$want" ] && [ "$(images 900 shasum -a $of "$at" | cut -d' ' -f1)" = "$want" ] ||
+    { echo "$image is not what its makers' list has" >&2; exit 1; }
+  echo "$image: SHA-$of as in $from/$sums"
+}
+
 case ${1:-} in
+  fetch)
+    system "$2"
+    images 100 curl -sSfL "$from/$sums" -o "$at.sums"
+    [ -f "$at" ] && (checked) 2>/dev/null || { images 7000 curl -sSfL -C - "$from/$image" -o "$at" && checked; }
+    ;;
   create)
-    image=$2
+    system "$2"
     alone
     ! tart list | awk '{print $2}' | grep -qx $name || { echo "it is there already" >&2; exit 3; }
     free=$(df -g "$HOME" | awk 'END {print $4}')
     [ "$free" -ge 50 ] || { echo "$free GB free: it may take 20, and 30 are to be left" >&2; exit 3; }
-    want=$(awk -v of="$(basename "$image")" '$2 == of || $2 == "*" of {print $1}' "$image.SHA256SUMS")
-    [ -n "$want" ] && [ "$(shasum -a 256 "$image" | cut -d' ' -f1)" = "$want" ] || { echo "not the image its list is of" >&2; exit 1; }
+    checked
     [ -f key ] || ssh-keygen -q -t ed25519 -N '' -f key
     [ -f password ] || openssl rand -hex 6 >password
     mkdir -p seed
@@ -41,7 +67,6 @@ users:
   - name: test
     gecos: Test
     shell: /bin/bash
-    groups: [adm, sudo]
     sudo: "ALL=(ALL) NOPASSWD:ALL"
     lock_passwd: true
     ssh_authorized_keys: ["$(cat key.pub)"]
@@ -51,16 +76,22 @@ END
 version: 2
 ethernets:
   all:
-    match: {name: "en*"}
+    match: {name: "e*"}
     dhcp4: true
     dhcp-identifier: mac
 END
     rm -f seed.iso
     hdiutil makehybrid -quiet -iso -joliet -default-volume-name cidata -o seed.iso seed
-    tart create --linux --disk-size 20 $name
-    disk=$HOME/.tart/vms/$name/disk.img
-    "${QEMU_IMG:-$HOME/Library/Android/sdk/emulator/qemu-img}" convert -O raw "$image" "$disk"
-    python3 -c 'import os, sys; os.truncate(sys.argv[1], 20 * 10**9)' "$disk"
+    tart create --linux --disk-size $disk $name
+    file=$HOME/.tart/vms/$name/disk.img
+    rm -f installer
+    case $image in
+      *.iso) echo "$at" >installer ;;
+      *)
+        "${QEMU_IMG:-$HOME/Library/Android/sdk/emulator/qemu-img}" convert -O raw "$at" "$file"
+        python3 -c 'import os, sys; os.truncate(sys.argv[1], int(sys.argv[2]) * 10**9)' "$file" "$disk"
+        ;;
+    esac
     tart set $name --cpu 4 --memory 6144 --display 1920x1200
     cat >conf <<END
 Host guest
@@ -76,10 +107,22 @@ END
     ;;
   up)
     alone
+    # one that is not put in yet
+    also=()
+    [ ! -f installer ] || also=(--disk "$(cat installer):ro")
     # its screen is on this Mac's own address, under a password Tart makes anew
-    (nohup sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart run --no-graphics \
-      --vnc-experimental --no-audio --no-clipboard --no-usb-accessories --disk "$YOUMO_VM/seed.iso:ro" $name >log 2>&1 &)
-    ip=$(tart ip $name --wait 120)
+    if ! tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; then
+      (nohup sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart run --no-graphics \
+        --vnc-experimental --no-audio --no-clipboard --no-usb-accessories --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
+    fi
+    if [ -f installer ]; then
+      sleep 5
+      grep -o 'vnc://[^ ]*' log | tail -1 >screen
+      echo "to be put in through its screen; then: rm $YOUMO_VM/installer, vm.sh down, vm.sh up"
+      exit 0
+    fi
+    # by what it asked for, or by who answers
+    ip=$(tart ip $name --wait 120 || tart ip $name --resolver arp --wait 30)
     sed -i '' "s/HostName .*/HostName $ip/" conf
     ssh -F conf -O exit guest 2>/dev/null || true
     rm -f known
@@ -87,7 +130,7 @@ END
     # one connection for all, begun here: begun by a command it would hold that one's output open
     ssh -F conf -M -fN -o ControlPersist=yes guest </dev/null >/dev/null 2>&1
     # 2: done, with something to say of it
-    machine 'cloud-init status --wait >/dev/null; [ $? -ne 1 ]'
+    machine '! command -v cloud-init >/dev/null || { cloud-init status --wait >/dev/null; [ $? -ne 1 ]; }'
     { printf test: && cat password; } | machine 'sudo chpasswd'
     grep -o 'vnc://[^ ]*' log | tail -1 >screen
     machine 'uname -mr; df -h / | tail -1'
@@ -108,5 +151,5 @@ END
     shift
     machine "$@"
     ;;
-  *) echo "create, up, down, delete or ssh" >&2; exit 2 ;;
+  *) echo "fetch, create, up, down, delete or ssh" >&2; exit 2 ;;
 esac

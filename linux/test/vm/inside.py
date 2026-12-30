@@ -4,7 +4,7 @@
   tray <words>   that line of the menu under fcitx5's icon in the desktop's own tray clicked
   learned        a sum for each file the engine keeps
   ask <JSON>     the settings program's own door (ask.rs)
-  scale <n>      GNOME's"""
+  scale <n> <session>    GNOME's, or Cinnamon's, which has it from there"""
 import hashlib
 import json
 import os
@@ -58,8 +58,9 @@ def ask(what):
     return json.loads(subprocess.run(["/tests/ask"], input=what + "\n", capture_output=True, text=True, timeout=60).stdout)
 
 
-def scale(n):
-    at = ("org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig", "org.gnome.Mutter.DisplayConfig")
+def scale(n, session):
+    whose = "cinnamon.Muffin" if session == "cinnamon" else "gnome.Mutter"
+    at = (f"org.{whose}.DisplayConfig", f"/org/{whose.replace('.', '/')}/DisplayConfig", f"org.{whose}.DisplayConfig")
     serial, ((about, modes, _),), _, _ = call(*at, "GetCurrentState")
     mode = next(m[0] for m in modes if m[6].get("is-current"))
     # 1: until the session ends

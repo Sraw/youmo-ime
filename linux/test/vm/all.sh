@@ -1,45 +1,64 @@
 #!/usr/bin/env bash
-# All of it, from no machine to the cases' pictures: packages for arm64 made in the machine's Debian 12, then the desktops,
-# then cases.py. The machine stays, for what is looked at again; vm.sh down and vm.sh delete end it.
-#   all.sh <Ubuntu's cloud image, arm64> <text pack> <results> [<what cases.py is told>…]    Plasma only if it is told of it
-# ENGINE_DATA as for ../compile.sh. PYTHON: one with Pillow. FROM=compile, desktops or cases: from there on. MADE=<results
-# of another machine>: the packages made there, and nothing compiled.
+# All of it for one system of systems/, from no machine to the pictures of cases.py: the packages for arm64, made by the
+# first machine there is and kept for the others, then the desktops, then the cases. The machine stays, for what is looked at
+# again; vm.sh down and vm.sh delete end it, before which there is no other.
+#   all.sh <system> <text pack> <results> [<what cases.py is told>…]     <results>/<system> is this one's
+# IMAGES: vm.sh fetch's folder. ENGINE_DATA as for ../compile.sh. PYTHON: one with Pillow. FROM=desktops or cases: from
+# there on.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-image=$1 pack=$2
-mkdir -p "$3"
-out=$(cd "$3" && pwd)
+system=$1 pack=$2 results=$3
+out=$results/$system made=$results/made
+mkdir -p "$out" "$made"
 shift 3
-[ $# -gt 0 ] || set -- first gnome plasma plasmax11
+# shellcheck source=/dev/null disable=SC2154
+. "$here/systems/$system.sh"
+# shellcheck disable=SC2154
+[ $# -gt 0 ] || set -- first "${sessions[@]}"
 vm=$here/vm.sh from=${FROM:-create}
-inside() { "$vm" ssh "sudo bash -s $*" <"$here/guest.sh"; }
-
-made=${MADE:-$out}
+inside() { cat "$here/systems/$system.sh" "$here/guest.sh" | "$vm" ssh "sudo bash -s $*"; }
+send() { COPYFILE_DISABLE=1 tar --no-xattrs -C "$1" -cf - "${@:2}" | "$vm" ssh 'mkdir -p work && tar -C work -xf -'; }
 
 if [ "$from" = create ]; then
-  "$vm" create "$image"
+  "$vm" create "$system"
   "$vm" up
-  from=desktops
-  if [ -z "${MADE:-}" ]; then
-    inside compiler "$(sed -n 's/^channel = "\(.*\)"/\1/p' "$here/../../rust-toolchain.toml")"
-    from=compile
+  [ ! -f "${YOUMO_VM:-$HOME/.cache/youmo-linux-vm}/installer" ] || exit 0
+  # shellcheck disable=SC2154
+  if [ -n "${files:-}" ]; then
+    of=$(basename "$files")
+    for x in "" .sig; do "$vm" ssh "cat >$of$x" <"$IMAGES/$of$x"; done
+    # it is gone before it can say so
+    inside to-arch "/home/test/$of" || true
+    sleep 20
+    "$vm" up
+    "$vm" ssh 'grep -q "^ID=archarm" /etc/os-release'
   fi
-fi
-if [ "$from" = compile ]; then
-  BOX=$here/box.sh PACKAGES=1 "$here/../compile.sh" "$out"
+  if [ ! -d "$made/packages/first" ]; then
+    inside compiler "$(sed -n 's/^channel = "\(.*\)"/\1/p' "$here/../../rust-toolchain.toml")"
+    BOX=$here/box.sh PACKAGES=1 "$here/../compile.sh" "$made"
+    # its room is wanted
+    inside compiler-away
+  fi
   from=desktops
 fi
 if [ "$from" = desktops ]; then
-  # its room is wanted
-  inside compiler-away
-  case " $* " in *" plasma"*) inside desktops plasma ;; *) inside desktops ;; esac
-  COPYFILE_DISABLE=1 tar --no-xattrs -C "$made" --exclude '*.tar' -cf - packages | "$vm" ssh 'tar -xf - && mkdir -p Downloads &&
-    cp packages/first/*.deb Downloads/'
-  "$vm" ssh 'cat >Downloads/text.youmopack' <"$pack"
+  inside desktops
+  send "$made" packages
+  send "$here/../.." packaging
   # the tests' tools alone: the packages are put in by the cases
   "$vm" ssh 'sudo tar --no-same-owner -C / -xf - ./tests' <"$made/built.tar"
+  # what of them is not Debian's is made where it is of; openSUSE has Fedora's
+  # shellcheck disable=SC2154
+  case $row in
+    Fedora | Arch)
+      inside packages /home/test/work/packages
+      "$vm" ssh 'cd work && tar -cf - packages/*/*.rpm packages/*/*.pkg.tar.* 2>/dev/null || true' | tar -C "$made" -xf -
+      ;;
+  esac
+  "$vm" ssh 'mkdir -p Downloads && cp work/packages/first/*.* Downloads/ && rm -f Downloads/*.tar'
+  "$vm" ssh 'cat >Downloads/text.youmopack' <"$pack"
   "$vm" down
   "$vm" up
 fi
-COPYFILE_DISABLE=1 tar --no-xattrs -C "$here" -cf - inside.py windows.py | "$vm" ssh 'mkdir -p vm && tar -C vm -xf -'
-"${PYTHON:-python3}" "$here/cases.py" "$out/pictures" "$@"
+send "$here" inside.py windows.py guest.sh
+ROW=$row "${PYTHON:-python3}" "$here/cases.py" "$out" "$@"

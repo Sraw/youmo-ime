@@ -4,7 +4,7 @@
 #   packages.sh check <results> [<image>…]  put in, typed with, changed for later ones and taken out (test/packages.py)
 #   packages.sh told <results> [<system>…]  put in by the commands of docs/linux.md, over the network, where no fcitx5 is
 #   packages.sh fetch [<image>…]            once: what each system lacks for that
-# default: every image; told: a system of each family, as it is given out.
+# default: every image; told: systems as they are given out, one of each family and those near them.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 test=$here/../test
@@ -15,7 +15,8 @@ results=
 images=("$@")
 if [ $# -eq 0 ]; then
   images=(deb12 debian13 ubuntu2404 ubuntu2604 deepin25 fedora44 arch)
-  [ "$what" != told ] || images=(debian:12 fedora:44 archlinux:latest)
+  [ "$what" != told ] || images=(debian:12 fedora:44 archlinux:latest linuxmintd/mint22.3-amd64:latest
+    opensuse/tumbleweed:latest manjarolinux/base:latest)
 fi
 send=$(mktemp -d)
 trap 'rm -rf "$send"' EXIT
@@ -55,9 +56,9 @@ case $what in
     command=(dbus-run-session -- python3 packages.py)
     [ "$what" = check ] || { command=(./told.sh) && export NET=bridge; }
     for image in "${images[@]}"; do
-      case $image in fedora*) kind='*.rpm' ;; arch*) kind='*.pkg.tar.*' ;; *) kind='*.deb' ;; esac
+      case $image in *fedora* | opensuse*) kind='*.rpm' ;; arch* | manjaro*) kind='*.pkg.tar.*' ;; *) kind='*.deb' ;; esac
       echo "== $image"
-      inside "$image" "$kind" 1800 "$results/$what-${image%%:*}" "${command[@]}" || { bad=1 && echo "$image: FAILED"; }
+      inside "$image" "$kind" 1800 "$results/$what-$(basename "${image%%:*}")" "${command[@]}" || { bad=1 && echo "$image: FAILED"; }
     done
     exit $bad
     ;;

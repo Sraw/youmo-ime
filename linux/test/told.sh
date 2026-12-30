@@ -10,9 +10,10 @@ quiet() {
 }
 # what a user has already: the lists of what there is
 case $ID in
-  debian) name=Debian && quiet apt-get update ;;
-  fedora) name=Fedora ;;
-  arch) name=Arch && quiet pacman -Syu --noconfirm ;;
+  debian | ubuntu | linuxmint) family=debian name=Debian && quiet apt-get update ;;
+  fedora) family=fedora name=Fedora ;;
+  opensuse*) family=suse name=openSUSE && quiet zypper --non-interactive refresh ;;
+  arch | manjaro) family=arch name=Arch && quiet pacman -Syu --noconfirm ;;
 esac
 before=$(command -v fcitx5; compgen -G '/usr/lib*/libwebkit2gtk-4.1.so*'; compgen -G '/usr/lib/*/libwebkit2gtk-4.1.so*') || true
 [ -z "$before" ] || { echo "there before: $before"; exit 1; }
@@ -25,6 +26,7 @@ program=$1 does=$2
 shift 2
 case $program in
   pacman) exec pacman "$does" --noconfirm "$@" ;;
+  zypper) exec zypper --non-interactive "$does" "$@" ;;
   *) exec "$program" "$does" -y "$@" ;;
 esac
 END
@@ -40,9 +42,10 @@ done
 command -v fcitx5 youmo-settings
 
 # the tests' own, only now
-case $ID in
+case $family in
   debian) quiet apt-get install -y --no-install-recommends dbus python3-gi xvfb xdotool ;;
   fedora) quiet dnf install -y --setopt=install_weak_deps=False dbus-daemon python3-gobject-base xorg-x11-server-Xvfb xdotool ;;
+  suse) quiet zypper --non-interactive install dbus-1-daemon python3-gobject xorg-x11-server-Xvfb xdotool ;;
   arch) quiet pacman -S --noconfirm --needed python-gobject xorg-server-xvfb xdotool ;;
 esac
 exec dbus-run-session -- python3 packages.py nothing_is_missing the_settings_window nihao programs_lack

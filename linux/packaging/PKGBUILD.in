@@ -5,19 +5,20 @@ pkgname=(youmo-bin fcitx5-youmo-bin)
 pkgver=@PKGVER@
 pkgrel=1
 _deb=@VERSION@
-arch=(x86_64)
+_of=@OF@
+arch=(@ARCH@)
 url=https://github.com/Sraw/youmo-ime
 license=(LGPL-2.1-or-later)
 options=(!strip !debug)
 _from=$url/releases/download/v$_deb
-source=("youmo_${_deb}_amd64.deb::$_from/youmo_${_deb}_amd64.deb"
-        "fcitx5-youmo_${_deb}_amd64.deb::$_from/fcitx5-youmo_${_deb}_amd64.deb")
-noextract=("youmo_${_deb}_amd64.deb" "fcitx5-youmo_${_deb}_amd64.deb")
+source=("youmo_${_deb}_${_of}.deb::$_from/youmo_${_deb}_${_of}.deb"
+        "fcitx5-youmo_${_deb}_${_of}.deb::$_from/fcitx5-youmo_${_deb}_${_of}.deb")
+noextract=("youmo_${_deb}_${_of}.deb" "fcitx5-youmo_${_deb}_${_of}.deb")
 sha256sums=(@SUM_YOUMO@
             @SUM_FCITX5@)
 
 _put() {
-  bsdtar -xOf "$srcdir/$1_${_deb}_amd64.deb" 'data.tar*' | bsdtar -xf - -C "$pkgdir"
+  bsdtar -xOf "$srcdir/$1_${_deb}_${_of}.deb" 'data.tar*' | bsdtar -xf - -C "$pkgdir"
   mkdir "$pkgdir/usr/share/licenses"
   mv "$pkgdir/usr/share/doc/$1" "$pkgdir/usr/share/licenses/$pkgname"
   rmdir "$pkgdir/usr/share/doc"
@@ -37,6 +38,6 @@ package_fcitx5-youmo-bin() {
   provides=("fcitx5-youmo=$pkgver")
   conflicts=(fcitx5-youmo)
   _put fcitx5-youmo
-  mv "$pkgdir/usr/lib/x86_64-linux-gnu/fcitx5" "$pkgdir/usr/lib/fcitx5"
-  rmdir "$pkgdir/usr/lib/x86_64-linux-gnu"
+  mv "$pkgdir/usr/lib/@ARCH@-linux-gnu/fcitx5" "$pkgdir/usr/lib/fcitx5"
+  rmdir "$pkgdir/usr/lib/@ARCH@-linux-gnu"
 }

@@ -18,7 +18,7 @@ cp "${BUILT:-$out/built.tar}" "$send/linux/built.tar"
 [ -n "${EXTRA:-}" ] && mkdir "$send/linux/extra" && cp -R "$EXTRA" "$send/linux/extra/"
 command=$(printf '%q ' "$@")
 COPYFILE_DISABLE=1 tar --no-xattrs -C "$send" -cf - linux | CACHE=ro "$here/box.sh" run "$image" "$seconds" bash -c "
-  command -v tar >/dev/null || dnf install -y tar </dev/null >/dev/null 2>&1
+  command -v tar >/dev/null || { dnf install -y tar || zypper --non-interactive install tar; } </dev/null >/dev/null 2>&1
   mkdir -p /out && tar -xf - && cd linux && {
     test/install.sh built.tar && cd test && $command; echo \"exit \$?\"; } >/out/said 2>&1
   tar -C /out -cf - ." | tar -C "$out" -xf -

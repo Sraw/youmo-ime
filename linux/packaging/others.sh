@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inside a container of Fedora or Arch, by packages.sh: its packages of each version there, beside Debian's; into /out.
+# Inside Fedora or Arch, by packages.sh or ../test/vm/all.sh: its packages of each version there, beside Debian's; into /out.
 #   others.sh <the folder with first, again, next>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -20,10 +20,12 @@ for of in first again next; do
         cp "$file" "$to/${name//\~/-}"
       done
       ;;
-    arch)
-      sum() { sha256sum "$of/$1_${version}_amd64.deb" | cut -d' ' -f1; }
+    arch | archarm)
+      deb=$(basename $of/youmo_*.deb .deb)
+      deb=${deb##*_}
+      sum() { sha256sum "$of/$1_${version}_$deb.deb" | cut -d' ' -f1; }
       sed -e "s/@PKGVER@/${version/-/}/; s/@VERSION@/$version/; s/@SUM_YOUMO@/$(sum youmo)/" \
-        -e "s/@SUM_FCITX5@/$(sum fcitx5-youmo)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
+        -e "s/@OF@/$deb/; s/@ARCH@/$(uname -m)/" -e "s/@SUM_FCITX5@/$(sum fcitx5-youmo)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
       dir=$(mktemp -d)
       cp "$to/PKGBUILD" $of/*.deb "$dir/"
       chown -R nobody "$dir"

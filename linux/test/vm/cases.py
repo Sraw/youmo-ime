@@ -1,30 +1,51 @@
 #!/usr/bin/env python3
 """The machine of vm.sh used as a person would: keys and pictures by its screen, from outside of its desktops, and what
 came of it looked up by ssh. Pictures and said.txt into <results>; a line with WRONG is what failed, and ends it with 1.
-  cases.py <results> [first] [gnome] [gnomex11] [plasma] [plasmax11]    first: the packages put in as docs/linux.md says
+  cases.py <results> [first] [<session>…]    of SESSIONS; first: the packages put in as docs/linux.md says, whose row is $ROW
+  without, after gnomex11: that once with none of the variables the docs name
 Pillow is needed. all.sh has what comes before."""
 import json
 import os
 import re
 import shlex
-import socket
-import struct
 import subprocess
 import sys
 import time
 
-from PIL import Image, ImageChops
+from PIL import ImageChops
+
+from vnc import STATE, Screen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STATE = os.environ.get("YOUMO_VM") or os.path.expanduser("~/.cache/youmo-linux-vm")
 OUT = sys.argv[1]
-KEYS = {"Return": 0xFF0D, "Tab": 0xFF09, "Escape": 0xFF1B, "space": 0x20, "End": 0xFF57, "Shift": 0xFFE1, "Ctrl": 0xFFE3,
-        "Alt": 0xFFE9, "Super": 0xFFEB, "Down": 0xFF54}
-SHIFTED = '~!@#$%^&*()_+{}|:"<>?ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 PAPER = {"light": (0xF6, 0xF7, 0xF9), "dark": (0x15, 0x17, 0x1A)}
 # as many Tabs as there are pages at the left, and one; the next is what turns the input method on
 TO_THE_PACK, TO_ENABLE = 11, 12
 PACK = "/home/test/Downloads/text.youmopack"
+GSETTINGS = "gsettings set org.gnome.desktop.interface color-scheme prefer-{}"
+GNOME_ENDS = "gnome-session-quit --logout --no-prompt"
+# each system has it by a name of its own
+PLASMA_ENDS = ("$(ls /usr/bin/qdbus6 /usr/bin/qdbus-qt6 /usr/lib/qt6/bin/qdbus /usr/bin/qdbus 2>/dev/null | head -1) "
+               "org.kde.Shutdown /Shutdown logout")
+# the program that is there once it is up, whether it is on X11, how it is left, and its terminal
+SESSIONS = {
+    "gnome": ("gnome-shell", False, GNOME_ENDS, "gnome"),
+    "gnomex11": ("gnome-shell", True, GNOME_ENDS, "gnome"),
+    "plasma": ("plasmashell", False, PLASMA_ENDS, "konsole"),
+    "plasmax11": ("plasmashell", True, PLASMA_ENDS, "konsole"),
+    "cinnamon": ("cinnamon", True, "cinnamon-session-quit --logout --no-prompt", "gnome"),
+    "xfce": ("xfce4-panel", True, "xfce4-session-logout --logout", "xfce"),
+    "sway": ("waybar", False, "swaymsg exit", "foot"),
+    "hyprland": ("waybar", False, "hyprctl dispatch exit", "foot"),
+    "deepin": ("dde-shell", True, "dbus-send --session --dest=org.deepin.dde.SessionManager1 "
+               "/org/deepin/dde/SessionManager1 org.deepin.dde.SessionManager1.RequestLogout", "deepin"),
+    "ukui": ("ukui-panel", True, "ukui-session-tools --logout", "mate"),
+}
+TERMINALS = {"gnome": (("ptyxis", "--standalone", "--"), ("gnome-terminal", "--wait", "--")), "konsole": (("konsole", "-e"),),
+             "xfce": (("xfce4-terminal", "--disable-server", "-x"),), "foot": (("foot",),),
+             "deepin": (("deepin-terminal", "-e"),), "mate": (("mate-terminal", "--disable-factory", "-x"),)}
+# what docs/linux.md has done after the packages are in, in the terminal, by its row; and how each asks
+AFTER = {"Debian": ["im-config -n fcitx5"], "Fedora": ["sudo dnf install fcitx5-autostart"]}
 wrong = []
 
 
@@ -59,7 +80,12 @@ def desk(command):
 
 
 def inside(*words):
-    return json.loads(desk(shlex.join(["python3", "/home/test/vm/inside.py", *words])))
+    return json.loads(desk(shlex.join(["python3", "/home/test/work/inside.py", *words])))
+
+
+def root(*words):
+    """guest.sh's."""
+    return guest(f"sudo bash work/guest.sh {shlex.join(words)}", seconds=600)
 
 
 def start(name, *command):
@@ -70,87 +96,6 @@ def start(name, *command):
 
 def stop(name):
     guest(f"systemctl --user stop test-{name} 2>/dev/null; true")
-
-
-class Screen:
-    """The machine's, by RFB: its keys are a keyboard's to the desktop."""
-
-    def __init__(self):
-        with open(f"{STATE}/screen") as at:
-            password, host, port = re.match(r"vnc://:(.*)@(.*):(\d+)", at.read().strip()).groups()
-        self.socket = socket.create_connection((host, int(port)), 10)
-        self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        self._read(12)
-        self.socket.sendall(b"RFB 003.008\n")
-        if 2 not in self._read(self._read(1)[0]):
-            raise RuntimeError("no way in by a password")
-        self.socket.sendall(b"\x02")
-        # each of the key's bytes the other way round
-        key = bytes(int(f"{b:08b}"[::-1], 2) for b in password.encode()[:8].ljust(8, b"\0"))
-        self.socket.sendall(subprocess.run(["/usr/bin/openssl", "enc", "-des-ecb", "-nopad", "-K", key.hex()],
-                                           input=self._read(16), capture_output=True, check=True).stdout)
-        if self._read(4) != b"\0\0\0\0":
-            raise RuntimeError("the password is not taken")
-        self.socket.sendall(b"\x01")
-        self.size = struct.unpack(">HH", self._read(4))
-        self._read(16)
-        self._read(struct.unpack(">I", self._read(4))[0])
-        # as it is, and its size where that changes
-        self.socket.sendall(struct.pack(">BxHii", 2, 2, 0, -223))
-
-    def _read(self, many):
-        got = bytearray()
-        while len(got) < many:
-            more = self.socket.recv(min(many - len(got), 1 << 20))
-            if not more:
-                raise EOFError("the screen is gone")
-            got += more
-        return bytes(got)
-
-    def shot(self, name=None):
-        ask = lambda: self.socket.sendall(struct.pack(">BBHHHH", 3, 0, 0, 0, *self.size))
-        ask()
-        picture, got = Image.new("RGB", self.size), 0
-        while got < self.size[0] * self.size[1]:
-            kind = self._read(1)[0]
-            if kind == 3:
-                self._read(3)
-                self._read(struct.unpack(">I", self._read(4))[0])
-                continue
-            for _ in range(struct.unpack(">xH", self._read(3))[0] if kind == 0 else 0):
-                x, y, w, h, encoding = struct.unpack(">HHHHi", self._read(12))
-                if encoding == -223:
-                    self.size = (w, h)
-                    picture, got = Image.new("RGB", self.size), 0
-                    ask()
-                    continue
-                picture.paste(Image.frombuffer("RGB", (w, h), self._read(w * h * 4), "raw", "BGRX", 0, 1), (x, y))
-                got += w * h
-        if name:
-            picture.save(f"{OUT}/{name}.png")
-        return picture
-
-    def _key(self, sym, down):
-        self.socket.sendall(struct.pack(">BBxxI", 4, down, sym))
-        time.sleep(0.03)
-
-    def press(self, *chords):
-        for chord in chords:
-            syms = [KEYS.get(k) or ord(k) for k in chord.split("+")]
-            for sym in syms:
-                self._key(sym, 1)
-            for sym in reversed(syms):
-                self._key(sym, 0)
-            time.sleep(0.08)
-
-    def type(self, text):
-        for c in text:
-            self.press(*[f"Shift+{c}" if c in SHIFTED else {"\n": "Return", " ": "space"}.get(c, c)])
-
-    def click(self, x, y):
-        for buttons in 0, 1, 0:
-            self.socket.sendall(struct.pack(">BBHH", 5, buttons, x, y))
-            time.sleep(0.1)
 
 
 def parts(before, after, cell=4):
@@ -179,15 +124,15 @@ def apart(a, b):
 class Session:
     def __init__(self, kind):
         self.kind, self.scale, self.gnome = kind, 1, kind.startswith("gnome")
-        guest(f"sudo bash -s session {kind}", open(f"{HERE}/guest.sh").read())
+        self.program, self.x11, self.leave, self.terminal = SESSIONS[kind]
+        root("session", kind)
         self.begun()
 
     def begun(self):
-        up = "systemctl --user is-active -q graphical-session.target && echo yes || true"
-        if not until(lambda: guest(up) == "yes", 120, 2):
+        if not until(self.there, 120, 2):
             screen.shot(f"{self.kind}-never-up")
             raise RuntimeError(f"{self.kind} is not up")
-        wanted = "x11" if self.kind.endswith("x11") else "wayland"
+        wanted = "x11" if self.x11 else "wayland"
         is_ = guest("loginctl show-user test -p Display --value | xargs loginctl show-session -p Type --value")
         if is_ != wanted:
             raise RuntimeError(f"{self.kind} is on {is_}")
@@ -196,48 +141,59 @@ class Session:
         screen.press("Escape")
         screen.shot(f"{self.kind}-begun")
 
+    def there(self):
+        return guest(f"pgrep -u test {self.program} || true")
+
     def again(self):
         """Out and in, by the desktop's own word and the password."""
-        desk("gnome-session-quit --logout --no-prompt" if self.gnome else
-              "qdbus6 org.kde.Shutdown /Shutdown org.kde.Shutdown.logout")
-        out = until(lambda: guest("systemctl --user is-active graphical-session.target || true") != "active", 60, 2)
+        desk(f"{self.leave} || true")
+        out = until(lambda: not self.there(), 60, 2)
         time.sleep(8)
         screen.shot(f"{self.kind}-out")
         look(f"{self.kind}: logged out", out)
         if self.gnome:
             screen.press("Return")
             time.sleep(2)
-        with open(f"{STATE}/password") as password:
-            screen.type(password.read().strip())
+        screen.secret()
         screen.press("Return")
         self.begun()
 
     def to_scale(self, scale):
-        if self.gnome:
-            inside("scale", str(scale))
+        if self.gnome or self.kind == "cinnamon":
+            inside("scale", str(scale), self.kind)
         elif self.kind == "plasma":
             desk(f"kscreen-doctor output.1.scale.{scale}")
-        else:
+        elif self.kind == "sway":
+            desk(f"swaymsg 'output * scale {scale}'")
+        elif self.kind == "hyprland":
+            desk(f"hyprctl keyword monitor ,preferred,auto,{scale}")
+        elif self.kind == "xfce":
+            desk(f"xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -n -t int -s {scale}")
+        elif self.kind == "plasmax11":
             # read as the session begins
             guest(f"kwriteconfig6 --file kcmfonts --group General --key forceFontDPI {96 * scale}")
             self.again()
+        else:
+            look(f"{self.kind}: {scale * 100}%", scale == 1, "no way to it is known here: by hand")
         self.scale = scale
         time.sleep(4)
 
     def dark(self, is_so):
-        desk(f"gsettings set org.gnome.desktop.interface color-scheme prefer-{'dark' if is_so else 'light'}"
-              if self.gnome else f"plasma-apply-colorscheme Breeze{'Dark' if is_so else 'Light'}")
+        word = "dark" if is_so else "light"
+        if self.kind.startswith("plasma"):
+            desk(f"plasma-apply-colorscheme Breeze{word.capitalize()}")
+        else:
+            desk(GSETTINGS.format(word))
+        if self.kind == "cinnamon":
+            desk(f"gsettings set org.x.apps.portal color-scheme prefer-{word}")
         time.sleep(3)
 
 
 def terminal(session, *command):
     """The desktop's own."""
-    if not session.gnome:
-        start("terminal", "konsole", *(["-e", *command] if command else []))
-    elif guest("command -v ptyxis || true"):
-        start("terminal", "ptyxis", "--standalone", *(["--", *command] if command else []))
-    else:
-        start("terminal", "gnome-terminal", "--wait", *(["--", *command] if command else []))
+    name, *before, how = next(t for t in TERMINALS[session.terminal] if guest(f"command -v {t[0]} || true")) \
+        if session.terminal != "foot" else ("foot", "--")
+    start("terminal", name, *before, *([how, *command] if command else []))
 
 
 def on():
@@ -255,7 +211,7 @@ def said(window):
 def opened(window, *more):
     """One of windows.py's in front, with the cursor in it."""
     guest(f"rm -f /tmp/said-{window}")
-    start("window", "python3", "/home/test/vm/windows.py", window, *more)
+    start("window", "python3", "/home/test/work/windows.py", window, *more)
     if window == "web":
         start("firefox", "firefox", "--new-window", "http://127.0.0.1:8123/")
     until(lambda: inside("focused"), 60 if window == "web" else 20, 1)
@@ -403,8 +359,7 @@ def survives(session, how, ends):
 
 
 def put(version):
-    guest(f"sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades ./packages/{version}/youmo_*.deb "
-          f"./packages/{version}/fcitx5-youmo_*.deb", seconds=300)
+    root("put", f"/home/test/work/packages/{version}")
 
 
 def ours(session):
@@ -459,23 +414,27 @@ def told():
 
 def first(session):
     """docs/linux.md from its top, in the terminal and then in the settings, as one who has neither fcitx5 nor us."""
-    guest("! command -v fcitx5")
-    row = re.search(r"^\| Debian.*?`sudo ([^`]+)`", open(f"{HERE}/../../../docs/linux.md").read(), re.M)[1]
+    family = os.environ["ROW"]
+    guest("! command -v youmo-settings")
+    page = open(f"{HERE}/../../../docs/linux.md").read()
+    row = re.search(rf"^\| {family}[^|]*\|(.*)$", page[page.index("## 安装"):], re.M)[1]
+    commands = re.findall(r"`(sudo [^`]+)`", row) + AFTER.get(family, [])
     terminal(session)
     time.sleep(5)
     screen.type("cd ~/Downloads\n")
-    screen.type(f"sudo {row}\n")
-    # what it would put in is asked
-    time.sleep(20)
-    screen.press("Return")
-    state = "dpkg-query -W -f '${Status}' fcitx5-youmo 2>/dev/null || true"
-    done = until(lambda: guest(state) == "install ok installed", 600, 3)
-    time.sleep(5)
-    screen.shot("first-apt")
-    look("first: put in by the command of the docs", done)
-    screen.type("im-config -n fcitx5\n")
-    time.sleep(3)
-    screen.shot("first-im-config")
+    for command in commands:
+        screen.type(command + "\n")
+        if command.startswith("sudo"):
+            # what it would put in is asked; Arch's asks of a group first
+            time.sleep(25)
+            screen.type("\n" if family == "Arch" else "y\n")
+            time.sleep(8)
+            screen.type("\n" if family == "Arch" else "")
+            until(lambda: not guest("pgrep -x 'apt|dnf|dnf5|zypper|pacman' || true"), 900, 3)
+        time.sleep(4)
+    done = guest("command -v youmo-settings && ls /usr/share/fcitx5/addon/youmo.conf || true")
+    screen.shot("first-commands")
+    look("first: put in by the commands of the docs", len(done.split()) == 2, *commands)
     # GNOME's older one is not the program that was started
     screen.type("exit\n")
     stop("terminal")
@@ -488,12 +447,17 @@ def first(session):
     session.again()
     if session.gnome:
         guest("gnome-extensions enable kimpanel@kde.org")
+        # the icons' place, which Ubuntu has on by itself
+        guest("gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com 2>/dev/null || true")
         time.sleep(3)
+    if session.kind == "plasma":
+        by_kwin(session)
     start("settings", "gtk-launch", "youmo-settings")
     until(settings_pid, 20)
     time.sleep(6)
     screen.shot("first-page")
-    look("first: only not on yet", told() == ["off"], told())
+    page = told()
+    look("first: only not on yet", page == ["off"], page)
     screen.press(*["Tab"] * TO_ENABLE, "space")
     time.sleep(3)
     screen.shot("first-enabled")
@@ -553,26 +517,25 @@ def without(session):
     session.again()
 
 
-def keyboard():
+def by_kwin(session):
     """KWin lets fcitx5 type once it is chosen; the first page says so before."""
     before = told()
+    look("plasma: told that KDE has not chosen fcitx5", before[:1] == ["keyboard"], before)
     guest("kwriteconfig6 --file kwinrc --group Wayland --key InputMethod "
           "\"$(grep -l X-KDE-Wayland-VirtualKeyboard=true /usr/share/applications/*citx5*.desktop | head -1)\"")
-    return before
+    session.again()
+    look("plasma: that is not said once it has", "keyboard" not in told(), told())
 
 
 def main(names):
     first_too = "first" in names
-    kinds = [n for n in names if n != "first"] or ["gnome", "plasma", "plasmax11"]
+    kinds = [n for n in names if n not in ("first", "without")]
     for at, kind in enumerate(kinds):
         session = Session(kind)
         if first_too and at == 0:
             first(session)
-        if kind == "plasma":
-            before = keyboard()
-            look("plasma: told that KDE has not chosen fcitx5", before[:1] == ["keyboard"], before)
-            session.again()
-            look("plasma: nothing is said once it has", told() == [], told())
+        elif kind == "plasma":
+            by_kwin(session)
         for case in (switched, copied, ours,
                      lambda s: survives(s, "killed", lambda: guest("pkill -9 -x youmo-engine")),
                      lambda s: survives(s, "upgraded", lambda: put("again")), typed):
@@ -582,7 +545,7 @@ def main(names):
                 screen.shot(f"{kind}-{len(wrong)}-broke")
                 look(f"{kind}: {getattr(case, '__name__', case)}", False, type(e).__name__, e)
         put("first")
-        if kind == "gnomex11":
+        if kind == "gnomex11" and "without" in names:
             without(session)
         session.again()
         opened("gtk4")
@@ -591,11 +554,14 @@ def main(names):
         time.sleep(1)
         look(f"{kind}: typed after out and in", said("gtk4") == "你好", repr(said("gtk4")))
         stop("window")
+    if guest("getenforce 2>/dev/null || true") == "Enforcing":
+        refused = guest("sudo ausearch -m avc,user_avc,selinux_err -ts boot 2>/dev/null | grep -iE 'youmo|fcitx' || true")
+        look("SELinux refuses us nothing", not refused, refused[-1500:])
     look("all", not wrong, wrong)
     return bool(wrong)
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    screen = Screen()
+    screen = Screen(OUT)
     sys.exit(main(sys.argv[2:]))
