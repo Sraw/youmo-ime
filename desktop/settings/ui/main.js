@@ -128,9 +128,11 @@ let polls = false;
 // The last question had no answer. Each one starts an engine where there is none, so the next waits for the user.
 let waits = false;
 const put = ({ enabled, troubles }) => JSON.stringify([enabled, troubles]);
+// a page made anew would take what is typed with it
+const still = () => !document.hidden && !document.querySelector('dialog') && !document.activeElement?.matches('textarea, input');
 async function poll() {
-  // one that waits for an engine holds up the next, and what the user asks; a page made anew would take what is typed with it
-  if (polls || waits || document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
+  // one that waits for an engine holds up the next, and what the user asks
+  if (polls || waits || !still()) return;
   polls = true;
   try {
     const now = await ask('state');
@@ -146,7 +148,7 @@ async function poll() {
 
 // back in the window, from where the user may have mended it
 window.addEventListener('focus', () => {
-  if (waits && !document.querySelector('dialog')) void show();
+  if (waits && still()) void show();
 });
 // `add`: a word to add, over the page of the words
 const asked = (page) => (page === 'add' ? addTyped(app) : afterDialogs(() => app.go(page), false));

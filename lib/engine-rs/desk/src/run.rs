@@ -218,6 +218,13 @@ impl<'a> Work<'a> {
         }
     }
 
+    // the last settings program is gone, in the end of which it may have had no time to say so
+    fn settings_left(&mut self) {
+        self.manager.left();
+        self.in_settings = None;
+        self.tell_in_settings();
+    }
+
     fn tell_in_settings(&mut self) {
         self.in_settings = self.in_settings.filter(|at| at.elapsed() < IN_SETTINGS);
         if let Some(desk) = &mut self.desk {
@@ -476,7 +483,7 @@ fn served(
                 // one open since before this engine started was never counted
                 managers = if here { managers + 1 } else { managers.saturating_sub(1) };
                 if managers == 0 {
-                    work.manager.left();
+                    work.settings_left();
                 }
                 continue;
             }

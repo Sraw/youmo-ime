@@ -16,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
-use youmo_settings::kinds;
+use youmo_settings::{first::First, kinds};
 use youmo_win_common::{diag, label};
 
 const MAIN: &str = "main";
@@ -29,8 +29,6 @@ const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenPro
     --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
 
 const LOOK_AGAIN: Duration = Duration::from_millis(300);
-
-struct Began(&'static str);
 
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
@@ -65,10 +63,10 @@ fn file(
 
 /// What Windows says: whether the input method is installed and on, and this program's own state.
 #[tauri::command(async)]
-fn system(began: State<'_, Began>) -> Json {
+fn system(first: State<'_, First>) -> Json {
     let on = system::enabled();
     json!({
-        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
+        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": first.page(),
         "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON,
         "platform": "windows"
     })
@@ -136,7 +134,7 @@ pub fn run(page: &'static str, alone: Alone, data: &Path) {
     let _ = label::browsers(&browser);
     let built = tauri::Builder::default()
         .manage(Engine::default())
-        .manage(Began(page))
+        .manage(First::new(page))
         .invoke_handler(tauri::generate_handler![
             ask, file, system, enable, languages, diagnosis
         ])
@@ -187,6 +185,7 @@ fn open(app: &AppHandle, data: PathBuf) -> tauri::Result<()> {
 
 // asked for by another start of this program, `page` one of [crate::alone::PAGES]
 fn show(app: &AppHandle, page: &'static str) -> bool {
+    app.state::<First>().is(page);
     let window = app.get_webview_window(MAIN);
     diag::note(|| format!("asked for {page}, a window: {}", window.is_some()));
     let Some(window) = window else {
