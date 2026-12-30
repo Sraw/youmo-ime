@@ -299,14 +299,18 @@ fn gone(done: io::Result<()>) -> Result<(), String> {
     done.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(why(e)) })
 }
 
-// `safe`: on the disk before it takes the old one's place
+// `safe`: on the disk before it takes the old one's place, and its name after
 fn put(file: &Path, bytes: &[u8], safe: bool) -> io::Result<()> {
     let new = file.with_extension("new");
     fs::write(&new, bytes)?;
     if safe {
         fs::File::open(&new)?.sync_all()?;
     }
-    fs::rename(new, file)
+    fs::rename(new, file)?;
+    match file.parent() {
+        Some(dir) if safe => fs::File::open(dir)?.sync_all(),
+        _ => Ok(()),
+    }
 }
 
 /// The fcitx5 there is, never one started by asking: on a desktop with IBus there may be none.

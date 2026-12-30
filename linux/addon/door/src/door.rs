@@ -137,6 +137,7 @@ impl<P: Ports> Door<P> {
     }
 
     fn looked_at(&mut self, context: u32, page: u32, index: u32) -> Option<Held> {
+        self.settled(false);
         // one click, and one wait for all of it
         let wait = self.link.wait_from_now();
         let shown = self.ask_in(Request::Hold { context, page, index }, wait)?;
@@ -148,6 +149,7 @@ impl<P: Ports> Door<P> {
 
     /// The line `row` of that menu.
     pub fn act(&mut self, context: u32, page: u32, index: u32, row: u32) -> Option<Shown> {
+        self.settled(false);
         let wait = self.link.wait_from_now();
         let shown = self.ask_in(Request::Hold { context, page, index }, wait)?;
         let shown = if shown.card.is_some() {
@@ -225,7 +227,7 @@ impl<P: Ports> Door<P> {
     }
 
     pub fn reset(&mut self, context: u32) {
-        self.unheard = false;
+        (self.unheard, self.composing, self.lost) = (false, false, false);
         self.rows = None;
         self.ask(Request::Reset { context });
     }
@@ -262,12 +264,13 @@ impl<P: Ports> Door<P> {
     }
 
     fn ask(&mut self, request: Request) -> Option<Shown> {
+        // a new engine is told of the field in a wait of its own
+        self.settled(matches!(request, Request::Focus { .. }));
         let wait = self.link.wait_from_now();
         self.ask_in(request, wait)
     }
 
     fn ask_in(&mut self, request: Request, wait: Wait) -> Option<Shown> {
-        self.settled(matches!(request, Request::Focus { .. }));
         // the field was left or changed, and its letters seen to, or it is given them now
         if std::mem::take(&mut self.lost) && !matches!(request, Request::Focus { .. } | Request::Reset { .. }) {
             return None;
@@ -607,6 +610,31 @@ mod tests {
         assert_eq!(world.borrow().heard, [Request::Focus { context: Some(1), field: private }]);
         letter(&mut door, ' ');
         assert_eq!(letter(&mut door, 'h').as_deref(), Some("h"));
+    }
+
+    #[test]
+    fn the_next_word_of_a_field_the_program_reset_is_the_engines() {
+        let menus: [fn(&mut Door<Ours>); 2] = [|d| assert!(d.menu().is_none()), |d| assert!(d.held(1, 4, 2).is_none())];
+        for menu in menus {
+            let (_, mut door) = lost_in(menu);
+            door.reset(1);
+            assert_eq!(letter(&mut door, 'h').as_deref(), Some("h"));
+        }
+    }
+
+    #[test]
+    fn telling_a_new_engine_of_the_field_takes_nothing_off_the_wait_for_what_is_asked() {
+        let asks: [fn(&mut Door<Ours>) -> bool; 3] =
+            [|d| letter(d, ' ').is_some(), |d| d.held(1, 4, 2).is_some(), |d| d.act(1, 4, 2, 3).is_some()];
+        for ask in asks {
+            let (world, mut door, _) = door(true);
+            door.focus(1, PLAIN);
+            // one that hung, after which waits are short
+            world.borrow_mut().takes = 1_000;
+            assert_eq!(letter(&mut door, 'n'), None);
+            world.borrow_mut().takes = 100;
+            assert!(ask(&mut door));
+        }
     }
 
     #[test]
