@@ -1103,9 +1103,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 前面有字和没有字时按各自的前文排；选中的字被换掉，看的是选区前面的字。哪里打字都不变慢、不丢字。开发版的日志里，普通框每个词有一行 `text before … us`（只有用的时间，没有字），InPrivate、密码框和终端里没有。
 - **Rust**：youmo-tip 的 `service::tests::the_text_before_the_cursor_is_told_once_a_word_with_its_first_letter`、`…::what_is_selected_is_not_before_the_cursor`、`…::no_text_is_read_in_a_password_private_field_or_terminal`、`…::a_program_that_tells_no_text_has_none_told_and_types_all_the_same`、`…::a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while`。
 
-### HK-W125 [P0] Windows：没按切换，中不会自己变成英
-1. 记事本里按 Shift 切到 `中`，设置窗口开到 自定义短语
-2. 点 导入，在文件窗口里点 取消；点 导出，存一个文件；导入刚存的文件。每做完一样回记事本打 `ni` 再按空格。做 5 遍
-→ 每次上屏的都是 `你`，右下角一直是 `中`
-3. 记事本里按 Ctrl+空格
-→ 变成 `英`，再按一次变回 `中`
+### HK-W125 [P0] Windows：没按切换，「中」不会自己变成「英」
+- **前提**：B0-Windows；拼音；记事本开着，右下角是「中」。
+- **操作**：
+  1. 设置 → 自定义短语：点导入，在文件窗口里点取消；点导出，存一个文件；再导入刚存的文件。每做完一样回记事本打 `ni` 按空格。做 5 遍。
+  2. 记事本里按 Ctrl+空格，再按一次。
+- **预期**：1 每次上屏的都是 `你`，右下角一直是「中」。2 变成「英」，再变回「中」。
+- **Rust**：youmo-tip 的 `service::tests::the_systems_switch_says_nothing_of_the_user_where_nothing_is_typed_in`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。

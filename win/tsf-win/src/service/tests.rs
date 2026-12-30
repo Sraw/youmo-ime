@@ -881,9 +881,13 @@ fn an_alt_that_ctrl_or_shift_joins_leaves_the_words_that_may_follow() {
     let keys: ITfKeyEventSink = p.service.to_interface();
     let alt = WPARAM(VK_MENU.0.into());
     // SAFETY: on the service's thread.
-    let down = |w: WPARAM| unsafe { keys.OnTestKeyDown(&p.context, w, LPARAM(1)).unwrap() };
+    let down = |w: WPARAM| assert!(!unsafe { keys.OnTestKeyDown(&p.context, w, LPARAM(1)) }.unwrap().as_bool());
     // SAFETY: as above.
-    let up = |w: WPARAM| unsafe { keys.OnTestKeyUp(&p.context, w, LPARAM(0xc000_0001_u32 as isize)).unwrap() };
+    let up = |w: WPARAM| {
+        let let_go = LPARAM(0xc000_0001_u32 as isize);
+        // SAFETY: as above.
+        assert!(!unsafe { keys.OnTestKeyUp(&p.context, w, let_go) }.unwrap().as_bool());
+    };
     for joins in [VK_CONTROL, VK_SHIFT] {
         down(alt);
         assert!(p.service.window_visible());
