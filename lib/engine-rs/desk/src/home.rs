@@ -65,6 +65,10 @@ const KEEP_AGAIN: [u64; 6] = [2, 4, 8, 15, 30, 60];
 // what holds a file as the computer starts is mostly gone by then
 const CANNOT_KEEP: Duration = Duration::from_secs(10);
 
+fn again_in(tries: usize) -> Duration {
+    Duration::from_secs(KEEP_AGAIN[tries.min(KEEP_AGAIN.len() - 1)])
+}
+
 // a file as last looked at
 pub(crate) type Seen = Option<(SystemTime, u64)>;
 
@@ -77,8 +81,8 @@ pub struct Home {
     phrases: Phrases,
     confs: Confs,
     settings: Seen,
-    // why settings.json could not be read the last time, which is said once
-    unread: Option<ErrorKind>,
+    // why settings.json could not be read the last time, which is said once, how often in a row and since when
+    unread: Option<(ErrorKind, usize, Instant)>,
     // as it was when last checked, or given to be
     dropped: Seen,
     // when an engine was last to be opened for the learning, which was free and yet not kept
@@ -303,9 +307,10 @@ impl Home {
         done.and(told)
     }
 
-    /// How long until [Home::follow] has something to do; none where nothing waits.
-    pub fn follows_in(&self, now: Instant) -> Option<Duration> {
-        self.wants().then(|| self.again.map_or(Duration::ZERO, |at| at.saturating_duration_since(now)))
+    /// How long until [Home::follow] has something to do, or amid a word [Home::keep]; none where nothing waits.
+    pub fn follows_in(&self, now: Instant, rests: bool) -> Option<Duration> {
+        (if rests { self.wants() } else { self.owed() })
+            .then(|| self.again.map_or(Duration::ZERO, |at| at.saturating_duration_since(now)))
     }
 
     /// As the engine ends, whatever was tried just before.
@@ -341,7 +346,7 @@ impl Home {
     fn pace(&mut self, now: Instant) {
         self.owes = self.confs.owes().then(|| self.owes.unwrap_or(now));
         if self.owed() || self.confs.unread() || self.phrases_behind {
-            self.again = Some(now + Duration::from_secs(KEEP_AGAIN[self.tries.min(KEEP_AGAIN.len() - 1)]));
+            self.again = Some(now + again_in(self.tries));
             self.tries += 1;
         } else {
             (self.tries, self.again) = (0, None);
@@ -391,8 +396,14 @@ impl Home {
         self.settings = now;
         let read = fs::read(&path);
         let why = read.as_ref().err().map(io::Error::kind).filter(|k| *k != ErrorKind::NotFound);
-        let was = std::mem::replace(&mut self.unread, why);
-        if why.is_some() && why == was {
+        let now = Instant::now();
+        let was = self.unread.take();
+        self.unread = why.map(|why| match was {
+            Some(was) if was.0 == why && now < was.2 + again_in(was.1) => was,
+            Some(was) if was.0 == why => (why, was.1 + 1, now),
+            _ => (why, 0, now),
+        });
+        if why.is_some() && why == was.map(|w| w.0) {
             self.settings = None;
             return None;
         }
@@ -412,9 +423,9 @@ impl Home {
         })
     }
 
-    /// Whether settings.json is there and could not be read the last time: [Home::settings] is to look again with no key.
-    pub fn settings_wait(&self) -> bool {
-        self.unread.is_some()
+    /// How long until [Home::settings] is to look with no key at a settings.json that could not be read.
+    pub fn settings_in(&self, now: Instant) -> Option<Duration> {
+        self.unread.map(|(_, tries, at)| (at + again_in(tries)).saturating_duration_since(now))
     }
 
     /// settings.json's lines, those not known here too; none where there is no file, Err where it does not read, as it

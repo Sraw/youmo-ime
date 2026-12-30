@@ -270,13 +270,14 @@ fn quick_phrases_and_toggles_that_did_not_read_at_the_open_are_told_once_they_do
     let mut now = Instant::now();
     let mut waits = Vec::new();
     for _ in 0..8 {
-        let left = h.follows_in(now).unwrap();
+        let left = h.follows_in(now, true).unwrap();
         waits.push(left.as_secs_f32().ceil() as u32);
         now += left;
         let _ = h.follow(&t, now);
     }
     assert_eq!(waits, [2, 4, 8, 15, 30, 60, 60, 60]);
     assert!(!h.cannot_keep(now), "nothing the user did is lost");
+    assert_eq!(h.follows_in(now, false), None, "amid a word there is nothing to wake for");
     // one of them alone
     set_mode(&files[0], 0o600);
     h.follow(&t, now + Duration::from_secs(59)).unwrap();
@@ -285,10 +286,10 @@ fn quick_phrases_and_toggles_that_did_not_read_at_the_open_are_told_once_they_do
     h.follow(&t, now).unwrap();
     assert!(marks(&t) && phrases(&mut t));
     set_mode(&files[1], 0o600);
-    now += h.follows_in(now).unwrap();
+    now += h.follows_in(now, true).unwrap();
     h.follow(&t, now).unwrap();
     assert!(!marks(&t) && phrases(&mut t));
-    assert_eq!(h.follows_in(now), None);
+    assert_eq!(h.follows_in(now, true), None);
 }
 
 #[test]
@@ -308,7 +309,7 @@ fn the_user_is_to_know_of_a_toggle_no_file_takes_for_a_while_till_it_does() {
         t.toggle(marks.id).unwrap();
         assert!(h.keep(&t, start).is_err());
     }
-    assert_eq!(h.follows_in(start), Some(Duration::from_secs(2)), "however often it was turned");
+    assert_eq!(h.follows_in(start, false), Some(Duration::from_secs(2)), "however often it was turned");
     assert!(!h.cannot_keep(start + Duration::from_secs(9)));
     let later = start + Duration::from_secs(10);
     assert!(h.follow(&t, later).is_err());

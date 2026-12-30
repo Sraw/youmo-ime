@@ -302,20 +302,16 @@ impl<'a> Work<'a> {
     fn waits(&mut self) -> Option<Duration> {
         let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
         let bases = keeps && self.manager.bases_wait(&self.settings.methods);
-        if self.checking.is_some()
-            || self.arrived.is_some()
-            || !keeps
-            || self.replaced.is_some()
-            || bases
-            || self.home.settings_wait()
-        {
+        if self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases {
             return Some(LOOK);
         }
         let now = Instant::now();
         let typed = self.desk.as_mut().and_then(|d| d.typed_left(now));
         // no sooner than [Work::look] looks
-        let files = self.desk.as_ref().and_then(|_| self.home.follows_in(now)).map(|left| left.max(LOOK));
-        typed.into_iter().chain(files).min()
+        let rests = self.rests();
+        let files = self.desk.as_ref().and_then(|_| self.home.follows_in(now, rests));
+        let settings = self.home.settings_in(now).filter(|_| rests);
+        typed.into_iter().chain(files.into_iter().chain(settings).map(|left| left.max(LOOK))).min()
     }
 
     // the host's settings files, after what may have changed them

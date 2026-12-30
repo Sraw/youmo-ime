@@ -55,8 +55,7 @@ pub enum Shortcuts {
 }
 
 const UNKEPT: &str = "学到的词暂时无法保存：只记在内存里，电脑重启后就会丢失（以前存下的不受影响）。清出一些磁盘空间后会照常保存；还不行就重启电脑。";
-const TOGGLE_UNKEPT: &str =
-    "刚才切换的标点或繁简暂时没能存下来，正在自动重试；要是一直存不了，电脑重启后会变回原来的。请看看磁盘是不是满了。";
+const TOGGLE_UNKEPT: &str = "刚才切换的标点或繁简暂时没能存下来，正在自动重试；要是一直存不了，电脑重启后会变回原来的。请看看磁盘是不是满了，或重启电脑。";
 const ORDER_CHANGED: &str = "候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。";
 // as long as the phones say them
 const TELLS_MS: i64 = 8_000;
