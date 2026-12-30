@@ -12,8 +12,8 @@ use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GA_ROOTOWNER, GetAncestor, GetForegroundWindow, IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK,
-    MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
+    GA_ROOTOWNER, GetAncestor, GetForegroundWindow, IDOK, IsWindow, MB_ICONERROR,
+    MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
 use youmo_settings::front::{Looks, Next, came};
@@ -236,6 +236,11 @@ fn front() -> isize {
     unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) }.0 as isize
 }
 
+fn there(window: isize) -> bool {
+    // SAFETY: a plain question, which takes any number.
+    unsafe { IsWindow(Some(HWND(window as *mut _))) }.as_bool()
+}
+
 // Asked for more than once: any key pressed since this program was let come to the front takes the leave back, a held
 // one's repeats too. Each asking that is refused presses Alt for the user, so none is made that may be spared.
 fn to_front(window: &WebviewWindow) {
@@ -259,7 +264,7 @@ fn to_front(window: &WebviewWindow) {
             if look > 1 {
                 sleep(LOOK_AGAIN);
             }
-            match looks.at(front()) {
+            match looks.at(front(), there) {
                 Next::There => return Some(format!("in front at look {look}")),
                 Next::Leave => return Some(format!("another came in front at look {look}")),
                 Next::Ask if look < LOOKS => drop(window.set_focus()),

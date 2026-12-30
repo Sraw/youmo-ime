@@ -24,7 +24,11 @@ impl Looks {
         Looks { own, first: None }
     }
 
-    pub fn at(&mut self, front: isize) -> Next {
+    /// `there`: whether a window still is. One that is gone gave its place to the next, which nobody chose.
+    pub fn at(&mut self, front: isize, there: impl FnOnce(isize) -> bool) -> Next {
+        if front != 0 {
+            self.first = self.first.filter(|first| *first == front || there(*first));
+        }
         match front {
             0 => Next::Wait,
             front if front == self.own => Next::There,
@@ -50,7 +54,17 @@ mod tests {
 
     fn all(fronts: &[isize]) -> Vec<Next> {
         let mut looks = Looks::new(1);
-        fronts.iter().map(|f| looks.at(*f)).collect()
+        fronts.iter().map(|f| looks.at(*f, |_| true)).collect()
+    }
+
+    #[test]
+    fn a_window_in_the_way_that_closed_leaves_its_place_to_the_next() {
+        let mut looks = Looks::new(1);
+        assert_eq!(looks.at(2, |_| true), Next::Ask);
+        assert_eq!(looks.at(0, |_| false), Next::Wait);
+        assert_eq!(looks.at(3, |w| w != 2), Next::Ask);
+        assert_eq!(looks.at(4, |w| w != 2), Next::Leave, "the user's choice");
+        assert_eq!(looks.at(1, |_| true), Next::There);
     }
 
     #[test]
