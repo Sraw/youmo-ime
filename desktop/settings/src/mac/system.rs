@@ -1,17 +1,27 @@
 //! What macOS has of the input method: whether it is there, whether the user has it on, and the page to turn it on. No
 //! program can do that for the user: `TISEnableInputSource` says it did, and did nothing.
 
-use objc2::MainThreadMarker;
+use objc2::{AnyThread, MainThreadMarker};
 use objc2_core_foundation::{CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType};
-use objc2_foundation::{NSFileManager, NSLocale, NSSearchPathDirectory, NSSearchPathDomainMask};
+use objc2_foundation::{
+    NSAppleScript, NSAppleScriptErrorMessage, NSAppleScriptErrorNumber, NSBundle, NSFileManager,
+    NSLocale, NSNumber, NSSearchPathDirectory, NSSearchPathDomainMask, NSString, NSURL, ns_string,
+};
 use std::ffi::{OsStr, c_void};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::ptr::NonNull;
+use youmo_scene::APP_VERSION;
+use youmo_settings::removal;
 
 const INPUT_METHOD: &str = "io.github.sraw.inputmethod.youmo";
 const APP: &str = "Input Methods/幽默输入法.app";
+// a user who does not answer the password; the error of AppleScript's, and what this program ends with
+const CANCELLED: isize = -128;
+const NO: i32 = 3;
+/// The argument of [take_out]'s process.
+pub const REMOVE: &str = "remove-apps";
 const KEYBOARD: &str = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension";
 
 #[link(name = "Carbon", kind = "framework")]
@@ -20,6 +30,13 @@ unsafe extern "C" {
     static kTISPropertyInputSourceIsEnabled: &'static CFString;
     fn TISCreateInputSourceList(which: &CFDictionary, all: u8) -> Option<NonNull<CFArray>>;
     fn TISGetInputSourceProperty(source: *const c_void, name: &CFString) -> *const CFBoolean;
+    fn TISDisableInputSource(source: *const c_void) -> i32;
+    fn TISRegisterInputSource(app: &NSURL) -> i32;
+}
+
+#[link(name = "CoreServices", kind = "framework")]
+unsafe extern "C" {
+    fn LSRegisterURL(app: &NSURL, anew: u8) -> i32;
 }
 
 fn folder(domain: NSSearchPathDomainMask, what: NSSearchPathDirectory) -> Option<PathBuf> {
@@ -70,8 +87,8 @@ pub fn runs(app: &Path) -> bool {
     }
 }
 
-/// Whether the user has the input method among the input sources. macOS tells it on the main thread alone.
-pub fn enabled(_: MainThreadMarker) -> bool {
+// whether `holds` for one of what macOS has of the input method, asked of each until then
+fn any(_: MainThreadMarker, holds: impl Fn(*const c_void) -> bool) -> bool {
     // SAFETY: the system's own strings, the list is ours to let go, and what is in it lives as long as it does.
     unsafe {
         let name = CFString::from_str(INPUT_METHOD);
@@ -81,14 +98,94 @@ pub fn enabled(_: MainThreadMarker) -> bool {
             return false;
         };
         let list = CFRetained::from_raw(list);
-        (0..list.count()).any(|at| {
-            let on = TISGetInputSourceProperty(
-                list.value_at_index(at),
-                kTISPropertyInputSourceIsEnabled,
-            );
-            on.as_ref().is_some_and(CFBoolean::as_bool)
-        })
+        (0..list.count()).any(|at| holds(list.value_at_index(at)))
     }
+}
+
+/// Whether the user has the input method among the input sources. macOS tells it on the main thread alone.
+pub fn enabled(main: MainThreadMarker) -> bool {
+    // SAFETY: the source is one of the list's, and the name the system's own.
+    any(main, |source| unsafe {
+        let on = TISGetInputSourceProperty(source, kTISPropertyInputSourceIsEnabled);
+        on.as_ref().is_some_and(CFBoolean::as_bool)
+    })
+}
+
+/// Out of the user's input sources. macOS still has it by name where its app is gone.
+pub fn disable(main: MainThreadMarker) {
+    // SAFETY: the source is one of the list's.
+    any(main, |source| unsafe {
+        TISDisableInputSource(source);
+        false
+    });
+}
+
+/// For the installer, after each time the apps took their places: what macOS knows of the input method and of this
+/// program is of the new ones. False where it was not to be told.
+pub fn register(_: MainThreadMarker, method: &Path, settings: &Path) -> bool {
+    let told = |app: &Path, tell: unsafe extern "C" fn(&NSURL) -> i32| {
+        // SAFETY: a URL that outlives the call.
+        NSURL::from_directory_path(app).is_some_and(|url| unsafe { tell(&url) } == 0)
+    };
+    unsafe extern "C" fn anew(app: &NSURL) -> i32 {
+        // SAFETY: as the caller's.
+        unsafe { LSRegisterURL(app, 1) }
+    }
+    let program = told(settings, anew);
+    told(method, TISRegisterInputSource) && program
+}
+
+/// The two apps taken out by an administrator's password; false: the user gave none. In a process of its own, which ends
+/// with what [take_out] says: macOS's dialog holds up its main thread. That one is told nothing to run, as any program of
+/// the user's can start it.
+pub fn remove_apps() -> Result<bool, String> {
+    let own = std::env::current_exe().map_err(|e| e.to_string())?;
+    let done = Command::new(own).arg(REMOVE).output();
+    let done = done.map_err(|e| e.to_string())?;
+    match done.status.code() {
+        Some(0) => Ok(true),
+        Some(NO) => Ok(false),
+        _ => Err(String::from_utf8_lossy(&done.stderr).trim().to_owned()),
+    }
+}
+
+/// [remove_apps]' process: what it is to end with.
+pub fn take_out(_: MainThreadMarker) -> i32 {
+    let why = if locale().starts_with("zh") {
+        "要卸载幽默输入法，请输入管理员密码。"
+    } else {
+        "An administrator's password is needed to uninstall Youmo IME."
+    };
+    let text = NSString::from_str(&as_administrator(&removal::command(""), why));
+    let Some(script) = NSAppleScript::initWithSource(NSAppleScript::alloc(), &text) else {
+        return 1;
+    };
+    let mut wrong = None;
+    // SAFETY: on the main thread, as it has to be.
+    unsafe { script.executeAndReturnError(Some(&mut wrong)) };
+    let Some(wrong) = wrong else { return 0 };
+    // SAFETY: the system's own names.
+    let (number, text) = unsafe { (NSAppleScriptErrorNumber, NSAppleScriptErrorMessage) };
+    let number = wrong
+        .objectForKey(number)
+        .and_then(|n| n.downcast::<NSNumber>().ok());
+    if number.is_some_and(|n| n.as_isize() == CANCELLED) {
+        return NO;
+    }
+    let text = wrong
+        .objectForKey(text)
+        .and_then(|t| t.downcast::<NSString>().ok());
+    eprintln!("{}", text.map(|t| t.to_string()).unwrap_or_default());
+    1
+}
+
+fn as_administrator(line: &str, why: &str) -> String {
+    let quoted = |text: &str| format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""));
+    format!(
+        "do shell script {} with prompt {} with administrator privileges",
+        quoted(line),
+        quoted(why)
+    )
 }
 
 /// As a click on it in the Finder would, but for the front.
@@ -109,6 +206,13 @@ pub fn open_keyboard() -> bool {
         .is_ok_and(|s| s.success())
 }
 
+/// This build's version as its bundle has it, a test's with its number; the engine's where there is no bundle.
+pub fn build() -> String {
+    let said = NSBundle::mainBundle().objectForInfoDictionaryKey(ns_string!("YoumoVersion"));
+    let said = said.and_then(|v| v.downcast::<NSString>().ok());
+    said.map_or_else(|| APP_VERSION.to_owned(), |v| v.to_string())
+}
+
 /// The user's first language, as `zh-Hans-CN`.
 pub fn locale() -> String {
     NSLocale::preferredLanguages()
@@ -120,6 +224,32 @@ pub fn locale() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_the_password_runs_comes_to_the_shell_as_it_is() {
+        // without what asks for the password
+        let line = r#"printf '%s' 'a "b" \c 幽默'"#;
+        let script = as_administrator(line, "为什么");
+        let plain = script.split(" with prompt").next().unwrap();
+        let said = Command::new("/usr/bin/osascript")
+            .args(["-e", plain])
+            .output()
+            .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&said.stdout).trim_end(),
+            r#"a "b" \c 幽默"#
+        );
+        // all of it is AppleScript; made, not run
+        let own = as_administrator(&removal::command(""), "\"为什么\"");
+        let to = std::env::temp_dir().join(format!("youmo-script-{}.scpt", std::process::id()));
+        let made = Command::new("/usr/bin/osacompile")
+            .arg("-o")
+            .arg(&to)
+            .args(["-e", &own])
+            .status();
+        assert!(made.unwrap().success());
+        std::fs::remove_file(to).unwrap();
+    }
 
     #[test]
     fn a_program_that_runs_is_found_by_its_folder() {

@@ -49,13 +49,18 @@ objc2-core-foundation = { version = "0.3", default-features = false, features = 
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
     "std",
+    "NSAppleEventDescriptor",
+    "NSAppleScript",
     "NSArray",
+    "NSBundle",
+    "NSDictionary",
     "NSError",
     "NSFileManager",
     "NSLocale",
     "NSPathUtilities",
     "NSString",
     "NSURL",
+    "NSValue",
 ] }
 tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry"] }
 youmo-scene = { path = "../../lib/engine-rs/scene" }

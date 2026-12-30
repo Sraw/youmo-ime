@@ -13,13 +13,16 @@ use tauri::{
     WindowEvent, Wry,
 };
 use youmo_settings::door::Door;
-use youmo_settings::{kinds, passed};
+use youmo_settings::{kinds, passed, removal};
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
 const HOST: &str = "localhost";
 /// Those that can be asked for from outside, the first where none is.
 const PAGES: [&str; 3] = ["home", "quick", "add"];
+
+/// The user's folder.
+struct Data(PathBuf);
 
 struct Run {
     dir: PathBuf,
@@ -102,7 +105,8 @@ fn on_main<T: Send + 'static>(
 fn system(app: AppHandle, run: State<'_, Run>) -> Json {
     json!({
         "installed": system::input_method().is_some(), "enabled": on_main(&app, system::enabled) == Some(true),
-        "locale": system::locale(), "page": run.first(), "build": env!("CARGO_PKG_VERSION"), "diag": false, "platform": "macos",
+        "locale": system::locale(), "page": run.first(), "build": system::build(), "diag": false, "platform": "macos",
+        "removable": Path::new(removal::METHOD).exists() || Path::new(removal::SETTINGS).exists(),
     })
 }
 
@@ -117,13 +121,36 @@ fn languages() -> bool {
     system::open_keyboard()
 }
 
-pub fn run(door: Door, run: PathBuf) {
+/// The two apps go, by the password, then the user's files, but for the words where they stay; `left`: the folder, where
+/// some of it could not be deleted.
+#[tauri::command(async)]
+fn remove(app: AppHandle, data: State<'_, Data>, words_stay: bool) -> Json {
+    match system::remove_apps() {
+        Ok(true) => {}
+        Ok(false) => return json!({"cancelled": true}),
+        Err(why) => return json!({"error": "io", "why": why}),
+    }
+    on_main(&app, system::disable);
+    let cleaned = removal::clean(&data.0, words_stay, removal::LEAVES);
+    if let Some(library) = data.0.ancestors().nth(2) {
+        let _ = removal::after(std::process::id(), library);
+    }
+    json!({"left": cleaned.is_err().then(|| data.0.display().to_string())})
+}
+
+#[tauri::command(async)]
+fn quit(app: AppHandle) {
+    app.exit(0);
+}
+
+pub fn run(door: Door, run: PathBuf, data: PathBuf) {
     let built = tauri::Builder::default()
         .manage(door)
         .manage(Run::new(run))
+        .manage(Data(data))
         .menu(menu)
         .invoke_handler(tauri::generate_handler![
-            ask, file, system, enable, languages
+            ask, file, system, enable, languages, remove, quit
         ])
         .setup(|app| Ok(open(app.handle())?))
         .build(tauri::generate_context!());
