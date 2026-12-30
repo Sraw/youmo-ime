@@ -3,7 +3,7 @@ import { afterDialogs, button, h, toast } from './dom.js';
 import { ask, system, why } from './door.js';
 import { placeOf, placed } from './focus.js';
 import { setComputer, setLanguage, t } from './text.js';
-import { home } from './pages/home.js';
+import { home, removal } from './pages/home.js';
 import { methods } from './pages/methods.js';
 import { look } from './pages/window.js';
 import { keys, leave } from './pages/keys.js';
@@ -117,6 +117,7 @@ function failed(e) {
     h('div', { class: 'card' }, h('div', { class: 'empty' },
       h('p', { class: 'err' }, why(e)),
       button(t('again'), () => show(), 'first'))),
+    app.system.removable && h('div', { class: 'card' }, removal(app)),
   ];
 }
 

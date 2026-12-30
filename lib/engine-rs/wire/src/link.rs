@@ -21,6 +21,9 @@ pub const HELLO_MS: u64 = 5_000;
 // between dials that failed; only a key or a focus change starts one
 const REDIAL_MS: u64 = 500;
 const REDIAL_MOST_MS: u64 = 30_000;
+// for one that greets and does not answer in time: held up and not gone, it may be back any moment, and what is typed
+// until then stays letters
+const HELD_MOST_MS: u64 = 4_000;
 // an engine of an older protocol ends within seconds of its file being replaced, and the next one is this shell's
 const REFUSED_MS: u64 = 1_000;
 // answers in time that show an engine keeps up again
@@ -145,7 +148,7 @@ impl<P: Ports> Link<P> {
                     self.redial_at = self.ports.now_ms() + REFUSED_MS;
                 }
                 None => {
-                    self.wait(self.failed);
+                    self.wait(self.failed, REDIAL_MOST_MS);
                     self.failed += 1;
                 }
             }
@@ -224,14 +227,14 @@ impl<P: Ports> Link<P> {
         self.answered = 0;
         match self.given_up {
             0 => self.dial(),
-            n => self.wait(n - 1),
+            n => self.wait(n - 1, HELD_MOST_MS),
         }
         self.given_up = self.given_up.saturating_add(1);
     }
 
-    fn wait(&mut self, times: u32) {
+    fn wait(&mut self, times: u32, most: u64) {
         self.state = State::Down;
-        let wait = REDIAL_MS.saturating_mul(1 << times.min(16)).min(REDIAL_MOST_MS);
+        let wait = REDIAL_MS.saturating_mul(1 << times.min(16)).min(most);
         self.redial_at = self.ports.now_ms() + wait;
     }
 
@@ -455,7 +458,7 @@ mod tests {
     }
 
     #[test]
-    fn an_engine_that_greets_but_never_answers_in_time_holds_up_fewer_and_fewer_keys() {
+    fn an_engine_that_greets_but_never_answers_in_time_holds_up_a_key_every_four_seconds_at_most() {
         let (w, mut link) = up();
         let (mut held_up, mut waited) = (Vec::new(), 0);
         // a key every 100 ms for two minutes, each dial greeted at once
@@ -471,8 +474,9 @@ mod tests {
             }
             w.borrow_mut().now += 100;
         }
-        assert!(held_up.len() <= 10, "{held_up:?}");
-        assert!(waited <= 4_000, "{waited}");
+        assert!(held_up.len() <= 33, "{held_up:?}");
+        assert!(waited <= 33 * FIRST_MS, "{waited}");
+        assert!(held_up.windows(2).skip(6).all(|w| w[1] - w[0] >= HELD_MOST_MS), "{held_up:?}");
 
         w.borrow_mut().now += REDIAL_MOST_MS;
         w.borrow_mut().script.clear();
@@ -484,6 +488,25 @@ mod tests {
         w.borrow_mut().script.push_back(Act::Never);
         link.call(would(1));
         assert_eq!(w.borrow().dials.len(), dials + 1, "kept up for a while, so dialled again at once");
+    }
+
+    #[test]
+    fn an_engine_held_up_for_long_is_heard_within_about_four_seconds_of_answering_again() {
+        for held in [2_000, 10_000, 30_000, 90_000] {
+            let (w, mut link) = up();
+            let start = w.borrow().now;
+            let mut back = None;
+            while back.is_none() {
+                let answers = w.borrow().now - start >= held;
+                w.borrow_mut().dialled = VecDeque::from([true]);
+                w.borrow_mut().script = if answers { VecDeque::new() } else { VecDeque::from([Act::Never]) };
+                link.settle();
+                back = link.call(would(1)).map(|_| w.borrow().now - start);
+                w.borrow_mut().now += 100;
+                assert!(w.borrow().now - start < held + 60_000);
+            }
+            assert!(back.unwrap() <= held + HELD_MOST_MS + 600, "{held}: {back:?}");
+        }
     }
 
     #[test]

@@ -1,6 +1,6 @@
 // 首页: what is missing and one button for each, and where to try it.
-import { button, choice, confirm, h, row, section, toast, waiting } from '../dom.js';
-import { ask, askFile, diagnosis, enable, languages, system, why } from '../door.js';
+import { button, choice, confirm, dialog, h, row, section, toast, waiting } from '../dom.js';
+import { ask, askFile, diagnosis, enable, languages, quit, remove, system, why } from '../door.js';
 import { megabytes, t } from '../text.js';
 import { checks } from './fcitx5.js';
 
@@ -55,6 +55,25 @@ const troubles = (app) => [
   app.state.restore?.pending && row({ title: t('restore_waits'), mark: 'warn' }, button(t('go_there'), () => app.go('backup'))),
 ];
 
+/** What is said once it is uninstalled: `everything` was to go, the words too; `left`: the folder some of it is still in. */
+export const gone = (everything, left) =>
+  [everything ? t(left ? 'uninstalled_left' : 'uninstalled_all', left) : t(left ? 'uninstalled_words_left' : 'uninstalled_words', left)];
+
+async function uninstall() {
+  const all = h('input', { type: 'checkbox' });
+  const about = [t('uninstall_about'), t('uninstall_backup'), h('label', { class: 'check' }, all, t('uninstall_words'))];
+  if (!await confirm(t('uninstall_confirm'), about, t('uninstall'), true)) return;
+  const done = await waiting(t('uninstalling'), remove(!all.checked));
+  if (done.cancelled) return;
+  await dialog(t('uninstalled'), gone(all.checked, done.left), [[t('close'), true, 'first']]);
+  await quit();
+}
+
+/** Where the system has no place of its own to uninstall a program from. */
+export const removal = (app) => app.system.removable
+  && row({ title: t('uninstall_title'), summary: t('uninstall_summary') },
+    button(t('uninstall'), () => app.does(uninstall), 'danger', { 'data-id': 'uninstall' }));
+
 const LANGUAGES = () => [['', t('language_follow_system')], ['zh-CN', '简体中文'], ['en', 'English']];
 
 export async function home(app) {
@@ -73,6 +92,7 @@ export async function home(app) {
         choice(t('app_language'), LANGUAGES(), language.startsWith('zh') ? 'zh-CN' : language, (v) => app.set({ app_language: v || null }))),
       row({ title: t('version_line', app.system.build, app.state.version) }),
       app.system.diag && row({ title: t('diagnosis'), summary: t('diagnosis_about') },
-        button(t('diagnosis'), () => app.does(async () => t('diagnosis_done', (await diagnosis()).file)), '', { 'data-id': 'diagnosis' }))),
+        button(t('diagnosis'), () => app.does(async () => t('diagnosis_done', (await diagnosis()).file)), '', { 'data-id': 'diagnosis' })),
+      removal(app)),
   ];
 }

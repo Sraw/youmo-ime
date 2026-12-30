@@ -18,7 +18,8 @@ use youmo_desk_socket::admin;
 use youmo_desk_socket::dial::{Dialler, to_engine};
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::folder::{ADMIN, TYPING};
-use youmo_desk_socket::serve::{self, DATA_LOCK, FAILED, LEFT, Sockets, TAKEN};
+use youmo_desk_socket::lock::DATA_LOCK;
+use youmo_desk_socket::serve::{self, FAILED, LEFT, Sockets, TAKEN};
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::{free, now_ms, offset_ms};
 use youmo_desk_socket::watch::Own;
@@ -353,6 +354,14 @@ fn an_engine_whose_folder_is_taken_leaves_in_time_with_every_file_as_it_was() {
     let mut shell = place.shell();
     assert!(shell.up(UP));
     let word = shell.teach();
+    // a pick is answered before it is written, and nothing waits for that where the engine is killed
+    let log = place.data_dir().join("engine/learn.log");
+    let picks = || std::fs::read(&log).unwrap().windows(word.len()).filter(|w| *w == word.as_bytes()).count();
+    let start = Instant::now();
+    while picks() < 4 {
+        assert!(start.elapsed() < UP, "{} written", picks());
+        std::thread::sleep(Duration::from_millis(20));
+    }
     third.signal(libc::SIGKILL);
     third.0.wait().unwrap();
     let _fourth = place.start();

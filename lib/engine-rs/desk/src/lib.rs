@@ -390,6 +390,15 @@ impl Desk {
             self.outside(connection);
         }
         let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
+        // Not as one is entered: on Windows the field of the settings' page says it is private too, and has the focus before
+        // the page asks what the word is to be made of.
+        if let Request::Key { key, .. } | Request::Seen { key, .. } = &e.request
+            && self.kind().private
+            && !(key.up || key.repeat)
+            && !is_held(key.sym)
+        {
+            self.just.private();
+        }
         let shown = match &e.request {
             Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
             Request::Key { key, .. } => {
@@ -681,7 +690,7 @@ impl Desk {
             if !self.learns() {
                 self.just.ends();
             }
-            if self.kind().secret || self.kind().private {
+            if self.kind().secret {
                 self.just.private();
             }
             self.told_field();
@@ -968,7 +977,7 @@ impl Desk {
     // English's digit where the text service cannot show the list it would pick from
     fn picks_unseen(&self, key: &Key) -> bool {
         key.unseen
-            && !key.up
+            && !(key.up || key.repeat)
             && key.states & (COMMANDS | KeyStates::SHIFT) == 0
             && typed(key.sym).is_some_and(|c| c.is_ascii_digit())
             && !self.mode()
