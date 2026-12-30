@@ -717,6 +717,25 @@ def an_engine_that_hangs_costs_one_wait_and_types_nothing_after(fc):
     same(t.text, "你好")
 
 
+@case()
+def a_word_whose_engine_hung_as_the_trays_menu_was_asked_for_is_not_lost(fc):
+    t = fc.field()
+    t.type("nihao")
+    for pid in f.pids():
+        os.kill(pid, signal.SIGSTOP)
+    # of the same kind to the engine, and the menu is asked for anew
+    t.kind(f.PREEDIT | f.SURROUNDING)
+    for pid in f.pids():
+        os.kill(pid, signal.SIGCONT)
+    f.pump(1)
+    same((t.text, t.preedit), ("", "ni hao"))
+    t.type(" ")
+    same((t.text, t.preedit), ("nihao ", ""))
+    t.get_ready()
+    t.type("nihao ")
+    same(t.text, "你好")
+
+
 def starts(fc):
     return len(re.findall("engine 0|the folder will not do", fc.engine_log()))
 
