@@ -709,4 +709,102 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(field.text, "ni")
         XCTAssertEqual(field.marked, "")
     }
+
+    // MARK: a talk, whose answers come by the clock
+
+    private func says(_ put: String = "", _ preedit: String = "", more: Bool = true, same: Bool = false) -> MacShown {
+        MacShown(taken: false, put: put, preedit: preedit, cursor: UInt32(preedit.utf16.count), window: false, passing: false,
+                 againMs: more ? 100 : nil, same: same)
+    }
+
+    private func voiceKey(down: Bool) { XCTAssertFalse(press(61, "", down ? .option : [], type: .flagsChanged)) }
+
+    private var asked: Int { engine.said.filter { $0 == "speak" }.count }
+
+    func testWhatIsSaidIsUnderlinedAndGoesInByTheClock() {
+        engine.spoken = [says("", "今天"), says("今天天气不错，", "hello w"), says("", "hello w", same: true), says("hello world", more: false)]
+        voiceKey(down: true)
+        XCTAssertEqual(asked, 0)
+        for _ in 0..<4 { around.pass(100) }
+        XCTAssertEqual(field.text, "今天天气不错，hello world")
+        XCTAssertEqual(field.marked, "")
+        XCTAssertEqual(field.said, ["mark 今天|2", "insert 今天天气不错，", "mark hello w|7", "insert hello world"], "nothing told twice")
+        around.pass(1000)
+        XCTAssertEqual(asked, 4, "over, nobody asks")
+    }
+
+    func testAKeyInATalkLeavesOneAskingAtATime() {
+        engine.spoken = Array(repeating: says("", "今"), count: 20)
+        for down in [true, false, true, false] { voiceKey(down: down) }
+        around.pass(100)
+        XCTAssertEqual(asked, 1)
+        around.pass(100)
+        XCTAssertEqual(asked, 2)
+    }
+
+    func testAFieldLetGoGetsNothingByTheClock() {
+        engine.spoken = [says("", "今天")] + Array(repeating: says("天气"), count: 20)
+        voiceKey(down: true)
+        around.pass(100)
+        YoumoController().deactivateServer(field)
+        let text = field.text, before = asked
+        XCTAssertEqual(text, "今天", "what was underlined is there")
+        for _ in 0..<20 { around.pass(100) }
+        XCTAssertEqual(asked, before)
+        XCTAssertEqual(field.text, text)
+        // nor does the next one
+        let next = FakeField()
+        next.name = "next"
+        YoumoController().activateServer(next)
+        for _ in 0..<5 { around.pass(100) }
+        XCTAssertEqual(field.text + next.text, text)
+    }
+
+    func testASessionBegunAgainGoesOnWithTheTalk() {
+        engine.spoken = Array(repeating: says("", "今"), count: 20)
+        voiceKey(down: true)
+        around.pass(100)
+        YoumoController().deactivateServer(field)
+        YoumoController().activateServer(field)
+        let before = asked
+        around.pass(100)
+        XCTAssertEqual(asked, before + 1)
+    }
+
+    func testSecureInputEndsATalkWithNothingMore() {
+        engine.spoken = [says("", "")] + Array(repeating: says("天气"), count: 20)
+        voiceKey(down: true)
+        around.pass(100)
+        around.held = .program(bundle: "com.apple.TextEdit", regular: true, front: true)
+        for _ in 0..<5 { around.pass(100) }
+        XCTAssertEqual(asked, 1)
+        XCTAssertEqual(field.text, "")
+    }
+
+    func testTheClickAndTheWheelOfAZoomAreToldBeforeTheKeyIsUp() {
+        engine.spoken = Array(repeating: says(), count: 20)
+        voiceKey(down: true)
+        around.pass(40)
+        around.wheel = around.time
+        around.pass(10)
+        voiceKey(down: false)
+        XCTAssertEqual(engine.wheeled, [true])
+        XCTAssertEqual(engine.said.suffix(2), ["speak", "key 65514"])
+        voiceKey(down: true)
+        around.pass(40)
+        around.click = around.time
+        around.pass(10)
+        voiceKey(down: false)
+        XCTAssertEqual(engine.said.suffix(2), ["clicked", "key 65514"])
+    }
+
+    func testTheModifiersHeldAreToldWithEveryAsking() {
+        engine.spoken = Array(repeating: says(), count: 3)
+        voiceKey(down: true)
+        around.modifiers = 0x80040
+        around.pass(100)
+        around.modifiers = 0
+        around.pass(100)
+        XCTAssertEqual(engine.flags, [0x80040, 0])
+    }
 }

@@ -102,7 +102,6 @@ impl Speech for Process {
                 self.closing.get_or_insert(now_ms);
             }
             Order::Stop => (self.talk, self.unanswered, self.closing) = (None, None, None),
-            Order::Typed => {}
         }
         if !self.write(order) {
             self.fail();

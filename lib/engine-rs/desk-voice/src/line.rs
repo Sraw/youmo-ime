@@ -12,7 +12,6 @@ pub enum Order {
     /// Listen no more, and tell what is still to be recognized.
     Lift,
     /// What was told until now is text already: none of it is told again.
-    Typed,
     /// Listen no more; nothing is to be told.
     Stop,
 }
@@ -39,7 +38,6 @@ impl Order {
             Order::Begin(talk) => format!("begin {talk}"),
             Order::Asked => "asked".into(),
             Order::Lift => "lift".into(),
-            Order::Typed => "typed".into(),
             Order::Stop => "stop".into(),
         }
     }
@@ -48,7 +46,6 @@ impl Order {
         Some(match line {
             "asked" => Order::Asked,
             "lift" => Order::Lift,
-            "typed" => Order::Typed,
             "stop" => Order::Stop,
             _ => Order::Begin(line.strip_prefix("begin ")?.parse().ok()?),
         })
@@ -94,7 +91,7 @@ mod tests {
 
     #[test]
     fn every_line_reads_back_and_another_is_none() {
-        for order in [Order::Begin(7), Order::Asked, Order::Lift, Order::Typed, Order::Stop] {
+        for order in [Order::Begin(7), Order::Asked, Order::Lift, Order::Stop] {
             assert_eq!(Order::read(&order.line()), Some(order));
         }
         assert_eq!((Order::read("begin"), Order::read("begin x"), Order::read("")), (None, None, None));

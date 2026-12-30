@@ -53,6 +53,13 @@ struct Modifier {
     either: u64,
 }
 
+impl Modifier {
+    // with both Shifts down the common flag stays on as one comes up; a key another program sends has that one alone
+    fn down(&self, flags: u64) -> bool {
+        if flags & self.either != 0 { flags & self.own != 0 } else { flags & self.flag != 0 }
+    }
+}
+
 const fn modifier(code: u16, sym: i32, vk: u16, bit: i32, flag: u64, own: u64, either: u64) -> Modifier {
     Modifier { code, sym, vk, bit, flag, own, either }
 }
@@ -90,8 +97,7 @@ fn read(press: &Press) -> Option<MacKey> {
     let key = MacKey { states, up: press.up, repeat: press.repeat, time_ms: press.time_ms, ..MacKey::default() };
     if press.modifier {
         let m = MODIFIERS.iter().find(|m| m.code == press.code)?;
-        // with both Shifts down the common flag stays on as one comes up; a key another program sends has that one alone
-        let down = if press.flags & m.either != 0 { press.flags & m.own != 0 } else { press.flags & m.flag != 0 };
+        let down = m.down(press.flags);
         // as X11's: its own is off as it goes down, on as it comes up
         let states = if down { states & !m.bit } else { states | m.bit };
         return Some(MacKey { sym: m.sym, vk: m.vk, states, up: !down, ..key });
@@ -111,6 +117,11 @@ fn read(press: &Press) -> Option<MacKey> {
         alt_gr,
         ..key
     })
+}
+
+/// Whether the modifier `sym` is down by `flags`; None: it is no modifier.
+pub(crate) fn held(sym: i32, flags: u64) -> Option<bool> {
+    MODIFIERS.iter().find(|m| m.sym == sym).map(|m| m.down(flags))
 }
 
 // a key of several characters types them in the program: no letter of a code

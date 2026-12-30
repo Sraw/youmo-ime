@@ -8,6 +8,8 @@ protocol Engine: AnyObject {
     func key(key: MacKey, before: String?) -> MacShown
     func finish() -> String
     func clicked() -> MacShown
+    /// How a talk goes; nil: there is none.
+    func speak(flags: UInt64, wheeled: Bool) -> MacShown?
     /// What to say where it does not answer.
     func silence() -> MacSilence?
     func window(line: Spot, width: Double, height: Double, scale: Double, over: Bool, measure: MacMeasure) -> MacWindow?

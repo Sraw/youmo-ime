@@ -12,6 +12,11 @@ use crate::{Desk, Shortcuts, tests::typist};
 
 const VOICE: i32 = 0xffe4;
 const KEY: i32 = 'c' as i32;
+// all that is said, as far as `text` goes
+fn is_said(text: &str) -> bool {
+    youmo_desk_voice::fake::SENTENCES.concat().repeat(3).starts_with(text)
+}
+
 const SAID: &str = "今天天气不错，";
 
 /// The made-up words as the process tells them, its microphone closing as there after a second unasked.
@@ -37,7 +42,6 @@ impl Speech for Listens {
                 i.mic = false;
                 i.talk.iter_mut().for_each(|t| t.1.lift(now_ms));
             }
-            Order::Typed => i.talk.iter_mut().for_each(|t| t.1.typed()),
             Order::Stop => (i.talk, i.mic) = (None, false),
         }
     }
@@ -129,13 +133,13 @@ impl Room {
             }
             return None;
         }
-        let Some(Answer::Shown(shown)) = answer else { panic!("{answer:?}") };
+        let Some(Answer::Shown(mut shown)) = answer else { panic!("{answer:?}") };
         let at = self.context as usize;
-        if let Some(piece) = self.shell.heard(&shown)
+        if let Some(piece) = self.shell.heard(&mut shown)
             && !self.refuses
         {
             self.fields[at] += &piece.text;
-            self.shell.put(piece);
+            self.shell.put(&piece);
         }
         self.fields[at] += &shown.commit;
         self.marked.clone_from(&shown.preedit);
@@ -158,6 +162,7 @@ impl Room {
     // as Windows and macOS leave one: the underlined words stay there
     fn leave(&mut self) {
         self.leave_tail();
+        self.shell.tail_left();
         self.shell.over();
         self.show(Request::Focus { context: None, field: Kind::default() });
     }
@@ -287,6 +292,20 @@ fn with_another_key_or_a_click_it_is_no_voice_key() {
 }
 
 #[test]
+fn a_wheel_with_the_key_is_a_zoom_and_in_a_talk_it_is_nothing() {
+    let mut r = Room::new("voice-wheel");
+    r.key(VOICE, false);
+    r.shell.wheeled();
+    r.pass(1_000);
+    assert_eq!(r.listens.0.borrow().begun, 0);
+    r.key(VOICE, true);
+    r.hold(1_500);
+    r.shell.wheeled();
+    r.pass(300);
+    assert!(r.mic() && !r.marked.is_empty());
+}
+
+#[test]
 fn a_click_or_a_key_in_a_held_talk_keeps_what_was_heard() {
     for click in [true, false] {
         let mut r = Room::new(if click { "voice-held-click" } else { "voice-held-key" });
@@ -368,11 +387,51 @@ fn another_field_typed_in_closes_the_microphone_at_once() {
     let mut r = Room::new("voice-straight-over");
     r.hold(1_500);
     r.leave_tail();
+    r.shell.tail_left();
     r.shell.over();
     r.enter(1);
     assert!(!r.listens.0.borrow().mic);
     r.pass(2_000);
     assert_eq!(r.fields[1], "");
+}
+
+#[test]
+fn an_engine_back_after_the_words_were_left_as_text_gives_only_what_came_after_them() {
+    let mut r = Room::new("voice-back-late");
+    r.tap();
+    r.pass(1_000);
+    let left = r.marked.clone();
+    r.deaf = true;
+    r.pass(6_000);
+    r.deaf = false;
+    assert_eq!((r.text(), r.shell.again_ms()), (left.as_str(), None));
+    r.enter(0);
+    r.pass(3_000);
+    assert!(r.text().len() > left.len(), "what was said meanwhile is there: {}", r.text());
+    assert!(is_said(r.text()), "each word once: {}", r.text());
+}
+
+#[test]
+fn words_left_as_text_with_their_piece_on_the_way_are_not_given_again() {
+    let mut r = Room::new("voice-left-crossed");
+    r.tap();
+    r.pass(1_700);
+    assert_eq!(r.marked, SAID);
+    // the answer with the piece is lost, and the program ends the composition
+    r.deaf = true;
+    r.pass(700);
+    r.leave_tail();
+    r.shell.tail_left();
+    r.deaf = false;
+    // a lost ask that told of it, and another
+    r.now += 100;
+    let ask = r.shell.ask(0, r.kind, None);
+    r.say(Request::Voice(ask));
+    assert!(r.shell.missed(r.now));
+    r.key(KEY, false);
+    r.pass(1_000);
+    assert_eq!(r.text().matches(SAID).count(), 1, "{}", r.text());
+    assert!(r.text().starts_with(SAID) && r.text().contains("he"), "nor is what followed lost: {}", r.text());
 }
 
 #[test]
@@ -449,7 +508,7 @@ fn a_piece_waits_for_its_field_and_is_given_there_alone() {
     r.shell.over();
     r.enter(0);
     r.pass(500);
-    assert_eq!(r.text(), SAID);
+    assert!(r.text().starts_with(SAID) && is_said(r.text()), "{}", r.text());
 }
 
 #[test]

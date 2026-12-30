@@ -11,6 +11,7 @@
 #   mac/tools/build.sh settings-test   all of the settings program compiled, and its tests
 #   mac/tools/build.sh self <text pack> [case]...   the self-test, with a library of its own that can be broken on purpose
 # ENGINE_DATA: the app/build/generated of another checkout, where this one's has not been made (:app:assembleDebug).
+# VOICE=fake: with the process that listens beside it, which says made-up words; for trying alone, never given out.
 # PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
 # Launch Services is not told of the app either, so xcodebuild is not used, which tells it; starting the app from its
 # bundle does too (lsregister -u <app> takes it out). TEST and the version: mac/tools/version.sh; the installer: package.sh.
@@ -35,6 +36,7 @@ library() {
   (
     no_paths
     cd "$RS"
+    [ "${VOICE:-}" != fake ] || set -- "$@" --features fake-voice
     "$CARGO" rustc --locked --profile "$PROFILE" -p youmo-engine-mac --crate-type staticlib "$@"
     unset CARGO_ENCODED_RUSTFLAGS CFLAGS
     "$CARGO" build --locked -p youmo-engine-mac "$@"
@@ -75,6 +77,16 @@ app() {
   rm -rf "$to"
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources"
   compile "$to/Contents/MacOS/Youmo" -O -module-name Youmo "$MAC/App/main.swift"
+  if [ "${VOICE:-}" = fake ]; then
+    (
+      . "$repo/tools/rust.sh"
+      no_paths
+      cd "$RS"
+      "$CARGO" build --locked --release -p youmo-desk-voice
+    )
+    cp "$RS/target/release/youmo-voice" "$to/Contents/MacOS/"
+    codesign --force --sign - --options runtime "$to/Contents/MacOS/youmo-voice"
+  fi
   # the linker names every object file by its path on this Mac, for a debugger
   strip -S "$to/Contents/MacOS/Youmo"
   info Info.plist > "$to/Contents/Info.plist"

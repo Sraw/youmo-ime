@@ -75,7 +75,6 @@ fn run(orders: &mpsc::Receiver<Option<Order>>, keep: Duration) {
                     return;
                 }
             }
-            Some(Order::Typed) => t.fake.typed(),
             Some(Order::Lift) => lifts = true,
             Some(Order::Stop) => {
                 if t.guard.is_some() && !tell(t.number, &Said::Mic(false)) {

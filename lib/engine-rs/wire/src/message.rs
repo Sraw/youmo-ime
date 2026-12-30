@@ -169,8 +169,9 @@ pub struct VoiceAsk {
     pub down: Option<bool>,
     /// The mouse was clicked since the last asking.
     pub clicked: bool,
-    /// The underlined words were left in the field as text, or taken by the program.
-    pub tail_left: bool,
+    /// Characters of underlined words left in the field as text, or taken by the program, all since the text service
+    /// began: told again where an answer is lost, they count once.
+    pub left: u32,
 }
 
 /// In characters.
@@ -332,6 +333,8 @@ pub const VOICE_PROTO: u16 = 9;
 pub struct Voice {
     /// The next [Request::Voice] is due after this long.
     pub again_ms: u32,
+    /// [Shown::preedit] is words said, whose spaces are their own.
+    pub spoken: bool,
     /// Goes into the field before `commit`, once, and is given again until [VoiceAsk::put] tells of it.
     pub piece: Option<Piece>,
 }
@@ -664,7 +667,7 @@ impl Envelope {
                 w.u32(number);
                 w.option(ask.down.map(u32::from));
                 w.bool(ask.clicked);
-                w.bool(ask.tail_left);
+                w.u32(ask.left);
                 w.field(&ask.field);
             }
         }
@@ -696,13 +699,13 @@ impl Envelope {
             14 => Request::Before { context: r.u32()?, text: r.text()?.into() },
             15 => {
                 let (context, some, talk, number) = (r.u32()?, r.bool()?, r.u32()?, r.u32()?);
-                let (down, clicked, tail_left) = (r.option()?.map(|d| d != 0), r.bool()?, r.bool()?);
+                let (down, clicked, left) = (r.option()?.map(|d| d != 0), r.bool()?, r.u32()?);
                 let put = some.then_some((talk, number));
                 // whole: every text service that asks says all of it
                 if r.0.len() != FIELD_BYTES {
                     return None;
                 }
-                Request::Voice(VoiceAsk { context, field: r.field()?, put, down, clicked, tail_left })
+                Request::Voice(VoiceAsk { context, field: r.field()?, put, down, clicked, left })
             }
             _ => return None,
         };
@@ -770,6 +773,7 @@ impl Reply {
                 // nothing where there is no talk, as an older text service reads no further
                 if let Some(voice) = &s.voice {
                     w.u32(voice.again_ms);
+                    w.bool(voice.spoken);
                     w.bool(voice.piece.is_some());
                     if let Some(piece) = &voice.piece {
                         w.u32(piece.talk);
@@ -829,10 +833,10 @@ impl Reply {
                     voice: if r.0.is_empty() {
                         None
                     } else {
-                        let again_ms = r.u32()?;
+                        let (again_ms, spoken) = (r.u32()?, r.bool()?);
                         let piece = |r: &mut Reader| Some(Piece { talk: r.u32()?, number: r.u32()?, text: r.text()? });
                         let piece = if r.bool()? { Some(piece(&mut r)?) } else { None };
-                        Some(Box::new(Voice { again_ms, piece }))
+                        Some(Box::new(Voice { again_ms, spoken, piece }))
                     },
                 }),
                 4 => Answer::Menu(r.list(|r| {
@@ -891,7 +895,7 @@ mod tests {
                 put: Some((2, 3)),
                 down: Some(false),
                 clicked: true,
-                tail_left: true,
+                left: 70_000,
             }),
         ]
     }
@@ -949,6 +953,7 @@ mod tests {
                 preedit: "hello world".into(),
                 voice: Some(Box::new(Voice {
                     again_ms: 100,
+                    spoken: true,
                     piece: Some(Piece { talk: 2, number: 3, text: "你好，".into() }),
                 })),
                 ..Shown::default()

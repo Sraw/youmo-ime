@@ -11,23 +11,46 @@ const GIVE_UP_MS: u64 = 5_000;
 #[derive(Debug, Default)]
 pub struct Talk {
     again_ms: Option<u32>,
-    // the composition in the field is a talk's
-    spoken: bool,
+    // characters of the composition where it is a talk's, else 0
+    spoken: u32,
     put: Option<(u32, u32)>,
+    // left in the field as text, all since the start, and how many of them no answer has been given to
+    left: u32,
+    told: u32,
     // since when there is no answer
     missed: Option<u64>,
+    asked: bool,
+    // the voice key went down and no ask was answered since
+    fresh: bool,
     clicked: bool,
-    tail_left: bool,
 }
 
 impl Talk {
-    /// An answer came. What goes into the field ahead of all else in it; [Talk::put] once it is there.
-    pub fn heard<'a>(&mut self, shown: &'a Shown) -> Option<&'a Piece> {
+    /// An answer came, to [Talk::ask] or anything else. What goes into the field ahead of all else in it; [Talk::put] once
+    /// it is there. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
+    pub fn heard(&mut self, shown: &mut Shown) -> Option<Piece> {
         self.missed = None;
-        let voice = shown.voice.as_deref();
-        self.again_ms = voice.map(|v| v.again_ms);
-        self.spoken = voice.is_some() && !shown.preedit.is_empty();
-        voice?.piece.as_ref().filter(|p| Some((p.talk, p.number)) != self.put)
+        let Some(voice) = &shown.voice else {
+            self.over();
+            return None;
+        };
+        let early = !self.asked && self.told != self.left;
+        if self.asked {
+            (self.told, self.clicked) = (self.left, false);
+        }
+        self.fresh = !self.asked && (self.fresh || self.again_ms.is_none());
+        self.asked = false;
+        self.again_ms = Some(voice.again_ms);
+        if early {
+            self.spoken = 0;
+            if voice.spoken {
+                shown.preedit.clear();
+                shown.preedit_cursor = 0;
+            }
+            return None;
+        }
+        self.spoken = if voice.spoken { shown.preedit.chars().count() as u32 } else { 0 };
+        voice.piece.clone().filter(|p| Some((p.talk, p.number)) != self.put)
     }
 
     /// The program took the piece. One it refused is not told of, and comes again.
@@ -35,9 +58,10 @@ impl Talk {
         self.put = Some((piece.talk, piece.number));
     }
 
-    /// An answer did not come: whether the composition stays as it is, to be asked after again. Else it is not a talk's, or
-    /// waited long enough, and is left in the field as text.
+    /// An answer to [Talk::ask] did not come: whether the composition stays as it is, to be asked after again. Else it is
+    /// left in the field as text.
     pub fn missed(&mut self, now_ms: u64) -> bool {
+        self.asked = false;
         if self.again_ms.is_none() {
             return false;
         }
@@ -46,6 +70,7 @@ impl Talk {
             self.again_ms = Some(MISSED_MS);
             return true;
         }
+        self.tail_left();
         self.over();
         false
     }
@@ -57,26 +82,32 @@ impl Talk {
 
     /// Whether the composition is a talk's, whose spaces are its own and stay when it is left in the field.
     pub fn spoken(&self) -> bool {
-        self.spoken
+        self.spoken > 0
     }
 
+    /// The mouse was clicked, to be told by an [Talk::ask] at once: the voice key let go before it is a tap.
     pub fn clicked(&mut self) {
         self.clicked = self.again_ms.is_some();
     }
 
-    /// The composition was left in the field as text, by the program or by the shell, and the field is still typed in.
-    pub fn tail_left(&mut self) {
-        self.tail_left |= std::mem::take(&mut self.spoken);
+    /// The wheel was turned: with the key it is a zoom, but a talk goes on. To be told as [Talk::clicked] is.
+    pub fn wheeled(&mut self) {
+        self.clicked |= self.fresh;
     }
 
-    /// The field is typed in no more.
+    /// The composition was left in the field as text, by the program or by the shell.
+    pub fn tail_left(&mut self) {
+        self.left = self.left.wrapping_add(std::mem::take(&mut self.spoken));
+    }
+
+    /// Another field is typed in, or none.
     pub fn over(&mut self) {
-        *self = Talk { put: self.put, ..Talk::default() };
+        *self = Talk { put: self.put, left: self.left, told: self.told, ..Talk::default() };
     }
 
     /// `down`: whether the voice key is, where the system says.
     pub fn ask(&mut self, context: u32, field: Field, down: Option<bool>) -> VoiceAsk {
-        let (clicked, tail_left) = (std::mem::take(&mut self.clicked), std::mem::take(&mut self.tail_left));
-        VoiceAsk { context, field, put: self.put, down, clicked, tail_left }
+        self.asked = true;
+        VoiceAsk { context, field, put: self.put, down, clicked: self.clicked, left: self.left }
     }
 }

@@ -17,8 +17,6 @@ pub struct Fake {
     // the sentence being said, and how many came before it
     at: usize,
     sentence_began: u64,
-    // of the sentence, put in the field by another hand
-    typed: usize,
     shown: String,
     listening: bool,
     lifted: Option<u64>,
@@ -27,16 +25,11 @@ pub struct Fake {
 impl Fake {
     pub fn new(now_ms: u64) -> Fake {
         let sentence_began = now_ms + PREPARE_MS;
-        Fake { began: now_ms, at: 0, sentence_began, typed: 0, shown: String::new(), listening: false, lifted: None }
+        Fake { began: now_ms, at: 0, sentence_began, shown: String::new(), listening: false, lifted: None }
     }
 
     pub fn lift(&mut self, now_ms: u64) {
         self.lifted.get_or_insert(now_ms);
-    }
-
-    pub fn typed(&mut self) {
-        self.typed += self.shown.chars().count();
-        self.shown.clear();
     }
 
     /// Since last asked.
@@ -51,12 +44,12 @@ impl Fake {
         loop {
             let sentence = SENTENCES[self.at % SENTENCES.len()];
             let said = (until.saturating_sub(self.sentence_began) / CHAR_MS) as usize;
-            let of = |n: usize| sentence.chars().take(n).skip(self.typed).collect::<String>();
+            let of = |n: usize| sentence.chars().take(n).collect::<String>();
             let all = sentence.chars().count();
             if said > all + CHANGES {
                 out.push(Said::Piece(of(all)));
                 self.sentence_began += (all + CHANGES + 1) as u64 * CHAR_MS;
-                (self.at, self.typed) = (self.at + 1, 0);
+                self.at += 1;
                 self.shown.clear();
                 continue;
             }
@@ -111,18 +104,5 @@ mod tests {
             }
         });
         assert!(field.starts_with("今天天气不错，hello w"), "{field}");
-    }
-
-    #[test]
-    fn what_was_left_in_the_field_is_not_said_again() {
-        let mut left = String::new();
-        let (field, _) = run(3_000, |now, fake| {
-            if now == 1_000 {
-                left = fake.shown.clone();
-                fake.typed();
-            }
-        });
-        assert!(!left.is_empty());
-        assert_eq!(left + &field, SENTENCES[0]);
     }
 }

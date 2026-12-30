@@ -26,6 +26,8 @@ final class Shell {
         var cut = false
         // the window was above the line of this composition
         var over = false
+        // let go, perhaps for another field: nothing goes in by the clock
+        var away = false
     }
     private var typing: Typing?
     // no engine serves any more, and what the user was told of that beside what is typed
@@ -40,6 +42,8 @@ final class Shell {
     // what was last put up or taken away, by which a word said for a moment knows it is still there
     private var shows = 0
     private let measure = PainterMeasure()
+    // there is a talk, asked after by the clock; and the asking due last
+    private var talking = false, asking = 0
 
     init(engine: Engine? = nil, around: Around = Around(), window: CandidateWindow = CandidateWindow()) {
         self.engine = engine
@@ -56,6 +60,9 @@ final class Shell {
         look(again: client)
         if typing?.kind.secret == true { return false }
         moved(client)
+        // zoomed with the key and let go before the clock came to it
+        if talking, press.modifier, around.wheeledAt() > acted { speak() }
+        guard isCurrent(client) else { return false }
         acted = max(acted, around.now())
         // Spotlight tells where the line is only while nothing is marked
         if typing?.looked == false, !key.up, !press.modifier {
@@ -70,6 +77,7 @@ final class Shell {
             guard isCurrent(client), around.kind(client) == typing?.kind else { return false }
         }
         let shown = engine.key(key: key, before: before)
+        speaks(shown)
         // a modifier let go may say a word; another key does nothing then, and a window is not laid out twice for each
         if !key.up || press.modifier || changes(shown) { show(shown, client) }
         if shown.taken { told = nil } else if !key.up { tell(client) }
@@ -86,9 +94,14 @@ final class Shell {
         }
         act(fields.entered(program: program, name: name(own)), client, program, own)
         typing?.client = client
+        if typing?.away == true {
+            typing?.away = false
+            if talking { ask(after: 1) }
+        }
         if let engine, typing?.cut == true {
             typing?.cut = false
             let shown = engine.clicked()
+            speaks(shown)
             if changes(shown) { show(shown, client) }
         }
     }
@@ -97,6 +110,7 @@ final class Shell {
     func letGo(_ client: Client) {
         guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: name(around.name(client)),
                                       nowMs: around.now()) else { return }
+        typing?.away = true
         // once another field has the keyboard, letters put in here would take it from that one
         if typing?.marked.isEmpty == false {
             putIn(client)
@@ -132,7 +146,34 @@ final class Shell {
         guard let engine, typing?.marked.isEmpty == true, around.clickedAt() > acted else { return }
         acted = around.now()
         let shown = engine.clicked()
+        speaks(shown)
         if changes(shown) { show(shown, client) }
+    }
+
+    // Asked by the clock for as long as there is a talk: the microphone closes by itself where nobody does.
+    private func speaks(_ shown: MacShown) {
+        guard let ms = shown.againMs else { return }
+        talking = true
+        ask(after: ms)
+    }
+
+    private func ask(after ms: UInt32) {
+        asking += 1
+        let this = asking
+        around.after(Double(ms) / 1000) { [weak self] in
+            if self?.asking == this { self?.speak() }
+        }
+    }
+
+    private func speak() {
+        guard let engine, let client = typing?.client, typing?.away == false else { return }
+        look(again: client)
+        guard isCurrent(client), typing?.kind.secret == false else { return talking = false }
+        let clicked = around.clickedAt() > acted, wheeled = around.wheeledAt() > acted
+        if clicked || wheeled { acted = around.now() }
+        guard let shown = clicked ? engine.clicked() : engine.speak(flags: around.flags(), wheeled: wheeled) else { return talking = false }
+        speaks(shown)
+        if changes(shown) || !shown.same { show(shown, client) }
     }
 
     private func close(_ client: Client) {
@@ -171,6 +212,7 @@ final class Shell {
         guard let engine, let here = typing?.client else { return }
         acted = around.now()
         let shown = engine.clicked()
+        speaks(shown)
         if changes(shown) { show(shown, here) }
     }
 
@@ -181,6 +223,7 @@ final class Shell {
         look(again: client)
         // what was composed went in as its letters
         guard isCurrent(client), typing?.kind == kind, let shown = engine?.mouse(did: did) else { return }
+        speaks(shown)
         show(shown, client)
     }
 
@@ -374,6 +417,7 @@ final class Shell {
         guard let engine else { return }
         if let client = typing?.client { look(again: client) }
         let shown = engine.menuPick(id: lines[tag].id)
+        speaks(shown)
         if let client = typing?.client { show(shown, client) }
     }
 }
@@ -409,6 +453,12 @@ class Around {
 
     /// Of a button never pressed it may be told as any number there is.
     static func ms(ago seconds: Double) -> Int64 { seconds < 1e9 ? Int64(seconds * 1000) : 1_000_000_000_000 }
+
+    /// When the wheel was last turned, in any program.
+    func wheeledAt() -> Int64 { now() - Self.ms(ago: CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .scrollWheel)) }
+
+    /// The modifiers held now, as an event has them.
+    func flags() -> UInt64 { CGEventSource.flagsState(.combinedSessionState).rawValue }
 
     func after(_ seconds: Double, _ work: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)

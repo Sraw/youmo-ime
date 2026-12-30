@@ -71,6 +71,9 @@ struct Talk {
     // said for good while held
     kept: String,
     tail: String,
+    // characters of the sentence being said that are in the field already, and what the text service last said of such
+    skip: usize,
+    left: Option<u32>,
     status: String,
     // not known to be in the field, the first one given with every answer
     pieces: VecDeque<Piece>,
@@ -88,6 +91,23 @@ impl Talk {
 
     fn shows(&self) -> String {
         format!("{}{}", self.kept, self.tail)
+    }
+
+    // The first `n` characters not known to be in the field are, by another hand.
+    fn trim(&mut self, mut n: usize) {
+        let mut cut = |text: &mut String| {
+            let all = text.chars().count();
+            let gone = n.min(all);
+            *text = text.chars().skip(gone).collect();
+            n -= gone;
+        };
+        self.pieces.iter_mut().for_each(|p| cut(&mut p.text));
+        cut(&mut self.kept);
+        let before = self.tail.chars().count();
+        cut(&mut self.tail);
+        // of a sentence still being said more may be there than is known of here
+        self.skip += before - self.tail.chars().count() + n;
+        self.pieces.retain(|p| !p.text.is_empty());
     }
 
     fn forget_shown(&mut self) {
@@ -187,6 +207,8 @@ impl Voice {
             notice: String::new(),
             kept: String::new(),
             tail: String::new(),
+            skip: 0,
+            left: None,
             status: String::new(),
             pieces: VecDeque::new(),
             numbered: 0,
@@ -220,12 +242,10 @@ impl Voice {
         talk.asked = now_ms;
         let first = talk.pieces.front().map(|p| (p.talk, p.number));
         let put = if first.is_some() && first == ask.put { talk.pieces.pop_front().map(|p| p.text) } else { None };
+        let left = ask.left.wrapping_sub(talk.left.replace(ask.left).unwrap_or(ask.left));
+        talk.trim(left as usize);
         if !talk.over {
             self.speech.order(Order::Asked, now_ms);
-            if ask.tail_left {
-                talk.forget_shown();
-                self.speech.order(Order::Typed, now_ms);
-            }
             if ask.clicked && talk.held {
                 self.settle(now_ms);
             }
@@ -251,8 +271,9 @@ impl Voice {
                 Said::Here | Said::Mic(true) => {}
                 Said::Mic(false) => talk.closed = true,
                 Said::Status(status) => talk.status = status,
-                Said::Tail(tail) => talk.tail = tail,
+                Said::Tail(tail) => talk.tail = tail.chars().skip(talk.skip).collect(),
                 Said::Piece(text) => {
+                    let text: String = text.chars().skip(std::mem::take(&mut talk.skip)).collect();
                     talk.tail.clear();
                     if talk.held {
                         talk.kept += &text;
@@ -273,14 +294,13 @@ impl Voice {
         }
     }
 
-    /// The user is in no field, or another than `to`: what was underlined is the text service's to leave there, and what is
-    /// known to be missing waits a while for that field alone.
+    /// The user is in no field, or another than `to`: what was underlined is the text service's to leave there and to tell
+    /// of, and what it never had waits a while for that field alone.
     pub(crate) fn left(&mut self, to: Option<Field>, now_ms: u64) {
         if self.pressed.as_ref().is_some_and(|p| Some(p.field) != to) {
             self.pressed = None;
         }
         if let Some(talk) = self.talk.as_mut().filter(|t| Some(t.field) != to) {
-            talk.forget_shown();
             talk.notice.clear();
             self.settle(now_ms);
         }
@@ -322,6 +342,7 @@ impl Voice {
             return;
         }
         let voice = shown.voice.get_or_insert_default();
+        voice.spoken = !talk.over && !shown.preedit.is_empty();
         voice.piece = talk.pieces.front().cloned();
         // those after it wait for nothing but its being there
         voice.again_ms = if talk.pieces.is_empty() { AGAIN_MS } else { 1 };

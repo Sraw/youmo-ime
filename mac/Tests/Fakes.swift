@@ -196,7 +196,8 @@ final class FakeEngine: Engine {
     var lines: [MacMenuLine] = []
 
     private func shown(taken: Bool = false, put: String = "", window: Bool = false, passing: Bool = false) -> MacShown {
-        MacShown(taken: taken, put: put, preedit: composed, cursor: back ? 0 : UInt32(composed.count), window: window, passing: passing)
+        MacShown(taken: taken, put: put, preedit: composed, cursor: back ? 0 : UInt32(composed.count), window: window, passing: passing,
+                 againMs: spoken.isEmpty ? nil : 100, same: false)
     }
 
     func key(key: MacKey, before: String?) -> MacShown {
@@ -250,6 +251,20 @@ final class FakeEngine: Engine {
         return shown(window: !composed.isEmpty)
     }
 
+    /// What a talk's next answers are, one an asking; the last one has no other after it.
+    var spoken: [MacShown] = []
+    var flags: [UInt64] = []
+    var wheeled: [Bool] = []
+    func speak(flags: UInt64, wheeled: Bool) -> MacShown? {
+        said.append("speak")
+        self.flags.append(flags)
+        self.wheeled.append(wheeled)
+        guard !spoken.isEmpty else { return nil }
+        let shown = spoken.removeFirst()
+        composed = shown.preedit
+        return shown
+    }
+
     var silent: MacSilence?
     func silence() -> MacSilence? { silent }
 
@@ -289,6 +304,10 @@ final class FakeAround: Around {
     override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
     var click: Int64 = -1
     override func clickedAt() -> Int64 { click }
+    var wheel: Int64 = -1
+    override func wheeledAt() -> Int64 { wheel }
+    var modifiers: UInt64 = 0
+    override func flags() -> UInt64 { modifiers }
     override func now() -> Int64 { time }
     override func after(_ seconds: Double, _ work: @escaping () -> Void) { waiting.append((time + Int64(seconds * 1000), work)) }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }

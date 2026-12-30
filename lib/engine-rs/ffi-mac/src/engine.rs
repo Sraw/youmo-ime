@@ -10,13 +10,14 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use youmo_board::candidate_window::{Target, window};
 use youmo_desk::system::{Computer, Ended, Front, Setup, System};
+use youmo_desk::voice::{Listener, default_key};
 use youmo_desk_socket::dial::Dialler;
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::inside::{self, End};
 use youmo_desk_socket::serve::{self, Sockets};
 use youmo_desk_socket::system::{free, left_out_of_backups, now_ms, offset_ms, waited_for};
 use youmo_desk_socket::watch::Own;
-use youmo_desk_ui::{keys, page, reply::fit, spaces::letters, spoken::spoken};
+use youmo_desk_ui::{keys, page, reply::fit, spaces::letters, spoken::spoken, voice::Talk};
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_scene::engine::measure::{TextMeasurer, TextMetrics};
@@ -71,6 +72,10 @@ pub struct MacShown {
     pub window: bool,
     /// It is a word said for a moment, which no later key takes away.
     pub passing: bool,
+    /// There is a talk: [MacEngine::speak] is due after this many ms.
+    pub again_ms: Option<u32>,
+    /// Asked by the clock, what the window says is what it said before.
+    pub same: bool,
 }
 
 /// The window laid out: its scene's bytes, its upper left corner in px of the display, and what its shadow takes beyond it.
@@ -181,6 +186,7 @@ struct Typing<P: Ports> {
     passed: Option<(bool, bool)>,
     // as last told; the system's menu bar does not show it
     chinese: Option<bool>,
+    talk: Talk,
 }
 
 fn program(field: &MacField) -> Program {
@@ -209,6 +215,7 @@ impl<P: Ports> Typing<P> {
             unheard: false,
             passed: None,
             chinese: None,
+            talk: Talk::default(),
         }
     }
 
@@ -216,19 +223,23 @@ impl<P: Ports> Typing<P> {
     fn settle(&mut self) {
         if self.link.settle().is_some() {
             (self.reached, self.silent) = (true, None);
-            self.orphaned = !self.shown.preedit.is_empty();
+            self.orphaned = !self.shown.preedit.is_empty() && !self.talk.spoken();
             self.tell_field();
         }
     }
 
-    fn tell_field(&mut self) {
-        let field = Field {
+    fn told_field(&self) -> Field {
+        Field {
             secret: self.field.secret,
             private: self.field.private,
             program: program(&self.field),
             of: self.field.of,
             ..Field::default()
-        };
+        }
+    }
+
+    fn tell_field(&mut self) {
+        let field = self.told_field();
         if let Some(Answer::Shown(shown)) =
             self.link.call(Request::Focus { context: self.context, field }).map(|r| r.answer)
         {
@@ -263,6 +274,7 @@ impl<P: Ports> Typing<P> {
     fn focus(&mut self, context: Option<u32>, field: MacField) {
         if self.context != context || field.secret {
             self.unheard = false;
+            self.talk.over();
         }
         self.passed = None;
         self.shown = Shown::default();
@@ -319,8 +331,9 @@ impl<P: Ports> Typing<P> {
         }
         let letter = (!key.up && keys::is_letter(&key)).then(|| self.typed_as(&key));
         let Some(Answer::Shown(shown)) = self.link.call(Request::Key { context, key }).map(|r| r.answer) else {
+            let spoken = self.talk.spoken();
             let left = self.lost();
-            self.cut(Some(&key), &left.put);
+            self.cut(Some(&key), if spoken { "" } else { &left.put });
             return left;
         };
         let taken = shown.taken;
@@ -344,6 +357,10 @@ impl<P: Ports> Typing<P> {
 
     fn apply(&mut self, shown: Shown) -> MacShown {
         let mut shown = fit(shown, false);
+        // there once this returns, as the shell gives it to the field in front and nothing refuses it
+        let piece = self.talk.heard(&mut shown);
+        piece.iter().for_each(|p| self.talk.put(p));
+        let again_ms = self.talk.again_ms();
         let turned = self.chinese.replace(shown.chinese).is_some_and(|was| was != shown.chinese);
         if turned && shown.preedit.is_empty() && !page::on_show(&shown) {
             shown.tip = if shown.chinese { "中" } else { "英" }.to_owned();
@@ -351,11 +368,17 @@ impl<P: Ports> Typing<P> {
         let window = page::on_show(&shown);
         let done = MacShown {
             taken: shown.taken,
-            put: shown.commit.clone(),
+            put: piece.map(|p| p.text).unwrap_or_default() + &shown.commit,
             preedit: shown.preedit.clone(),
             cursor: shown.preedit_cursor,
             window,
-            passing: window && shown.preedit.is_empty() && shown.candidates.is_empty() && shown.card.is_none(),
+            passing: window
+                && shown.preedit.is_empty()
+                && shown.candidates.is_empty()
+                && shown.card.is_none()
+                && again_ms.is_none(),
+            again_ms,
+            same: false,
         };
         self.shown = shown;
         done
@@ -373,13 +396,17 @@ impl<P: Ports> Typing<P> {
     fn lost(&mut self) -> MacShown {
         let shown = std::mem::take(&mut self.shown);
         self.orphaned = false;
-        MacShown { put: letters(&shown.preedit), ..MacShown::default() }
+        let put = if self.talk.spoken() { shown.preedit } else { letters(&shown.preedit) };
+        self.talk.tail_left();
+        MacShown { put, again_ms: self.talk.again_ms(), ..MacShown::default() }
     }
 
     // the same, where the engine is there
     fn leave(&mut self) -> String {
+        let spoken = self.talk.spoken();
         let left = self.lost();
-        if let Some(context) = self.context {
+        // a talk goes on after them
+        if let Some(context) = self.context.filter(|_| !spoken) {
             self.link.call(Request::Reset { context });
         }
         left.put
@@ -389,6 +416,10 @@ impl<P: Ports> Typing<P> {
     fn clicked(&mut self) -> MacShown {
         self.unheard = false;
         self.passed = None;
+        if self.talk.again_ms().is_some() {
+            self.talk.clicked();
+            return self.speak(None).unwrap_or_default();
+        }
         self.key(&MacKey { sym: OTHER, ..MacKey::default() }, None)
     }
 
@@ -397,9 +428,33 @@ impl<P: Ports> Typing<P> {
         if self.shown.preedit.is_empty() && self.shown.candidates.is_empty() {
             return String::new();
         }
+        let spoken = self.talk.spoken();
         let left = self.leave();
-        self.unheard |= !left.is_empty();
+        self.unheard |= !spoken && !left.is_empty();
         left
+    }
+
+    // How the talk goes; None: there is none.
+    fn speak(&mut self, down: Option<bool>) -> Option<MacShown> {
+        self.talk.again_ms()?;
+        let context = self.context.filter(|_| !self.field.secret)?;
+        self.settle();
+        let left = self.orphan();
+        let ask = self.talk.ask(context, self.told_field(), down);
+        let says = |s: &Shown| (s.aux.clone(), s.tip.clone(), page::on_show(s));
+        let was = says(&self.shown);
+        let done = match self.link.call(Request::Voice(ask)).map(|r| r.answer) {
+            Some(Answer::Shown(shown)) => self.apply(shown),
+            _ if self.talk.missed(self.link.ports.now_ms()) => MacShown {
+                preedit: self.shown.preedit.clone(),
+                cursor: self.shown.preedit_cursor,
+                window: page::on_show(&self.shown),
+                again_ms: self.talk.again_ms(),
+                ..MacShown::default()
+            },
+            _ => MacShown { put: std::mem::take(&mut self.shown).preedit, ..MacShown::default() },
+        };
+        Some(MacShown { put: left + &done.put, same: was == says(&self.shown), ..done })
     }
 
     fn menu(&mut self) -> Vec<MenuLine> {
@@ -441,8 +496,9 @@ impl<P: Ports> Typing<P> {
         let done = match self.link.call(request).map(|r| r.answer) {
             Some(Answer::Shown(shown)) => self.apply(shown),
             _ => {
+                let spoken = self.talk.spoken();
                 let left = self.lost();
-                self.cut(None, &left.put);
+                self.cut(None, if spoken { "" } else { &left.put });
                 left
             }
         };
@@ -511,6 +567,19 @@ impl MacEngine {
     /// The mouse went down in the field, what was to be ended by it ended before.
     pub fn clicked(&self) -> MacShown {
         caught(|| self.typing().clicked()).unwrap_or_else(|| self.broke(None))
+    }
+
+    /// How the talk goes, asked as [MacShown::again_ms] has it. `flags`: the modifiers held now, as an event has them;
+    /// `wheeled`: the wheel was turned since the last key. nil: there is none any more.
+    pub fn speak(&self, flags: u64, wheeled: bool) -> Option<MacShown> {
+        caught(|| {
+            let mut typing = self.typing();
+            if wheeled {
+                typing.talk.wheeled();
+            }
+            typing.speak(crate::keys::held(default_key(Computer::Mac), flags))
+        })
+        .unwrap_or_else(|| Some(self.broke(None)))
     }
 
     /// The composition is over; what goes in, in its place.
@@ -704,6 +773,13 @@ impl System for Machine {
         let done = std::fs::create_dir_all(&packs).and_then(|()| left_out_of_backups(&packs));
         done.map_err(|e| e.kind().to_string())
     }
+    fn listener(&self) -> Option<Listener> {
+        if !cfg!(feature = "fake-voice") {
+            return None;
+        }
+        let program = std::env::current_exe().ok()?.with_file_name("youmo-voice");
+        Some(Listener { program, args: vec!["--fake".to_owned()] })
+    }
     fn failed(&self, line: String) {
         self.host.note(line);
     }
@@ -742,6 +818,8 @@ mod tests {
         said: Vec<Request>,
         now: u64,
         answer: Option<Vec<u8>>,
+        // what the voice key and a talk's asking are answered
+        talk: Option<Shown>,
     }
 
     #[derive(Clone, Default)]
@@ -758,6 +836,9 @@ mod tests {
                 Request::Hello { .. } => {
                     m.composed.clear();
                     Answer::Welcome { proto: PROTO, version: "1".into(), chinese: true, notes: false }
+                }
+                Request::Key { key: Key { sym: 0xffea, .. }, .. } | Request::Voice(_) => {
+                    Answer::Shown(m.talk.clone().unwrap_or_default())
                 }
                 Request::Key { key, .. } => {
                     let letter = keys::types(key.sym, key.states).filter(|c| c.is_ascii_lowercase() && !m.english);
@@ -1192,5 +1273,68 @@ mod tests {
         assert_eq!(told, [&of("今天"), &of(&"天".repeat(64))]);
         let at = m.said.iter().position(|r| r == told[0]).unwrap();
         assert!(matches!(m.said[at + 1], Request::Key { .. }), "straight before its key");
+    }
+
+    fn talk(preedit: &str, piece: Option<(u32, &str)>) -> Shown {
+        let piece = piece.map(|(number, text)| message::Piece { talk: 1, number, text: text.into() });
+        let voice = message::Voice { again_ms: 100, spoken: !preedit.is_empty(), piece };
+        Shown { chinese: true, preedit: preedit.into(), voice: Some(Box::new(voice)), ..Shown::default() }
+    }
+
+    fn talks(desk: &Desk, t: &mut Typing<Desk>, shown: Shown) -> MacShown {
+        desk.0.borrow_mut().talk = Some(shown);
+        if t.talk.again_ms().is_none() { press(t, 0xffea) } else { t.speak(None).unwrap() }
+    }
+
+    fn told(desk: &Desk) -> message::VoiceAsk {
+        match desk.0.borrow().said.last() {
+            Some(Request::Voice(ask)) => *ask,
+            last => panic!("{last:?}"),
+        }
+    }
+
+    #[test]
+    fn a_piece_goes_in_once_ahead_of_the_rest_and_is_told_of() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        let shown = talks(&desk, &mut t, talk("hello w", Some((1, "今天，"))));
+        assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.again_ms), ("今天，", "hello w", Some(100)));
+        let shown = talks(&desk, &mut t, talk("hello w", Some((1, "今天，"))));
+        assert_eq!((shown.put.as_str(), shown.same), ("", true));
+        assert_eq!(told(&desk).put, Some((1, 1)));
+    }
+
+    #[test]
+    fn words_said_keep_their_spaces_where_they_are_left_and_the_talk_goes_on() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        talks(&desk, &mut t, talk("hello w", None));
+        assert_eq!(t.finish(), "hello w");
+        assert!(!desk.0.borrow().said.iter().any(|r| matches!(r, Request::Reset { .. })));
+        talks(&desk, &mut t, talk("orld", None));
+        assert_eq!(told(&desk).left, 7);
+        assert!(t.shown.preedit == "orld" && !t.unheard);
+    }
+
+    #[test]
+    fn an_engine_silent_in_a_talk_leaves_the_words_underlined_for_a_while() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        talks(&desk, &mut t, talk("hello w", None));
+        desk.0.borrow_mut().there = false;
+        let shown = t.speak(None).unwrap();
+        assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.same), ("", "hello w", true));
+        desk.0.borrow_mut().now += 6_000;
+        let shown = t.speak(None).unwrap();
+        assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.again_ms), ("hello w", "", None));
+        assert_eq!(t.speak(None), None);
+    }
+
+    #[test]
+    fn a_click_in_a_talk_is_told_as_one_and_no_key() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        t.clicked();
+        assert!(told(&desk).clicked);
     }
 }
