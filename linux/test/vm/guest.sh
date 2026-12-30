@@ -156,6 +156,8 @@ END
 END
     install -d -o test -g test $home/.config
     echo yes >$home/.config/gnome-initial-setup-done
+    # and after an upgrade, which Ubuntu takes the first start for
+    systemctl --global mask gnome-initial-setup-upgrade-login.service gnome-initial-setup-first-login.service 2>/dev/null
     printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' >$home/.config/kscreenlockerrc
     printf '[General]\nLastSeenVersion=99.0.0\n' >$home/.config/plasma-welcomerc
     printf '[AC][Display]\nTurnOffDisplayWhenIdle=false\nDimDisplayWhenIdle=false\n' >$home/.config/powerdevilrc

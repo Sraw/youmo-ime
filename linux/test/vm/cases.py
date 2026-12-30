@@ -481,6 +481,8 @@ def first(session):
     page = open(f"{HERE}/../../../docs/linux.md").read()
     row = re.search(rf"^\| {family}[^|]*\|(.*)$", page[page.index("## 安装"):], re.M)[1]
     commands = re.findall(r"`(sudo [^`]+)`", row) + AFTER.get(family, [])
+    if session.gnome and guest('. /etc/os-release; echo "$ID $VERSION_ID"') == "ubuntu 26.04":
+        commands.append(re.search(r"`(mkdir [^`]*/autostart/)`", page)[1])
     terminal(session)
     time.sleep(5)
     screen.type("cd ~/Downloads\n")

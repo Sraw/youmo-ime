@@ -50,7 +50,7 @@ pub struct Facts {
 pub struct Trouble {
     pub is: &'static str,
     pub args: Vec<String>,
-    pub command: Option<&'static str>,
+    pub command: Option<String>,
 }
 
 // what the addon is compiled with
@@ -65,15 +65,15 @@ fn said(is: &'static str) -> Trouble {
     Trouble { is, args: Vec::new(), command: None }
 }
 
-fn by(is: &'static str, command: Option<&'static str>) -> Trouble {
-    Trouble { command, ..said(is) }
+fn by(is: &'static str, command: Option<impl Into<String>>) -> Trouble {
+    Trouble { command: command.map(Into::into), ..said(is) }
 }
 
 /// The most hindering first; what cannot be known until it is gone is not told.
 pub fn troubles(f: &Facts) -> Vec<Trouble> {
     match f.fcitx5 {
-        Fcitx5::Absent => return vec![by("none", install(f.packages))],
-        Fcitx5::Flatpak => return vec![by("flatpak", replace(f.packages))],
+        Fcitx5::Absent => return vec![by("none", install(f))],
+        Fcitx5::Flatpak => return vec![by("flatpak", replace(f))],
         _ if !f.addon => return vec![said("addon")],
         _ => {}
     }
@@ -84,7 +84,7 @@ pub fn troubles(f: &Facts) -> Vec<Trouble> {
     if f.fcitx5 == Fcitx5::Stopped {
         // KDE starts the one that is chosen
         if all.is_empty() {
-            let command = autostart(f.packages);
+            let command = autostart(f);
             all.push(by(if command.is_some() { "stopped" } else { "stopped_bare" }, command));
         }
         return all;
@@ -102,13 +102,13 @@ pub fn troubles(f: &Facts) -> Vec<Trouble> {
         all.push(said("kimpanel"));
     }
     if !f.lacks.is_empty()
-        && let Some(command) = modules(f.packages)
+        && let Some(command) = modules(f)
     {
         all.push(Trouble { args: vec![f.lacks.join("/")], ..by("modules", Some(command)) });
     }
     if f.unset {
         // what starts fcitx5 with the session sets them too
-        let command = autostart(f.packages);
+        let command = autostart(f);
         all.push(by(if command.is_some() { "variables" } else { "variables_bare" }, command));
     }
     match (f.known, f.on) {
@@ -132,52 +132,51 @@ pub fn told(f: &Facts) -> Json {
     })
 }
 
-fn install(packages: Packages) -> Option<&'static str> {
-    match packages {
-        Packages::Apt => Some("sudo apt install fcitx5 im-config && im-config -n fcitx5"),
-        Packages::Dnf => Some("sudo dnf install fcitx5 fcitx5-autostart"),
-        Packages::Pacman => Some("sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool"),
+/// `before`, and fcitx5 chosen. im-config starts nothing on Wayland since 0.59, and GNOME nothing that is not told it.
+fn chosen(f: &Facts, before: &str) -> String {
+    const AT_LOGIN: &str = "mkdir -p ~/.config/autostart && \
+                            cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/";
+    let then = if f.gnome { format!(" && {AT_LOGIN}") } else { String::new() };
+    format!("{before}im-config -n fcitx5{then}")
+}
+
+fn install(f: &Facts) -> Option<String> {
+    let command = match f.packages {
+        Packages::Apt => return Some(chosen(f, "sudo apt install fcitx5 im-config && ")),
+        Packages::Dnf => "sudo dnf install fcitx5 fcitx5-autostart",
+        Packages::Pacman => "sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool",
         Packages::Zypper => {
-            Some("sudo zypper install fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6 fcitx5-configtool")
+            "sudo zypper install fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6 fcitx5-configtool"
         }
-        Packages::Other => None,
-    }
+        Packages::Other => return None,
+    };
+    Some(command.into())
 }
 
-fn replace(packages: Packages) -> Option<&'static str> {
-    match packages {
+fn replace(f: &Facts) -> Option<String> {
+    const AWAY: &str = "flatpak uninstall org.fcitx.Fcitx5";
+    Some(install(f).map_or_else(|| AWAY.into(), |command| format!("{AWAY}; {command}")))
+}
+
+fn modules(f: &Facts) -> Option<String> {
+    let command = match f.packages {
         Packages::Apt => {
-            Some("flatpak uninstall org.fcitx.Fcitx5; sudo apt install fcitx5 im-config && im-config -n fcitx5")
+            let all = "sudo apt install fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 \
+                       fcitx5-frontend-qt6 im-config && ";
+            return Some(chosen(f, all));
         }
-        Packages::Dnf => Some("flatpak uninstall org.fcitx.Fcitx5; sudo dnf install fcitx5 fcitx5-autostart"),
-        Packages::Pacman => {
-            Some("flatpak uninstall org.fcitx.Fcitx5; sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool")
-        }
-        Packages::Zypper => Some(
-            "flatpak uninstall org.fcitx.Fcitx5; \
-             sudo zypper install fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6 fcitx5-configtool",
-        ),
-        Packages::Other => Some("flatpak uninstall org.fcitx.Fcitx5"),
-    }
+        Packages::Dnf => "sudo dnf install fcitx5-gtk fcitx5-qt",
+        Packages::Pacman => "sudo pacman -S fcitx5-gtk fcitx5-qt",
+        Packages::Zypper => "sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6",
+        Packages::Other => return None,
+    };
+    Some(command.into())
 }
 
-fn modules(packages: Packages) -> Option<&'static str> {
-    match packages {
-        Packages::Apt => Some(
-            "sudo apt install fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-frontend-qt6 \
-             im-config && im-config -n fcitx5",
-        ),
-        Packages::Dnf => Some("sudo dnf install fcitx5-gtk fcitx5-qt"),
-        Packages::Pacman => Some("sudo pacman -S fcitx5-gtk fcitx5-qt"),
-        Packages::Zypper => Some("sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6"),
-        Packages::Other => None,
-    }
-}
-
-fn autostart(packages: Packages) -> Option<&'static str> {
-    match packages {
-        Packages::Apt => Some("im-config -n fcitx5"),
-        Packages::Dnf => Some("sudo dnf install fcitx5-autostart"),
+fn autostart(f: &Facts) -> Option<String> {
+    match f.packages {
+        Packages::Apt => Some(chosen(f, "")),
+        Packages::Dnf => Some("sudo dnf install fcitx5-autostart".into()),
         Packages::Pacman | Packages::Zypper | Packages::Other => None,
     }
 }
@@ -255,13 +254,27 @@ mod tests {
         assert_eq!(told(&arch)["troubles"][0]["args"], json!(["GTK/Qt"]));
         // where they are kept is not known there
         assert_eq!(
-            troubles(&Facts { packages: Packages::Zypper, ..arch.clone() })[0].command,
+            troubles(&Facts { packages: Packages::Zypper, ..arch.clone() })[0].command.as_deref(),
             Some("sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6")
         );
         assert_eq!(names(&Facts { packages: Packages::Other, ..arch.clone() }), [""; 0]);
         assert_eq!(names(&Facts { unset: true, ..arch }), ["modules", "variables_bare"]);
         let unset = Facts { unset: true, ..WELL };
         assert_eq!((names(&unset), told(&unset)["enabled"].as_bool()), (vec!["variables"], Some(true)));
-        assert_eq!(troubles(&unset)[0].command, Some("im-config -n fcitx5"));
+        assert_eq!(troubles(&unset)[0].command.as_deref(), Some("im-config -n fcitx5"));
+    }
+
+    #[test]
+    fn on_gnome_debians_commands_have_fcitx5_started_with_the_session_as_well() {
+        let command = |f: &Facts| troubles(f)[0].command.clone().unwrap();
+        let ends = " && im-config -n fcitx5 && mkdir -p ~/.config/autostart && \
+                    cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/";
+        for fcitx5 in [Fcitx5::Absent, Fcitx5::Flatpak, Fcitx5::Stopped] {
+            let gnome = Facts { fcitx5, gnome: true, ..WELL };
+            assert!(format!(" && {}", command(&gnome)).ends_with(ends), "{}", command(&gnome));
+            assert!(command(&Facts { gnome: false, ..gnome }).ends_with("im-config -n fcitx5"));
+        }
+        let fedora = Facts { packages: Packages::Dnf, fcitx5: Fcitx5::Stopped, gnome: true, ..WELL };
+        assert_eq!(command(&fedora), "sudo dnf install fcitx5-autostart");
     }
 }

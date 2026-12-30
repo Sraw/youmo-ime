@@ -158,7 +158,7 @@ END
       # 4 GB are the Mac's
       tart set $name --cpu "$(between 4 6 $cores)" --memory "$(between 4096 8192 $((spare - 4096)))"
       (nohup sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart run --no-graphics \
-        --vnc-experimental --no-audio --no-clipboard --no-usb-accessories --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
+        --vnc-experimental --no-audio --no-clipboard --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
       rm -f stopped
       sleep 5
       (nohup "$here/vm.sh" guard >guard.log 2>&1 </dev/null &)
