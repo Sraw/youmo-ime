@@ -440,7 +440,10 @@ fn the_settings_programs_window_is_told_of_until_it_says_otherwise_or_nothing() 
     work.opened = 0;
     work.came(&mut |_| {}).unwrap();
     assert!(work.desk.as_ref().unwrap().in_settings);
-    // as of a program that ended with the user in its window
+    work.settings_left();
+    assert!(!work.desk.as_ref().unwrap().in_settings, "at once");
+    assert!(say(&mut work, true));
+    // as of one that hangs with the user in its window
     work.in_settings = Instant::now().checked_sub(IN_SETTINGS);
     work.tell_in_settings();
     assert!(!work.desk.as_ref().unwrap().in_settings);
