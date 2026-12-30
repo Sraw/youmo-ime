@@ -2396,6 +2396,39 @@ fn a_word_is_added_from_the_characters_just_typed() {
 }
 
 #[test]
+fn of_one_connection_for_all_programs_the_characters_just_typed_stay_in_the_one_they_were_typed_in() {
+    let mut r = Room::new("add-word-of");
+    let enter = |r: &mut Room, context: u32, of: u64| {
+        let field = Kind { program: Program::Ordinary, of, ..Kind::default() };
+        r.shown(1, Request::Focus { context: None, field: Kind::default() });
+        r.shown(1, Request::Focus { context: Some(context), field });
+    };
+    let from_menu = |r: &mut Room, context: u32| {
+        r.shown(1, Request::MenuPick { context: Some(context), id: ADD_WORD.into() });
+        assert_eq!(r.desk.opens_settings(), Some(ADD_WORD));
+        r.desk.take_to_add()
+    };
+    // (what each field says of its program, whether the second is to have what was typed in the first)
+    for (n, (first, second, has)) in
+        [(7, 7, true), (7, 8, false), (0, 0, false), (7, 0, false), (0, 7, false)].into_iter().enumerate()
+    {
+        let context = 10 * (n as u32 + 1);
+        enter(&mut r, context, first);
+        let typed = r.typed(context, "ni ").commit;
+        enter(&mut r, context, first);
+        assert_eq!(from_menu(&mut r, context), typed, "the same field: {first}");
+        enter(&mut r, context + 1, second);
+        assert_eq!(from_menu(&mut r, context + 1), if has { &typed } else { "" }, "{first} {second}");
+    }
+    // by way of another
+    enter(&mut r, 1, 7);
+    r.typed(1, "ni ");
+    enter(&mut r, 2, 8);
+    enter(&mut r, 3, 7);
+    assert_eq!(from_menu(&mut r, 3), "");
+}
+
+#[test]
 fn the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them() {
     let mut r = Room::new("add-word-kept");
     let types = |r: &mut Room, context: u32| {
