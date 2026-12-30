@@ -247,10 +247,11 @@ def opened(window, *more):
     guest(f"rm -f /tmp/said-{window}")
     start("window", "python3", "/home/test/work/windows.py", window, *more)
     if window == "web":
-        # Ubuntu's own may not speak with fcitx5 on X11; docs/linux.md has the way round it
-        xim = desk('[ "$XDG_SESSION_TYPE" != x11 ] || ! snap list firefox >/dev/null 2>&1 || echo GTK_IM_MODULE=xim').split()
+        # Ubuntu's own may not speak with fcitx5; docs/linux.md has the ways round it
+        snap = desk("! snap list firefox >/dev/null 2>&1 || echo $XDG_SESSION_TYPE")
+        way = {"x11": ["GTK_IM_MODULE=xim"], "wayland": ["-u", "GTK_IM_MODULE"]}.get(snap, [])
         # ended as it is here, it would ask whether to begin with less
-        start("firefox", "env", "MOZ_DISABLE_AUTO_SAFE_MODE=1", *xim, "firefox", "--new-window", "http://127.0.0.1:8123/")
+        start("firefox", "env", *way, "MOZ_DISABLE_AUTO_SAFE_MODE=1", "firefox", "--new-window", "http://127.0.0.1:8123/")
     until(lambda: inside("focused"), 60 if window == "web" else 20, 1)
     time.sleep(8 if window == "web" else 2)
 
@@ -358,12 +359,12 @@ def picked(session, line):
     screen.click(*session.icon)
     time.sleep(1.5)
     after = screen.shot(f"{session.kind}-menu")
-    # the window in front may turn grey meanwhile
-    around = max(0, session.icon[0] - 300), 34, screen.size[0], screen.size[1]
-    left, top, end, bottom = max(parts(before.crop(around), after.crop(around)), key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
-    left, end, top, bottom = left + around[0], end + around[0], top + around[1], bottom + around[1]
+    # its top alone: a window under it may turn grey meanwhile
+    x = session.icon[0]
+    column = x, 34, x + 1, screen.size[1]
+    top = 34 + ImageChops.difference(before.crop(column), after.crop(column)).getbbox()[1]
     # of ten lines ours are the seventh and the eighth
-    screen.click((left + end) // 2, top + (bottom - top) * (28 + 41 * (6 + line)) // 443)
+    screen.click(x, top + 28 + 41 * (6 + line))
     return True
 
 
@@ -401,7 +402,8 @@ def to_a_field():
 def in_the_field():
     """What the settings' field has: copied there and pasted in a window."""
     screen.press("Ctrl+a", "Ctrl+c")
-    time.sleep(0.5)
+    time.sleep(1.5)
+    screen.shot("in-the-field")
     opened("gtk4")
     screen.press("Ctrl+v")
     time.sleep(1)
@@ -413,16 +415,20 @@ def in_the_field():
 
 def given(session):
     """What 加词 has with it: what was just typed in the program that is in front, and no other's."""
+    figures = iter("789")
+
     def asked(what, how, *may):
         how()
         there = until(settings_pid, 20)
         until(lambda: any("youmo-settings" in ic for ic in inside("focused")), 10)
         time.sleep(3)
-        # with a figure before it, as of nothing nothing is copied; the cursor is at its front
-        screen.type("7")
+        # with a figure before it, as of nothing nothing is copied, and another each time, as what was copied before may
+        # still be there; the cursor is at its front
+        figure = next(figures)
+        screen.type(figure)
         got = in_the_field()
         guest("pkill -x youmo-settings; true")
-        look(f"{session.kind}: 加词 {what}", there and got in ["7" + m for m in may], repr(got))
+        look(f"{session.kind}: 加词 {what}", there and got in [figure + m for m in may], repr(got))
 
     def menu():
         picked(session, 0)
@@ -563,7 +569,7 @@ def first(session):
         screen.type(command + "\n")
         if command.startswith("sudo"):
             # what it would put in is asked; Arch's asks of a group first
-            time.sleep(25)
+            time.sleep(60)
             screen.type("\n" if family == "Arch" else "y\n")
             time.sleep(8)
             screen.type("\n" if family == "Arch" else "")

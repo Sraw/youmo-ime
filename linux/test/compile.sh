@@ -11,7 +11,7 @@ out=$1
 mkdir -p "$out"
 box=$here/box.sh
 # the server has other work
-jobs=2 memory=4g
+jobs=1 memory=4g
 [ "${YOUMO_LINUX_HOST:-}" != vm ] || jobs="" memory=7g
 if [ -n "${PACK:-}" ]; then
   CACHE=rw "$box" run deb12 900 sh -c 'mkdir -p /cache/target/pack && cat >/cache/target/pack/text.youmopack' <"$PACK"
