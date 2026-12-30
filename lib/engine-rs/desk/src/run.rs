@@ -511,11 +511,15 @@ fn served(
         let front = OnceCell::new();
         let in_front = |c: u32| processes.get(&c).is_some_and(|p| front.get_or_init(|| system.front()).has(*p));
         let start = Instant::now();
+        let was = work.desk.as_ref().map(Desk::mode);
         let answer = match &mut work.desk {
             Some(desk) => desk.hear(connection, sandboxed, &envelope, system.now_ms(), in_front),
             None => work.blank.hear(connection, &envelope, APP_VERSION, work.why, &work.look, in_front),
         };
         let engine_us = u32::try_from(start.elapsed().as_micros()).unwrap_or(u32::MAX);
+        if let Some(chinese) = work.desk.as_ref().map(Desk::mode).filter(|now| was.is_some_and(|was| was != *now)) {
+            note(format!("{connection} turned the mode: chinese {chinese}, by {}", turns(&envelope.request)));
+        }
         if let Some(answer) = answer {
             let hello = matches!(answer, Answer::Welcome { .. });
             let _ = reply.send(Reply { seq: envelope.seq, engine_us, answer });
@@ -545,6 +549,17 @@ fn served(
         desk.close();
     }
     Ok(())
+}
+
+// what turned the mode, with nothing of what is typed
+fn turns(request: &Request) -> &'static str {
+    match request {
+        Request::Key { .. } => "a key",
+        Request::Mode { context: Some(_), .. } => "the switch, in a field",
+        Request::Mode { context: None, .. } => "the switch, in no field",
+        Request::MenuPick { .. } => "the menu",
+        _ => "something else",
+    }
 }
 
 // After the machine starts the pack is still on the disk, and a key would wait for each part it needs, some longer than

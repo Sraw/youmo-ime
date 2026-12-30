@@ -69,6 +69,8 @@ struct Asked {
 #[derive(Default)]
 pub(crate) struct Just {
     field: Option<(u64, u32)>,
+    // of the field typed in now: the client, and which of its programs
+    program: Option<(u64, u64)>,
     text: Vec<char>,
     since: Option<Instant>,
     // of the program's field before this one, till a key in this one
@@ -116,12 +118,15 @@ impl Just {
         }
     }
 
-    /// `field` is typed in now.
-    pub(crate) fn entered(&mut self, field: (u64, u32)) {
-        if self.field.is_none_or(|f| f.0 != field.0) {
-            self.elsewhere.clear();
+    /// `field` is typed in now, of `program`; None: not known, so another than any.
+    pub(crate) fn entered(&mut self, field: (u64, u32), program: Option<(u64, u64)>) {
+        let before = std::mem::replace(&mut self.program, program);
+        if self.field == Some(field) && before == program {
+            return;
         }
-        if self.field != Some(field) && !self.text.is_empty() {
+        if program.is_none() || before != program {
+            self.ends();
+        } else if !self.text.is_empty() {
             self.elsewhere = std::mem::take(&mut self.text);
         }
     }

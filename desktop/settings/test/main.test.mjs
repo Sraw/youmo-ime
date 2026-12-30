@@ -45,6 +45,19 @@ test('an engine that does not start is asked for once, and again as the user com
   assert.deepEqual(asked, ['state', 'state']);
 });
 
+test('on Windows an engine that does not answer is asked again by itself', async (at) => {
+  let there = false;
+  const answer = () => (there ? { settings: {}, methods: { on: [], all: [] }, read: true, open: true, keeps: true, pack: { is: 'ready', version: 1, bytes: 1 } } : { error: 'lost' });
+  const { asked, wait } = await begun(at, answer, { ...LINUX, platform: 'windows' });
+  assert.deepEqual(asked, ['state']);
+  await wait(4_000);
+  await wait(4_000);
+  assert.deepEqual(asked, ['state', 'state', 'state']);
+  there = true;
+  await wait(4_000);
+  assert.ok(asked.includes('settings'), 'the page is made anew');
+});
+
 test('an engine that ended behind a page is started once by itself, and not again until something is done', async (at) => {
   let there = true;
   const answer = () => (there ? { settings: {}, methods: { on: [], all: [] }, read: true, open: true, keeps: true, pack: { is: 'ready', version: 1, bytes: 1 } } : { error: 'lost' });

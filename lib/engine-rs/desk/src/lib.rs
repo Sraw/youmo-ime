@@ -39,7 +39,7 @@ const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
 const CTRLS: [i32; 2] = [0xffe3, 0xffe4];
 
 // a field not told of: typed in, and nothing learned of it
-const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold };
+const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold, of: 0 };
 
 // input methods of a touch screen: the nine keys, and strokes, which filter pinyin's words here
 const TOUCH: [&str; 2] = [im::T9, im::STROKE];
@@ -561,8 +561,8 @@ impl Desk {
         self.focus.is_some_and(|f| f.0 == id)
     }
 
-    // everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held
-    fn mode(&self) -> bool {
+    /// Everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held.
+    pub fn mode(&self) -> bool {
         self.typist.method() != im::ENGLISH
     }
 
@@ -699,7 +699,10 @@ impl Desk {
             self.leave();
             self.focus = Some(field);
             self.order_asked = false;
-            self.just.entered(field);
+            let kind = self.kind();
+            // one connection a program, or one for all of them
+            let of = if kind.program == Program::Untold { Some(0) } else { Some(kind.of).filter(|of| *of != 0) };
+            self.just.entered(field, of.map(|of| (field.0, of)));
             if !self.learns() {
                 self.just.ends();
             }
@@ -1275,9 +1278,10 @@ const NO_PRESS: Press =
 
 fn shown(r: Reply, taken: bool) -> Shown {
     let hint = |i: usize| r.hints.get(i).cloned().unwrap_or_default();
-    // no numbers where a digit types itself: the words that may follow, and quick input's own with nothing typed
-    let follow = r.preedit.is_empty() && (r.aux.is_empty() || r.quick_phrase);
-    let label = |i: usize| if follow { String::new() } else { ((i + 1) % 10).to_string() };
+    // no numbers where a digit types itself: the words that may follow, quick input's own with nothing typed, and the
+    // characters found by name, the only page laid out top to bottom
+    let typed = r.vertical || r.preedit.is_empty() && (r.aux.is_empty() || r.quick_phrase);
+    let label = |i: usize| if typed { String::new() } else { ((i + 1) % 10).to_string() };
     let candidates = r.candidates.iter().enumerate();
     Shown {
         taken,

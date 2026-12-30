@@ -58,6 +58,12 @@ pub fn is_for_menu(key: &Key) -> bool {
     is_alt(key.sym) && key.states & (CTRL | SHIFT) == 0
 }
 
+/// Whether the Alt held is of a shortcut with Ctrl or Shift once `key` is pressed, `before` it was.
+pub fn joins_alt(key: &Key, before: bool) -> bool {
+    let over = !is_alt(key.sym) && key.states & ALT != 0;
+    over && (before || matches!(key.sym, 0xffe1..=0xffe4))
+}
+
 /// Whether the key types a character that its layout says.
 pub fn is_typing(key: u16) -> bool {
     matches!(key, 0x30..=0x39 | 0x41..=0x5a | 0xba..=0xc2 | 0xdb..=0xdf | 0xe2)
@@ -132,6 +138,14 @@ mod tests {
         assert!(for_menu(0xa4, NONE));
         assert!(!for_menu(0xa4, Held { ctrl: true, ..NONE }) && !for_menu(0xa4, Held { shift: true, ..NONE }));
         assert!(!for_menu(0xa2, NONE));
+    }
+
+    #[test]
+    fn a_ctrl_or_shift_joins_the_alt_held_until_it_is_let_go() {
+        let joins = |sym: i32, states: i32, before: bool| joins_alt(&Key { sym, states, ..Key::default() }, before);
+        assert!(joins(0xffe3, ALT, false) && joins(0xffe1, ALT, false));
+        assert!(joins('a' as i32, ALT | CTRL, true) && !joins('f' as i32, ALT, false));
+        assert!(!joins(0xffe9, 0, true) && !joins(0xffe3, 0, true));
     }
 
     #[test]
