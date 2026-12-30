@@ -281,7 +281,7 @@ pub fn open(what: &[&OsStr]) -> Result<(), String> {
     opens(Command::new("/usr/bin/open").arg("-g").args(what))
 }
 
-/// As a click on it in the Finder would.
+/// A file as a click on it in the Finder would, an address in the user's browser.
 pub fn open_in_front(what: &OsStr) -> Result<(), String> {
     opens(Command::new("/usr/bin/open").arg(what))
 }
