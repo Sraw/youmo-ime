@@ -78,9 +78,11 @@ class FakeField: NSObject, IMKTextInput {
         inMarkedRange?.pointee = ObjCBool(insideMarked)
         return 0
     }
-    func attributes(forCharacterIndex _: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
+    /// The character of what is marked that the field's next line begins with, and that line.
+    var wraps: (at: Int, line: NSRect)?
+    func attributes(forCharacterIndex index: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
         Self.onMain()
-        lineHeightRectangle?.pointee = marked.isEmpty || !shy ? caret : .zero
+        lineHeightRectangle?.pointee = marked.isEmpty || !shy ? wraps.map { index >= $0.at ? $0.line : caret } ?? caret : .zero
         during("line")
         return [:]
     }

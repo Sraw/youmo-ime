@@ -1218,9 +1218,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M21 [P0] macOS：候选窗在屏幕四角、第二块屏幕上都整个看得见，不挡正在打的那一行
 - **前提**：两块屏幕，程序坞在下面、在左边、自动隐藏各来一次；一个报不出光标位置的程序。
-- **操作**：在每块屏幕的四角、中间和紧挨着程序坞的地方各打 nihao；在报不出位置的程序里打 ni。
-- **预期**：窗整个在光标那块屏幕里，不在程序坞和菜单栏下面，在那一行的下面或上面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
-- **自测**：`corners`；ffi-mac 的 `the_window_has_the_room_the_dock_leaves_of_the_lines_screen`。
+- **操作**：在每块屏幕的四角、中间和紧挨着程序坞的地方各打 nihao；在报不出位置的程序里打 ni；打一句很长的拼音，长到框里换行。
+- **预期**：窗整个在光标那块屏幕里，不在程序坞和菜单栏下面，在那一行的下面或上面，编码换了行就在它所有行的外面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
+- **自测**：`corners`；外壳的 `testAWordOverTwoLinesHasTheWindowBesideBoth`；ffi-mac 的 `the_window_has_the_room_the_dock_leaves_of_the_lines_screen`。
 
 ### HK-M22 [P1] macOS：旁白读候选和选中的那个
 - **前提**：旁白开着，备忘录。

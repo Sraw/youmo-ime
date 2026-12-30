@@ -19,6 +19,7 @@ final class Shell {
         var kind: MacField
         // the text underlined in the program
         var marked = ""
+        var cursor = 0
         var caret: Area?
         // it was asked for before anything was marked
         var looked = false
@@ -246,6 +247,7 @@ final class Shell {
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
             let text = NSAttributedString(string: shown.preedit, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
             typing?.marked = shown.preedit
+            typing?.cursor = Int(shown.cursor)
             client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
         }
         // the next word may be elsewhere
@@ -292,14 +294,23 @@ final class Shell {
         }
     }
 
-    private static func line(_ client: Client) -> Area {
+    private static func line(_ client: Client, at index: Int = 0) -> Area {
         var line = NSRect.zero
-        _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
+        _ = client.attributes(forCharacterIndex: index, lineHeightRectangle: &line)
         return Area(line)
     }
 
+    /// From the line what is composed begins in to the one its cursor is in, where the field broke it.
+    private func lines(_ client: Client) -> Area {
+        let first = Self.line(client)
+        guard let typing, typing.cursor > 1, !typing.marked.isEmpty else { return first }
+        let last = Self.line(client, at: typing.cursor - 1), down = first.y - last.y
+        guard last.height > 0, down >= first.height / 2, down <= 10 * first.height else { return first }
+        return Area(x: first.x, y: last.y, width: first.width, height: down + first.height)
+    }
+
     private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
-        let caret = Self.line(client)
+        let caret = lines(client)
         let level = Int(client.windowLevel())
         // after the last wait: another field may be entered in one, or what is composed ended
         guard isCurrent(client) else { return }
