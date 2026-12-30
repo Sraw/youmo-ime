@@ -12,7 +12,12 @@ quiet() {
 case $ID in
   debian | ubuntu | linuxmint) family=debian name=Debian && quiet apt-get update ;;
   fedora) family=fedora name=Fedora ;;
-  opensuse*) family=suse name=openSUSE && quiet zypper --non-interactive refresh ;;
+  opensuse*)
+    family=suse name=openSUSE
+    # only its container leaves out what goes with what is there, as fcitx5's module with GTK
+    rm -f /usr/etc/zypp/zypp.conf.d/50-no-recommends.conf
+    quiet zypper --non-interactive refresh
+    ;;
   arch | archarm | manjaro*)
     family=arch name=Arch
     if [ "$ID" = archarm ]; then
