@@ -316,16 +316,23 @@ let settingsCases: [Case] = [
         defer { asks.close() }
         var enabled = false, engine = true, missing = "not_installed"
         var page = "home", held: (() -> Void)?, holds = false, asked = 0
+        var removal: [String] = [], left: String?
         let picked = c.data.appendingPathComponent("picked.youmobackup")
         let program: Pages.Answers = { name, args, then in
             switch name {
             case "system":
-                let say = { then(["installed": engine, "enabled": enabled, "locale": "zh-Hans-CN", "page": page, "build": "0", "diag": false, "platform": "macos"] as Json) }
+                let say = { then(["installed": engine, "enabled": enabled, "locale": "zh-Hans-CN", "page": page, "build": "0", "diag": false, "platform": "macos", "removable": true] as Json) }
                 if holds { held = say } else { say() }
             case "ask" where !engine:
                 asked += 1
                 if missing != "slow" { then(["error": missing]) }
             case "ask": asks.ask(args["request"] as! Json, then: then)
+            case "remove":
+                removal.append("words stay \(args["wordsStay"] as? Bool ?? false)")
+                then(left.map { ["left": $0] } ?? ["cancelled": true])
+            case "quit":
+                removal.append("quit")
+                then(false)
             case "file": asks.ask(["do": args["what"]!, "file": picked.path], then: then)
             default: then(false)
             }
@@ -351,6 +358,28 @@ let settingsCases: [Case] = [
         // WebKit styles the inside of every <select> it makes, and then holds that against the page
         let wrong = (pages.says("wrong") as? [String] ?? ["?"]).filter { !$0.hasPrefix("style-src-attr inline youmo://ui/dom.js") }
         equal(wrong, [], "nothing went wrong in a script")
+        let clicks = { (what: String) in
+            _ = pages.says("document.querySelector('\(what)').click(), 0")
+            c.wait(0.7)
+        }
+        // the backup's
+        clicks("dialog .first")
+        clicks("[data-id=\"nav home\"]")
+        clicks("[data-id=uninstall]")
+        pages.shot("uninstall")
+        let danger = "dialog .danger"
+        clicks(danger)
+        equal(removal, ["words stay true"], "no password given")
+        check(pages.shows("已启用"), "and all as it was: \(pages.text.prefix(80))")
+        check(pages.says("document.querySelectorAll('dialog').length") as? Int == 0, "with nothing open")
+        left = "/x/Youmo"
+        clicks("[data-id=uninstall]")
+        clicks("dialog input[type=checkbox]")
+        clicks(danger)
+        let told = pages.says("document.querySelector('dialog')?.innerText") as? String ?? ""
+        check(told.contains("已卸载") && told.contains("/x/Youmo"), "what is left is said: \(told)")
+        clicks("dialog .first")
+        equal(removal, ["words stay true", "words stay false", "quit"], "and it ends")
         engine = false
         let none = Pages(program)
         check(none.shows("没有装好"), "no engine: \(none.text.prefix(200))")

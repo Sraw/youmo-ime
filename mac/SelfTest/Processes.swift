@@ -137,16 +137,18 @@ final class Child {
 final class Parent {
     // a socket's path has 104 bytes, and macOS's own temporary folder half of them
     private let root = URL(fileURLWithPath: "/tmp/youmo-\(getpid())")
-    private let pack: String, app: String
+    let pack: String
+    private let app: String
 
     init(pack: String, app: String) {
         (self.pack, self.app) = (pack, app)
     }
 
-    private func child(_ name: String, _ data: URL) -> (Int32, [(Double, String)], Double) {
+    /// Its exit code, what it said and when, and when it ended.
+    func child(_ name: String, _ data: URL, program: URL? = nil) -> (Int32, [(Double, String)], Double) {
         let p = Process(), out = Pipe(), lock = NSLock(), start = Date()
-        p.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
-        p.arguments = ["--child", name, data.path, app, pack]
+        p.executableURL = program ?? URL(fileURLWithPath: CommandLine.arguments[0])
+        p.arguments = ["--child", name, data.path, app, pack, disk(data).root.path]
         p.standardOutput = out
         var lines: [(Double, String)] = [], rest = ""
         let over = DispatchSemaphore(value: 0)
@@ -174,7 +176,9 @@ final class Parent {
         return (p.terminationStatus, lock.withLock { lines }, ended)
     }
 
-    private func copy(_ from: URL, _ to: URL) {
+    private func disk(_ data: URL) -> Disk { Disk(data.path + ".disk") }
+
+    func copy(_ from: URL, _ to: URL) {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/cp")
         // a clone: the pack is hundreds of megabytes
@@ -199,12 +203,18 @@ final class Parent {
         for one in cases where one.name != "import" && (names.isEmpty || names.contains(one.name)) {
             let data = root.appendingPathComponent(one.name)
             if one.bare { try! files.createDirectory(at: data, withIntermediateDirectories: true) } else { copy(first, data) }
-            let (code, lines, ended) = child(one.name, data)
-            let good = one.ends.map { $0(code, lines, ended) } ?? (code == 0 && lines.last?.1 == "passed")
+            let disk = disk(data)
+            if one.installed { disk.install("old") }
+            let (code, lines, ended) = child(one.name, data, program: one.installed ? disk.program : nil)
+            var good = one.ends.map { $0(code, lines, ended) } ?? (code == 0 && lines.last?.1 == "passed")
+            wrong = 0
+            one.after?(self, data, disk)
+            good = good && wrong == 0
             if !good { failed.append(one.name) }
             say("\(good ? "passed" : "FAILED") \(one.name) (exit \(code), \(String(format: "%.1f", ended)) s)")
             lines.forEach { say("    \($0.1)") }
-            try? files.removeItem(at: data)
+            if one.installed { disk.forget() }
+            [data, disk.root].forEach { try? files.removeItem(at: $0) }
         }
         say(failed.isEmpty ? "all passed" : "failed: \(failed.joined(separator: " "))")
         return failed.isEmpty ? 0 : 1

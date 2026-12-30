@@ -5,7 +5,11 @@ struct Case {
     let name: String
     /// With no pack yet, as somebody has it who just installed.
     var bare = false
+    /// From where the installer puts the app, on a [Disk] of the case's own.
+    var installed = false
     var ends: ((Int32, [(Double, String)], Double) -> Bool)?
+    /// What the case's folder is looked at for once its process has ended.
+    var after: ((Parent, URL, Disk) -> Void)?
     let run: (Child) -> Void
 }
 
@@ -48,7 +52,7 @@ private func teachesNothing(_ name: String, _ into: @escaping (Child) -> Void, t
     }
 }
 
-let cases: [Case] = typingCases + settingsCases
+let cases: [Case] = typingCases + settingsCases + installedCases
 
 private let typingCases: [Case] = [
     Case(name: "import") { c in
