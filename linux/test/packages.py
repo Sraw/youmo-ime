@@ -258,7 +258,11 @@ def a_later_version_is_put_in_while_fcitx5_runs_and_typing_goes_on(fc):
     try:
         put("again")
         # the engine looks for its file every few seconds, and rests first
-        holds(f.wait(lambda: types(fc) and f.pids() and f.pids() != before, 30), (before, f.pids()))
+        def another():
+            # there before the word is typed: one that is only opening knows none. Typing is what starts it
+            now = f.pids()
+            return types(fc) and now and now != before
+        holds(f.wait(another, 30), (before, f.pids()))
         same(first(fc), word)
     finally:
         put("first")
@@ -303,6 +307,10 @@ def refused_without_what_it_needs():
     if "libwebkit2gtk-4.1.so" in said("ldconfig", "-p"):
         print("not tried: put in without WebKitGTK, which this image has", flush=True)
         return
+    if isinstance(system, Arch):
+        # it would go to fetch what it knows of
+        for at in glob.glob("/var/lib/pacman/sync/*"):
+            os.remove(at)
     try:
         system.install(files("first")[:1])
     except RuntimeError as e:
