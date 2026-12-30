@@ -2,6 +2,7 @@
 import { button, choice, confirm, h, row, section, toggle } from '../dom.js';
 import { ask, askFile } from '../door.js';
 import { t } from '../text.js';
+import { theme as fcitx5sTheme } from './fcitx5.js';
 
 const SIZES = [12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 48, 64];
 
@@ -91,6 +92,7 @@ export async function look(app) {
           (v) => app.set({ PageSize: Number(v) })))),
     h('h2', {}, t('theme')),
     h('p', { class: 'lead' }, t('theme_lead')),
+    app.system.platform === 'linux' && h('div', { class: 'card' }, await fcitx5sTheme(app)),
     h('div', { class: 'card' },
       row({ title: t('theme_follow'), summary: t('theme_follow_summary') },
         toggle(t('theme_follow'), follow, (on) => app.set({ follow_system_dark_mode: on })))),
