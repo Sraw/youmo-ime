@@ -1008,6 +1008,7 @@ impl TextService_Impl {
             return;
         };
         if let Some(chinese) = open.is().filter(|c| *c != shown) {
+            self.note(|| format!("the system's switch turned: chinese {chinese}"));
             self.turn(chinese);
         }
     }
