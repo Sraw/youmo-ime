@@ -1324,7 +1324,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-M39 [P0] macOS：装安装包，照最后一页做，能打中文
 - **前提**：没装过的 Mac（虚拟机的干净克隆）；`mac/tools/package.sh` 的安装包、文字包。从浏览器下载一次，用 scp 拷一次。
 - **操作**：双击安装包，看每一页，输密码；照最后一页注销再登录，打开设置，导入文字包，启用；在备忘录里打 nihao 空格。再在 Intel 的 Mac 或 macOS 13 上双击一次（没有就不做）。
-- **预期**：欢迎页写着版本，最后一页说清注销、启用和系统的那句提醒；没签名的只在浏览器下载的那次被拦，照 `docs/macos.md` 能放行。出「你好」。`/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 属主是 root，`/Library/Application Support/Youmo` 不在。设置首页的版本和安装包一样。不合要求的 Mac 上说为什么，什么都没装。
+- **预期**：欢迎页写着版本，最后一页说清注销和启用；没签名的只在浏览器下载的那次被拦，照 `docs/macos.md` 能放行。出「你好」。`/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 属主是 root，`/Library/Application Support/Youmo` 不在。设置首页的版本和安装包一样。不合要求的 Mac 上说为什么，什么都没装。
 - **自测**：`mac/tools/check-package.py`（每次打包都跑）、`mac/tools/test_package.py`。
 
 ### HK-M40 [P0] macOS：开着三个程序更新，不注销，旧的自己换成新的，词都在
