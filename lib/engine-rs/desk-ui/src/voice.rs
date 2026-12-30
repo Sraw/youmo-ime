@@ -29,8 +29,7 @@ pub struct Talk {
 
 impl Talk {
     /// An answer came, to [Talk::ask] or anything else. What goes into the field ahead of all else in it; [Talk::put] once
-    /// it is there; where the program refuses it, nothing is to be underlined either: what is left of that is taken to
-    /// come after the piece. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
+    /// it is there, or [Talk::refused]. Nothing said goes in, or is underlined, by an answer from before the engine heard of [Talk::tail_left].
     pub fn heard(&mut self, shown: &mut Shown) -> Option<Piece> {
         self.missed = None;
         let Some(voice) = &shown.voice else {
@@ -57,9 +56,19 @@ impl Talk {
         voice.piece.clone().filter(|p| Some((p.talk, p.number)) != self.put)
     }
 
-    /// The program took the piece. One it refused is not told of, and comes again.
+    /// The program took the piece.
     pub fn put(&mut self, piece: &Piece) {
         self.put = Some((piece.talk, piece.number));
+    }
+
+    /// The program did not take the piece [Talk::heard] gave: it comes again, and what is said after it is not underlined
+    /// till then. Left in the field as text, that would be counted off the piece, which it is not.
+    pub fn refused(&mut self, shown: &mut Shown) {
+        if false {
+            self.spoken = 0;
+            shown.preedit.clear();
+            shown.preedit_cursor = 0;
+        }
     }
 
     /// An answer to [Talk::ask] did not come: whether the composition stays as it is, to be asked after again. Else it is

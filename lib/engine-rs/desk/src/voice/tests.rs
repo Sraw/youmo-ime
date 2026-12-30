@@ -135,11 +135,13 @@ impl Room {
         }
         let Some(Answer::Shown(mut shown)) = answer else { panic!("{answer:?}") };
         let at = self.context as usize;
-        if let Some(piece) = self.shell.heard(&mut shown)
-            && !self.refuses
-        {
-            self.fields[at] += &piece.text;
-            self.shell.put(&piece);
+        match self.shell.heard(&mut shown) {
+            Some(_) if self.refuses => self.shell.refused(&mut shown),
+            Some(piece) => {
+                self.fields[at] += &piece.text;
+                self.shell.put(&piece);
+            }
+            None => {}
         }
         self.fields[at] += &shown.commit;
         self.marked.clone_from(&shown.preedit);
@@ -603,6 +605,24 @@ fn a_talk_begun_while_words_of_the_last_wait_loses_none_of_them() {
     assert!(first.starts_with(SAID) && is_said(&first), "{first}");
     r.pass(2_500);
     assert!(r.text().strip_prefix(&first).is_some_and(|t| t.starts_with(SAID)), "{}", r.text());
+}
+
+#[test]
+fn words_after_a_piece_refused_are_never_taken_for_the_pieces_own() {
+    // however far the next sentence was when the field was left
+    for ms in (2_100..5_000).step_by(100) {
+        let mut r = Room::new(&format!("voice-refused-{ms}"));
+        r.tap();
+        r.pass(1_700);
+        r.marked.clear();
+        r.refuses = true;
+        r.pass(ms - 1_700);
+        r.leave();
+        r.refuses = false;
+        r.enter(0);
+        r.pass(1_000);
+        assert!(is_said(r.text()), "after {ms}: {}", r.text());
+    }
 }
 
 #[test]
