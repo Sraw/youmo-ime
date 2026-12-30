@@ -50,8 +50,12 @@ guard() {
   done
 }
 
+lasting() { ssh -F conf -M -fN -o ControlPersist=yes guest </dev/null >/dev/null 2>&1; }
+
 # what is asked of its docker goes through the one connection
 containers() {
+  # a session that begins anew ends it
+  ssh -F conf -O check guest 2>/dev/null || lasting
   ssh -F conf -O cancel -L "$YOUMO_VM/docker.sock:/run/docker.sock" guest 2>/dev/null || true
   rm -f docker.sock
   ssh -F conf -O forward -L "$YOUMO_VM/docker.sock:/run/docker.sock" guest
@@ -176,7 +180,7 @@ END
     rm -f known
     for _ in $(seq 60); do machine true 2>/dev/null && break || sleep 2; done
     # one connection for all, begun here: begun by a command it would hold that one's output open
-    ssh -F conf -M -fN -o ControlPersist=yes guest </dev/null >/dev/null 2>&1
+    lasting
     # 2: done, with something to say of it
     machine '! command -v cloud-init >/dev/null || { cloud-init status --wait >/dev/null; [ $? -ne 1 ]; }'
     { printf test: && cat password; } | machine 'sudo chpasswd'

@@ -345,11 +345,14 @@ def picked(session, line):
 def settings(session, page=None):
     """Its window, opened under the icon in the tray, or at a page."""
     guest("pkill -x youmo-settings; true")
+    # its window fades
+    time.sleep(1.5)
     if page:
         start("settings", "youmo-settings", page)
     else:
         look(f"{session.kind}: the menu's 设置…", picked(session, 1))
-    until(settings_pid, 20)
+    if not until(settings_pid, 20):
+        look(f"{session.kind}: the settings open", False)
     time.sleep(5)
 
 
@@ -403,6 +406,7 @@ def given(session):
     picked(session, 1)
     until(settings_pid, 20)
     guest("pkill -x youmo-settings; true")
+    time.sleep(1.5)
     # the desktop that names no program may bring nothing
     typed_in("gtk4")
     asked("by the menu, in the same program", menu, "你好", *[""] * session.gnome)
@@ -418,6 +422,13 @@ def given(session):
 
 
 def survives(session, how, ends):
+    # an engine that did not serve for a minute counts as one that fell, and the third is the last
+    opened("gtk4")
+    on()
+    screen.type("ni ")
+    time.sleep(62)
+    screen.type("ni ")
+    stop("window")
     settings(session)
     look(f"{session.kind}, {how}: a field of the settings", to_a_field())
     on()
