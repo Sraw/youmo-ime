@@ -219,7 +219,8 @@ fn theirs(now: &Config, before: &Config) -> Config {
     let is_ours = [
         (THEME, "default", has_ours(now, THEME)),
         (DARK_THEME, "default-dark", dark),
-        (USE_DARK, "False", dark),
+        // turned off since, by the user
+        (USE_DARK, "False", dark && now.get(USE_DARK).is_some_and(|on| on == "True")),
         (FONT, "Sans 10", now.get(FONT) == before.get(&set(FONT))),
     ];
     let was = |(key, first, ours): (&str, &str, bool)| {
@@ -371,6 +372,16 @@ mod tests {
         left.insert("Theme".into(), "Gruvbox".into());
         assert_eq!(w.window.get().unwrap(), left);
         assert!(!ours(&left));
+    }
+
+    #[test]
+    fn a_dark_theme_the_user_turned_off_meanwhile_stays_off() {
+        let mut w = work("light", &NEW);
+        w.window.set(&config(&[("UseDarkTheme", "True")])).unwrap();
+        w.on().unwrap();
+        w.window.set(&config(&[("UseDarkTheme", "False")])).unwrap();
+        w.off().unwrap();
+        assert_eq!(w.window.get().unwrap(), config(&NEW));
     }
 
     #[test]
