@@ -4,7 +4,7 @@ import { ask, enable, keyboard, languages, shift } from '../door.js';
 import { t } from '../text.js';
 
 // typing goes on with these
-const NOTES = ['old', 'plasma', 'kimpanel'];
+const NOTES = ['old', 'plasma', 'kimpanel', 'modules'];
 
 async function turnOn() {
   if (await enable()) return t('service_enabled');
