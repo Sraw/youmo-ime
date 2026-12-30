@@ -109,7 +109,7 @@ impl<W: Window> Work<W> {
             return Ok(());
         }
         self.looks = looks;
-        let Some(before) = self.before() else { return Ok(()) };
+        let Some(before) = self.before()? else { return Ok(()) };
         // as an engine starts nothing is new, and fcitx5 is not asked
         if !self.write()? {
             return Ok(());
@@ -130,6 +130,7 @@ impl<W: Window> Work<W> {
 
     fn on(&mut self) -> Result<(), String> {
         let now = self.window.get()?;
+        let before = self.before_of(&now)?;
         self.write()?;
         let mut new = Config::from([(THEME.into(), NAMES[0].into())]);
         // 5.0.21 has one theme
@@ -137,14 +138,14 @@ impl<W: Window> Work<W> {
             new.extend([(DARK_THEME.into(), NAMES[1].into()), (USE_DARK.into(), "True".into())]);
         }
         let font = self.font(&now);
-        self.keep(self.theirs(&now), &font)?;
+        self.keep(theirs(&now, &before), &font)?;
         new.insert(FONT.into(), font);
         self.window.set(&new)
     }
 
     fn off(&mut self) -> Result<(), String> {
         let now = self.window.get()?;
-        let mut back = self.theirs(&now);
+        let mut back = theirs(&now, &self.before_of(&now)?);
         back.retain(|key, was| now.get(key) != Some(was));
         if !back.is_empty() {
             self.window.set(&back)?;
@@ -155,36 +156,31 @@ impl<W: Window> Work<W> {
         gone(fs::remove_file(self.data.join(BEFORE)))
     }
 
-    // the user's own, of what is changed here: what `now` has, but where that is ours
-    fn theirs(&self, now: &Config) -> Config {
-        let before = self.before().unwrap_or_default();
-        let dark = now.get(DARK_THEME).is_some_and(|t| t == NAMES[1]);
-        let is_ours = [
-            (THEME, "default", ours(now)),
-            (DARK_THEME, "default-dark", dark),
-            (USE_DARK, "False", dark),
-            (FONT, "Sans 10", now.get(FONT) == before.get(&set(FONT))),
-        ];
-        let was = |(key, first, ours): (&str, &str, bool)| {
-            let now = now.get(key)?;
-            let was = if ours { before.get(key).map_or(first, |v| v) } else { now };
-            Some((key.to_owned(), was.to_owned()))
-        };
-        is_ours.into_iter().filter_map(was).collect()
-    }
-
     fn font(&self, now: &Config) -> String {
         theme::font(now.get(FONT).map_or("Sans", |f| f), self.looks[0].size)
     }
 
-    fn before(&self) -> Option<Config> {
-        serde_json::from_slice(&fs::read(self.data.join(BEFORE)).ok()?).ok()
+    fn before(&self) -> Result<Option<Config>, String> {
+        match fs::read(self.data.join(BEFORE)) {
+            Ok(kept) => serde_json::from_slice(&kept).map(Some).map_err(|e| format!("{BEFORE}: {e}")),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(why(e)),
+        }
+    }
+
+    // what is kept and cannot be read is not guessed at, until the user has another theme there
+    fn before_of(&self, now: &Config) -> Result<Config, String> {
+        match self.before() {
+            Err(_) if !ours(now) => Ok(Config::new()),
+            before => Ok(before?.unwrap_or_default()),
+        }
     }
 
     // `font`: what is set in place of the one before
     fn keep(&self, mut before: Config, font: &str) -> Result<(), String> {
         before.insert(set(FONT), font.to_owned());
-        put(&self.data.join(BEFORE), json!(before).to_string().as_bytes()).map_err(why)
+        let file = self.data.join(BEFORE);
+        put(&file, json!(before).to_string().as_bytes(), true).map_err(why)
     }
 
     // whether any file is another than before
@@ -198,7 +194,7 @@ impl<W: Window> Work<W> {
                 if fs::read(&file).is_ok_and(|there| there == bytes) {
                     continue;
                 }
-                put(&file, &bytes).map_err(why)?;
+                put(&file, &bytes, false).map_err(why)?;
                 new = true;
             }
         }
@@ -208,6 +204,23 @@ impl<W: Window> Work<W> {
 
 fn ours(now: &Config) -> bool {
     now.get(THEME).is_some_and(|t| NAMES.contains(&&**t))
+}
+
+// the user's own, of what is changed here: what `now` has, but where that is ours
+fn theirs(now: &Config, before: &Config) -> Config {
+    let dark = now.get(DARK_THEME).is_some_and(|t| t == NAMES[1]);
+    let is_ours = [
+        (THEME, "default", ours(now)),
+        (DARK_THEME, "default-dark", dark),
+        (USE_DARK, "False", dark),
+        (FONT, "Sans 10", now.get(FONT) == before.get(&set(FONT))),
+    ];
+    let was = |(key, first, ours): (&str, &str, bool)| {
+        let now = now.get(key)?;
+        let was = if ours { before.get(key).map_or(first, |v| v) } else { now };
+        Some((key.to_owned(), was.to_owned()))
+    };
+    is_ours.into_iter().filter_map(was).collect()
 }
 
 fn set(key: &str) -> String {
@@ -222,9 +235,13 @@ fn gone(done: io::Result<()>) -> Result<(), String> {
     done.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(why(e)) })
 }
 
-fn put(file: &Path, bytes: &[u8]) -> io::Result<()> {
+// `safe`: on the disk before it takes the old one's place
+fn put(file: &Path, bytes: &[u8], safe: bool) -> io::Result<()> {
     let new = file.with_extension("new");
     fs::write(&new, bytes)?;
+    if safe {
+        fs::File::open(&new)?.sync_all()?;
+    }
     fs::rename(new, file)
 }
 
@@ -327,9 +344,24 @@ mod tests {
         assert_eq!([has("Theme"), has("DarkTheme"), has("UseDarkTheme")], ["youmo", "youmo-dark", "True"]);
         assert_eq!((has("Font"), has("MenuFont"), there(&w)), ("Noto Sans 10.5", "Sans 9", true));
         w.off().unwrap();
-        assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, None));
+        assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, Ok(None)));
         w.off().unwrap();
         assert_eq!(w.window.get().unwrap(), config(&NEW));
+    }
+
+    #[test]
+    fn what_was_there_is_not_guessed_at_where_it_cannot_be_read() {
+        let mut w = work("broken", &NEW);
+        w.on().unwrap();
+        fs::write(w.data.join(BEFORE), "").unwrap();
+        let on = w.window.get().unwrap();
+        assert!(w.off().is_err() && w.on().is_err());
+        assert_eq!((w.window.get().unwrap(), there(&w), w.before().is_err()), (on, true, true));
+        // the user chose anew there, and nothing is ours to give back
+        w.window.set(&config(&NEW)).unwrap();
+        w.on().unwrap();
+        w.off().unwrap();
+        assert_eq!((w.window.get().unwrap(), there(&w), w.before()), (config(&NEW), false, Ok(None)));
     }
 
     #[test]
