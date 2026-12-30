@@ -8,7 +8,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 
 | | 要求 |
 |---|---|
-| 系统 | Debian 12、Ubuntu 24.04、deepin 25、Fedora 44 或更新的，以及 Arch。Ubuntu 22.04 太旧，用不了 |
+| 系统 | Debian 12、Ubuntu 24.04、deepin 25、Fedora 44 或更新的，以及 Arch。Ubuntu 22.04 太旧，用不了；Manjaro 没测过 |
 | 处理器 | 64 位的 x86（amd64） |
 | fcitx5 | 系统自己的包，5.0.21 或更新。**Flatpak 版的 fcitx5 装不进输入法**，要换成系统的；用 Flatpak 装的*程序*里打字不受影响 |
 | 不能用的 | 系统目录只读的系统（SteamOS、Fedora Silverblue、开着磐石的 deepin） |
@@ -23,7 +23,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 |---|---|
 | Debian、Ubuntu、deepin | `sudo apt install ./youmo_*.deb ./fcitx5-youmo_*.deb` |
 | Fedora | `sudo dnf install ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
-| openSUSE Tumbleweed（没测过） | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
+| openSUSE Tumbleweed（只在容器里试过） | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
 | Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
 
 还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian、deepin 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
@@ -85,6 +85,7 @@ XMODIFIERS=@im=fcitx
 - 没有词卡和字上面的读音，读音写在候选后面。
 - 候选的右键菜单要 fcitx5 5.1.24 或更新；没有时用 `Shift+Delete` 忘掉候选，别的在设置里改。
 - 在 Wayland 上打到一半点到别处，Chrome 这类程序里会留下带空格的「ni hao」。fcitx5 自带的拼音也这样。
+- 设置窗口一直不出现，先更新系统：它靠系统的 WebKitGTK，2.52 和更新的都好，在一台旧的 Manjaro 上（2.42.5）没有出来过。打字不受影响。
 - KDE neon 上 fcitx5 5.1.7 配 Plasma 6.7，有人遇到 Shift、Ctrl 失灵；换新一些的 fcitx5。
 
 别的程序里打不了字时，先换成别的中文输入法试一次（没有的话，装 `fcitx5-chinese-addons` 就有拼音）：也打不了，就是那个程序或桌面的问题。
