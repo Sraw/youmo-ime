@@ -2455,6 +2455,15 @@ fn of_a_connection_a_program_the_characters_just_typed_are_its_own_with_no_field
     r.shown(1, no_field());
     assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, none held");
     assert_eq!(from_menu(&mut r, 1, None), typed, "the first asks again");
+    // the program made its field anew before the menu took the focus
+    r.shown(1, told(1, false, false));
+    r.tap(1, KeySyms::RETURN);
+    let typed = r.typed(1, "ni ").commit;
+    r.shown(1, told(2, false, false));
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, in a field made anew");
+    assert_eq!(from_menu(&mut r, 1, None), typed, "a field made anew");
+    assert_eq!(from_menu(&mut r, 2, None), "", "and still not another's");
 }
 
 #[test]

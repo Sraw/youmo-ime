@@ -133,7 +133,8 @@ impl Just {
     pub(crate) fn menu_picked(&mut self, field: Option<(u64, u32)>) {
         if !self.elsewhere.is_empty() {
             self.text = std::mem::take(&mut self.elsewhere);
-            self.field = field;
+            // with none held they are still whose they were
+            self.field = field.or(self.field);
         }
     }
 
