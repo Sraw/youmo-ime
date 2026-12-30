@@ -127,6 +127,12 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(ordered, [false, false])
     }
 
+    func testAScreenReaderHasTheListsWindowAlone() throws {
+        _ = try up()
+        let window = try XCTUnwrap(keep.last)
+        XCTAssertEqual([window.picture, window.panel].map { $0?.isAccessibilityHidden() }, [true, false])
+    }
+
     func testAppKitHasNothingToTellSpotlightOf() throws {
         _ = try up()
         let window = try XCTUnwrap(keep.last)

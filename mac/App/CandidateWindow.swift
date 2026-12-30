@@ -26,8 +26,8 @@ final class CandidateWindow {
     /// The list is another one, for a screen reader that keeps it.
     var changed: (CandidateView) -> Void = {
         guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        // no selectedChildrenChanged: the chosen one would be read twice, `say` has it
         NSAccessibility.post(element: $0, notification: .layoutChanged)
-        NSAccessibility.post(element: $0, notification: .selectedChildrenChanged)
     }
 
     func show(_ scene: Scene, _ laid: MacWindow, on display: Display, over level: Int) {
@@ -99,6 +99,11 @@ final class CandidateWindow {
         p.isExcludedFromWindowsMenu = true
         self.view.did = { [weak self] in self?.did($0) }
         p.contentView = view
+        if !mouse {
+            // VoiceOver tells of it after each word: a system dialog with nothing in it
+            p.setAccessibilityElement(false)
+            p.setAccessibilityHidden(true)
+        }
         return p
     }
 }
