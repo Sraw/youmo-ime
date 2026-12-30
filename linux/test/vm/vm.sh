@@ -85,7 +85,8 @@ case ${1:-} in
     alone
     ! tart list | awk '{print $2}' | grep -qx $name || { echo "it is there already" >&2; exit 3; }
     free=$(df -g "$HOME" | awk 'END {print $4}')
-    ((free >= 40 && free - disk >= 20)) || { echo "$free GB free: it may take $disk, and 20 are to be left" >&2; exit 3; }
+    # it seldom takes all its file allows, and guard sees to the 20 that are to be left
+    ((free >= 40)) || { echo "$free GB free, 40 are wanted" >&2; exit 3; }
     checked
     [ -z "$files" ] || images 30 test -f "$IMAGES/$(basename "$files").sig" || { echo "vm.sh fetch $2 first" >&2; exit 3; }
     [ -f key ] || ssh-keygen -q -t ed25519 -N '' -f key
