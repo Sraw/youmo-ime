@@ -1,8 +1,7 @@
 //! What a program is by the name fcitx5 has for it: its program file's, or the one it goes by on Wayland. GNOME has
 //! `gnome-shell` for them all, where only the field itself says that it is a terminal's.
 
-use std::hash::{DefaultHasher, Hash, Hasher};
-use youmo_wire::message::Program;
+use youmo_wire::message::{self, Program};
 
 // without what is before the last dot, as `org.kde.konsole` has
 const TERMINALS: [&str; 39] = [
@@ -56,16 +55,10 @@ pub fn is_ours(name: &str) -> bool {
     ["youmo-settings", "io.github.sraw.youmo.settings"].contains(&&*file(name))
 }
 
-/// Which program it is, for [Field::of](youmo_wire::message::Field::of): a number of the name, which goes no further than
-/// here. 0: it cannot be told.
+/// Which program it is, for [Field::of](message::Field::of). 0: it cannot be told.
 pub fn number(name: &str) -> u64 {
     let last = file(name);
-    if last.is_empty() || last == "gnome-shell" {
-        return 0;
-    }
-    let mut of = DefaultHasher::new();
-    last.hash(&mut of);
-    of.finish().max(1)
+    if last == "gnome-shell" { 0 } else { message::number(&last) }
 }
 
 /// `terminal`: the field says it is one's.
