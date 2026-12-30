@@ -16,7 +16,8 @@ quiet() {
 has() {
   case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in
     *fedora*) quiet dnf install -y "$@" ;;
-    *suse*) quiet zypper --non-interactive install "$@" ;;
+    # its image may have the small kernel, which the whole one takes the place of
+    *suse*) quiet zypper --non-interactive install --force-resolution "$@" ;;
     *arch*) quiet pacman -S --noconfirm --needed "$@" ;;
     *)
       quiet apt-get install -y "$@"
@@ -24,12 +25,19 @@ has() {
       ;;
   esac
 }
+# apt's own work of the first start has the lock else
+apt_alone() {
+  command -v apt-get >/dev/null || return 0
+  systemctl disable -q --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades 2>/dev/null || true
+  systemctl stop apt-daily.service apt-daily-upgrade.service 2>/dev/null || true
+  quiet apt-get update
+}
 root=/srv/deb12
 home=/home/test
 
 case $1 in
   compiler)
-    quiet apt-get update
+    apt_alone
     quiet apt-get install -y --no-install-recommends debootstrap debian-archive-keyring
     quiet debootstrap --variant=minbase bookworm $root http://deb.debian.org/debian
     for of in proc sys dev; do mount --rbind /$of $root/$of && mount --make-rslave $root/$of; done
@@ -49,7 +57,7 @@ case $1 in
     ;;
   to-arch)
     # over the running system: from a program that needs none of it
-    quiet apt-get update
+    apt_alone
     quiet apt-get install -y busybox-static gpg curl
     export GNUPGHOME=/tmp/keys
     mkdir -m 700 $GNUPGHOME
@@ -102,12 +110,14 @@ END
   desktops)
     if command -v apt-get >/dev/null; then
       printf '%s shared/default-x-display-manager select gdm3\n' gdm3 sddm lightdm | debconf-set-selections
-      quiet apt-get update
+      apt_alone
     fi
     # what to-arch moved away
     rm -rf --one-file-system /old-*
     desktops
-    systemctl disable -q --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer packagekit 2>/dev/null || true
+    systemctl disable -q --now packagekit 2>/dev/null || true
+    # what SELinux refuses is read from it
+    ! command -v auditctl >/dev/null || systemctl enable -q auditd
     grep -q '^zh_CN.UTF-8' /etc/locale.gen 2>/dev/null || [ ! -f /etc/locale.gen ] || echo 'zh_CN.UTF-8 UTF-8' >>/etc/locale.gen
     ! command -v locale-gen >/dev/null || quiet locale-gen
     localectl set-locale LANG=zh_CN.UTF-8 || echo LANG=zh_CN.UTF-8 >/etc/locale.conf
@@ -128,6 +138,11 @@ idle-delay=uint32 0
 lock-enabled=false
 END
     dconf update
+    mkdir -p /etc/firefox/policies
+    cat >/etc/firefox/policies/policies.json <<'END'
+{"policies": {"OverrideFirstRunPage": "", "OverridePostUpdatePage": "", "DontCheckDefaultBrowser": true, "SkipTermsOfUse": true,
+  "DisableTelemetry": true, "NoDefaultBookmarks": true}}
+END
     install -d -o test -g test $home/.config
     echo yes >$home/.config/gnome-initial-setup-done
     printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' >$home/.config/kscreenlockerrc
@@ -136,7 +151,9 @@ END
     # as docs/linux.md has it for those set up by hand, and a bar with a place for icons
     says='dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP'
     if command -v sway >/dev/null; then
-      mkdir -p $home/.config/sway $home/.config/hypr
+      mkdir -p $home/.config/sway $home/.config/hypr $home/.config/waybar
+      # below, where cases.py does not look, and with nothing that goes on by itself
+      echo '{"position": "bottom", "height": 30, "modules-right": ["tray"]}' >$home/.config/waybar/config
       { grep -v '^ *swaybar_command\|^bar {' /etc/sway/config | sed '/^    position top/,/^}/d'
         printf 'exec %s\nexec fcitx5 -d\nexec waybar\n' "$says"; } >$home/.config/sway/config
       printf 'monitor=,preferred,auto,1\nexec-once=%s\nexec-once=fcitx5 -d\nexec-once=waybar\nanimations {\n enabled=false\n}\n' \
@@ -145,7 +162,8 @@ END
     chown -R test:test $home/.config
     ;;
   packages)
-    [ -z "$(compgen -G "$2/first/*.rpm")" ] || exit 0
+    case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in *fedora*) made='*.rpm' ;; *) made='*.pkg.tar.*' ;; esac
+    [ -z "$(compgen -G "$2/first/$made")" ] || exit 0
     cd "$(dirname "$2")"
     ./packaging/others.sh "$2"
     for of in first again next; do cp /out/packages/$of/* "$2/$of/"; done
@@ -177,6 +195,7 @@ END
     [ -n "$name" ] || { echo "no session of $2 here" >&2; exit 2; }
     unit=$(basename "$(compgen -G "/usr/lib/systemd/system/$by*.service" | head -1)")
     systemctl stop display-manager 2>/dev/null || true
+    # with all it had, and what its systemd was told: whoever is there by ssh too, so this is run by the system's own
     loginctl terminate-user test 2>/dev/null || true
     case $by in
       gdm)
@@ -194,7 +213,7 @@ END
         ;;
       lightdm)
         mkdir -p /etc/lightdm/lightdm.conf.d
-        printf '[Seat:*]\nautologin-user=test\nautologin-session=%s\nuser-session=%s\n' $name $name \
+        printf '[Seat:*]\nautologin-user=test\nautologin-session=%s\nuser-session=%s\ngreeter-hide-users=false\n' $name $name \
           >/etc/lightdm/lightdm.conf.d/youmo.conf
         ;;
     esac

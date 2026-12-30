@@ -27,7 +27,7 @@ alone() {
 images() { timeout "$1" "${@:2}"; }
 
 system() {
-  image="" from="" sums="" disk=20
+  image="" from="" sums="" files="" disk=20
   # shellcheck source=/dev/null
   . "$here/systems/$1.sh"
   at=${IMAGES:?a folder for the images}/$image
@@ -48,6 +48,11 @@ case ${1:-} in
     system "$2"
     images 100 curl -sSfL "$from/$sums" -o "$at.sums"
     [ -f "$at" ] && (checked) 2>/dev/null || { images 7000 curl -sSfL -C - "$from/$image" -o "$at" && checked; }
+    [ -z "$files" ] || for x in "" .sig; do
+      # what they are is looked at in the machine, by the signature
+      of=$IMAGES/$(basename "$files")$x
+      [ -f "$of" ] || { images 7000 curl -sSfL "$files$x" -o "$of.part" && images 100 mv "$of.part" "$of"; }
+    done
     ;;
   create)
     system "$2"
@@ -56,6 +61,7 @@ case ${1:-} in
     free=$(df -g "$HOME" | awk 'END {print $4}')
     [ "$free" -ge 50 ] || { echo "$free GB free: it may take 20, and 30 are to be left" >&2; exit 3; }
     checked
+    [ -z "$files" ] || images 30 test -f "$IMAGES/$(basename "$files").sig" || { echo "vm.sh fetch $2 first" >&2; exit 3; }
     [ -f key ] || ssh-keygen -q -t ed25519 -N '' -f key
     [ -f password ] || openssl rand -hex 6 >password
     mkdir -p seed
@@ -118,7 +124,7 @@ END
     if [ -f installer ]; then
       sleep 5
       grep -o 'vnc://[^ ]*' log | tail -1 >screen
-      echo "to be put in through its screen; then: rm $YOUMO_VM/installer, vm.sh down, vm.sh up"
+      echo "to be put in through its screen; then shut down there, and: rm $YOUMO_VM/installer, vm.sh up"
       exit 0
     fi
     # by what it asked for, or by who answers
@@ -136,6 +142,7 @@ END
     machine 'uname -mr; df -h / | tail -1'
     ;;
   down)
+    ! grep -q 'HostName 0.0.0.0' conf || { echo "its address is not known: by its screen" >&2; exit 3; }
     machine 'sudo systemctl poweroff' || true
     for _ in $(seq 60); do
       tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running || exit 0

@@ -10,5 +10,6 @@ desktops() {
     firefox google-noto-sans-cjk-fonts glibc-langpack-zh dconf audit
   has sddm plasma-desktop plasma-workspace konsole xdg-desktop-portal-kde qt6-qttools
   has python3-gobject gtk3 gtk4 python3-pyqt6
-  has rpm-build
+  # with the drivers of a screen
+  has rpm-build kernel kernel-modules
 }

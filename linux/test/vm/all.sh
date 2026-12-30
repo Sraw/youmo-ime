@@ -3,8 +3,8 @@
 # first machine there is and kept for the others, then the desktops, then the cases. The machine stays, for what is looked at
 # again; vm.sh down and vm.sh delete end it, before which there is no other.
 #   all.sh <system> <text pack> <results> [<what cases.py is told>…]     <results>/<system> is this one's
-# IMAGES: vm.sh fetch's folder. ENGINE_DATA as for ../compile.sh. PYTHON: one with Pillow. FROM=desktops or cases: from
-# there on.
+# IMAGES: vm.sh fetch's folder. ENGINE_DATA as for ../compile.sh. PYTHON: one with Pillow. FROM=compile, desktops or cases:
+# from there on.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 system=$1 pack=$2 results=$3
@@ -33,9 +33,15 @@ if [ "$from" = create ]; then
     "$vm" up
     "$vm" ssh 'grep -q "^ID=archarm" /etc/os-release'
   fi
-  if [ ! -d "$made/packages/first" ]; then
+  from=compile
+fi
+if [ "$from" = compile ]; then
+  # there last of all it makes
+  if [ ! -f "$made/compiled" ]; then
+    inside compiler-away
     inside compiler "$(sed -n 's/^channel = "\(.*\)"/\1/p' "$here/../../rust-toolchain.toml")"
     BOX=$here/box.sh PACKAGES=1 "$here/../compile.sh" "$made"
+    touch "$made/compiled"
     # its room is wanted
     inside compiler-away
   fi

@@ -83,6 +83,14 @@ def inside(*words):
     return json.loads(desk(shlex.join(["python3", "/home/test/work/inside.py", *words])))
 
 
+def perhaps(command):
+    """What it says, or nothing where it cannot be asked now, as while the user is put out."""
+    try:
+        return guest(command, seconds=20)
+    except (RuntimeError, subprocess.TimeoutExpired):
+        return ""
+
+
 def root(*words):
     """guest.sh's."""
     return guest(f"sudo bash work/guest.sh {shlex.join(words)}", seconds=600)
@@ -125,13 +133,20 @@ class Session:
     def __init__(self, kind):
         self.kind, self.scale, self.gnome = kind, 1, kind.startswith("gnome")
         self.program, self.x11, self.leave, self.terminal = SESSIONS[kind]
-        root("session", kind)
+        self.anew()
+
+    def anew(self):
+        """In with nothing left of who was in before; that ends this one's ssh as well."""
+        guest("sudo install -m 755 work/guest.sh /usr/local/bin/youmo-guest")
+        perhaps(f"sudo systemd-run --quiet --collect --unit=youmo-session /usr/local/bin/youmo-guest session {self.kind}")
+        time.sleep(3)
+        until(lambda: perhaps("systemctl is-active youmo-session || true") in ("inactive", "failed"), 120, 2)
         self.begun()
 
     def begun(self):
         if not until(self.there, 120, 2):
             screen.shot(f"{self.kind}-never-up")
-            raise RuntimeError(f"{self.kind} is not up")
+            raise RuntimeError(f"{self.kind} is not up: {perhaps('sudo journalctl -u youmo-session -n 5 -o cat')}")
         wanted = "x11" if self.x11 else "wayland"
         is_ = guest("loginctl show-user test -p Display --value | xargs loginctl show-session -p Type --value")
         if is_ != wanted:
@@ -142,7 +157,7 @@ class Session:
         screen.shot(f"{self.kind}-begun")
 
     def there(self):
-        return guest(f"pgrep -u test {self.program} || true")
+        return perhaps(f"pgrep -u test {self.program} || true")
 
     def again(self):
         """Out and in, by the desktop's own word and the password."""
@@ -222,7 +237,7 @@ def placed(session, name):
     """nihao typed and taken: the candidates were at where the text then is, and whole."""
     # but for the desktop's bar, whose clock goes on
     bar, (width, height) = 40 * session.scale, screen.size
-    left = (0, bar, width, height) if session.gnome else (0, 0, width, height - bar - 8)
+    left = (0, bar if session.gnome or session.kind == "xfce" else 0, width, height if session.gnome else height - bar - 8)
     before = screen.shot().crop(left)
     screen.type("nihao")
     time.sleep(1.5)
@@ -364,16 +379,25 @@ def put(version):
 
 def ours(session):
     """The settings' window under this desktop."""
+    def shishi():
+        before = inside("learned")
+        for _ in range(2):
+            screen.type("shishi3")
+        time.sleep(3)
+        after = inside("learned")
+        return sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
+
+    # the same keys where they are to be
+    opened("gtk4")
+    on()
+    look(f"{session.kind}: what is typed elsewhere is learned", shishi(), repr(said("gtk4")))
+    stop("window")
     settings()
     screen.shot(f"{session.kind}-settings")
     look(f"{session.kind}: a field of the settings", to_a_field())
-    on()
-    before = inside("learned")
-    for _ in range(2):
-        screen.type("shishi3")
-    time.sleep(3)
-    after = inside("learned")
-    changed = sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
+    is_on, changed = on(), shishi()
+    got = in_the_field()
+    look(f"{session.kind}: typed in the settings", is_on and re.search("[一-鿿]", got), repr(got))
     look(f"{session.kind}: nothing typed in the settings is learned", not changed, changed)
     for name, other in ("dark", "light"), ("light", "dark"):
         session.dark(name == "dark")
@@ -485,7 +509,7 @@ def without(session):
     """The three variables not set, as where the step of the docs that sets them is left out: either every program can be
     typed in all the same, or the first page says that something is wrong."""
     guest("im-config -n none")
-    session.again()
+    session.anew()
     there = guest("systemctl --user show-environment | grep -E '^(GTK_IM_MODULE|QT_IM_MODULE|XMODIFIERS)=' || true")
     look(f"{session.kind}, without: the variables are away", "fcitx" not in there, repr(there))
     page = told()
@@ -514,7 +538,7 @@ def without(session):
     look(f"{session.kind}, without: typed all the same, or the first page says what is wrong", fine or page, typed_in, page)
     stop("fcitx5")
     guest("im-config -n fcitx5")
-    session.again()
+    session.anew()
 
 
 def by_kwin(session):
@@ -527,36 +551,66 @@ def by_kwin(session):
     look("plasma: that is not said once it has", "keyboard" not in told(), told())
 
 
+def out_and_in(session):
+    session.again()
+    opened("gtk4")
+    on()
+    screen.type("nihao ")
+    time.sleep(1)
+    look(f"{session.kind}: typed after out and in", said("gtk4") == "你好", repr(said("gtk4")))
+    stop("window")
+
+
+def killed(session):
+    survives(session, "killed", lambda: guest("pkill -9 -x youmo-engine"))
+
+
+def upgraded(session):
+    survives(session, "upgraded", lambda: put("again"))
+    put("first")
+
+
+def refused():
+    """What SELinux had against us since the start; that it was looking is held too."""
+    enforces = perhaps("getenforce")
+    if os.environ["ROW"] == "Fedora":
+        look("SELinux enforces", enforces == "Enforcing", enforces)
+    if enforces != "Enforcing":
+        return
+    look("SELinux writes what it refuses", perhaps("systemctl is-active auditd") == "active")
+    all_ = guest("sudo ausearch -m avc,user_avc,selinux_err -ts boot 2>&1 || true")
+    ours_ = [line for line in all_.splitlines() if re.search("youmo|fcitx", line, re.I)]
+    look("SELinux refuses us nothing", not ours_ and ("<no matches>" in all_ or "type=" in all_), "\n".join(ours_ or [all_])[-1500:])
+
+
 def main(names):
-    first_too = "first" in names
     kinds = [n for n in names if n not in ("first", "without")]
-    for at, kind in enumerate(kinds):
-        session = Session(kind)
-        if first_too and at == 0:
-            first(session)
+    if "without" in names and "gnomex11" not in names or not kinds:
+        sys.exit("without is gnomex11's, and first a session's: name one")
+    is_first = "first" in names
+    for kind in kinds:
+        cases = [switched, copied, ours, killed, upgraded, typed, out_and_in]
+        if kind == "gnomex11" and "without" in names:
+            cases.insert(-1, without)
+        if is_first:
+            cases.insert(0, first)
         elif kind == "plasma":
-            by_kwin(session)
-        for case in (switched, copied, ours,
-                     lambda s: survives(s, "killed", lambda: guest("pkill -9 -x youmo-engine")),
-                     lambda s: survives(s, "upgraded", lambda: put("again")), typed):
+            cases.insert(0, by_kwin)
+        session = None
+        for case in (None, *cases):
             try:
-                case(session)
+                if case:
+                    case(session)
+                else:
+                    session = Session(kind)
             except Exception as e:  # the others still run
                 screen.shot(f"{kind}-{len(wrong)}-broke")
-                look(f"{kind}: {getattr(case, '__name__', case)}", False, type(e).__name__, e)
-        put("first")
-        if kind == "gnomex11" and "without" in names:
-            without(session)
-        session.again()
-        opened("gtk4")
-        on()
-        screen.type("nihao ")
-        time.sleep(1)
-        look(f"{kind}: typed after out and in", said("gtk4") == "你好", repr(said("gtk4")))
-        stop("window")
-    if guest("getenforce 2>/dev/null || true") == "Enforcing":
-        refused = guest("sudo ausearch -m avc,user_avc,selinux_err -ts boot 2>/dev/null | grep -iE 'youmo|fcitx' || true")
-        look("SELinux refuses us nothing", not refused, refused[-1500:])
+                look(f"{kind}: {case.__name__ if case else 'begun'}", False, type(e).__name__, e)
+                if not case:
+                    break
+        else:
+            is_first = False
+    refused()
     look("all", not wrong, wrong)
     return bool(wrong)
 
