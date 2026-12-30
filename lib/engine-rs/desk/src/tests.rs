@@ -1739,6 +1739,20 @@ fn learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while() {
 }
 
 #[test]
+fn a_toggle_no_file_takes_is_said_once_until_one_did() {
+    let mut r = Room::new("desk-toggle-unkept");
+    for _ in 0..2 {
+        r.desk.set_toggle_unkept(true);
+        assert_eq!(said_over_a_word(&mut r), super::TOGGLE_UNKEPT);
+        r.time += super::TELLS_MS;
+        r.desk.set_toggle_unkept(true);
+        assert_eq!(said_over_a_word(&mut r), "");
+        r.desk.set_toggle_unkept(false);
+    }
+    assert_eq!(said_over_a_word(&mut r), "");
+}
+
+#[test]
 fn an_engine_on_memory_alone_never_says_that_nothing_is_kept() {
     let dir = scratch("desk-memory");
     opened(&dir).close(1_000).unwrap();
@@ -2467,6 +2481,15 @@ fn of_a_connection_a_program_the_characters_just_typed_are_its_own_with_no_field
     r.shown(1, no_field());
     assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, none held");
     assert_eq!(from_menu(&mut r, 1, None), typed, "the first asks again");
+    // the program made its field anew before the menu took the focus
+    r.shown(1, told(1, false, false));
+    r.tap(1, KeySyms::RETURN);
+    let typed = r.typed(1, "ni ").commit;
+    r.shown(1, told(2, false, false));
+    r.shown(1, no_field());
+    assert_eq!(from_menu(&mut r, 2, None), "", "typed in another program, in a field made anew");
+    assert_eq!(from_menu(&mut r, 1, None), typed, "a field made anew");
+    assert_eq!(from_menu(&mut r, 2, None), "", "and still not another's");
 }
 
 #[test]

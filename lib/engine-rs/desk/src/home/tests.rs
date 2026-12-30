@@ -4,6 +4,8 @@ use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
+use youmo_kept::phrases::QuickPhrase;
+use youmo_os_file::testing::set_mode;
 use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION, requirements};
 use youmo_pack::manifest::hex;
 use youmo_pack::testing::{scratch, stored_zip, test_seed};
@@ -244,6 +246,78 @@ fn a_toggle_that_could_not_be_written_is_written_later() {
     t.close(1_000).unwrap();
     let t = h.start(0, WAIT).unwrap();
     assert_ne!(t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on, marks.on);
+}
+
+#[test]
+fn quick_phrases_and_toggles_that_did_not_read_at_the_open_are_told_once_they_do_less_and_less_often() {
+    let root = scratch("home-late");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    let phrase = QuickPhrase { key: "dz".into(), content: "长安街一号".into(), ..QuickPhrase::default() };
+    assert!(h.phrases().put(None, phrase, 1).unwrap());
+    let files = [root.join("host-data/data/quickphrase.d/mine.mb"), root.join("host-config/conf/punctuation.conf")];
+    std::fs::create_dir_all(files[1].parent().unwrap()).unwrap();
+    std::fs::write(&files[1], "Enabled=False\n").unwrap();
+    files.iter().for_each(|f| set_mode(f, 0o000));
+    let mut t = h.start(0, WAIT).unwrap();
+    let marks = |t: &Typist| t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on;
+    let phrases = |t: &mut Typist| {
+        let all = t.quick_phrase(true).unwrap().candidates;
+        t.reset().unwrap();
+        all.iter().any(|c| c == "长安街一号")
+    };
+    assert!(marks(&t) && !phrases(&mut t));
+    let mut now = Instant::now();
+    let mut waits = Vec::new();
+    for _ in 0..8 {
+        let left = h.follows_in(now, true).unwrap();
+        waits.push(left.as_secs_f32().ceil() as u32);
+        now += left;
+        let _ = h.follow(&t, now);
+    }
+    assert_eq!(waits, [2, 4, 8, 15, 30, 60, 60, 60]);
+    assert!(!h.cannot_keep(now), "nothing the user did is lost");
+    assert_eq!(h.follows_in(now, false), None, "amid a word there is nothing to wake for");
+    // one of them alone
+    set_mode(&files[0], 0o600);
+    h.follow(&t, now + Duration::from_secs(59)).unwrap();
+    assert!(!phrases(&mut t), "not yet");
+    now += Duration::from_secs(60);
+    h.follow(&t, now).unwrap();
+    assert!(marks(&t) && phrases(&mut t));
+    set_mode(&files[1], 0o600);
+    now += h.follows_in(now, true).unwrap();
+    h.follow(&t, now).unwrap();
+    assert!(!marks(&t) && phrases(&mut t));
+    assert_eq!(h.follows_in(now, true), None);
+}
+
+#[test]
+fn the_user_is_to_know_of_a_toggle_no_file_takes_for_a_while_till_it_does() {
+    let root = scratch("home-cannot");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    // a folder in its place
+    let conf = root.join("host-config/conf/punctuation.conf");
+    std::fs::create_dir_all(&conf).unwrap();
+    let marks = t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap();
+    t.toggle(marks.id).unwrap();
+    let start = Instant::now();
+    assert!(h.keep(&t, start).is_err());
+    for _ in 0..6 {
+        t.toggle(marks.id).unwrap();
+        assert!(h.keep(&t, start).is_err());
+    }
+    assert_eq!(h.follows_in(start, false), Some(Duration::from_secs(2)), "however often it was turned");
+    assert!(!h.cannot_keep(start + Duration::from_secs(9)));
+    let later = start + Duration::from_secs(10);
+    assert!(h.follow(&t, later).is_err());
+    assert!(h.cannot_keep(later));
+    std::fs::remove_dir(&conf).unwrap();
+    h.keep_last(Some(&t)).unwrap();
+    h.follow(&t, later + Duration::from_secs(60)).unwrap();
+    assert!(conf.is_file() && !h.cannot_keep(later + Duration::from_secs(60)));
 }
 
 // two terminals and two other programs, the user going from one to the next

@@ -26,6 +26,7 @@ napi-derive-ohos = "1.2"
 libc = "0.2"
 
 [dev-dependencies]
+youmo-os-file = { path = "../os-file", features = ["testing"] }
 tempfile = "3"
 youmo-pack = { path = "../pack" }
 

@@ -1,6 +1,9 @@
 //! The messages and their bytes: little-endian numbers, strings as UTF-8 with their length before them. One frame is a
 //! `u32` length and that many bytes; what does not read whole is no message, and the connection ends.
 
+use std::hash::{BuildHasher, RandomState};
+use std::sync::OnceLock;
+
 /// The longest frame's bytes after its length: a page of candidates is far under it.
 pub const MAX_FRAME: usize = 64 * 1024;
 
@@ -59,8 +62,15 @@ pub struct Field {
     pub address: bool,
     /// Where one connection is for every program, as an input method framework's is.
     pub program: Program,
-    /// There too: which of them it is, by a number its shell has for each name. 0: it cannot tell.
+    /// There too: which of them it is, by [number]. 0: it cannot tell.
     pub of: u64,
+}
+
+/// A number for a program's name, the same for as long as this process lives; 0 for no name. Its key is made anew each
+/// time, so that the number tells nobody the name.
+pub fn number(name: &str) -> u64 {
+    static KEY: OnceLock<RandomState> = OnceLock::new();
+    if name.is_empty() { 0 } else { KEY.get_or_init(RandomState::new).hash_one(name).max(1) }
 }
 
 /// What the text service asks. `context` is one of its fields, by a number of its own.
@@ -744,6 +754,12 @@ impl Reply {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_program_has_one_number_and_none_without_a_name() {
+        assert_eq!((number(""), number("a")), (0, number("a")));
+        assert!(number("a") != 0 && number("a") != number("b"));
+    }
 
     fn requests() -> Vec<Request> {
         let (vk, unseen, alt_gr) = (0xbf, true, true);

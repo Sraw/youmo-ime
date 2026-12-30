@@ -93,6 +93,11 @@ pub struct SavedPhrase {
     pub phrase: Option<QuickPhrase>,
 }
 
+/// Where the times of use are, of what the keyboard's host changed.
+pub fn used() -> String {
+    format!("{DIR}/{USED}")
+}
+
 /// [files]' bytes by their paths under the host's directory.
 pub type Files = Vec<(String, Vec<u8>)>;
 
@@ -162,8 +167,7 @@ impl Phrases {
     /// The files the keyboard's host changed: the times of use alone, the later of each kept, as the app may have
     /// written the list since the host read it.
     pub fn keep(&self, changed: &[(String, String)]) -> io::Result<()> {
-        let used = format!("{DIR}/{USED}");
-        let Some((_, text)) = changed.iter().find(|(path, _)| *path == used) else { return Ok(()) };
+        let Some((_, text)) = changed.iter().find(|(path, _)| *path == used()) else { return Ok(()) };
         let told = files::parse_used(text);
         self.change(|all| {
             let mut any = false;

@@ -80,6 +80,9 @@ export const OWN = {
   diagnosis: ['导出诊断信息', 'Export diagnostic information'],
   diagnosis_about: ['测试版才有：把日志和这台电脑的设置情况存成桌面上的一个 zip，发给我们。里面没有你打过的字和词库', 'Test builds only: the logs and how the input method is set up on this computer, as one zip on the desktop to send to us. Nothing you typed and no words are in it'],
   diagnosis_done: ['已保存到桌面：%1$s', 'Saved on the desktop: %1$s'],
+  licenses: ['开源软件许可', 'Open-source licences'],
+  licenses_about: ['用到的开源软件和数据，以及它们的许可，都在这个文件里：%s', 'The open-source software and data in it, and their licences, are in this file: %s'],
+  licenses_open: ['打开', 'Open'],
   version_line: ['Windows 测试版 %1$s（引擎 %2$s）', 'Windows test version %1$s (engine %2$s)'],
 
   methods_lead: ['开着的按从上到下的顺序切换，第一个是默认的。', 'Those that are on are gone round in this order; the first is the one to begin with.'],

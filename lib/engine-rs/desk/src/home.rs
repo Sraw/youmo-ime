@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 use youmo_engine::runtime::assets::files;
 use youmo_kept::confs::Confs;
-use youmo_kept::phrases::Phrases;
+use youmo_kept::phrases::{self, Files, Phrases};
 use youmo_os_file::rename;
 use youmo_pack::shelf::{Checker, Status};
 use youmo_scene::built_in;
@@ -60,7 +60,14 @@ pub const LENT: [&str; 7] = [
 ];
 
 const LEARNING_AGAIN: Duration = Duration::from_secs(600);
-const KEEP_AGAIN: Duration = Duration::from_secs(10);
+// after each time in a row that the host's files did not read or could not be written, and so on at the last
+const KEEP_AGAIN: [u64; 6] = [2, 4, 8, 15, 30, 60];
+// what holds a file as the computer starts is mostly gone by then
+const CANNOT_KEEP: Duration = Duration::from_secs(10);
+
+fn again_in(tries: usize) -> Duration {
+    Duration::from_secs(KEEP_AGAIN[tries.min(KEEP_AGAIN.len() - 1)])
+}
 
 // a file as last looked at
 pub(crate) type Seen = Option<(SystemTime, u64)>;
@@ -74,6 +81,8 @@ pub struct Home {
     phrases: Phrases,
     confs: Confs,
     settings: Seen,
+    // why settings.json could not be read the last time, which is said once, how often in a row and since when
+    unread: Option<(ErrorKind, usize, Instant)>,
     // as it was when last checked, or given to be
     dropped: Seen,
     // when an engine was last to be opened for the learning, which was free and yet not kept
@@ -84,9 +93,16 @@ pub struct Home {
     opened: Option<(PathBuf, Option<Base>)>,
     // the dictionaries as last read
     merged: RefCell<Option<Merged>>,
-    // the host's files that could not be written
+    // the quick phrases as the engine was given them last, and whether they may be other ones by now
+    given: Files,
+    phrases_behind: bool,
+    // when a quick phrase was last used, where that could not be written; the settings files' is with `confs`
     unkept: Vec<(String, String)>,
-    failed: Option<Instant>,
+    // the host's files are to be read or written again: how often in a row by now, and when next
+    tries: usize,
+    again: Option<Instant>,
+    // since when a toggle turned is in no file
+    owes: Option<Instant>,
 }
 
 impl Home {
@@ -107,13 +123,18 @@ impl Home {
             phrases,
             confs,
             settings: None,
+            unread: None,
             dropped: None,
             tried: None,
             waits: None,
             opened: None,
             merged: RefCell::default(),
+            given: Files::new(),
+            phrases_behind: false,
             unkept: Vec::new(),
-            failed: None,
+            tries: 0,
+            again: None,
+            owes: None,
         };
         if let Ok(mut all) = home.stored()
             && settings::take_back_hints(&mut all)
@@ -198,10 +219,9 @@ impl Home {
             .opener
             .open_within(file, 0, size, &name, lent.collect(), Some(&user), offset_ms, wait)?
             .ok_or("the same pack did not open before")?;
-        let left = std::mem::take(&mut self.unkept);
-        let _ = self.write(left);
-        // files that do not read now are not written over either ([Home::keep])
+        let _ = self.write(Vec::new());
         self.tell(&typist)?;
+        self.pace(Instant::now());
         self.opened = Some((pack.to_owned(), Base::of_pack(pack).ok()));
         self.add(&typist)?;
         if restored && typist.keeps() {
@@ -260,25 +280,89 @@ impl Home {
         put(&path, text)
     }
 
-    /// What a key changed of the host's files, written; what cannot be is tried again with a later one.
+    /// What a key changed of the host's files, written; what cannot be is tried again by [Home::follow] and with later keys.
     pub fn keep(&mut self, typist: &Typist, now: Instant) -> io::Result<()> {
         let changed = typist.take_files();
-        let wait = self.failed.is_some_and(|at| now - at < KEEP_AGAIN);
-        if changed.is_empty() && (self.unkept.is_empty() || wait) {
+        if changed.is_empty() && (!self.owed() || !self.due(now)) {
             return Ok(());
         }
-        let mut all = std::mem::take(&mut self.unkept);
-        all.retain(|(path, _)| changed.iter().all(|(new, _)| new != path));
-        all.extend(changed);
-        self.write(all).inspect_err(|_| self.failed = Some(now))
+        if !changed.is_empty() {
+            // the user's own are no tries in a row, which would put the next one off
+            self.tries = 0;
+        }
+        let done = self.write(changed);
+        self.pace(now);
+        done
+    }
+
+    /// The host's files that did not read or could not be written tried again, once it is time, and `typist` told what they
+    /// have that it does not. Not amid a word.
+    pub fn follow(&mut self, typist: &Typist, now: Instant) -> Result<(), String> {
+        if !self.wants() || !self.due(now) {
+            return Ok(());
+        }
+        let done = self.write(typist.take_files()).map_err(|e| e.to_string());
+        let told = self.give(typist, false);
+        self.pace(now);
+        done.and(told)
+    }
+
+    /// How long until [Home::follow] has something to do, or amid a word [Home::keep]; none where nothing waits.
+    pub fn follows_in(&self, now: Instant, rests: bool) -> Option<Duration> {
+        (if rests { self.wants() } else { self.owed() })
+            .then(|| self.again.map_or(Duration::ZERO, |at| at.saturating_duration_since(now)))
+    }
+
+    /// As the engine ends, whatever was tried just before.
+    pub fn keep_last(&mut self, typist: Option<&Typist>) -> io::Result<()> {
+        self.write(typist.map_or_else(Vec::new, Typist::take_files))
+    }
+
+    /// Whether a toggle the user turned is in no file for so long that they are to know.
+    pub fn cannot_keep(&self, now: Instant) -> bool {
+        self.owes.is_some_and(|since| now.saturating_duration_since(since) >= CANNOT_KEEP)
+    }
+
+    /// What is not written yet is given up: a restore put the files back since.
+    pub(crate) fn forget_unkept(&mut self) {
+        self.confs.forget();
+        self.unkept.clear();
+        self.pace(Instant::now());
+    }
+
+    fn owed(&self) -> bool {
+        self.confs.owes() || !self.unkept.is_empty()
+    }
+
+    fn wants(&self) -> bool {
+        self.owed() || self.confs.behind() || self.phrases_behind
+    }
+
+    fn due(&self, now: Instant) -> bool {
+        self.again.is_none_or(|at| now >= at)
+    }
+
+    // after a try: when the next one is
+    fn pace(&mut self, now: Instant) {
+        self.owes = self.confs.owes().then(|| self.owes.unwrap_or(now));
+        if self.owed() || self.confs.unread() || self.phrases_behind {
+            self.again = Some(now + again_in(self.tries));
+            self.tries += 1;
+        } else {
+            (self.tries, self.again) = (0, None);
+        }
     }
 
     fn write(&mut self, changed: Vec<(String, String)>) -> io::Result<()> {
-        let phrases = self.phrases.keep(&changed);
         let confs = self.confs.keep(&changed);
-        // one that did not read is not to be written over, however often
-        if [&phrases, &confs].iter().any(|done| done.as_ref().is_err_and(|e| e.kind() != ErrorKind::InvalidData)) {
-            self.unkept = changed;
+        // the last has all the times of the ones before it
+        let used = changed.into_iter().rfind(|(path, _)| *path == phrases::used());
+        if let Some(used) = used {
+            self.unkept = vec![used];
+        }
+        let phrases = self.phrases.keep(&self.unkept);
+        if phrases.is_ok() {
+            self.unkept.clear();
         }
         phrases.and(confs)
     }
@@ -310,7 +394,20 @@ impl Home {
             return None;
         }
         self.settings = now;
-        Some(match fs::read(&path) {
+        let read = fs::read(&path);
+        let why = read.as_ref().err().map(io::Error::kind).filter(|k| *k != ErrorKind::NotFound);
+        let now = Instant::now();
+        let was = self.unread.take();
+        self.unread = why.map(|why| match was {
+            Some(was) if was.0 == why && now < was.2 + again_in(was.1) => was,
+            Some(was) if was.0 == why => (why, was.1 + 1, now),
+            _ => (why, 0, now),
+        });
+        if why.is_some() && why == was.map(|w| w.0) {
+            self.settings = None;
+            return None;
+        }
+        Some(match read {
             Ok(bytes) => Settings::read(&bytes).map_err(|e| format!("{SETTINGS}: {e}")),
             Err(e) if e.kind() == ErrorKind::NotFound => {
                 let made = put(&path, &settings::first());
@@ -324,6 +421,11 @@ impl Home {
                 Err(format!("{SETTINGS}: {e}"))
             }
         })
+    }
+
+    /// How long until [Home::settings] is to look with no key at a settings.json that could not be read.
+    pub fn settings_in(&self, now: Instant) -> Option<Duration> {
+        self.unread.map(|(_, tries, at)| (at + again_in(tries)).saturating_duration_since(now))
     }
 
     /// settings.json's lines, those not known here too; none where there is no file, Err where it does not read, as it
@@ -388,10 +490,24 @@ impl Home {
     }
 
     /// The host's files as they are now, told to `typist`.
-    pub(crate) fn tell(&self, typist: &Typist) -> Result<(), String> {
-        let mut files = self.phrases.files().unwrap_or_default();
+    pub(crate) fn tell(&mut self, typist: &Typist) -> Result<(), String> {
+        self.give(typist, true)
+    }
+
+    // `always`: whether or not they changed. The host takes what it is not given for its defaults: those that do not read
+    // are given as it had them.
+    fn give(&mut self, typist: &Typist, always: bool) -> Result<(), String> {
+        let had = self.confs.had();
+        let read = self.phrases.files();
+        self.phrases_behind = read.is_err();
+        let other = read.as_ref().is_ok_and(|now| *now != self.given);
+        self.given = read.unwrap_or_else(|_| std::mem::take(&mut self.given));
+        let mut files = self.given.clone();
         files.extend(self.confs.files());
-        typist.set_files(&files)
+        if always || other || self.confs.had() != had {
+            typist.set_files(&files)?;
+        }
+        Ok(())
     }
 }
 

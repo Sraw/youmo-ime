@@ -94,6 +94,18 @@ pub fn chttrans_text(old: Option<&str>, enabled: &[String]) -> String {
     ini::write(&tree)
 }
 
+/// [punctuation_over] for `conf/chttrans.conf`: an input method [new] turned is as [new] has it, the others as they are.
+pub fn chttrans_over(there: Option<&str>, was: Option<&str>, new: &str) -> String {
+    let (mut at, was, new) = (chttrans(there), chttrans(was), chttrans(Some(new)));
+    at.retain(|im| new.contains(im) || !was.contains(im));
+    for im in new {
+        if !was.contains(&im) && !at.contains(&im) {
+            at.push(im);
+        }
+    }
+    chttrans_text(there, &at)
+}
+
 fn flag(tree: &ConfigTree, key: &str, default: bool) -> bool {
     match tree.find(key).map(|n| n.value.as_str()) {
         Some(TRUE) => true,
@@ -192,5 +204,15 @@ mod tests {
         assert_eq!(chttrans(Some(&text)), v(&["engine-wubi"]));
         assert_eq!(chttrans_text(Some(old), &[]), "Engine=OpenCC\n\n");
         assert!(chttrans(None).is_empty());
+    }
+
+    #[test]
+    fn an_input_method_turned_here_is_turned_in_what_another_wrote_and_the_others_stay() {
+        let on = |ims: &[&str]| chttrans_text(None, &v(ims));
+        let over = |there: &str, was: Option<&str>, new: &str| chttrans(Some(&chttrans_over(Some(there), was, new)));
+        assert_eq!(over(&on(&["a", "b"]), None, &on(&["c"])), v(&["a", "b", "c"]));
+        assert_eq!(over(&on(&["a", "b"]), Some(&on(&["a", "c"])), &on(&["c"])), v(&["b"]));
+        assert_eq!(over(&on(&["a"]), None, &on(&["a"])), v(&["a"]), "once");
+        assert!(chttrans_over(Some("[Hotkey]\n0=x\n"), None, &on(&["a"])).contains("[Hotkey]\n0=x\n"));
     }
 }
