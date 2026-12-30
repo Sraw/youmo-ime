@@ -303,7 +303,7 @@ final class ShellTests: XCTestCase {
         let panel = try XCTUnwrap(shell.window.panel)
         XCTAssertTrue(shell.window.shown)
         // 673 by 66 px at 600, 972, with 16 px round it
-        XCTAssertEqual(panel.frame, NSRect(x: 292, y: 982 - (972 - 16 + 98) / 2, width: 353, height: 49))
+        XCTAssertEqual(shell.window.picture?.frame, NSRect(x: 292, y: 982 - (972 - 16 + 98) / 2, width: 353, height: 49))
         XCTAssertEqual(panel.level.rawValue, 26)
         field.caret = .zero
         _ = type("i")

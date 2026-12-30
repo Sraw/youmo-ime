@@ -132,7 +132,7 @@ extension Display {
     init(area: Area, scale: Double) { self.init(area: area, room: area, scale: scale) }
 }
 
-extension CandidateView {
+extension PictureView {
     /// Its own drawing, as its window would have it.
     func image() -> NSBitmapImageRep {
         let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(bounds.width * scale), pixelsHigh: Int(bounds.height * scale), bitsPerSample: 8,
@@ -142,10 +142,12 @@ extension CandidateView {
         cacheDisplay(in: bounds, to: image)
         return image
     }
+}
 
-    /// The middle of `what`; else the shadow.
+extension CandidateView {
+    /// The middle of `what`; else where nothing is.
     func mouse(_ type: NSEvent.EventType, _ what: MacTarget?, flags: NSEvent.ModifierFlags = [], count: Int = 1) {
-        var at = NSPoint(x: 1, y: 1)
+        var at = NSPoint(x: bounds.maxX - 1, y: bounds.maxY - 1)
         if let part = laid?.parts.first(where: { $0.what == what }) {
             at = NSPoint(x: (start.x + (part.left + part.right) / 2) / scale, y: (start.y + (part.top + part.bottom) / 2) / scale)
         } else { precondition(what == nil, "no \(what!)") }

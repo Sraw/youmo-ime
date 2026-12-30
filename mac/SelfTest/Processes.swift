@@ -32,6 +32,7 @@ final class Child {
     /// What was said to a screen reader.
     var said: [String] = []
     var view: CandidateView { window.panel!.contentView as! CandidateView }
+    var picture: PictureView { window.picture!.contentView as! PictureView }
     var laid: MacWindow { view.laid! }
     var field: FakeField { hands.field }
 

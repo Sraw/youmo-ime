@@ -442,11 +442,11 @@ private let typingCases: [Case] = [
             c.hands.tap(escape)
             c.hands.type("nihao")
             defer { c.hands.tap(escape) }
-            let image = c.view.image(), (first, second) = (c.laid.parts[0], c.laid.parts[1])
+            let image = c.picture.image(), (first, second) = (c.laid.parts[0], c.laid.parts[1])
             // the second is not chosen, and no word is in its corner
             return [(second.left + 3, second.top + 3), (first.left + 4, (first.top + first.bottom) / 2)].map { x, y in
                 var rgb = [Int](repeating: 0, count: 4)
-                image.getPixel(&rgb, atX: Int(x + c.view.start.x), y: Int(y + c.view.start.y))
+                image.getPixel(&rgb, atX: Int(x + c.picture.start.x), y: Int(y + c.picture.start.y))
                 return String(format: "%02x%02x%02x", rgb[0], rgb[1], rgb[2])
             }
         }
@@ -467,7 +467,7 @@ private let typingCases: [Case] = [
             c.hands.tap(escape)
             c.hands.type(code)
             defer { c.hands.tap(escape) }
-            texts = c.view.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
+            texts = c.picture.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
             return c.laid
         }
         func items(_ w: MacWindow) -> [MacPart] { w.parts.filter { if case .item = $0.what { true } else { false } } }
@@ -540,8 +540,7 @@ private let typingCases: [Case] = [
                 for (x, y) in [(a.x, a.y), (a.x + a.width - 1, a.y), (a.x, a.y + a.height - 18), (a.x + a.width - 1, a.y + a.height - 18), (a.x + 400, a.y + 400)] {
                     c.field.caret = NSRect(x: x, y: y, width: 1, height: 18)
                     c.hands.type("nihao")
-                    // the shadow may be cut off
-                    let m = c.laid.margin / screen.scale, own = c.window.panel!.frame.insetBy(dx: m, dy: m)
+                    let own = c.window.panel!.frame
                     let of = NSRect(x: screen.room.x, y: screen.room.y, width: screen.room.width, height: screen.room.height)
                     check(of.insetBy(dx: -1, dy: -1).contains(own), "screen \(n), \(x) \(y): \(own)")
                     check(!own.insetBy(dx: 1, dy: 1).intersects(c.field.caret), "the line is seen: \(own)")

@@ -1206,9 +1206,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M19 [P1] macOS：点候选上屏，点箭头、滚轮、触控板翻页
 - **前提**：备忘录；鼠标和触控板。
-- **操作**：打 nihao，点右箭头、左箭头；滚轮下一格、上两格；触控板两指滑一下；点第 2 个候选；再打 nihao，双击第 1 个；再打，在第 1 个上按下，拖到第 2 个上松开。
-- **预期**：翻过去、翻回来；第一页再往前没反应；触控板松手后不接着翻；点的那个上屏，备忘录不丢焦点；双击只上屏一次；拖开了什么也不选。
-- **自测**：`mouse`；外壳的 `testAClickIsForWhatItWentDownAndCameUpOn`、`testTheSecondClickOfTwoIsForOneMorePageAlone`、`testANotchOfTheWheelIsAPageAndOnATrackpadAWay`、`testAClickOnACandidatePutsItInTheFieldTypedIn`；ffi-mac 的 `the_mouse_asks_for_what_is_there`。
+- **操作**：打 nihao，点右箭头、左箭头；滚轮下一格、上两格；触控板两指滑一下；点第 2 个候选；再打 nihao，双击第 1 个；再打，在第 1 个上按下，拖到第 2 个上松开；再打，点候选窗外面那圈阴影下面的一行字。
+- **预期**：翻过去、翻回来；第一页再往前没反应；触控板松手后不接着翻；点的那个上屏，备忘录不丢焦点；双击只上屏一次；拖开了什么也不选；点阴影就是点那行字，光标过去。
+- **自测**：`mouse`；外壳的 `testAClickIsForWhatItWentDownAndCameUpOn`、`testTheMouseIsTheCardsAloneAndTheShadowsTheProgramsUnderIt`、`testTheSecondClickOfTwoIsForOneMorePageAlone`、`testANotchOfTheWheelIsAPageAndOnATrackpadAWay`、`testAClickOnACandidatePutsItInTheFieldTypedIn`；ffi-mac 的 `the_mouse_asks_for_what_is_there`。
 
 ### HK-M20 [P1] macOS：右键点候选出它的卡片，Esc 或再右键收起
 - **前提**：备忘录。

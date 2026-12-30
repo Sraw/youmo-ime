@@ -1,9 +1,13 @@
 import AppKit
 
-/// The candidate window: one panel for as long as the process lives, never the key one, so the program keeps the focus.
+/// The candidate window: two panels for as long as the process lives, never the key one, so the program keeps the focus.
+/// One has the picture and lets the mouse through, as what is under the shadow is the program's to click; the other,
+/// over the card alone and with nothing in it to see, has the mouse and the screen readers.
 final class CandidateWindow {
+    private(set) var picture: NSPanel?
     private(set) var panel: NSPanel?
     private let view = CandidateView()
+    private let drawing = PictureView()
     /// Tests have no desktop to put it on.
     var order: (NSPanel, Bool) -> Void = { $1 ? $0.orderFrontRegardless() : $0.orderOut(nil) }
     private(set) var shown = false
@@ -23,36 +27,48 @@ final class CandidateWindow {
     }
 
     func show(_ scene: Scene, _ laid: MacWindow, on display: Display, over level: Int) {
-        let panel = self.panel ?? make()
-        self.panel = panel
+        let picture = self.picture ?? make(drawing, mouse: false), panel = self.panel ?? make(view, mouse: true)
+        (self.picture, self.panel) = (picture, panel)
         let m = laid.margin, height = scene.height + 2 * m
         let corner = macCorner(left: laid.left - m, top: laid.top - m, height: height, display: display)
         let news = !laid.said.isEmpty && (!shown || laid.said != view.laid?.said)
-        view.scene = scene
         view.laid = laid
+        let card = NSRect(x: corner.x + m / display.scale, y: corner.y + m / display.scale,
+                          width: scene.width / display.scale, height: scene.height / display.scale)
+        view.start = put(panel, card, 0, display.scale)
         view.scale = display.scale
-        let exact = NSRect(x: corner.x, y: corner.y, width: (scene.width + 2 * m) / display.scale, height: height / display.scale)
-        // AppKit rounds a window's frame, and the drawing would move with it by half a point
-        let frame = exact.integral
-        view.start = NSPoint(x: (exact.minX - frame.minX) * display.scale + m, y: (frame.maxY - exact.maxY) * display.scale + m)
-        panel.setFrame(frame, display: false)
-        view.needsDisplay = true
-        // over the program's own, a menu's or the search field's of the system too
-        panel.level = NSWindow.Level(rawValue: level + 1)
-        order(panel, true)
+        drawing.start = put(picture, card, m, display.scale)
+        drawing.scale = display.scale
+        drawing.scene = scene
+        drawing.needsDisplay = true
+        for one in [picture, panel] {
+            // over the program's own, a menu's or the search field's of the system too
+            one.level = NSWindow.Level(rawValue: level + 1)
+            order(one, true)
+        }
         shown = true
         changed(view)
         if news { say(laid.said) }
     }
 
     func hide() {
-        guard shown, let panel else { return }
+        guard shown, let picture, let panel else { return }
         order(panel, false)
+        order(picture, false)
         shown = false
         view.clear()
+        drawing.scene = nil
     }
 
-    private func make() -> NSPanel {
+    /// Where the card is in the panel put round it with `margin` px more, in px: AppKit rounds a window's frame, and
+    /// the drawing would move with it by half a point.
+    private func put(_ panel: NSPanel, _ card: NSRect, _ margin: Double, _ scale: Double) -> NSPoint {
+        let frame = card.insetBy(dx: -margin / scale, dy: -margin / scale).integral
+        panel.setFrame(frame, display: false)
+        return NSPoint(x: (card.minX - frame.minX) * scale, y: (frame.maxY - card.maxY) * scale)
+    }
+
+    private func make(_ view: NSView, mouse: Bool) -> NSPanel {
         let p = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         p.isOpaque = false
         p.backgroundColor = .clear
@@ -61,18 +77,18 @@ final class CandidateWindow {
         p.hidesOnDeactivate = false
         p.isReleasedWhenClosed = false
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-        view.did = { [weak self] in self?.did($0) }
+        // said either way: left alone, the clicks on what is transparent are the program's under it
+        p.ignoresMouseEvents = !mouse
+        // AppKit tells Spotlight of every window a program has, by number and title, each time it comes and goes
+        p.isExcludedFromWindowsMenu = true
+        self.view.did = { [weak self] in self?.did($0) }
         p.contentView = view
         return p
     }
 }
 
-final class CandidateView: NSView {
+final class PictureView: NSView {
     var scene: Scene?
-    var laid: MacWindow? {
-        didSet { if laid?.items != oldValue?.items || laid?.page != oldValue?.page { items = nil } }
-    }
-    var did: (MacDid) -> Void = { _ in }
     /// Where the scene's upper left corner is, in px.
     var start = NSPoint.zero
     var scale = 1.0
@@ -85,6 +101,21 @@ final class CandidateView: NSView {
         g.translateBy(x: start.x, y: start.y)
         WindowPainter.draw(scene.base, in: g)
     }
+
+    override func isAccessibilityElement() -> Bool { false }
+}
+
+/// The card's mouse, and its list for a screen reader.
+final class CandidateView: NSView {
+    var laid: MacWindow? {
+        didSet { if laid?.items != oldValue?.items || laid?.page != oldValue?.page { items = nil } }
+    }
+    var did: (MacDid) -> Void = { _ in }
+    /// Where the card's upper left corner is, in px.
+    var start = NSPoint.zero
+    var scale = 1.0
+
+    override var isFlipped: Bool { true }
 
     // MARK: the mouse
 
@@ -107,7 +138,7 @@ final class CandidateView: NSView {
 
     /// Another window is another matter.
     func clear() {
-        (scene, laid, pressed, rolled) = (nil, nil, nil, 0)
+        (laid, pressed, rolled) = (nil, nil, 0)
     }
 
     private func press(_ event: NSEvent, left: Bool, right: Bool) -> Press? {
