@@ -1,0 +1,214 @@
+//! What keeps fcitx5 from typing with the input method, and the way out of each. `is` is the page's name for it.
+
+use serde_json::{Value as Json, json};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Packages {
+    Apt,
+    Dnf,
+    Pacman,
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fcitx5 {
+    Absent,
+    /// Runs or not: it loads nothing from outside of itself.
+    Flatpak,
+    Stopped,
+    Runs,
+}
+
+/// As the system is now.
+#[derive(Clone, Debug)]
+pub struct Facts {
+    pub packages: Packages,
+    /// The desktops that let one program type, chosen in their own way; both on Wayland.
+    pub kde: bool,
+    pub gnome: bool,
+    pub fcitx5: Fcitx5,
+    pub version: Option<[u32; 3]>,
+    /// Our addon's files are there.
+    pub addon: bool,
+    /// The fcitx5 that runs has read them.
+    pub known: bool,
+    /// The user has the input method on.
+    pub on: bool,
+    /// KDE has fcitx5 type.
+    pub keyboard: bool,
+    pub plasma: Option<[u32; 3]>,
+    /// GNOME's extension that draws the candidates; None: GNOME does not say.
+    pub kimpanel: Option<bool>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Trouble {
+    pub is: &'static str,
+    pub args: Vec<String>,
+    pub command: Option<&'static str>,
+}
+
+// what the addon is compiled with
+const OLDEST: [u32; 3] = [5, 0, 21];
+// reported to lose Shift and Ctrl together
+const PLASMA: ([u32; 3], [u32; 3]) = ([5, 1, 7], [6, 7, 0]);
+
+// typing goes on with these
+const NOTES: [&str; 3] = ["old", "plasma", "kimpanel"];
+
+fn said(is: &'static str) -> Trouble {
+    Trouble { is, args: Vec::new(), command: None }
+}
+
+fn by(is: &'static str, command: Option<&'static str>) -> Trouble {
+    Trouble { command, ..said(is) }
+}
+
+/// The most hindering first; what cannot be known until it is gone is not told.
+pub fn troubles(f: &Facts) -> Vec<Trouble> {
+    match f.fcitx5 {
+        Fcitx5::Absent => return vec![by("none", install(f.packages))],
+        Fcitx5::Flatpak => return vec![by("flatpak", replace(f.packages))],
+        _ if !f.addon => return vec![said("addon")],
+        _ => {}
+    }
+    let mut all = Vec::new();
+    if f.kde && !f.keyboard {
+        all.push(said("keyboard"));
+    }
+    if f.fcitx5 == Fcitx5::Stopped {
+        // KDE starts the one that is chosen
+        if all.is_empty() {
+            let command = autostart(f.packages);
+            all.push(by(if command.is_some() { "stopped" } else { "stopped_bare" }, command));
+        }
+        return all;
+    }
+    let told = |v: [u32; 3]| v.map(|n| n.to_string()).join(".");
+    if let Some(version) = f.version {
+        let plasma = f.plasma.filter(|p| version <= PLASMA.0 && *p >= PLASMA.1);
+        if version < OLDEST {
+            all.push(Trouble { args: vec![told(version)], ..said("old") });
+        } else if let Some(plasma) = plasma {
+            all.push(Trouble { args: vec![told(version), told(plasma)], ..said("plasma") });
+        }
+    }
+    if f.gnome && f.kimpanel == Some(false) {
+        all.push(said("kimpanel"));
+    }
+    match (f.known, f.on) {
+        // restarted by itself it is no more the one that KWin lets type
+        (false, _) if f.kde => all.push(said("relogin")),
+        (false, _) => all.push(by("restart", Some("fcitx5 -rd"))),
+        (true, false) => all.push(said("off")),
+        (true, true) => {}
+    }
+    all
+}
+
+/// For the page, `enabled` where nothing keeps the user from typing.
+pub fn told(f: &Facts) -> Json {
+    let all = troubles(f);
+    let each = |t: &Trouble| json!({"is": t.is, "args": t.args, "command": t.command});
+    json!({
+        "enabled": all.iter().all(|t| NOTES.contains(&t.is)), "installed": f.addon,
+        "troubles": all.iter().map(each).collect::<Vec<_>>(),
+    })
+}
+
+fn install(packages: Packages) -> Option<&'static str> {
+    match packages {
+        Packages::Apt => Some("sudo apt install fcitx5 im-config && im-config -n fcitx5"),
+        Packages::Dnf => Some("sudo dnf install fcitx5 fcitx5-autostart"),
+        Packages::Pacman => Some("sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool"),
+        Packages::Other => None,
+    }
+}
+
+fn replace(packages: Packages) -> Option<&'static str> {
+    match packages {
+        Packages::Apt => {
+            Some("flatpak uninstall org.fcitx.Fcitx5; sudo apt install fcitx5 im-config && im-config -n fcitx5")
+        }
+        Packages::Dnf => Some("flatpak uninstall org.fcitx.Fcitx5; sudo dnf install fcitx5 fcitx5-autostart"),
+        Packages::Pacman => {
+            Some("flatpak uninstall org.fcitx.Fcitx5; sudo pacman -S fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool")
+        }
+        Packages::Other => Some("flatpak uninstall org.fcitx.Fcitx5"),
+    }
+}
+
+fn autostart(packages: Packages) -> Option<&'static str> {
+    match packages {
+        Packages::Apt => Some("im-config -n fcitx5"),
+        Packages::Dnf => Some("sudo dnf install fcitx5-autostart"),
+        Packages::Pacman | Packages::Other => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WELL: Facts = Facts {
+        packages: Packages::Apt,
+        kde: false,
+        gnome: false,
+        fcitx5: Fcitx5::Runs,
+        version: Some([5, 1, 12]),
+        addon: true,
+        known: true,
+        on: true,
+        keyboard: false,
+        plasma: None,
+        kimpanel: None,
+    };
+
+    fn names(f: &Facts) -> Vec<&'static str> {
+        troubles(f).iter().map(|t| t.is).collect()
+    }
+
+    #[test]
+    fn nothing_is_said_where_all_is_well() {
+        let kde = Facts { kde: true, keyboard: true, plasma: Some([6, 7, 2]), ..WELL };
+        let gnome = Facts { gnome: true, kimpanel: Some(true), ..WELL };
+        for f in [WELL, kde, gnome, Facts { version: None, ..WELL }, Facts { gnome: true, ..WELL }] {
+            assert_eq!(names(&f), [""; 0], "{f:?}");
+            assert_eq!(told(&f)["enabled"], true);
+        }
+    }
+
+    #[test]
+    fn each_thing_that_is_wrong_is_said_by_itself() {
+        let kde = Facts { kde: true, keyboard: true, ..WELL };
+        for (f, is) in [
+            // what is behind it is not known yet, and not told
+            (Facts { fcitx5: Fcitx5::Absent, addon: false, known: false, on: false, ..WELL }, "none"),
+            (Facts { fcitx5: Fcitx5::Flatpak, known: false, on: false, ..WELL }, "flatpak"),
+            (Facts { addon: false, known: false, on: false, ..WELL }, "addon"),
+            (Facts { fcitx5: Fcitx5::Stopped, known: false, on: false, ..WELL }, "stopped"),
+            (Facts { fcitx5: Fcitx5::Stopped, packages: Packages::Pacman, ..WELL }, "stopped_bare"),
+            (Facts { fcitx5: Fcitx5::Stopped, keyboard: false, ..kde.clone() }, "keyboard"),
+            (Facts { keyboard: false, ..kde.clone() }, "keyboard"),
+            (Facts { known: false, on: false, ..WELL }, "restart"),
+            (Facts { known: false, on: false, ..kde }, "relogin"),
+            (Facts { on: false, ..WELL }, "off"),
+        ] {
+            assert_eq!(names(&f), [is], "{f:?}");
+            assert_eq!(told(&f)["enabled"], false, "{is}");
+        }
+    }
+
+    #[test]
+    fn versions_that_do_not_go_together_are_told_of_and_the_rest_goes_on() {
+        let neon = Facts { kde: true, keyboard: true, version: Some([5, 1, 7]), plasma: Some([6, 7, 0]), ..WELL };
+        assert_eq!(troubles(&neon)[0].args, ["5.1.7", "6.7.0"]);
+        assert_eq!((names(&neon), told(&neon)["enabled"].as_bool()), (vec!["plasma"], Some(true)));
+        assert_eq!(names(&Facts { plasma: Some([6, 6, 5]), ..neon.clone() }), [""; 0]);
+        assert_eq!(names(&Facts { version: Some([5, 1, 8]), ..neon }), [""; 0]);
+        assert_eq!(names(&Facts { version: Some([5, 0, 20]), ..WELL }), ["old"]);
+        assert_eq!(names(&Facts { version: Some(OLDEST), ..WELL }), [""; 0]);
+        let gnome = Facts { gnome: true, kimpanel: Some(false), on: false, ..WELL };
+        assert_eq!((names(&gnome), told(&gnome)["enabled"].as_bool()), (vec!["kimpanel", "off"], Some(false)));
+    }
+}

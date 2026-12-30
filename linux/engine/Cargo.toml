@@ -17,6 +17,7 @@ log = []
 test-key = ["youmo-pack/test-key"]
 
 [dependencies]
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 serde_json = "1"
 youmo-desk = { path = "../../lib/engine-rs/desk" }
 youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["engine"] }

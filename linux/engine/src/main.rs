@@ -1,6 +1,7 @@
 //! The engine's process: one for a user, started by the session's D-Bus as the first shell asks for it, never by hand.
 //! It says nothing of what is typed. Where it cannot run it says why on standard error, which systemd's journal has.
 
+mod clipboard;
 mod fcitx5;
 mod log;
 mod theme;
@@ -40,7 +41,7 @@ fn main() {
     let there = run.clone();
     std::thread::spawn(move || told(&there));
     let skin = Skin::new(&data);
-    let setup = Setup { computer: Computer::Linux, data, app: app(), checker: built::checker() };
+    let setup = Setup { computer: Computer::Linux, data, app: installed("share/youmo"), checker: built::checker() };
     let system = Linux { log: Log::open(), last: RefCell::default(), run: run.clone(), skin };
     serve::serve(&system, setup, &Sockets { run, typing: true }, own, &Numbers::default(), &to, &heard)
 }
@@ -59,10 +60,10 @@ fn told(run: &Path) {
     }
 }
 
-// what the packages put in `share/youmo`, beside the `libexec` this program is in
-fn app() -> PathBuf {
+// what the packages put beside the `libexec/youmo` this program is in
+fn installed(at: &str) -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
-    exe.ancestors().nth(3).map(|top| top.join("share/youmo")).unwrap_or_default()
+    exe.ancestors().nth(3).map(|top| top.join(at)).unwrap_or_default()
 }
 
 struct Linux {
@@ -109,9 +110,13 @@ impl System for Linux {
         free
     }
 
+    fn clipboard(&self) -> Option<fn(&str) -> bool> {
+        clipboard::is_there().then_some(clipboard::put)
+    }
+
     fn open_settings(&self, page: &str) -> Result<(), String> {
-        let beside = std::env::current_exe().map_err(|e| e.kind().to_string())?.with_file_name("youmo-settings");
-        let mut child = Command::new(beside).arg(page).spawn().map_err(|e| e.kind().to_string())?;
+        let mut child =
+            Command::new(installed("bin/youmo-settings")).arg(page).spawn().map_err(|e| e.kind().to_string())?;
         std::thread::spawn(move || child.wait());
         Ok(())
     }

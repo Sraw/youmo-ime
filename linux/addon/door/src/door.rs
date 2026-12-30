@@ -127,7 +127,7 @@ impl<P: Ports> Door<P> {
         }
         let shown = self.ask(Request::Hold { context, page, index })?;
         let Some(card) = shown.card else { return Some(Held { page: shown.page, lines: Vec::new() }) };
-        let lines = card.rows.into_iter().filter_map(|r| Some((r.id?, r.text))).collect();
+        let lines = card.rows.into_iter().filter_map(|r| Some((r.id?, labelled(r.text, &r.comment)))).collect();
         let shut = self.ask(Request::Choose { context, page: shown.page, row: SHUT })?;
         Some(Held { page: shut.page, lines })
     }
@@ -285,6 +285,14 @@ impl<P: Ports> Door<P> {
 pub fn key(sym: i32, states: i32, code: u32, time_ms: u32, now_ms: u64, up: bool, repeat: bool) -> Key {
     let time = if time_ms == 0 { now_ms as i64 } else { time_ms.into() };
     keys::read(sym, states, code, up, repeat, time)
+}
+
+// fcitx5's menu has no second column: what 撤销 takes back is told beside it
+fn labelled(text: String, comment: &str) -> String {
+    match comment {
+        "" | "›" => text,
+        said => format!("{text}　{said}"),
+    }
 }
 
 /// The end of `text` before its character `cursor` that the engine may be told.
@@ -462,6 +470,12 @@ mod tests {
         letter(&mut door, ' ');
         assert!(letter(&mut door, 'n').is_some());
         assert_eq!(starts.trouble(), None);
+    }
+
+    #[test]
+    fn what_is_taken_back_is_told_in_the_menus_line() {
+        assert_eq!(labelled("撤销".into(), "已屏蔽「你」"), "撤销　已屏蔽「你」");
+        assert_eq!(["", "›"].map(|c| labelled("屏蔽".into(), c)), ["屏蔽", "屏蔽"]);
     }
 
     #[test]

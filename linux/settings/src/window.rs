@@ -1,0 +1,154 @@
+//! The window, and what its page may ask of this program.
+
+use crate::alone::{Alone, Asked};
+use crate::{dark, files};
+use gtk::prelude::GtkWindowExt;
+use serde_json::{Value as Json, json};
+use std::sync::mpsc::sync_channel;
+use tauri::webview::PageLoadEvent;
+use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use youmo_settings::kinds;
+use youmo_settings_linux::engine::{self, Engine};
+use youmo_settings_linux::{checks, facts, fcitx5};
+
+const MAIN: &str = "main";
+// where Tauri serves the page from
+const HOST: &str = "localhost";
+
+struct Began(&'static str);
+
+/// One request to the engine, and its answer. A file is picked by [file] alone.
+#[tauri::command(async)]
+fn ask(engine: State<'_, Engine>, request: Json) -> Json {
+    if kinds::names_one(&request) {
+        return json!({"error": "asked"});
+    }
+    engine.ask(&request)
+}
+
+/// The user picks a file in a dialog, and the engine is asked about it.
+#[tauri::command(async)]
+fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: String, date: String) -> Json {
+    let Some(kind) = kinds::of(&what) else {
+        return json!({"error": "asked"});
+    };
+    let (to, picked) = sync_channel(1);
+    let over = window.clone();
+    let dialog = move || drop(to.send(files::pick(over.gtk_window().ok().as_ref(), kind, &title, &date)));
+    if window.run_on_main_thread(dialog).is_err() {
+        return json!({"error": "io", "why": "no main thread"});
+    }
+    let Some(at) = picked.recv().ok().flatten() else {
+        return json!({"cancelled": true});
+    };
+    let Some(at) = at.to_str() else {
+        return json!({"error": "io", "why": format!("{} ?", at.display())});
+    };
+    // the page says what goes on only from here: the dialog was over it till now
+    let _ = window.eval("window.dispatchEvent(new Event('picked'))");
+    engine.ask(&json!({"do": kind.ask, "path": at}))
+}
+
+/// What the system has of the input method and lacks, and this program's own state.
+#[tauri::command(async)]
+fn system(began: State<'_, Began>) -> Json {
+    let mut said = checks::told(&facts::now());
+    said["locale"] = locale().into();
+    said["page"] = began.0.into();
+    said["build"] = env!("CARGO_PKG_VERSION").into();
+    said["diag"] = false.into();
+    said["platform"] = "linux".into();
+    said
+}
+
+fn locale() -> String {
+    let of = |name| std::env::var(name).ok().filter(|v| !v.is_empty());
+    // the first that is set, as gettext goes
+    ["LC_ALL", "LC_MESSAGES", "LANG"].into_iter().find_map(of).unwrap_or_else(|| "C".into())
+}
+
+#[tauri::command(async)]
+fn enable() -> bool {
+    fcitx5::asked(|f| f.add_us().map(Json::Bool)) == true
+}
+
+/// fcitx5's own settings.
+#[tauri::command(async)]
+fn languages() -> bool {
+    fcitx5::asked(|f| f.configure().map(|()| Json::Bool(true))) == true
+}
+
+#[tauri::command(async)]
+fn keyboard() -> bool {
+    engine::open_keyboard()
+}
+
+#[tauri::command(async)]
+fn shift(ours: Option<bool>) -> Json {
+    fcitx5::shift(ours)
+}
+
+pub fn run(engine: Engine, page: &'static str, alone: Alone) {
+    let built = tauri::Builder::default()
+        .manage(engine)
+        .manage(Began(page))
+        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages, keyboard, shift])
+        .setup(|app| {
+            dark::follow(app.handle());
+            open(app.handle())?;
+            let handle = app.handle().clone();
+            alone.listen(move |asked| {
+                let there = handle.clone();
+                let _ = handle.run_on_main_thread(move || show(&there, &asked));
+            });
+            Ok(())
+        })
+        .run(tauri::generate_context!());
+    if let Err(e) = built {
+        eprintln!("youmo-settings: no window: {e}");
+        std::process::exit(1);
+    }
+}
+
+fn open(app: &AppHandle) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
+        .title("幽默输入法设置")
+        .inner_size(980.0, 700.0)
+        .min_inner_size(720.0, 480.0)
+        .center()
+        // nothing of it is kept on the disk
+        .incognito(true)
+        .devtools(false)
+        .on_navigation(|to| to.scheme() == "tauri" && to.host_str() == Some(HOST))
+        .visible(false)
+        .on_page_load(|window, load| {
+            if load.event() == PageLoadEvent::Finished {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        })
+        .build()?;
+    // what shows before the page has drawn
+    let dark = matches!(window.theme(), Ok(Theme::Dark));
+    let colour = if dark { [0x15, 0x17, 0x1a, 255] } else { [0xf6, 0xf7, 0xf9, 255] };
+    let _ = window.set_background_color(Some(colour.into()));
+    Ok(())
+}
+
+// asked for by another start of this program
+fn show(app: &AppHandle, asked: &Asked) {
+    let Some(window) = app.get_webview_window(MAIN) else {
+        return;
+    };
+    let _ = window.unminimize();
+    match window.gtk_window() {
+        Ok(gtk) if !asked.token.is_empty() => gtk.set_startup_id(&asked.token),
+        // Wayland lets no window come to the front by itself, but for a new one
+        _ if window.is_focused().is_ok_and(|f| !f) => drop(window.hide()),
+        _ => {}
+    }
+    let _ = window.show();
+    let _ = window.set_focus();
+    // an open dialog of the page's keeps it where it is
+    let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('page', {{detail: '{}'}}))", asked.page));
+}
