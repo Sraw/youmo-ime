@@ -64,11 +64,9 @@ impl Talk {
     /// The program did not take the piece [Talk::heard] gave: it comes again, and what is said after it is not underlined
     /// till then. Left in the field as text, that would be counted off the piece, which it is not.
     pub fn refused(&mut self, shown: &mut Shown) {
-        if false {
-            self.spoken = 0;
-            shown.preedit.clear();
-            shown.preedit_cursor = 0;
-        }
+        self.spoken = 0;
+        shown.preedit.clear();
+        shown.preedit_cursor = 0;
     }
 
     /// An answer to [Talk::ask] did not come: whether the composition stays as it is, to be asked after again. Else it is
