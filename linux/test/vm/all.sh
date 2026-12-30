@@ -60,14 +60,16 @@ if [ "$from" = desktops ]; then
   # their room is wanted
   inside containers-away
   inside desktops
-  send "$made" packages
   # the tests' tools alone: the packages are put in by the cases
   "$vm" ssh 'sudo tar --no-same-owner -C / -xf - ./tests' <"$made/built.tar"
-  "$vm" ssh 'mkdir -p Downloads && cp work/packages/first/*.* Downloads/ && rm -f Downloads/*.tar'
-  "$vm" ssh 'cat >Downloads/text.youmopack' <"$pack"
+  "$vm" ssh 'mkdir -p Downloads && cat >Downloads/text.youmopack' <"$pack"
   "$vm" down
   "$vm" up
 fi
+# they may have been made anew since
+"$vm" ssh 'rm -rf work/packages Downloads/*.deb Downloads/*.rpm Downloads/*.pkg.*'
+send "$made" packages
+"$vm" ssh 'mkdir -p Downloads && cp work/packages/first/*.* Downloads/ && rm -f Downloads/*.tar'
 send "$here" inside.py windows.py guest.sh
 # shellcheck disable=SC2154
 ROW=$row "${PYTHON:-python3}" "$here/cases.py" "$out" "$@"

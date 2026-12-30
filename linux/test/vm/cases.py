@@ -176,6 +176,14 @@ class Session:
         screen.press("Return")
         self.begun()
 
+    def restarted(self):
+        """The machine shut down and begun, and the user in by the login that needs no password."""
+        boot = "cat /proc/sys/kernel/random/boot_id"
+        was = guest(boot)
+        perhaps("sudo systemctl reboot")
+        look(f"{self.kind}: restarted", until(lambda: perhaps(boot) not in ("", was), 240, 3))
+        self.begun()
+
     def to_scale(self, scale):
         if self.gnome or self.kind == "cinnamon":
             inside("scale", str(scale), self.kind)
@@ -649,12 +657,30 @@ def by_kwin(session):
 
 
 def out_and_in(session):
-    session.again()
+    for how, goes in ("out and in", session.again), ("the machine's restart", session.restarted):
+        goes()
+        opened("gtk4")
+        on()
+        screen.type("nihao ")
+        time.sleep(1)
+        look(f"{session.kind}: typed after {how}", said("gtk4") == "你好", repr(said("gtk4")))
+        stop("window")
+
+
+def menu_alone(session):
+    """The engine is gone, as after an update; a field is come to, and nothing is typed before the menu is opened."""
+    # where the icon is is found by typing, once
+    settings(session)
+    guest("pkill -x youmo-settings; true")
+    time.sleep(1.5)
     opened("gtk4")
     on()
-    screen.type("nihao ")
-    time.sleep(1)
-    look(f"{session.kind}: typed after out and in", said("gtk4") == "你好", repr(said("gtk4")))
+    screen.type("ni ")
+    stop("window")
+    guest("pkill -9 -x youmo-engine")
+    opened("gtk4")
+    look(f"{session.kind}, no engine: the menu's 设置… opens them", picked(session, 1) and until(settings_pid, 20))
+    guest("pkill -x youmo-settings; true")
     stop("window")
 
 
@@ -686,7 +712,7 @@ def main(names):
         sys.exit("without is gnomex11's, and first a session's: name one")
     is_first = "first" in names
     for kind in kinds:
-        cases = [switched, copied, given, ours, killed, upgraded, typed, out_and_in]
+        cases = [switched, copied, given, menu_alone, ours, killed, upgraded, typed, out_and_in]
         # by name: these alone
         cases = [case for case in cases if case.__name__ in names] or cases
         if kind == "gnomex11" and "without" in names:
