@@ -51,7 +51,16 @@ test('Linux says each thing that is wrong with the way out of it, and nothing wh
   assert.deepEqual(told(false, { is: 'none', command: 'sudo apt install fcitx5' }), ['sudo apt install fcitx5', t('fcitx5_none')]);
   assert.deepEqual(told(false, { is: 'keyboard' }, { is: 'off' }).length, 4);
   assert.ok(told(true, { is: 'plasma', args: ['5.1.7', '6.7'] }).some((text) => text.includes('5.1.7') && text.includes('6.7')));
-  for (const is of ['flatpak', 'addon', 'stopped', 'stopped_bare', 'relogin', 'restart', 'old', 'kimpanel']) assert.equal(told(false, { is, args: ['5'] }).length, 1, is);
+  for (const is of ['silent', 'flatpak', 'addon', 'stopped', 'stopped_bare', 'relogin', 'restart', 'old', 'kimpanel', 'modules']) assert.equal(told(false, { is, args: ['5'] }).length, 1, is);
+});
+
+test('each way an engine ends without having begun has its words', () => {
+  const rust = readFileSync(new URL('../../../lib/engine-rs/desk/src/system.rs', import.meta.url), 'utf8');
+  const ways = [...rust.match(/pub enum Ended \{([\s\S]*?)\n\}/)[1].matchAll(/^    ([A-Z]\w+),$/gm)].map((m) => m[1]);
+  assert.equal(ways.length, 7);
+  for (const code of ways) assert.equal(why(new Failed({ error: 'not_started', code })), t('e_not_started', t(`ended_${code}`)));
+  assert.ok(why(new Failed({ error: 'not_started', code: 'unsaid', why: 'no bus' })).includes('no bus'));
+  assert.equal(why(new Failed({ error: 'not_started', why: 'as macOS says' })), t('e_not_started', 'as macOS says'));
 });
 
 test('a page left hears no more keys for a shortcut', async () => {

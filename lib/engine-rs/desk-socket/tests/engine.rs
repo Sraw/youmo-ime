@@ -355,6 +355,14 @@ fn an_engine_whose_folder_is_taken_leaves_in_time_with_every_file_as_it_was() {
     let mut shell = place.shell();
     assert!(shell.up(UP));
     let word = shell.teach();
+    // a pick is answered before it is written, and nothing waits for that where the engine is killed
+    let log = place.data_dir().join("engine/learn.log");
+    let picks = || std::fs::read(&log).unwrap().windows(word.len()).filter(|w| *w == word.as_bytes()).count();
+    let start = Instant::now();
+    while picks() < 4 {
+        assert!(start.elapsed() < UP, "{} written", picks());
+        std::thread::sleep(Duration::from_millis(20));
+    }
     third.signal(libc::SIGKILL);
     third.0.wait().unwrap();
     let _fourth = place.start();

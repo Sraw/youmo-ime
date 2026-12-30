@@ -30,6 +30,7 @@ export async function askFile(what, title, text) {
 
 export const system = () => call('system');
 export const enable = () => call('enable');
+/** The system's settings of the input methods; false: on Linux fcitx5 has no program for them. */
 export const languages = () => call('languages');
 // Linux: KDE's page of who types for it, and whether a Shift tapped alone is ours and not fcitx5's
 export const keyboard = () => call('keyboard');
@@ -73,7 +74,7 @@ export function why(e) {
     case 'rare.unavailable': return t('rare_chars_unavailable');
     case 'aux.refused': return t(said.what === 'write' ? 'aux_code_import_failed' : `aux_code_import_${said.what}`);
     case 'theme.refused': return said.said;
-    case 'not_started': return t('e_not_started', said.why);
+    case 'not_started': return t('e_not_started', has(`ended_${said.code}`) ? t(`ended_${said.code}`, said.why) : said.why);
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
     case 'fcitx5': return t('e_fcitx5', said.why);
     case 'io':

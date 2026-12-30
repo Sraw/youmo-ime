@@ -103,6 +103,8 @@ pub struct Desk {
     focus: Option<Field>,
     // the program that spoke last is the one the user is in
     front: bool,
+    // the user is in the settings program's window, by its own word
+    in_settings: bool,
     // a program may ask about one key several times, and each time it is told of again
     seen: Option<Key>,
     tip: String,
@@ -151,6 +153,7 @@ impl Desk {
             clients: HashMap::new(),
             focus: None,
             front: false,
+            in_settings: false,
             seen: None,
             tip: String::new(),
             look: Look::default(),
@@ -612,7 +615,17 @@ impl Desk {
     fn kind(&self) -> Kind {
         let Some((id, context)) = self.focus else { return UNTOLD };
         let told = self.clients.values().find(|c| c.id == id).and_then(|c| c.told);
-        told.filter(|t| t.0 == context).map_or(UNTOLD, |t| t.1)
+        let kind = told.filter(|t| t.0 == context).map_or(UNTOLD, |t| t.1);
+        Kind { private: kind.private || self.in_settings, ..kind }
+    }
+
+    /// Whether the user is in the settings program's window, whose fields then are private whatever is told of them: a
+    /// framework may have another name for the program they are in.
+    pub fn set_in_settings(&mut self, is: bool) {
+        if self.in_settings != is {
+            self.in_settings = is;
+            self.told_field();
+        }
     }
 
     // not what a program types that the user is not in, as any may where no field is held
@@ -1156,6 +1169,7 @@ impl Desk {
             self.use_habits = Some(!self.settings.use_habits);
         }
         if id == ADD_WORD {
+            self.just.menu_picked(self.focus);
             return self.add_word();
         }
         if self.methods.iter().any(|m| m == id) {

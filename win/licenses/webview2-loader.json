@@ -1,0 +1,10 @@
+{
+    "uniqueId": "microsoft/WebView2 loader",
+    "artifactVersion": "1.0.3800.47",
+    "description": "WebView2LoaderStatic.lib of Microsoft's WebView2 SDK, linked into the settings program by the crate webview2-com-sys.",
+    "name": "microsoft/WebView2 loader",
+    "website": "https://www.nuget.org/packages/Microsoft.Web.WebView2",
+    "licenses": [
+        "BSD-3-Clause"
+    ]
+}

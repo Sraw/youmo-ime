@@ -1772,3 +1772,23 @@ fn clearing_what_was_learned_forgets_the_characters_just_typed() {
     assert_eq!(e.desk.as_mut().unwrap().typed_left(Instant::now()), None);
     e.close();
 }
+
+#[cfg(unix)]
+#[test]
+fn a_pipe_picked_as_a_file_is_refused_and_holds_nobody() {
+    let root = scratch("manage-pipe");
+    let mut e = Engine::open(&root);
+    let pipe = root.join("pipe.txt");
+    assert!(Command::new("mkfifo").arg(&pipe).status().unwrap().success());
+    for file in ["pack", "words", "theme", "backup", "common", "phrases", "quick", "aux", "bases"] {
+        let ask = json!({"do": format!("{file}.file"), "path": pipe});
+        let Answered::Later(read) = e.hear(ask) else { panic!("{file}: on the engine's thread") };
+        let (to, said) = std::sync::mpsc::channel();
+        std::thread::spawn(move || to.send(read()));
+        let said = said.recv_timeout(Duration::from_secs(5)).unwrap_or_else(|_| panic!("{file} waits"));
+        // of a dictionary it is only told that the reading has begun
+        let said = if file == "bases" { e.base_file(&pipe) } else { said };
+        assert_eq!(said["error"], "not_a_file", "{file}");
+    }
+    e.close();
+}
