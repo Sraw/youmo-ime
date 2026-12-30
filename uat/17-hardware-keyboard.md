@@ -1143,9 +1143,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W130 [P0] Windows：装到别的盘，各种程序里都能打
 - **前提**：B0-Windows，没装过；有一块 NTFS 的 D 盘。
 - **操作**：
-  1. 位置写 `D:\`，装。在记事本、浏览器、一个 32 位程序、以管理员身份运行的记事本里各打 `ni` 空格；从「中」的菜单打开设置。
+  1. 在「装在哪里」那一页（不用 `/D=`）把位置写成 `D:\`，装。在记事本、浏览器、一个 32 位程序、以管理员身份运行的记事本里各打 `ni` 空格；从「中」的菜单打开设置。
   2. 重启 Windows，再打。
-- **预期**：都上屏 `你`，设置窗口在最前面。引擎和文字包在 `D:\Youmo`，`C:\Program Files\Youmo\<构建>` 里只有 DLL、`youmo-setup.exe`、`youmo-start.exe`、`files.txt`。
+- **预期**：都上屏 `你`，设置窗口在最前面。引擎和文字包在 `D:\Youmo`，`D:\` 里没多别的，`C:\Program Files\Youmo\<构建>` 里只有 DLL、`youmo-setup.exe`、`youmo-start.exe`、`files.txt`。
 
 ### HK-W131 [P0] Windows：别的用户换掉上层的文件夹，也换不掉输入法
 - **前提**：B0-Windows，标准用户甲自己建了 `D:\软件`；另有用户乙。

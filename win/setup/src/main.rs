@@ -28,6 +28,8 @@ mod install;
 mod order;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod place;
+#[cfg(test)]
+mod script;
 #[cfg(windows)]
 mod uninstall;
 #[cfg(windows)]

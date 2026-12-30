@@ -24,7 +24,9 @@ BrandingText "幽默输入法 ${VERSION}"
 
 ; the build's folder under Program Files is $INSTDIR, never one the user chose: NSIS deletes it by its path
 Var Root
-; what the user chose; NSIS writes the page's box into it once more after placeLeft
+; where the version installed is
+Var Was
+; what the user chose; NSIS writes the page's box into it at each key, and once more after placeLeft
 Var Chosen
 ; this build's folder there, once youmo-setup has made it
 Var Place
@@ -99,16 +101,16 @@ LangString Test ${EN} "$\r$\n"
 !endif
 LangString Update ${ZH} "从 $Old 更新到 ${VERSION}"
 LangString Update ${EN} "Update from $Old to ${VERSION}"
-LangString AboutUpdate ${ZH} "装在 $Chosen。词和设置不变，开着的程序不用关。"
-LangString AboutUpdate ${EN} "In $Chosen. Your words and settings stay, and open programs need not be closed."
+LangString AboutUpdate ${ZH} "装在 $Was。词和设置不变，开着的程序不用关。"
+LangString AboutUpdate ${EN} "In $Was. Your words and settings stay, and open programs need not be closed."
 LangString Again ${ZH} "${VERSION} 已经装好了"
 LangString Again ${EN} "${VERSION} is installed already"
-LangString AboutAgain ${ZH} "可以再装一次，也可以换个位置。现在装在 $Chosen。"
-LangString AboutAgain ${EN} "You can install it again, or put it somewhere else. It is in $Chosen now."
+LangString AboutAgain ${ZH} "可以再装一次，也可以换个位置。现在装在 $Was。"
+LangString AboutAgain ${EN} "You can install it again, or put it somewhere else. It is in $Was now."
 LangString Back ${ZH} "换回 ${VERSION}？"
 LangString Back ${EN} "Go back to ${VERSION}?"
-LangString AboutBack ${ZH} "电脑上装的是更新的 $Old，在 $Chosen。词和设置会留着，新版本才有的设置可能不起作用。"
-LangString AboutBack ${EN} "This computer has $Old, which is newer, in $Chosen. Your words and settings stay; settings only the newer one has may do nothing."
+LangString AboutBack ${ZH} "电脑上装的是更新的 $Old，在 $Was。词和设置会留着，新版本才有的设置可能不起作用。"
+LangString AboutBack ${EN} "This computer has $Old, which is newer, in $Was. Your words and settings stay; settings only the newer one has may do nothing."
 LangString Next ${ZH} "下一步(&N) >"
 LangString Next ${EN} "&Next >"
 LangString DoInstall ${ZH} "安装(&I)"
@@ -232,6 +234,7 @@ Function before
       ${EndIf}
     ${EndIf}
   ${EndIf}
+  StrCpy $Was $Chosen
   ; from /D=
   ${If} $INSTDIR != ""
     StrCpy $Chosen $INSTDIR
