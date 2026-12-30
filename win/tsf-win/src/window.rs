@@ -193,6 +193,8 @@ enum Button {
 #[derive(PartialEq)]
 struct Shows {
     page: Page,
+    // not drawn, but its time runs from here: the letters typed beside a notice are not on the page
+    alone: bool,
     look: Look,
     line: RECT,
     cover: Option<RECT>,
@@ -308,7 +310,8 @@ impl Window {
             (f64::from(GetDpiForWindow(self.hwnd).max(96)) / 96.0, monitor.rcWork)
         };
         let start = Instant::now();
-        let of = Shows { page: page::page(shown), look: page::look(shown), line: *at, cover, work, scale };
+        let alone = tells_alone(shown);
+        let of = Shows { page: page::page(shown), alone, look: page::look(shown), line: *at, cover, work, scale };
         let up = self.state.up.get();
         let over = {
             let laid = self.state.laid.borrow();
@@ -328,7 +331,7 @@ impl Window {
         self.state.laid.replace(Rc::new(Laid { of: Some(of), window, page, rows, left, top, over }));
         // SAFETY: our own window, whose timer ends with it.
         unsafe {
-            if tells_alone(shown) {
+            if alone {
                 SetTimer(Some(self.hwnd), TELLS, TELLS_MS, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd), TELLS);
@@ -600,5 +603,21 @@ mod tests {
         // a line half on the next screen, and one past the end of this
         assert_eq!(corner(&at(-1940, -5), &left), (-1920, 0));
         assert_eq!(corner(&at(5, 2_000), &left), (-1, 1079));
+    }
+
+    #[test]
+    fn a_notice_goes_after_its_time_though_letters_were_there_first() {
+        let window = Window::new(None, |_| {}).unwrap();
+        // SAFETY: the test's own window; no timer there is an error.
+        let timed = || unsafe { KillTimer(Some(window.hwnd()), TELLS) }.is_ok();
+        let at = RECT { left: 100, top: 100, right: 101, bottom: 120 };
+        let notice = Shown { tip: "x".to_owned(), ..Shown::default() };
+        let letters = Shown { preedit: "u".to_owned(), ..notice.clone() };
+        window.show(&letters, &at, None).unwrap();
+        assert!(!timed(), "it stays while letters are typed");
+        window.show(&notice, &at, None).unwrap();
+        assert!(timed(), "the letters went, and nothing else changed");
+        window.show(&notice, &at, None).unwrap();
+        assert!(!timed(), "its time does not begin anew");
     }
 }

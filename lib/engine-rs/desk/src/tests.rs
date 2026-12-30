@@ -1715,6 +1715,11 @@ fn learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while() {
     assert_eq!((first.tip.as_str(), first.preedit.as_str()), (super::UNKEPT, "n"));
     let word = r.typed(8, "i ");
     assert_eq!((word.tip.as_str(), word.commit.is_empty()), (super::UNKEPT, false), "still there to be read");
+    // the window has then to begin its time: nothing it draws has changed (tsf-win's window.rs)
+    let letter = r.tap(8, 'u' as i32);
+    let alone = r.tap(8, KeySyms::ESCAPE);
+    assert!(letter.candidates.is_empty() && letter.aux.is_empty() && letter.preedit == "u", "{letter:?}");
+    assert_eq!((alone.tip.as_str(), alone.preedit.as_str()), (super::UNKEPT, ""), "a notice alone");
     r.time += super::TELLS_MS;
     assert_eq!(r.typed(8, "ni").tip, "");
     r.shown(1, Request::Reset { context: 8 });
