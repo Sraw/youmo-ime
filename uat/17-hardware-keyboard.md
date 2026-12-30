@@ -1320,3 +1320,32 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：同 HK-W123，菜单是菜单栏的输入法菜单；注销再登录后再看。
 - **预期**：同 HK-W123。
 - **自测**：`habits`。
+
+### HK-M39 [P0] macOS：装安装包，照最后一页做，能打中文
+- **前提**：没装过的 Mac（虚拟机的干净克隆）；`mac/tools/package.sh` 的安装包、文字包。从浏览器下载一次，用 scp 拷一次。
+- **操作**：双击安装包，看每一页，输密码；照最后一页注销再登录，打开设置，导入文字包，启用；在备忘录里打 nihao 空格。再在 Intel 的 Mac 或 macOS 13 上双击一次（没有就不做）。
+- **预期**：欢迎页写着版本，最后一页说清注销、启用和系统的那句提醒；没签名的只在浏览器下载的那次被拦，照 `docs/macos.md` 能放行。出「你好」。`/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 属主是 root，`/Library/Application Support/Youmo` 不在。设置首页的版本和安装包一样。不合要求的 Mac 上说为什么，什么都没装。
+- **自测**：`mac/tools/check-package.py`（每次打包都跑）、`mac/tools/test_package.py`。
+
+### HK-M40 [P0] macOS：开着三个程序更新，不注销，旧的自己换成新的，词都在
+- **前提**：HK-M39 装好并启用；备忘录、Safari、终端都开着，选过几个词；设置窗口开着；一个版本号更高的安装包。
+- **操作**：在备忘录里打 ni 不选，装新的安装包；看旧进程多久退出，再打 nihao 空格；看系统设置里的列表；在开着的设置窗口里点一页，关掉再打开。再装一次同一个包，再装一次旧版。
+- **预期**：旧进程十秒内自己退出，框里留下 ni；接着在三个程序里都能打中文，选过的词还在前面；幽默输入法一直在列表里、还是启用的。旧的设置窗口请人重新打开，新的照常，版本是新的。
+- **自测**：`update`；`desk-socket` 的 `a_settings_program_of_another_version_has_the_engine_leave`。
+
+### HK-M41 [P1] macOS：更新到一半失败，原来的照用
+- **前提**：装着旧版。
+- **操作**：安装时强制关机；开机后打字，再装一次。用 `chflags uchg` 锁住 `/Library/Input Methods/幽默输入法.app`，装一次；解开再装。
+- **预期**：关机那次，装着的不是旧版就是新版，都是完整的，能打；再装一次成功，不留 `/Library/Application Support/Youmo`。锁住那次安装程序说失败，两个程序都还是旧版；解开后能装。
+- **自测**：`update`（上次剩下的一半）、`update-fails`、`half-there`。
+
+### HK-M42 [P0] macOS：从设置里卸载，留词就只留词，不留就什么都没有
+- **前提**：选过几个词，加过一个词，改过设置，导入过主题。
+- **操作**：设置首页点「卸载」，密码那里先取消；再点一次，不勾，输密码；看下面几处；装回来，导入文字包，打那几个词。再卸载，勾上「学到的词和短语也删除」。
+- **预期**：取消以后什么都没变。密码框写着是幽默输入法设置在问。卸载以后两个程序都不在，`~/Library/Application Support/Youmo` 里只有 `engine` 和 `host-data`，输入法列表里没有幽默输入法，`pkgutil --pkgs` 里没有它，`~/Library` 的 `Caches`、`WebKit`、`Preferences`、`Saved Application State` 里没有它的名字。装回来以后词都在，设置是默认的。勾上的那次连 `Youmo` 文件夹也没有了。
+- **自测**：`remove`；设置程序的 `the_two_apps_go_and_nothing_beside_them`、`the_words_alone_stay_or_nothing_does`、`nothing_goes_while_an_engine_may_still_write`、`what_macos_keeps_of_the_programs_goes_once_they_have_ended`；`pages`。
+
+### HK-M43 [P0] macOS：安装包装的，别的程序停在密码框时照样能打
+- **前提**：HK-M39；Safari 停在一个网页的密码框里，放在后台。
+- **操作**：在备忘录里打 nihao 空格，连打一分钟。
+- **预期**：出「你好」，输入法的进程没有被系统停掉（进程号不变）。

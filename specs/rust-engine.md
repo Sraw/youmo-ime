@@ -906,7 +906,10 @@ function itself 7–300 ns.
   runs without one; there is no engine in the program. `passed`: a picked file goes through `run/in`, gone as soon as the engine has answered (which has a file it reads on open by then), and a written one through `run/out`, as macOS lets only the
   program its user picked it in at it. `kinds`, which files a page can ask for, is Windows' too. The input method's menu
   leaves the page to show in `run/page`, which the program reads as it comes to the front. `mac/tools/build.sh settings`
-  makes the app; `examples/ask` is what the self-test asks by.
+  makes the app; `examples/ask` is what the self-test asks by. `removal` takes the input method out, macOS having no
+  place to do it: the two apps by an administrator's password (`remove-apps`, a process of its own that is told nothing to run, since any program can start it),
+  then, once the engine has seen its file gone, written and let go of `data.lock`, the user's folder but for `engine` and
+  `host-data` where the words stay, and after this program's end what macOS keeps by the two names.
 - `desktop/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
   (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
