@@ -291,6 +291,17 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.asked?.0.left, 560 * 2)
     }
 
+    func testAKeyThatEndsAWordAndBeginsAnotherHasTheWindowWhereTheOtherBegins() {
+        field.shy = true
+        field.caret = NSRect(x: 498, y: 730, width: 1, height: 38)
+        engine.part = true
+        _ = type("nihao")
+        field.during = { [unowned field] in if $0 == "insert" { field.caret.origin.x = 520 } }
+        _ = type(" ")
+        XCTAssertEqual(field.marked, "hao")
+        XCTAssertEqual(engine.asked?.0.left, 520 * 2)
+    }
+
     func testAWordOverTwoLinesHasTheWindowBesideBoth() {
         field.wraps = (3, NSRect(x: 100, y: 478, width: 1, height: 18))
         _ = type("nih")

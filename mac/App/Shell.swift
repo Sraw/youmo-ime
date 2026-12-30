@@ -59,13 +59,12 @@ final class Shell {
         acted = max(acted, around.now())
         // Spotlight tells where the line is only while nothing is marked
         if typing?.looked == false, !key.up, !press.modifier {
-            let caret = Self.line(client)
-            guard isCurrent(client), around.kind(client) == typing?.kind else { return false }
+            guard finds(client), around.kind(client) == typing?.kind else { return false }
             typing?.looked = true
-            if macSpot(caret: caret, last: nil, window: nil, displays: around.displays()) != nil { typing?.caret = caret }
         }
         var before: String?
-        if typing?.kind == Self.readable, engine.reads(key: key) {
+        // a password's, a terminal's or an unknown program's text is not even asked for
+        if let kind = typing?.kind, !kind.secret, !kind.private, kind.program == .ordinary, engine.reads(key: key) {
             before = around.before(client)
             // the letter is its program's, as nothing is composed there
             guard isCurrent(client), around.kind(client) == typing?.kind else { return false }
@@ -210,8 +209,6 @@ final class Shell {
         engine?.focus(field: field, kind: kind)
     }
 
-    // a password's, a terminal's or an unknown program's text is not even asked for
-    private static let readable = MacField(secret: false, private: false, program: .ordinary)
     private static let anywhere = NSRange(location: NSNotFound, length: NSNotFound)
 
     // what is composed ends as its letters, and nothing stays over it
@@ -240,7 +237,8 @@ final class Shell {
         let composed = typing?.marked.isEmpty == false
         if !shown.put.isEmpty {
             insert(shown.put, client)
-            guard isCurrent(client) else { return }
+            // the same key began the next word, further on
+            guard shown.preedit.isEmpty ? isCurrent(client) : finds(client) else { return }
         }
         // an empty one told where there was none is an edit all the same to some programs
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
@@ -296,6 +294,14 @@ final class Shell {
         var line = NSRect.zero
         _ = client.attributes(forCharacterIndex: index, lineHeightRectangle: &line)
         return Area(line)
+    }
+
+    // Where the line is while nothing is marked; false: another field was entered meanwhile.
+    private func finds(_ client: Client) -> Bool {
+        let caret = Self.line(client)
+        guard isCurrent(client) else { return false }
+        if macSpot(caret: caret, last: nil, window: nil, displays: around.displays()) != nil { typing?.caret = caret }
+        return true
     }
 
     /// From the line what is composed begins in to the one it ends in, where the field broke it.
