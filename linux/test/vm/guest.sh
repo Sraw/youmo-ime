@@ -192,7 +192,8 @@ END
       gnome) names="wayland-sessions/ubuntu-wayland wayland-sessions/ubuntu wayland-sessions/gnome-wayland wayland-sessions/gnome" ;;
       gnomex11) names="xsessions/ubuntu-xorg xsessions/gnome-xorg" ;;
       xfce | cinnamon | plasmax11) names="xsessions/$2" ;;
-      sway | hyprland | plasma) names="wayland-sessions/$2" ;;
+      sway | hyprland) names="wayland-sessions/$2" ;;
+      plasma) names="wayland-sessions/plasma wayland-sessions/plasmawayland" ;;
       deepin) names="xsessions/dde-x11 xsessions/deepin" ;;
       *) names="xsessions/$2 wayland-sessions/$2" ;;
     esac

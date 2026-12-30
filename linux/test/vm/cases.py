@@ -146,6 +146,10 @@ class Session:
         self.begun()
 
     def begun(self):
+        if not until(self.there, 40, 2) and "greeter" in guest("loginctl --no-legend"):
+            # openSUSE's lets nobody in by itself
+            screen.secret()
+            screen.press("Return")
         if not until(self.there, 120, 2):
             screen.shot(f"{self.kind}-never-up")
             raise RuntimeError(f"{self.kind} is not up: {perhaps('sudo journalctl -u youmo-session -n 5 -o cat')}")
