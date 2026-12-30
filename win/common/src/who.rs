@@ -87,6 +87,20 @@ pub fn service() -> bool {
     Token::own().and_then(|t| t.user()).map_or(true, |u| ["S-1-5-18", "S-1-5-19", "S-1-5-20"].contains(&u.as_str()))
 }
 
+/// The name of the desktop this thread is on: `Default`, or `Winlogon` of the sign-in screen and an administrator's prompt.
+pub fn desktop() -> Option<String> {
+    use windows::Win32::System::StationsAndDesktops::{GetThreadDesktop, GetUserObjectInformationW, UOI_NAME};
+    use windows::Win32::System::Threading::GetCurrentThreadId;
+    let mut name = [0_u16; 256];
+    // SAFETY: the thread's own desktop, a handle not to be closed; a buffer with its length in bytes.
+    unsafe {
+        let desktop = GetThreadDesktop(GetCurrentThreadId()).ok()?;
+        let room = size_of_val(&name) as u32;
+        GetUserObjectInformationW(HANDLE(desktop.0), UOI_NAME, Some(name.as_mut_ptr().cast()), room, None).ok()?;
+    }
+    String::from_utf16(name.split(|c| *c == 0).next()?).ok()
+}
+
 /// Whether `sid` is a user's account on this machine or its domain, not a group's or a service's.
 pub fn is_user(sid: &str) -> bool {
     let mut psid = PSID::default();

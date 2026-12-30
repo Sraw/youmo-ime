@@ -12,12 +12,13 @@ use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GA_ROOTOWNER, GetAncestor, GetForegroundWindow, IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK,
-    MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
+    GA_ROOTOWNER, GetAncestor, GetForegroundWindow, IDOK, IsWindow, MB_ICONERROR,
+    MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
-use youmo_settings::{first::First, kinds};
-use youmo_win_common::{diag, label};
+use youmo_settings::front::{Looks, Next, came};
+use youmo_settings::{downloads, first::First, kinds};
+use youmo_win_common::{diag, installed, label};
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
@@ -28,7 +29,12 @@ const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenPro
     --disable-background-networking --disable-component-update --disable-domain-reliability --no-pings \
     --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
 
+const GLANCE: Duration = Duration::from_millis(50);
+// before the first look
+const GLANCES: u32 = 6;
 const LOOK_AGAIN: Duration = Duration::from_millis(300);
+// longer than a shortcut is held
+const LOOKS: u32 = 10;
 
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
@@ -68,8 +74,32 @@ fn system(first: State<'_, First>) -> Json {
     json!({
         "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": first.page(),
         "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON,
-        "platform": "windows"
+        "platform": "windows", "licenses": licences_file()
     })
+}
+
+// a build not from the installer has none
+fn licences_file() -> Option<PathBuf> {
+    installed::own()
+        .map(|own| own.join("licenses.txt"))
+        .filter(|file| file.is_file())
+}
+
+/// The file of what the program holds of others', in what the user reads texts with.
+#[tauri::command(async)]
+fn licenses() -> Json {
+    let opened = licences_file()
+        .ok_or_else(|| "licenses.txt".to_owned())
+        .and_then(|file| {
+            Command::new("explorer.exe")
+                .arg(file)
+                .spawn()
+                .map_err(|e| e.to_string())
+        });
+    match opened {
+        Ok(_) => json!({}),
+        Err(why) => json!({"error": "io", "why": why}),
+    }
 }
 
 /// A test build's logs and state into a zip on the desktop; its name, or the error.
@@ -121,6 +151,12 @@ fn enable() -> bool {
     system::enable().is_ok() && on()
 }
 
+/// Where a pack is downloaded, in the user's browser.
+#[tauri::command(async)]
+fn download(from: String) -> Json {
+    downloads::open(&from, system::browse)
+}
+
 #[tauri::command(async)]
 fn languages() -> bool {
     system::open_languages()
@@ -136,7 +172,7 @@ pub fn run(page: &'static str, alone: Alone, data: &Path) {
         .manage(Engine::default())
         .manage(First::new(page))
         .invoke_handler(tauri::generate_handler![
-            ask, file, system, enable, languages, diagnosis
+            ask, file, system, enable, languages, licenses, download, diagnosis
         ])
         .setup(|app| {
             open(app.handle(), browser)?;
@@ -200,27 +236,49 @@ fn show(app: &AppHandle, page: &'static str) -> bool {
     true
 }
 
-// or a dialog of its own
-fn in_front(window: &WebviewWindow) -> bool {
+// the window in front, or the one whose dialog it is
+fn front() -> isize {
     // SAFETY: plain questions.
-    let front = unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) };
-    window.hwnd().is_ok_and(|own| own.0 == front.0)
+    unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) }.0 as isize
 }
 
-// Asked for twice: any key pressed since this program was let come to the front takes the leave back, a held one's
-// repeats too.
+fn there(window: isize) -> bool {
+    // SAFETY: a plain question, which takes any number.
+    unsafe { IsWindow(Some(HWND(window as *mut _))) }.as_bool()
+}
+
+// Asked for more than once: any key pressed since this program was let come to the front takes the leave back, a held
+// one's repeats too. Each asking that is refused presses Alt for the user, so none is made that may be spared.
 fn to_front(window: &WebviewWindow) {
-    let _ = window.set_focus();
+    let Ok(own) = window.hwnd().map(|own| own.0 as isize) else {
+        return;
+    };
+    if front() != own {
+        let _ = window.set_focus();
+    }
     let window = window.clone();
     std::thread::spawn(move || {
-        sleep(LOOK_AGAIN);
-        let at_once = in_front(&window);
-        if !at_once {
-            let _ = window.set_focus();
-            sleep(LOOK_AGAIN);
+        let at_once = came(own, GLANCES, || {
+            sleep(GLANCE);
+            front()
+        });
+        if at_once {
+            return diag::note(|| "in front at once".into());
         }
-        let now = in_front(&window);
-        diag::note(|| format!("in front at once: {at_once}, now: {now}"));
+        let mut looks = Looks::new(own);
+        let end = (1..=LOOKS).find_map(|look| {
+            if look > 1 {
+                sleep(LOOK_AGAIN);
+            }
+            match looks.at(front(), there) {
+                Next::There => return Some(format!("in front at look {look}")),
+                Next::Leave => return Some(format!("another came in front at look {look}")),
+                Next::Ask if look < LOOKS => drop(window.set_focus()),
+                Next::Ask | Next::Wait => {}
+            }
+            None
+        });
+        diag::note(|| end.unwrap_or_else(|| format!("not in front after {LOOKS} looks")));
     });
 }
 

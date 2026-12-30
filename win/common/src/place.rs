@@ -26,7 +26,7 @@ pub enum Door {
 }
 
 impl Door {
-    fn key(self) -> PCWSTR {
+    pub(crate) fn key(self) -> PCWSTR {
         match self {
             Door::Typing => w!(r"Software\Youmo\Engine"),
             Door::Managing => w!(r"Software\Youmo\Manage"),

@@ -16,6 +16,8 @@ fn main() {
 mod folders;
 #[cfg(windows)]
 mod install;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod order;
 #[cfg(windows)]
 mod uninstall;
 #[cfg(windows)]

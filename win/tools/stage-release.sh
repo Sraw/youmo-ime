@@ -44,6 +44,12 @@ if [ ${#diag[@]} -eq 0 ]; then
 fi
 python3 -I "$win/tools/release_keys.py" "$dir/youmo-engine.exe" "$dir/"*.{exe,dll}
 lend "$dir"
+# what the package holds of others', and under which licences
+case $arch in arm64) target=aarch64-pc-windows-msvc ;; *) target=x86_64-pc-windows-msvc ;; esac
+PATH="/opt/homebrew/opt/rustup/bin:$PATH" python3 "$win/../app/licenses/licenses.py" windows "$dir/licenses.txt" "$target"
+for name in LGPL-2.1-or-later "WebView2 loader" NSIS: "Rust 标准库" tauri: windows:; do
+    grep -q "$name" "$dir/licenses.txt" || { echo "licenses.txt says nothing of $name" >&2; exit 1; }
+done
 if [ ${#diag[@]} -gt 0 ]; then
     rm -rf "$dir-symbols" && mkdir -p "$dir-symbols"
     for name in youmo_engine youmo_settings youmo_setup youmo_tip; do cp "$own/$name.pdb" "$dir-symbols/"; done

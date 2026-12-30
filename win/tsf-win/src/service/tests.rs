@@ -5,7 +5,7 @@ use super::*;
 use crate::list::CANDIDATES_OPEN;
 use crate::window::posted;
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::AtomicU32;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOTIMPL, POINT, S_OK};
@@ -19,36 +19,65 @@ use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern, IUIAutomationSelectionItemPattern,
     TreeScope_Children, UIA_InvokePatternId, UIA_SelectionItemPatternId,
 };
-use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
+use windows::Win32::UI::Input::KeyboardAndMouse::{SetKeyboardState, VK_CONTROL, VK_MENU, VK_SHIFT, VK_SPACE};
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, EnumThreadWindows, GetWindowRect, HTCLIENT, HTTRANSPARENT,
-    IsWindow, IsWindowVisible, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED,
-    WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN,
-    WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_USER, WS_POPUP,
+    IsWindow, IsWindowVisible, KillTimer, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE,
+    WM_DPICHANGED, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST,
+    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_TIMER, WM_USER, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_board::candidate_window::Target;
 use youmo_win_common::descriptor;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{Candidate, Card, Envelope, Look, Row};
+use youmo_wire::message::{BEFORE_MOST, Candidate, Card, Envelope, Look, Row};
 
 // the pipe of the engine made here
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 static MADE: AtomicU32 = AtomicU32::new(0);
+// the keys of no keyboard sent, so that a program does not take an Alt for one alone
+pub static NOTHINGS: AtomicU32 = AtomicU32::new(0);
+
+thread_local! {
+    static OVER: Cell<bool> = const { Cell::new(true) };
+    pub static REFUSED: Cell<bool> = const { Cell::new(false) };
+    pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
+    static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
+}
+
+pub fn held_keys() -> Option<Vec<HeldKey>> {
+    Some(HELD_KEYS.with_borrow(Vec::clone))
+}
+
+// whether the mouse is over the program: no window of a test's is under it
+pub fn over() -> Option<bool> {
+    Some(OVER.get())
+}
 
 pub fn engine() -> Option<String> {
     ENGINE.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
 
+fn is_shortcut(key: &Key) -> bool {
+    const ALL: i32 = 1 | 1 << 2 | 1 << 3;
+    !key.up && key.states & ALL == ALL
+}
+
 // Letters make a code, its syllables two letters each; a space commits it in capitals, Escape drops it.
 #[derive(Default)]
 struct Model {
+    // the shortcuts heard, whether each press was a repeat, and the NOTHINGS sent by then
+    shortcuts: Vec<(u16, bool, u32)>,
+    // none of them is taken
+    deaf: bool,
     code: String,
     cursor: usize,
     english: bool,
+    // how long it takes over a question
+    thinks: Duration,
     tip: String,
     // offers words with nothing typed
     follows: bool,
@@ -111,7 +140,12 @@ impl Model {
                 self.clear();
                 Answer::Welcome { proto: 1, version: "t".into(), chinese: !self.english, notes: false }
             }
+            Request::WouldTake { key, .. } if is_shortcut(key) => Answer::Would(!self.deaf),
             Request::WouldTake { key, .. } => Answer::Would(self.would(key) || Some(key.sym) == self.leaves),
+            Request::Key { key, .. } if is_shortcut(key) => {
+                self.shortcuts.push((key.vk, key.repeat, NOTHINGS.load(Ordering::Relaxed)));
+                Answer::Shown(Shown { taken: true, ..self.shown() })
+            }
             Request::Key { key, .. } => {
                 let mut commit = String::new();
                 let taken = self.would(key) && Some(key.sym) != self.leaves;
@@ -199,6 +233,9 @@ impl Engine {
                 *left = left.checked_sub(1)?;
             }
             model.heard.push(e.request.clone());
+            if matches!(e.request, Request::WouldTake { .. }) {
+                std::thread::sleep(model.thinks);
+            }
             if let Some(answer) = model.answer(&e.request) {
                 end.send(&Reply { seq: e.seq, engine_us: 0, answer }.frame(), FOREVER)?;
             }
@@ -213,6 +250,36 @@ impl Engine {
         let told =
             |r: &Request| if let Request::Focus { context, field } = r { Some((*context, *field)) } else { None };
         self.model().heard.iter().filter_map(told).collect()
+    }
+
+    // what was told since the last look of the text before the cursor, and whether each just before a letter's question
+    fn told_before(&self) -> Vec<String> {
+        let heard = std::mem::take(&mut self.model().heard);
+        let told = |(i, r): (usize, &Request)| match r {
+            Request::Before { text, .. } => {
+                assert!(matches!(heard[i + 1], Request::WouldTake { .. }), "{:?}", heard[i + 1]);
+                Some(text.to_string())
+            }
+            _ => None,
+        };
+        heard.iter().enumerate().filter_map(told).collect()
+    }
+
+    // the keys of no name told of since this was last asked: clicks
+    fn told_clicks(&self) -> usize {
+        let mut model = self.model();
+        let (clicks, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut model.heard)
+            .into_iter()
+            .partition(|r| matches!(r, Request::Seen { key, .. } if key.sym == keys::NAMELESS.sym));
+        model.heard = rest;
+        clicks.len()
+    }
+
+    // whether what was offered had been given up before the last key was asked about
+    fn gave_up_first(&self) -> bool {
+        let model = self.model();
+        let asked = model.heard.iter().rposition(|r| matches!(r, Request::WouldTake { key, .. } if !key.up)).unwrap();
+        model.heard[..asked].iter().any(|r| matches!(r, Request::Reset { .. }))
     }
 
     fn resets(&self) -> usize {
@@ -249,6 +316,10 @@ struct Page {
     down: Cell<i32>,
     scopes: RefCell<Vec<InputScope>>,
     scopes_fail: Cell<bool>,
+    // how long it takes to give its text, and whether it gives none; how often it was asked
+    slow: Cell<Duration>,
+    mute: Cell<bool>,
+    stands_in: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
 }
@@ -356,7 +427,8 @@ impl ITextStoreACP_Impl for Store_Impl {
     }
     fn GetStatus(&self) -> Result<TS_STATUS> {
         let dynamic = if self.0.says_read_only.get() { TS_SD_READONLY } else { 0 };
-        Ok(TS_STATUS { dwDynamicFlags: dynamic, dwStaticFlags: 0 })
+        let fixed = if self.0.stands_in.get() { TS_SS_TRANSITORY } else { 0 };
+        Ok(TS_STATUS { dwDynamicFlags: dynamic, dwStaticFlags: fixed })
     }
     fn QueryInsert(&self, start: i32, end: i32, _: u32, to_start: *mut i32, to_end: *mut i32) -> Result<()> {
         // SAFETY: TSF's out parameters.
@@ -391,6 +463,10 @@ impl ITextStoreACP_Impl for Store_Impl {
         runs_length: *mut u32,
         next: *mut i32,
     ) -> Result<()> {
+        std::thread::sleep(self.0.slow.get());
+        if self.0.mute.get() {
+            return Err(E_NOTIMPL.into());
+        }
         let text = self.0.text.borrow();
         let end = if end < 0 { text.len() } else { end as usize };
         let mut part = &text[start as usize..end];
@@ -570,9 +646,15 @@ fn key(c: char) -> usize {
     c.to_ascii_uppercase() as usize
 }
 
+fn reads() -> u32 {
+    scope::READS.get()
+}
+
 impl Program {
     fn new() -> Program {
+        scope::READS.set(0);
         let one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+        HELD.store(0, Ordering::Relaxed);
         let engine = Engine::start();
         let field = Rc::new(Page::default());
         // SAFETY: this test's own thread, and objects used on it alone.
@@ -689,6 +771,138 @@ fn letters_compose_and_a_space_commits() {
     assert!(p.service.field().is_some_and(|f| !f.text.composing()));
 }
 
+const ADD: u16 = 0x41;
+
+fn held(down: &[VIRTUAL_KEY]) {
+    let mut keys = [0; 256];
+    for key in down {
+        keys[usize::from(key.0)] = 0x80;
+    }
+    // SAFETY: this thread's own state.
+    unsafe { SetKeyboardState(&keys).unwrap() };
+}
+
+impl Program {
+    // the user's shortcuts with Alt, read again as the field is come to again
+    fn keeps(&self, keys: &[HeldKey]) {
+        HELD_KEYS.set(keys.to_vec());
+        self.service.focus(Some(&self.context), true);
+    }
+
+    // Ctrl+Alt+Shift+A, its toggle so after it
+    fn adds(&self, toggled: bool) -> bool {
+        TOGGLED.set(toggled.then_some(ADD).into_iter().collect());
+        held(&[VK_SHIFT, VK_CONTROL, VK_MENU]);
+        let keys: ITfKeyEventSink = self.service.to_interface();
+        let id = kept_id(HeldKey::new(true, true, ADD));
+        // SAFETY: on the service's thread.
+        let taken = unsafe { keys.OnPreservedKey(&self.context, &id) }.unwrap().as_bool();
+        // what was sent comes while they are held or after
+        self.press(NOTHING.0.into());
+        held(&[]);
+        self.press(NOTHING.0.into());
+        taken
+    }
+}
+
+fn adding() -> Program {
+    let p = Program::new();
+    REFUSED.set(false);
+    p.keeps(&[HeldKey::new(true, true, ADD)]);
+    NOTHINGS.store(0, Ordering::Relaxed);
+    p
+}
+
+#[test]
+fn a_shortcut_with_alt_is_heard_from_a_program_that_tells_of_no_such_key() {
+    let p = adding();
+    // pressed and held, and pressed again: a key held would take the leave to the front back each time
+    assert!([true, true, false].map(|on| p.adds(on)).iter().all(|&taken| taken));
+    assert_eq!(p.engine.model().shortcuts, [(ADD, false, 1), (ADD, true, 1), (ADD, false, 2)]);
+    assert!(p.engine.model().heard.iter().all(|r| !matches!(r, Request::Seen { key, .. } if key.vk == NOTHING.0)));
+    let n = HeldKey::new(true, false, 0x4e);
+    p.keeps(&[n]);
+    assert!(!p.adds(true), "the user set another");
+    assert_eq!(*p.service.kept.borrow(), [n]);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn a_shortcut_with_alt_that_is_not_taken_opens_no_menu_either() {
+    let p = adding();
+    p.engine.model().deaf = true;
+    assert!(!p.adds(true));
+    assert_eq!(NOTHINGS.load(Ordering::Relaxed), 1);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn a_shortcut_with_alt_after_its_letter_was_typed_is_no_repeat() {
+    let p = adding();
+    assert!(p.adds(true));
+    p.press(ADD.into());
+    assert!(p.adds(true));
+    assert_eq!(p.engine.model().shortcuts.iter().map(|s| s.1).collect::<Vec<_>>(), [false, false]);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn a_shortcut_with_alt_that_was_refused_is_asked_for_again() {
+    let p = Program::new();
+    let add = HeldKey::new(true, true, ADD);
+    REFUSED.set(true);
+    p.keeps(&[add]);
+    assert!(p.service.kept.borrow().is_empty());
+    REFUSED.set(false);
+    p.keeps(&[add]);
+    assert_eq!(*p.service.kept.borrow(), [add]);
+    HELD_KEYS.take();
+}
+
+#[test]
+fn an_alt_with_ctrl_held_leaves_the_words_that_may_follow() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("nih ");
+    assert!(p.service.window_visible());
+    held(&[VK_CONTROL]);
+    p.press(VK_MENU.0.into());
+    held(&[]);
+    assert!(p.service.window_visible());
+    assert!(!p.engine.model().heard.iter().any(|r| matches!(r, Request::Reset { .. })));
+}
+
+// the shortcut to add a word, given up half way or pressed: what it is asked for with stays till then
+#[test]
+fn an_alt_that_ctrl_or_shift_joins_leaves_the_words_that_may_follow() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("nih ");
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let alt = WPARAM(VK_MENU.0.into());
+    // SAFETY: on the service's thread.
+    let down = |w: WPARAM| assert!(!unsafe { keys.OnTestKeyDown(&p.context, w, LPARAM(1)) }.unwrap().as_bool());
+    // SAFETY: as above.
+    let up = |w: WPARAM| {
+        let let_go = LPARAM(0xc000_0001_u32 as isize);
+        // SAFETY: as above.
+        assert!(!unsafe { keys.OnTestKeyUp(&p.context, w, let_go) }.unwrap().as_bool());
+    };
+    for joins in [VK_CONTROL, VK_SHIFT] {
+        down(alt);
+        assert!(p.service.window_visible());
+        held(&[VK_MENU]);
+        down(WPARAM(joins.0.into()));
+        up(WPARAM(joins.0.into()));
+        held(&[]);
+        up(alt);
+        assert!(p.service.window_visible(), "{joins:?}");
+    }
+    down(alt);
+    up(alt);
+    assert!(!p.service.window_visible());
+}
+
 #[test]
 fn a_cursor_moved_in_the_code_moves_in_the_field() {
     let p = Program::new();
@@ -741,6 +955,250 @@ fn a_read_only_field_gets_no_key_taken() {
     p.field.read_only.set(false);
     p.types("a ");
     assert!(p.field.text().ends_with('A') && !p.field.text().contains('N'), "{}", p.field.text());
+}
+
+#[test]
+fn the_text_before_the_cursor_is_told_once_a_word_with_its_first_letter() {
+    let p = Program::new();
+    assert_eq!(p.engine.told_before(), [""; 0]);
+    p.types("ni ");
+    assert_eq!(p.engine.told_before(), [""], "nothing there is told too");
+    p.field.types("😀，你好");
+    p.types("hao ");
+    assert_eq!(p.engine.told_before(), ["NI😀，你好"]);
+    // no other key asks, nor a letter let go
+    let were = reads();
+    p.press(LEFT);
+    p.types(" 1");
+    assert_eq!((p.engine.told_before().len(), reads()), (0, were));
+}
+
+#[test]
+fn no_more_than_the_end_of_a_long_text_is_read_and_no_half_of_a_character() {
+    let p = Program::new();
+    p.field.types(&"字".repeat(100));
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["字".repeat(BEFORE_MOST)]);
+    p.field.types(&("😀".repeat(100) + "a"));
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["😀".repeat(BEFORE_MOST / 2 - 1) + "a"]);
+}
+
+#[test]
+fn what_is_selected_is_not_before_the_cursor() {
+    let p = Program::new();
+    p.field.types("今天天气");
+    p.field.selection.set((2, 4));
+    p.types("a");
+    assert_eq!(p.engine.told_before(), ["今天"]);
+}
+
+#[test]
+fn no_text_is_read_in_a_password_private_field_or_terminal() {
+    for scope in [IS_PASSWORD, IS_PRIVATE, IS_DEFAULT] {
+        let p = Program::new();
+        *p.field.scopes.borrow_mut() = vec![scope];
+        p.service.terminal.set(scope == IS_DEFAULT);
+        p.field.types("hunter");
+        p.types("ab ");
+        assert_eq!((p.engine.told_before().len(), reads()), (0, 0), "{scope:?}");
+    }
+}
+
+#[test]
+fn a_program_that_tells_no_text_has_none_told_and_types_all_the_same() {
+    let p = Program::new();
+    p.field.types("x");
+    p.field.mute.set(true);
+    p.types("a ");
+    assert_eq!((p.engine.told_before().len(), p.field.text().as_str()), (0, "xA"));
+    p.field.mute.set(false);
+    // it lets nothing be read at once: later is too late
+    p.field.puts_off.set(true);
+    p.types("a");
+    p.field.lets_in();
+    p.types(" ");
+    assert_eq!((p.engine.told_before().len(), p.field.text().as_str()), (0, "xAA"));
+}
+
+#[test]
+fn a_field_tsf_stands_in_for_is_not_an_empty_one() {
+    let p = Program::new();
+    p.field.stands_in.set(true);
+    p.service.focus(None, false);
+    p.service.focus(Some(&p.context), false);
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), [""; 0]);
+}
+
+#[test]
+fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while() {
+    let p = Program::new();
+    p.field.types("今天");
+    p.field.slow.set(SLOW);
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["今天"]);
+    let were = reads();
+    assert_eq!(were, 1);
+    p.types("b ");
+    p.field.slow.set(Duration::ZERO);
+    p.types("a ");
+    assert_eq!((p.engine.told_before().len(), reads()), (0, were));
+    p.service.rests.set(0);
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["今天ABA"]);
+}
+
+#[test]
+fn a_program_that_held_the_user_up_to_tell_its_text_is_not_asked_again_for_an_hour() {
+    let p = Program::new();
+    p.field.types("今天");
+    p.field.slow.set(HOLDS);
+    p.types("a ");
+    p.field.slow.set(Duration::ZERO);
+    assert_eq!((p.engine.told_before(), p.service.rests.get()), (vec!["今天".to_owned()], 0));
+    p.types("b ");
+    assert_eq!((p.engine.told_before().len(), reads()), (0, 1));
+    HELD.store(now_ms() as i64, Ordering::Relaxed);
+    p.types("a ");
+    assert_eq!(reads(), 2);
+}
+
+#[test]
+fn a_key_the_engine_took_long_to_be_asked_about_is_one_key() {
+    let p = Program::new();
+    p.engine.model().thinks = Duration::from_millis(SAME_KEY_MS as u64 + 50);
+    p.types("a");
+    let of = |r: &Request| match r {
+        Request::WouldTake { key, .. } | Request::Key { key, .. } if !key.up => Some(key.time_ms),
+        _ => None,
+    };
+    let times: Vec<i64> = p.engine.model().heard.iter().filter_map(of).collect();
+    assert!(times.len() == 2 && times[0] == times[1], "{times:?}");
+    assert_eq!(reads(), 1);
+}
+
+#[test]
+fn a_program_run_as_administrator_is_typed_in_and_its_text_not_read() {
+    let p = Program::new();
+    p.service.raised.set(true);
+    p.field.types("今天");
+    p.types("a ");
+    assert_eq!((p.engine.told_before().len(), reads(), p.field.text().as_str()), (0, 0, "今天A"));
+}
+
+#[test]
+fn english_that_goes_to_the_program_has_the_text_read_at_a_words_first_letter() {
+    let p = Program::new();
+    p.engine.model().english = true;
+    p.types("abc de");
+    assert_eq!(p.engine.told_before(), ["", "abc "]);
+    // the cursor may be elsewhere after a click
+    let mut state = [0; 256];
+    state[usize::from(VK_LBUTTON.0)] = 1;
+    // SAFETY: this thread's own state of the keys.
+    unsafe { SetKeyboardState(&state).unwrap() };
+    p.types("fg");
+    assert_eq!(p.engine.told_before(), ["abc de"]);
+    p.service.turn(true);
+    p.types("a");
+    assert_eq!(p.engine.told_before(), ["abc defg"]);
+    // SAFETY: as above.
+    unsafe { SetKeyboardState(&[0; 256]).unwrap() };
+}
+
+// the left button pressed and let go, as this thread's keys have it
+fn click(times: u8) {
+    let mut state = [0; 256];
+    state[usize::from(VK_LBUTTON.0)] = times % 2;
+    // SAFETY: this thread's own state of the keys.
+    unsafe { SetKeyboardState(&state).unwrap() };
+}
+
+#[test]
+fn a_click_between_two_words_is_told_once_where_no_text_is_read_too() {
+    for raised in [false, true] {
+        let p = Program::new();
+        p.service.raised.set(raised);
+        p.types("ni ");
+        p.engine.told_clicks();
+        p.types("hao ");
+        assert_eq!(p.engine.told_clicks(), 0, "nothing was clicked");
+        click(1);
+        p.types("hao ");
+        assert_eq!((p.engine.told_clicks(), p.engine.resets()), (1, 0), "{raised}");
+        // the words offered after one go with the place they were offered at
+        p.engine.model().follows = true;
+        p.types("ni ");
+        click(2);
+        p.press(0x31);
+        assert!(p.engine.gave_up_first() && p.engine.told_clicks() == 0, "{raised}");
+    }
+}
+
+#[test]
+fn a_press_on_our_window_or_a_keyboard_on_the_screen_leaves_what_is_offered() {
+    let p = Program::new();
+    p.engine.model().follows = true;
+    p.types("ni ");
+    pump();
+    let window = p.window().unwrap();
+    let (item, corner) = (window.middle(Target::Item(1)).unwrap(), LPARAM(0));
+    // on no candidate; down on one and up beside it; and the second of a double click
+    for (n, (message, down, up)) in
+        [(WM_LBUTTONDOWN, corner, corner), (WM_LBUTTONDOWN, item, corner), (WM_LBUTTONDBLCLK, item, item)]
+            .into_iter()
+            .enumerate()
+    {
+        click(n as u8 + 1);
+        mouse(&window, message, 0, down);
+        mouse(&window, WM_LBUTTONUP, 0, up);
+        p.engine.model().heard.clear();
+        p.press(0x31);
+        assert!(!p.engine.gave_up_first(), "{n}");
+        p.types("ni ");
+        pump();
+    }
+    OVER.set(false);
+    click(0);
+    p.engine.model().heard.clear();
+    p.press(0x31);
+    OVER.set(true);
+    assert!(!p.engine.gave_up_first());
+}
+
+#[test]
+fn a_click_in_the_middle_of_a_code_leaves_it_to_the_program() {
+    let p = Program::new();
+    p.types("ni");
+    p.engine.told_clicks();
+    click(1);
+    p.types("hao ");
+    assert_eq!((p.engine.told_clicks(), p.engine.resets(), p.field.text().as_str()), (0, 0, "NIHAO"));
+    click(0);
+}
+
+#[test]
+fn a_notice_alone_goes_by_itself_and_words_stay() {
+    let p = Program::new();
+    // SAFETY: the window's own.
+    let time = |p: &Program| unsafe {
+        SendMessageW(p.window().unwrap().hwnd(), WM_TIMER, Some(WPARAM(1)), None);
+    };
+    p.engine.model().tip = "全角".into();
+    p.types("ni ");
+    // SAFETY: its own window's timer, set again as it was.
+    assert!(unsafe { KillTimer(Some(p.window().unwrap().hwnd()), 1) }.is_ok());
+    time(&p);
+    assert!(p.window().is_none() && p.service.shown.borrow().tip.is_empty());
+    p.engine.model().follows = true;
+    p.types("ni ");
+    pump();
+    assert!(p.window().is_some());
+    // SAFETY: its own window's timer, of which there is none.
+    assert!(unsafe { KillTimer(Some(p.window().unwrap().hwnd()), 1) }.is_err());
+    time(&p);
+    assert!(p.window().is_some(), "a message on its way as they came");
 }
 
 #[test]
@@ -842,6 +1300,8 @@ fn a_field_not_read_yet_has_its_keys_itself_as_it_may_be_a_passwords() {
         p.types("h ");
         assert_eq!(p.field.text(), "nih ");
         p.types("a ");
+        let up = p.service.link.borrow().as_ref().is_some_and(Link::is_up);
+        assert!(up, "the engine was given up: {:?}", p.engine.model().heard);
         let secret = scope == IS_PASSWORD;
         assert_eq!(p.engine.fields().last().unwrap().1, message::Field { secret, ..message::Field::default() });
         assert_eq!((heard_a_key(&p), p.field.text().as_str()), (!secret, if secret { "nih a " } else { "nih A" }));
@@ -1169,9 +1629,10 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     let at = POINT::default();
     // SAFETY: as above.
     unsafe { mode.OnClick(TF_LBI_CLK_LEFT, at, std::ptr::null()).unwrap() };
-    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 0, 1, "ni"), "{:?}", state());
+    // left open: gVim gives no key on while it is closed
+    assert_eq!((p.mode().as_str(), is(), turns(), p.field.text().as_str()), ("英", 1, 1, "ni"), "{:?}", state());
     // SAFETY: as above.
-    unsafe { open.SetValue(p.client, &VARIANT::from(1)).unwrap() };
+    unsafe { mode.OnClick(TF_LBI_CLK_LEFT, at, std::ptr::null()).unwrap() };
     assert_eq!((p.mode().as_str(), is(), turns()), ("中", 1, 2), "{:?}", state());
     p.types("ha");
     // SAFETY: as above.
@@ -1182,6 +1643,84 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     unsafe { mode.OnClick(TF_LBI_CLK_RIGHT, at, std::ptr::null()).unwrap() };
     // what comes after is Windows' own: at the thread's first window, the menu's, it may turn the switch on
     assert_eq!(p.engine.model().heard[before], Request::Menu);
+}
+
+// gVim closes it at Esc and opens it again where text goes in; Ctrl+Space closes it too, in 英 that is open as well
+#[test]
+fn a_program_closes_the_switch_and_opens_it_again_as_it_was_and_ctrl_space_turns_it_over() {
+    let p = Program::new();
+    // SAFETY: on the service's thread.
+    let (open, conversion) = unsafe {
+        let all: ITfCompartmentMgr = p.manager.cast().unwrap();
+        let of = |id| all.GetCompartment(id).unwrap();
+        (of(&GUID_COMPARTMENT_KEYBOARD_OPENCLOSE), of(&GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION))
+    };
+    // SAFETY: as above.
+    let set = |v: i32| unsafe { open.SetValue(p.client, &VARIANT::from(v)).unwrap() };
+    // SAFETY: as above.
+    let of = |c: &ITfCompartment| unsafe { i32::try_from(&c.GetValue().unwrap()).unwrap() };
+    let now = || (p.mode(), of(&open), of(&conversion) & TF_CONVERSIONMODE_NATIVE as i32);
+    let is = |mode: &str, open: i32, native: i32| (mode.to_string(), open, native);
+    // nothing can be set while a change is told of: it is a little after
+    let settles = |expected: (String, i32, i32), why: &str| {
+        for _ in 0..100 {
+            pump();
+            if now() == expected {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(now(), expected, "{why}");
+    };
+    held(&[]);
+    for (chinese, mode) in [(true, "中"), (false, "英")] {
+        p.service.turn(chinese);
+        settles(is(mode, 1, chinese.into()), "ours");
+        set(0);
+        settles(is("英", 0, 0), &format!("closed as the program has it, from {mode}"));
+        p.service.focus(Some(&p.context), true);
+        settles(is("英", 0, 0), "and left closed");
+        set(1);
+        settles(is(mode, 1, chinese.into()), &format!("opened again in {mode}"));
+    }
+    held(&[VK_CONTROL, VK_SPACE]);
+    set(0);
+    assert_eq!(p.mode(), "中");
+    settles(is("中", 1, 1), "over from 英");
+    set(0);
+    settles(is("英", 0, 0), "closed by the user");
+    set(1);
+    settles(is("中", 1, 1), "opened by the user");
+    held(&[]);
+}
+
+// Windows turns a new thread's switch off by itself, as a file dialog's, before anything is typed in there
+#[test]
+fn the_systems_switch_says_nothing_of_the_user_where_nothing_is_typed_in() {
+    let p = Program::new();
+    // SAFETY: on the service's thread.
+    let open = unsafe {
+        let all: ITfCompartmentMgr = p.manager.cast().unwrap();
+        all.GetCompartment(&GUID_COMPARTMENT_KEYBOARD_OPENCLOSE).unwrap()
+    };
+    // SAFETY: as above.
+    let set = |v: i32| unsafe { open.SetValue(p.client, &VARIANT::from(v)).unwrap() };
+    let turns = || p.engine.model().heard.iter().filter(|r| matches!(r, Request::Mode { .. })).count();
+    p.service.focus(None, false);
+    set(0);
+    assert_eq!(turns(), 0, "left the field");
+    p.service.focus(Some(&p.context), true);
+    // SAFETY: as above.
+    let is = || unsafe { i32::try_from(&open.GetValue().unwrap()).unwrap() };
+    assert_eq!((p.mode().as_str(), is()), ("中", 1), "put right");
+    p.service.greeted.set(false);
+    set(0);
+    assert_eq!(turns(), 0, "before the engine told its mode");
+    p.service.greeted.set(true);
+    p.service.focus(Some(&p.context), true);
+    assert_eq!((p.mode().as_str(), is()), ("中", 1), "put right");
+    set(0);
+    assert_eq!((p.mode().as_str(), turns()), ("英", 1), "the user's, in a field");
 }
 
 // which is chosen and all of them, at each change; None: no more of them
@@ -1760,15 +2299,20 @@ fn a_screen_reader_finds_the_candidates_and_the_chosen_one() {
 #[test]
 fn the_keyboard_on_the_screen_is_asked_to_be_the_chinese_one() {
     let p = Program::new();
-    // SAFETY: on the manager's thread; out parameters.
-    let (kind, layout) = unsafe {
-        let source: ITfFunctionProvider = p.manager.GetFunctionProvider(&crate::register::SERVICE).unwrap();
-        let asked = source.GetFunction(&GUID::zeroed(), &ITfFnGetPreferredTouchKeyboardLayout::IID).unwrap();
-        let (mut kind, layout) = (TKBLayoutType::default(), 0_u16);
-        asked.cast::<ITfFnGetPreferredTouchKeyboardLayout>().unwrap().GetLayout(&mut kind, &layout).unwrap();
-        (kind, std::ptr::read_volatile(&layout))
-    };
-    assert_eq!((kind, u32::from(layout)), (TKBLT_OPTIMIZED, TKBL_OPT_SIMPLIFIED_CHINESE_PINYIN));
+    // SAFETY: on the manager's thread.
+    let told = unsafe { p.manager.GetFunctionProvider(&crate::register::SERVICE) };
+    // the manager has it only while this input method is the user's
+    assert!(told.as_ref().map_or_else(|e| e.code() == TF_E_NOPROVIDER, |_| true), "{told:?}");
+    for source in [Some(crate::touch::provider()), told.ok()].into_iter().flatten() {
+        // SAFETY: as above; out parameters.
+        let (kind, layout) = unsafe {
+            let asked = source.GetFunction(&GUID::zeroed(), &ITfFnGetPreferredTouchKeyboardLayout::IID).unwrap();
+            let (mut kind, layout) = (TKBLayoutType::default(), 0_u16);
+            asked.cast::<ITfFnGetPreferredTouchKeyboardLayout>().unwrap().GetLayout(&mut kind, &layout).unwrap();
+            (kind, std::ptr::read_volatile(&layout))
+        };
+        assert_eq!((kind, u32::from(layout)), (TKBLT_OPTIMIZED, TKBL_OPT_SIMPLIFIED_CHINESE_PINYIN));
+    }
 }
 
 #[test]
@@ -1789,4 +2333,66 @@ fn a_search_box_is_told_as_an_address_field() {
         p.service.focus(Some(&p.context), true);
         assert_eq!(p.engine.fields().last().unwrap().1.address, address, "{}", scope.0);
     }
+}
+
+// a thread's text framework, told on its start what `flags` say
+fn framework(flags: u32) -> (ITfThreadMgr, u32) {
+    // SAFETY: this test's own thread, and an out parameter.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let manager: ITfThreadMgr = CoCreateInstance(&CLSID_TF_ThreadMgr, None, CLSCTX_INPROC_SERVER).unwrap();
+        let mut client = 0;
+        let started = manager.cast::<ITfThreadMgrEx>().unwrap();
+        started.ActivateEx(&mut client, TF_TMAE_NOACTIVATETIP | flags).unwrap();
+        (manager, client)
+    }
+}
+
+#[test]
+fn in_the_sign_in_screen_nothing_of_the_text_service_begins_however_it_is_activated() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    // the flag to the text service, or the framework's own with the way to activate that has no flags
+    for (thread, flags) in [(0, Some(TF_TMAE_SECUREMODE)), (TF_TMAE_SECUREMODE, None)] {
+        let engine = Engine::start();
+        let (manager, client) = framework(thread);
+        let service = ComObject::new(TextService::new());
+        let tip: ITfTextInputProcessorEx = service.to_interface();
+        // SAFETY: on this thread; the other way fails here, as TSF gives keys to no text service it did not start.
+        let activated = unsafe {
+            match flags {
+                Some(flags) => tip.ActivateEx(&manager, client, flags),
+                None => tip.Activate(&manager, client),
+            }
+        };
+        assert_eq!(activated, Ok(()), "{thread} {flags:?}");
+        // the sinks, the button by the clock and the switch are all kept in the first
+        assert!(service.on.borrow().is_none() && service.link.borrow().is_none());
+        assert!(service.field().is_none() && service.window().is_none() && service.kept.borrow().is_empty());
+        // long enough for a connection made in the background
+        std::thread::sleep(Duration::from_millis(200));
+        assert!(engine.model().heard.is_empty());
+        // SAFETY: as above.
+        unsafe {
+            tip.Deactivate().unwrap();
+            manager.Deactivate().unwrap();
+        }
+    }
+}
+
+#[test]
+fn activated_in_an_ordinary_program_the_text_service_begins() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let _engine = Engine::start();
+    let (manager, client) = framework(0);
+    let service = ComObject::new(TextService::new());
+    let place = secure::place(&manager, 0);
+    assert!(!secure::passes(&place), "{place:?}");
+    // one that is not known is no sign, and would go unseen
+    assert_eq!(place.desktop.as_deref(), Some("Default"));
+    service.to_interface::<ITfTextInputProcessorEx>();
+    service.turn_on(&manager, client).unwrap();
+    assert!(service.on.borrow().is_some() && service.link.borrow().is_some());
+    service.turn_off();
+    // SAFETY: what `framework` made.
+    unsafe { manager.Deactivate().unwrap() };
 }
