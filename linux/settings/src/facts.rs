@@ -31,6 +31,7 @@ pub fn now() -> Facts {
     let var = |name| std::env::var(name).unwrap_or_default();
     let is = |desktop: &str| var("XDG_CURRENT_DESKTOP").split(':').any(|d| d.eq_ignore_ascii_case(desktop));
     let wayland = var("XDG_SESSION_TYPE") == "wayland" || !var("WAYLAND_DISPLAY").is_empty();
+    let x11 = !wayland && !var("DISPLAY").is_empty();
     let (kde, gnome) = (is("KDE") && wayland, is("GNOME") && wayland);
     let bus = session().ok();
     let process = bus.as_ref().and_then(fcitx5::process);
@@ -58,7 +59,8 @@ pub fn now() -> Facts {
         plasma: if kde { version_of("plasmashell") } else { None },
         kimpanel: bus.as_ref().filter(|_| gnome).and_then(kimpanel),
         // on X11 nothing else brings what is typed to them
-        lacks: if wayland || var("DISPLAY").is_empty() { Vec::new() } else { lacks(Path::new("/")) },
+        lacks: if x11 { lacks(Path::new("/")) } else { Vec::new() },
+        unset: x11 && !var("XMODIFIERS").contains("fcitx"),
     }
 }
 

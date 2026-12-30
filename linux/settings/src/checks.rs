@@ -42,6 +42,8 @@ pub struct Facts {
     pub kimpanel: Option<bool>,
     /// The toolkits whose programs fcitx5 has no module for, where they need one.
     pub lacks: Vec<&'static str>,
+    /// The session has not the variables by which programs find it, where they need them.
+    pub unset: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,7 +59,7 @@ const OLDEST: [u32; 3] = [5, 0, 21];
 const PLASMA: ([u32; 3], [u32; 3]) = ([5, 1, 7], [6, 7, 0]);
 
 // typing goes on with these
-const NOTES: [&str; 5] = ["old", "plasma", "kimpanel", "modules", "modules_bare"];
+const NOTES: [&str; 6] = ["old", "plasma", "kimpanel", "modules", "variables", "variables_bare"];
 
 fn said(is: &'static str) -> Trouble {
     Trouble { is, args: Vec::new(), command: None }
@@ -102,9 +104,12 @@ pub fn troubles(f: &Facts) -> Vec<Trouble> {
     if !f.lacks.is_empty()
         && let Some(command) = modules(f.packages)
     {
-        // nothing sets the variables for them there
-        let is = if f.packages == Packages::Pacman { "modules_bare" } else { "modules" };
-        all.push(Trouble { args: vec![f.lacks.join("/")], ..by(is, Some(command)) });
+        all.push(Trouble { args: vec![f.lacks.join("/")], ..by("modules", Some(command)) });
+    }
+    if f.unset {
+        // what starts fcitx5 with the session sets them too
+        let command = autostart(f.packages);
+        all.push(by(if command.is_some() { "variables" } else { "variables_bare" }, command));
     }
     match (f.known, f.on) {
         // restarted by itself it is no more the one that KWin lets type
@@ -194,6 +199,7 @@ mod tests {
         plasma: None,
         kimpanel: None,
         lacks: Vec::new(),
+        unset: false,
     };
 
     fn names(f: &Facts) -> Vec<&'static str> {
@@ -245,14 +251,17 @@ mod tests {
         let gnome = Facts { gnome: true, kimpanel: Some(false), on: Some(false), ..WELL };
         assert_eq!((names(&gnome), told(&gnome)["enabled"].as_bool()), (vec!["kimpanel", "off"], Some(false)));
         let arch = Facts { packages: Packages::Pacman, lacks: vec!["GTK", "Qt"], ..WELL };
-        assert_eq!((names(&arch), told(&arch)["enabled"].as_bool()), (vec!["modules_bare"], Some(true)));
+        assert_eq!((names(&arch), told(&arch)["enabled"].as_bool()), (vec!["modules"], Some(true)));
         assert_eq!(told(&arch)["troubles"][0]["args"], json!(["GTK/Qt"]));
         // where they are kept is not known there
         assert_eq!(
             troubles(&Facts { packages: Packages::Zypper, ..arch.clone() })[0].command,
             Some("sudo zypper install fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt5 fcitx5-qt6")
         );
-        assert_eq!(names(&Facts { packages: Packages::Dnf, ..arch.clone() }), ["modules"]);
-        assert_eq!(names(&Facts { packages: Packages::Other, ..arch }), [""; 0]);
+        assert_eq!(names(&Facts { packages: Packages::Other, ..arch.clone() }), [""; 0]);
+        assert_eq!(names(&Facts { unset: true, ..arch }), ["modules", "variables_bare"]);
+        let unset = Facts { unset: true, ..WELL };
+        assert_eq!((names(&unset), told(&unset)["enabled"].as_bool()), (vec!["variables"], Some(true)));
+        assert_eq!(troubles(&unset)[0].command, Some("im-config -n fcitx5"));
     }
 }
