@@ -83,18 +83,27 @@ class Checks(unittest.TestCase):
 
     def test_an_app(self):
         with tempfile.TemporaryDirectory() as d:
-            name = next(iter(cp.APPS))
+            name = cp.SETTINGS
             app, (ident, program) = pathlib.Path(d) / name, cp.APPS[name]
             (app / "Contents/MacOS").mkdir(parents=True)
             info = {"CFBundleIdentifier": ident, "CFBundleExecutable": program, "YoumoVersion": "1-test.2", "LSMinimumSystemVersion": "14.0",
-                    "CFBundleShortVersionString": "1", "CFBundleVersion": "7.2"}
+                    "CFBundleShortVersionString": "1", "CFBundleVersion": "7.2", "CFBundleLocalizations": ["zh-Hans", "en"]}
             (app / "Contents/Info.plist").write_bytes(cp.plistlib.dumps(info))
             self.program(app / "Contents/MacOS" / program)
-            subprocess.run(["codesign", "--force", "--sign", "-", app], check=True, capture_output=True)
+            (app / "Contents/Resources").mkdir()
+            notices = app / "Contents/Resources/licenses.txt"
+            notices.write_text("uniffi")
+            sign = lambda: subprocess.run(["codesign", "--force", "--sign", "-", app], check=True, capture_output=True)
+            sign()
             said = lambda shown="1-test.2", numbers="1.2": self.misses(cp.check_app, app, shown, numbers, "14.0")
             self.assertEqual(said(), "")
             self.assertIn("1-test.3", said(shown="1-test.3"))
             self.assertIn("not version 1.3", said(numbers="1.3"))
+            (app / "Contents/Info.plist").write_bytes(cp.plistlib.dumps({**info, "CFBundleLocalizations": ["en"]}))
+            notices.write_text("")
+            sign()
+            self.assertIn("languages ['en']", said())
+            self.assertIn("no licences", said())
             (app / "Contents/MacOS" / program).write_bytes(b"1")
             self.assertIn("does not verify", said())
 

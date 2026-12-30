@@ -112,6 +112,8 @@ settings() {
   cp "$repo/win/target/release/youmo-settings" "$to/Contents/MacOS/"
   strip -S "$to/Contents/MacOS/youmo-settings"
   info Settings.plist > "$to/Contents/Info.plist"
+  # the input method's too: this one is where the user finds it
+  CARGO=$CARGO python3 "$repo/app/licenses/licenses.py" macos "$to/Contents/Resources/licenses.txt"
   for size in 16 32 128 256 512; do
     sips -z $size $size "$repo/ios/App/Assets.xcassets/AppIcon.appiconset/icon.png" --out "$icons/icon_${size}x$size.png" >/dev/null
     sips -z $((size * 2)) $((size * 2)) "$repo/ios/App/Assets.xcassets/AppIcon.appiconset/icon.png" \

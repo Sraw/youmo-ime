@@ -16,6 +16,7 @@ WAITS = "/Library/Application Support/Youmo/new"
 # app: its bundle id, its program
 APPS = {"幽默输入法.app": ("io.github.sraw.inputmethod.youmo", "Youmo"),
         "幽默输入法设置.app": ("io.github.sraw.youmo.settings", "youmo-settings")}
+SETTINGS = list(APPS)[1]
 SCRIPTS = {"preinstall", "postinstall", "place"}
 MACHO = (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
 PRIVATE = {"a path of this Mac": re.compile(rb"/Users/|/private/(tmp|var)/|/opt/homebrew"),
@@ -123,6 +124,10 @@ def check_app(app, shown, numbers, least):
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     said = [info.get(k) for k in ("CFBundleIdentifier", "CFBundleExecutable", "YoumoVersion", "LSMinimumSystemVersion")]
     need(said == [ident, program, shown, least], f"{app.name}: {said}, not {[ident, program, shown, least]}")
+    if app.name == SETTINGS:
+        need(info.get("CFBundleLocalizations") == ["zh-Hans", "en"], f"{app.name}: languages {info.get('CFBundleLocalizations')}")
+        notices = app / "Contents/Resources/licenses.txt"
+        need(notices.is_file() and "uniffi" in notices.read_text(), f"{app.name}: no licences of what it holds of others'")
     end = numbers.split(".")[-1]
     need(info.get("CFBundleShortVersionString") + "." + end == numbers and info.get("CFBundleVersion").endswith("." + end),
          f"{app.name}: not version {numbers}")
