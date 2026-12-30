@@ -553,8 +553,8 @@ impl Desk {
         self.focus.is_some_and(|f| f.0 == id)
     }
 
-    // everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held
-    fn mode(&self) -> bool {
+    /// Everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held.
+    pub fn mode(&self) -> bool {
         self.typist.method() != im::ENGLISH
     }
 
