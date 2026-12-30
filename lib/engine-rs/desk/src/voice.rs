@@ -2,16 +2,17 @@
 //! the field, the cursor or the connection goes meanwhile (dev/design/082-desktop-voice.md). The listening itself is
 //! another process's, which closes its microphone by itself.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
 use youmo_desk_voice::line::{Order, Said};
+use youmo_host::key::{KeyStates, KeySyms};
 use youmo_wire::message::{Key, Piece, Shown, VoiceAsk};
 
 use crate::system::Computer;
 
 mod process;
-pub use process::Process;
+pub use process::{Limits, Process};
 
 /// Held this long it is no tap, and only then is the microphone opened.
 const HOLD_MS: u64 = 250;
@@ -71,43 +72,34 @@ struct Talk {
     // said for good while held
     kept: String,
     tail: String,
-    // characters of the sentence being said that are in the field already, and what the text service last said of such
+    // characters of the sentence being said that are in the field already
     skip: usize,
-    left: Option<u32>,
     status: String,
-    // not known to be in the field, the first one given with every answer
-    pieces: VecDeque<Piece>,
     numbered: u32,
     asked: u64,
 }
 
+/// Words for good not known to be in the field, which may be of a talk before.
+struct Waiting {
+    field: Field,
+    piece: Piece,
+    // when that field was asked for last
+    asked: u64,
+}
+
 impl Talk {
-    fn put(&mut self, text: String) {
-        if !text.is_empty() {
-            self.numbered += 1;
-            self.pieces.push_back(Piece { talk: self.number, number: self.numbered, text });
+    // the words of one piece more; None: there are none
+    fn piece(&mut self, text: String) -> Option<Waiting> {
+        if text.is_empty() {
+            return None;
         }
+        self.numbered += 1;
+        let piece = Piece { talk: self.number, number: self.numbered, text };
+        Some(Waiting { field: self.field, piece, asked: self.asked })
     }
 
     fn shows(&self) -> String {
         format!("{}{}", self.kept, self.tail)
-    }
-
-    // The first `n` characters not known to be in the field are, by another hand.
-    fn trim(&mut self, mut n: usize) {
-        let mut cut = |text: &mut String| {
-            let all = text.chars().count();
-            let gone = n.min(all);
-            *text = text.chars().skip(gone).collect();
-            n -= gone;
-        };
-        self.pieces.iter_mut().for_each(|p| cut(&mut p.text));
-        cut(&mut self.kept);
-        let before = self.tail.chars().count();
-        cut(&mut self.tail);
-        // of a sentence still being said more may be there than is known of here
-        self.skip += before - self.tail.chars().count() + n;
-        self.pieces.retain(|p| !p.text.is_empty());
     }
 
     fn forget_shown(&mut self) {
@@ -125,16 +117,52 @@ pub struct Voice {
     pressed: Option<Pressed>,
     talk: Option<Talk>,
     talks: u32,
+    // the first of a field's is given with every answer there
+    pieces: VecDeque<Waiting>,
+    // the text service has just told of one
+    put: bool,
+    // what was said last of the characters left in each field
+    left: HashMap<Field, u32>,
+}
+
+// The first `n` characters of `text` are gone, and that many fewer are still to go.
+fn cut(text: &mut String, n: &mut usize) {
+    let gone = text.chars().count().min(*n);
+    *text = text.chars().skip(gone).collect();
+    *n -= gone;
 }
 
 impl Voice {
     /// `now_ms`: talks are numbered on from it, as a text service may remember those of an engine before.
     pub fn new(key: i32, speech: Box<dyn Speech>, now_ms: u64) -> Voice {
-        Voice { key, taps: true, speech, pressed: None, talk: None, talks: now_ms as u32 }
+        Voice {
+            key,
+            taps: true,
+            speech,
+            pressed: None,
+            talk: None,
+            talks: now_ms as u32,
+            pieces: VecDeque::new(),
+            put: false,
+            left: HashMap::new(),
+        }
     }
 
     pub fn set_taps(&mut self, taps: bool) {
         self.taps = taps;
+    }
+
+    /// Whether it is listened to, or words are on their way into a field.
+    pub(crate) fn talks(&self) -> bool {
+        self.pressed.is_some() || self.talk.as_ref().is_some_and(|t| !t.over) || !self.pieces.is_empty()
+    }
+
+    // Whether [Voice::key] is to have `key` before the program does, as words go in ahead of it.
+    pub(crate) fn wants(&self, field: Field, key: &Key) -> bool {
+        self.key != 0 && key.sym == self.key
+            || !key.up
+                && !key.repeat
+                && (self.pressed.is_some() || self.talk.as_ref().is_some_and(|t| t.field == field && !t.over))
     }
 
     // `key` was pressed or let go in `field`, whoever has it
@@ -148,7 +176,7 @@ impl Voice {
         // with another it is that one's
         self.pressed = None;
         let Some(talk) = self.talk.as_mut().filter(|t| t.field == field && !t.over) else { return Went::On };
-        if key.sym == youmo_host::key::KeySyms::ESCAPE {
+        if key.sym == KeySyms::ESCAPE {
             talk.forget_shown();
             self.settle(now_ms);
             return Went::Dropped;
@@ -162,6 +190,9 @@ impl Voice {
             return Went::On;
         }
         if !key.up {
+            // Ctrl+Shift, whichever is first, is the system's own switch or a program's
+            let alone = key.states & (KeyStates::SHIFT | KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER) == 0;
+            let pressed = alone.then_some(Pressed { field, key_ms: key.time_ms, since: now_ms });
             match self.talk.as_mut().filter(|t| t.field == field && !t.over) {
                 Some(talk) if !talk.closed => {
                     talk.closed = true;
@@ -170,9 +201,9 @@ impl Voice {
                 // no waiting for the last words, and another talk after them
                 Some(_) => {
                     self.settle(now_ms);
-                    self.pressed = Some(Pressed { field, key_ms: key.time_ms, since: now_ms });
+                    self.pressed = pressed;
                 }
-                None => self.pressed = Some(Pressed { field, key_ms: key.time_ms, since: now_ms }),
+                None => self.pressed = pressed,
             }
             return Went::On;
         }
@@ -208,9 +239,7 @@ impl Voice {
             kept: String::new(),
             tail: String::new(),
             skip: 0,
-            left: None,
             status: String::new(),
-            pieces: VecDeque::new(),
             numbered: 0,
             asked: now_ms,
         });
@@ -220,7 +249,7 @@ impl Voice {
     fn settle(&mut self, now_ms: u64) {
         let Some(talk) = self.talk.as_mut().filter(|t| !t.over) else { return };
         let shows = talk.shows();
-        talk.put(shows);
+        self.pieces.extend(talk.piece(shows));
         talk.forget_shown();
         talk.over = true;
         self.speech.order(Order::Stop, now_ms);
@@ -238,12 +267,15 @@ impl Voice {
             self.begin(field, true, now_ms);
             return (true, None);
         }
-        let Some(talk) = self.talk.as_mut().filter(|t| t.field == field) else { return (false, None) };
+        self.pieces.iter_mut().filter(|w| w.field == field).for_each(|w| w.asked = now_ms);
+        let first = self.pieces.iter().position(|w| w.field == field);
+        let first = first.filter(|at| ask.put == Some((self.pieces[*at].piece.talk, self.pieces[*at].piece.number)));
+        let put = first.and_then(|at| self.pieces.remove(at)).map(|w| w.piece.text);
+        self.put = put.is_some();
+        let left = ask.left.wrapping_sub(self.left.insert(field, ask.left).unwrap_or(ask.left));
+        self.trim(field, left as usize);
+        let Some(talk) = self.talk.as_mut().filter(|t| t.field == field) else { return (false, put) };
         talk.asked = now_ms;
-        let first = talk.pieces.front().map(|p| (p.talk, p.number));
-        let put = if first.is_some() && first == ask.put { talk.pieces.pop_front().map(|p| p.text) } else { None };
-        let left = ask.left.wrapping_sub(talk.left.replace(ask.left).unwrap_or(ask.left));
-        talk.trim(left as usize);
         if !talk.over {
             self.speech.order(Order::Asked, now_ms);
             if ask.clicked && talk.held {
@@ -256,11 +288,28 @@ impl Voice {
         (false, put)
     }
 
+    // The first `n` characters not known to be in the field are, by another hand.
+    fn trim(&mut self, field: Field, mut n: usize) {
+        self.pieces.iter_mut().filter(|w| w.field == field).for_each(|w| cut(&mut w.piece.text, &mut n));
+        self.pieces.retain(|w| !w.piece.text.is_empty());
+        if let Some(talk) = self.talk.as_mut().filter(|t| t.field == field && !t.over) {
+            cut(&mut talk.kept, &mut n);
+            // of a sentence still being said more may be there than is known of here
+            talk.skip += n;
+            cut(&mut talk.tail, &mut n);
+        }
+    }
+
     // what was said since; a talk nobody asks after is forgotten
     pub(crate) fn turn(&mut self, now_ms: u64) {
         if self.pressed.as_ref().is_some_and(|p| now_ms.saturating_sub(p.since) >= FORGET_MS) {
             self.pressed = None;
         }
+        self.hears(now_ms);
+        self.pieces.retain(|w| now_ms.saturating_sub(w.asked) < FORGET_MS);
+    }
+
+    fn hears(&mut self, now_ms: u64) {
         let said = self.speech.said(now_ms);
         let Some(talk) = &mut self.talk else { return };
         for (number, said) in said {
@@ -278,19 +327,19 @@ impl Voice {
                     if talk.held {
                         talk.kept += &text;
                     } else {
-                        talk.put(text);
+                        self.pieces.extend(talk.piece(text));
                     }
                 }
                 Said::Over(notice) => {
                     let kept = std::mem::take(&mut talk.kept);
-                    talk.put(kept);
+                    self.pieces.extend(talk.piece(kept));
                     talk.tail.clear();
                     (talk.over, talk.notice) = (true, notice);
                 }
             }
         }
         if now_ms.saturating_sub(talk.asked) >= FORGET_MS {
-            self.drop(now_ms);
+            self.quit(now_ms);
         }
     }
 
@@ -308,15 +357,16 @@ impl Voice {
 
     /// `field` is a password's now: nothing goes into it.
     pub(crate) fn drop_in(&mut self, field: Field, now_ms: u64) {
+        self.pieces.retain(|w| w.field != field);
         if self.talk.as_ref().is_some_and(|t| t.field == field)
             || self.pressed.as_ref().is_some_and(|p| p.field == field)
         {
-            self.drop(now_ms);
+            self.quit(now_ms);
         }
     }
 
-    // nothing of it goes anywhere
-    fn drop(&mut self, now_ms: u64) {
+    // nothing more of the talk goes anywhere
+    fn quit(&mut self, now_ms: u64) {
         self.pressed = None;
         if self.talk.take().is_some_and(|t| !t.over) {
             self.speech.order(Order::Stop, now_ms);
@@ -329,23 +379,30 @@ impl Voice {
             let left = HOLD_MS.saturating_sub(now_ms.saturating_sub(pressed.since));
             shown.voice.get_or_insert_default().again_ms = (left as u32).max(1);
         }
-        let Some(talk) = self.talk.as_mut().filter(|t| t.field == field) else { return };
-        if !talk.over {
-            shown.preedit = talk.shows();
-            shown.preedit_cursor = shown.preedit.encode_utf16().count() as u32;
-            shown.aux.clone_from(&talk.status);
-        } else if !talk.notice.is_empty() && shown.tip.is_empty() {
-            shown.tip = std::mem::take(&mut talk.notice);
+        let acknowledged = std::mem::take(&mut self.put);
+        let mut lasts = false;
+        if let Some(talk) = self.talk.as_mut().filter(|t| t.field == field) {
+            lasts = !talk.over;
+            if lasts {
+                shown.preedit = talk.shows();
+                shown.preedit_cursor = shown.preedit.encode_utf16().count() as u32;
+                shown.aux.clone_from(&talk.status);
+            } else {
+                if shown.tip.is_empty() {
+                    shown.tip = std::mem::take(&mut talk.notice);
+                }
+                self.talk = None;
+            }
         }
-        if talk.over && talk.pieces.is_empty() {
-            self.talk = None;
+        let piece = self.pieces.iter().find(|w| w.field == field).map(|w| w.piece.clone());
+        if !lasts && piece.is_none() {
             return;
         }
         let voice = shown.voice.get_or_insert_default();
-        voice.spoken = !talk.over && !shown.preedit.is_empty();
-        voice.piece = talk.pieces.front().cloned();
-        // those after it wait for nothing but its being there
-        voice.again_ms = if talk.pieces.is_empty() { AGAIN_MS } else { 1 };
+        voice.spoken = lasts && !shown.preedit.is_empty();
+        // one after another without a wait, but not to a program that takes none
+        voice.again_ms = if piece.is_some() && acknowledged { 1 } else { AGAIN_MS };
+        voice.piece = piece;
     }
 }
 

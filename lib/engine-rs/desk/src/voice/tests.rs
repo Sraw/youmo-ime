@@ -156,6 +156,7 @@ impl Room {
 
     fn enter(&mut self, context: u32) {
         self.context = context;
+        self.shell.enter(context);
         self.show(Request::Focus { context: Some(context), field: self.kind });
     }
 
@@ -163,7 +164,7 @@ impl Room {
     fn leave(&mut self) {
         self.leave_tail();
         self.shell.tail_left();
-        self.shell.over();
+        self.shell.enter(9);
         self.show(Request::Focus { context: None, field: Kind::default() });
     }
 
@@ -177,7 +178,7 @@ impl Room {
         let end = self.now + ms;
         while let Some(again) = self.shell.again_ms().map(u64::from).filter(|a| self.now + a <= end) {
             self.now += again;
-            let ask = self.shell.ask(self.context, self.kind, self.down);
+            let ask = self.shell.ask(self.kind, self.down);
             self.show(Request::Voice(ask));
         }
         self.now = end;
@@ -388,7 +389,6 @@ fn another_field_typed_in_closes_the_microphone_at_once() {
     r.hold(1_500);
     r.leave_tail();
     r.shell.tail_left();
-    r.shell.over();
     r.enter(1);
     assert!(!r.listens.0.borrow().mic);
     r.pass(2_000);
@@ -425,7 +425,7 @@ fn words_left_as_text_with_their_piece_on_the_way_are_not_given_again() {
     r.deaf = false;
     // a lost ask that told of it, and another
     r.now += 100;
-    let ask = r.shell.ask(0, r.kind, None);
+    let ask = r.shell.ask(r.kind, None);
     r.say(Request::Voice(ask));
     assert!(r.shell.missed(r.now));
     r.key(KEY, false);
@@ -499,13 +499,12 @@ fn a_piece_waits_for_its_field_and_is_given_there_alone() {
     r.refuses = true;
     r.pass(2_500);
     r.marked.clear();
-    r.shell.over();
+    r.shell.enter(9);
     r.show(Request::Focus { context: None, field: Kind::default() });
     r.refuses = false;
     r.enter(1);
     r.pass(500);
     assert_eq!(r.fields[1], "");
-    r.shell.over();
     r.enter(0);
     r.pass(500);
     assert!(r.text().starts_with(SAID) && is_said(r.text()), "{}", r.text());
@@ -571,4 +570,114 @@ fn an_older_text_service_hears_of_no_talk() {
     r.hold(1_000);
     r.key(VOICE, true);
     assert_eq!((r.listens.0.borrow().begun, r.shell.again_ms()), (0, None));
+}
+
+#[test]
+fn a_key_after_the_words_were_left_as_text_does_not_bring_them_again() {
+    let mut r = Room::new("voice-key-back-late");
+    r.tap();
+    r.pass(1_000);
+    r.deaf = true;
+    r.pass(6_000);
+    r.deaf = false;
+    r.key(KEY, false);
+    r.key(KEY, true);
+    r.pass(1_000);
+    assert!(is_said(r.text()) && !r.text().is_empty(), "{}", r.text());
+}
+
+#[test]
+fn a_talk_begun_while_words_of_the_last_wait_loses_none_of_them() {
+    let mut r = Room::new("voice-two-talks");
+    r.tap();
+    r.refuses = true;
+    r.pass(2_500);
+    r.key(VOICE, false);
+    r.key(VOICE, true);
+    r.pass(1_000);
+    r.tap();
+    r.pass(500);
+    r.refuses = false;
+    r.pass(300);
+    let first = r.text().to_owned();
+    assert!(first.starts_with(SAID) && is_said(&first), "{first}");
+    r.pass(2_500);
+    assert!(r.text().strip_prefix(&first).is_some_and(|t| t.starts_with(SAID)), "{}", r.text());
+}
+
+#[test]
+fn a_program_that_takes_no_words_is_not_asked_without_a_rest() {
+    let mut r = Room::new("voice-refuses");
+    r.tap();
+    r.refuses = true;
+    r.pass(2_500);
+    let before = r.seq;
+    r.pass(1_000);
+    assert!((5..=12).contains(&(r.seq - before)), "{}", r.seq - before);
+}
+
+#[test]
+fn a_text_service_that_asks_before_it_gives_a_key_gives_the_voice_key_and_those_of_a_talk() {
+    let mut r = Room::new("voice-asks-first");
+    // as Windows does
+    let gives = |r: &mut Room, sym: i32, up: bool| {
+        let key = Key { sym, up, time_ms: r.now as i64, ..Key::default() };
+        let would = matches!(r.say(Request::WouldTake { context: 0, key }), Some(Answer::Would(true)));
+        if would { r.key(sym, up) } else { r.say(Request::Seen { context: 0, key }).is_some() }
+    };
+    const RETURN: i32 = 0xff0d;
+    assert!(!gives(&mut r, VOICE, false));
+    r.pass(80);
+    assert!(!gives(&mut r, VOICE, true), "the program has it too");
+    r.pass(3_200);
+    assert!(r.mic() && r.text() == SAID, "{}", r.text());
+    let shown = format!("{}{}", r.text(), r.marked);
+    assert!(!gives(&mut r, RETURN, false));
+    assert_eq!(r.text(), shown, "the words are there before the program has the key");
+    gives(&mut r, VOICE, false);
+    gives(&mut r, VOICE, true);
+    r.pass(1_000);
+    assert!(gives(&mut r, 0xff1b, false), "Esc is the talk's");
+    assert!(!r.mic());
+    let key = Key { sym: RETURN, time_ms: r.now as i64, ..Key::default() };
+    assert_eq!(
+        r.say(Request::WouldTake { context: 0, key }),
+        Some(Answer::Would(false)),
+        "with no talk it is asked no more"
+    );
+}
+
+#[test]
+fn a_password_field_opens_no_microphone_even_for_a_moment() {
+    let mut r = Room::new("voice-secret-pressed");
+    r.key(VOICE, false);
+    r.kind.secret = true;
+    r.pass(1_000);
+    assert_eq!(r.listens.0.borrow().begun, 0);
+}
+
+#[test]
+fn with_another_modifier_held_first_it_is_no_voice_key() {
+    let mut r = Room::new("voice-ctrl-shift");
+    let key = Key { sym: VOICE, states: KeyStates::SHIFT, time_ms: r.now as i64, ..Key::default() };
+    r.show(Request::Key { context: 0, key });
+    r.pass(1_000);
+    r.key(VOICE, true);
+    r.pass(300);
+    assert_eq!(r.listens.0.borrow().begun, 0);
+}
+
+#[test]
+fn an_engine_with_a_talk_is_not_at_rest() {
+    let mut r = Room::new("voice-rests");
+    assert!(!r.desk.talks());
+    r.tap();
+    assert!(r.desk.talks());
+    r.refuses = true;
+    r.pass(2_500);
+    r.key(KEY, false);
+    assert!(r.desk.talks(), "words on their way");
+    r.refuses = false;
+    r.pass(500);
+    assert!(!r.desk.talks());
 }

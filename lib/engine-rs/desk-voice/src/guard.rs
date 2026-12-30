@@ -7,8 +7,21 @@ pub const ASKED_MS: u64 = 1_000;
 pub const QUIET_MS: u64 = 60_000;
 /// The longest talk: with a television on it is never quiet.
 pub const LONGEST_MS: u64 = 600_000;
-/// Between two looks: longer apart, the computer slept.
+/// Between two looks: longer apart, the computer slept, or its clock was set.
 pub const SLEPT_MS: u64 = 3_000;
+
+/// How long a talk may be, in ms: [QUIET_MS] and [LONGEST_MS] but in tests.
+#[derive(Clone, Copy, Debug)]
+pub struct Limits {
+    pub quiet: u64,
+    pub longest: u64,
+}
+
+impl Default for Limits {
+    fn default() -> Limits {
+        Limits { quiet: QUIET_MS, longest: LONGEST_MS }
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Close {
@@ -25,11 +38,12 @@ pub struct Guard {
     asked: u64,
     heard: u64,
     looked: u64,
+    limits: Limits,
 }
 
 impl Guard {
-    pub fn new(now_ms: u64) -> Guard {
-        Guard { began: now_ms, asked: now_ms, heard: now_ms, looked: now_ms }
+    pub fn new(now_ms: u64, limits: Limits) -> Guard {
+        Guard { began: now_ms, asked: now_ms, heard: now_ms, looked: now_ms, limits }
     }
 
     pub fn asked(&mut self, now_ms: u64) {
@@ -44,16 +58,17 @@ impl Guard {
     /// Whether it closes now; looked at several times a second.
     pub fn look(&mut self, now_ms: u64) -> Option<Close> {
         let since = |then: u64| now_ms.saturating_sub(then);
-        let slept = since(self.looked) >= SLEPT_MS;
+        // set back, it would count none of the times below
+        let slept = since(self.looked) >= SLEPT_MS || now_ms < self.looked;
         self.looked = now_ms;
         // first: all the others have run out too, with a night between
         if slept {
             Some(Close::Slept)
         } else if since(self.asked) >= ASKED_MS {
             Some(Close::Unasked)
-        } else if since(self.heard) >= QUIET_MS {
+        } else if since(self.heard) >= self.limits.quiet {
             Some(Close::Quiet)
-        } else if since(self.began) >= LONGEST_MS {
+        } else if since(self.began) >= self.limits.longest {
             Some(Close::Long)
         } else {
             None
@@ -67,7 +82,7 @@ mod tests {
 
     // looked at every 100 ms; `asks` and `hears` say whether it was asked, or something heard, then
     fn closes(asks: impl Fn(u64) -> bool, hears: impl Fn(u64) -> bool) -> (u64, Close) {
-        let mut guard = Guard::new(0);
+        let mut guard = Guard::new(0, Limits::default());
         for now in (100..=2 * LONGEST_MS).step_by(100) {
             if asks(now) {
                 guard.asked(now);
@@ -98,8 +113,16 @@ mod tests {
     }
 
     #[test]
+    fn a_clock_set_back_closes_it() {
+        let mut guard = Guard::new(5_000_000, Limits::default());
+        assert_eq!(guard.look(5_000_100), None);
+        guard.asked(4_000_000);
+        assert_eq!(guard.look(4_000_000), Some(Close::Slept));
+    }
+
+    #[test]
     fn it_does_not_go_on_after_the_computer_slept() {
-        let mut guard = Guard::new(0);
+        let mut guard = Guard::new(0, Limits::default());
         assert_eq!(guard.look(100), None);
         // the text service asks at once on waking
         guard.asked(8 * 3_600_000);

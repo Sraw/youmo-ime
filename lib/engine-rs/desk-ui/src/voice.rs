@@ -1,6 +1,7 @@
 //! A shell's part of a talk: when to ask again, which words are in the field already, and what becomes of the underlined
 //! ones where no answer comes. The engine's part is `youmo-desk`'s `voice`.
 
+use std::collections::HashMap;
 use youmo_wire::message::{Field, Piece, Shown, VoiceAsk};
 
 /// After an answer that did not come.
@@ -14,9 +15,9 @@ pub struct Talk {
     // characters of the composition where it is a talk's, else 0
     spoken: u32,
     put: Option<(u32, u32)>,
-    // left in the field as text, all since the start, and how many of them no answer has been given to
-    left: u32,
-    told: u32,
+    // the field typed in, and of each what was left there as text, all since the start, and what of it was answered to
+    context: u32,
+    left: HashMap<u32, (u32, u32)>,
     // since when there is no answer
     missed: Option<u64>,
     asked: bool,
@@ -31,12 +32,13 @@ impl Talk {
     pub fn heard(&mut self, shown: &mut Shown) -> Option<Piece> {
         self.missed = None;
         let Some(voice) = &shown.voice else {
-            self.over();
+            self.enter(self.context);
             return None;
         };
-        let early = !self.asked && self.told != self.left;
+        let (left, told) = self.left.entry(self.context).or_default();
+        let early = !self.asked && *told != *left;
         if self.asked {
-            (self.told, self.clicked) = (self.left, false);
+            (*told, self.clicked) = (*left, false);
         }
         self.fresh = !self.asked && (self.fresh || self.again_ms.is_none());
         self.asked = false;
@@ -71,7 +73,7 @@ impl Talk {
             return true;
         }
         self.tail_left();
-        self.over();
+        self.enter(self.context);
         false
     }
 
@@ -97,17 +99,20 @@ impl Talk {
 
     /// The composition was left in the field as text, by the program or by the shell.
     pub fn tail_left(&mut self) {
-        self.left = self.left.wrapping_add(std::mem::take(&mut self.spoken));
+        let left = &mut self.left.entry(self.context).or_default().0;
+        *left = left.wrapping_add(std::mem::take(&mut self.spoken));
     }
 
-    /// Another field is typed in, or none.
-    pub fn over(&mut self) {
-        *self = Talk { put: self.put, left: self.left, told: self.told, ..Talk::default() };
+    /// The field `context` is typed in now, before its answer is [Talk::heard]. What was underlined
+    /// in the one before and stays there is told of ahead, by [Talk::tail_left].
+    pub fn enter(&mut self, context: u32) {
+        *self = Talk { put: self.put, context, left: std::mem::take(&mut self.left), ..Talk::default() };
     }
 
     /// `down`: whether the voice key is, where the system says.
-    pub fn ask(&mut self, context: u32, field: Field, down: Option<bool>) -> VoiceAsk {
+    pub fn ask(&mut self, field: Field, down: Option<bool>) -> VoiceAsk {
         self.asked = true;
-        VoiceAsk { context, field, put: self.put, down, clicked: self.clicked, left: self.left }
+        let left = self.left.get(&self.context).map_or(0, |l| l.0);
+        VoiceAsk { context: self.context, field, put: self.put, down, clicked: self.clicked, left }
     }
 }

@@ -14,8 +14,13 @@ struct Voice {
 
 impl Voice {
     fn start(keep_ms: u64) -> Voice {
+        Voice::with(&[&format!("--keep-ms={keep_ms}")])
+    }
+
+    fn with(args: &[&str]) -> Voice {
         let mut child = Command::new(env!("CARGO_BIN_EXE_youmo-voice"))
-            .args(["--fake", &format!("--keep-ms={keep_ms}")])
+            .arg("--fake")
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -102,4 +107,66 @@ fn it_ends_itself_some_time_after_the_last_talk() {
     v.order(Order::Stop);
     v.until(false, |s| *s == Said::Mic(false));
     assert!(v.ended_within(Duration::from_secs(5)), "it keeps the models' memory");
+}
+
+fn is_words(said: &Said) -> bool {
+    matches!(said, Said::Tail(_))
+}
+
+// how long the microphone was open, asked after all the while
+fn open_for(v: &mut Voice) -> Duration {
+    v.order(Order::Begin(1));
+    let opened = v.until(true, |s| *s == Said::Mic(true));
+    v.until(true, |s| *s == Said::Mic(false)).duration_since(opened)
+}
+
+#[test]
+fn a_quiet_while_closes_it_and_words_put_that_off() {
+    // the made-up sentences are 0.6 s apart, their characters 0.15 s
+    let took = open_for(&mut Voice::with(&["--quiet-ms=500"]));
+    assert!((1_200..2_600).contains(&took.as_millis()), "{took:?}");
+}
+
+#[test]
+fn the_longest_talk_ends_and_the_user_is_told() {
+    let mut v = Voice::with(&["--longest-ms=1500"]);
+    let took = open_for(&mut v);
+    assert!((1_400..2_300).contains(&took.as_millis()), "{took:?}");
+    v.until(true, |s| matches!(s, Said::Over(why) if why.contains("10 分钟")));
+}
+
+#[test]
+#[cfg(unix)]
+fn stopped_for_a_while_as_by_the_computers_sleep_it_closes_on_waking() {
+    let mut v = Voice::with(&[]);
+    v.order(Order::Begin(1));
+    v.until(true, is_words);
+    let signal = |name: &str| {
+        assert!(Command::new("/bin/kill").args([name, &v.child.id().to_string()]).status().unwrap().success())
+    };
+    signal("-STOP");
+    std::thread::sleep(Duration::from_millis(3_300));
+    signal("-CONT");
+    let woke = Instant::now();
+    assert!(v.until(true, |s| *s == Said::Mic(false)).duration_since(woke) < Duration::from_millis(900));
+}
+
+#[test]
+fn a_recognizer_that_hangs_keeps_no_microphone_open() {
+    for how in ["unasked", "lift", "stop", "gone"] {
+        let mut v = Voice::with(&["--stuck"]);
+        v.order(Order::Begin(1));
+        v.until(true, is_words);
+        match how {
+            "lift" => v.order(Order::Lift),
+            "stop" => v.order(Order::Stop),
+            "gone" => v.to = None,
+            _ => {}
+        }
+        if how == "gone" {
+            assert!(v.ended_within(Duration::from_millis(900)), "{how}");
+        } else {
+            v.until(false, |s| *s == Said::Mic(false));
+        }
+    }
 }

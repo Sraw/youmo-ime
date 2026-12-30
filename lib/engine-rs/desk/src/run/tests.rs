@@ -666,3 +666,16 @@ fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment()
         assert_eq!(work.desk.as_ref().map(Desk::has_voice), Some(has));
     }
 }
+
+#[test]
+fn no_program_of_windows_says_itself_what_it_is() {
+    let field = Field { program: Program::Ordinary, private: true, ..Field::default() };
+    let ask = VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 };
+    for mut request in [Request::Focus { context: Some(1), field }, Request::Voice(ask)] {
+        by_its_process(&mut request);
+        let (Request::Focus { field: told, .. } | Request::Voice(VoiceAsk { field: told, .. })) = request else {
+            panic!()
+        };
+        assert_eq!(told, Field { program: Program::Untold, ..field });
+    }
+}

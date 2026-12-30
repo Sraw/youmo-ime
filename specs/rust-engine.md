@@ -839,13 +839,17 @@ function itself 7–300 ns.
   until the next and puts each sentence in as it is said. The key itself always reaches the program, and with another key
   or a click it is no voice key; a lift the system never told of is a lift, never a tap. While `Shown.voice` is there the
   text service asks again after `again_ms`. A sentence is a `Piece` with a number, given until the text service says it is
-  in the field, and to that field alone; any key puts in what shows, Esc puts it away, a password field drops it all.
+  in the field, and to that field alone, where it waits ten seconds for
+  the user to come back; any key puts in what shows, Esc puts it away, a password field drops it all.
   `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
 - `desk-voice` (`youmo-desk-voice`): the process that has the microphone, spoken to in lines (`line`). `guard` closes the
-  microphone, whatever the engine does: a second unasked, a minute of silence, ten minutes, the machine having slept, or
-  its input ended. The engine ends it where it does not answer for three seconds. Its words are made up as yet (`--fake`).
+  microphone, whatever the engine does: a second unasked, a minute of silence, ten minutes, the machine having slept or its
+  clock set, or its input ended. It is looked at in a thread of its own and the orders are read in another, so a recognizer
+  that hangs keeps nothing open. The engine's side (`desk`'s `voice::process`) starts, reads and watches it in threads too,
+  and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
+  said its last words fifteen after the lift. Its words are made up as yet (`--fake`).
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
   window's content (`page`), what goes into the field (`reply`, `spaces`, `voice`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says

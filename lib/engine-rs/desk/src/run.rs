@@ -6,7 +6,7 @@ use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
 use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
-use crate::voice::{Process, Voice};
+use crate::voice::{Limits, Process, Voice};
 use crate::{Desk, Shortcuts, errors, voice};
 use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
 use youmo_scene::APP_VERSION;
-use youmo_wire::message::{Answer, Envelope, Look, Program, Reply, Request};
+use youmo_wire::message::{Answer, Envelope, Look, Program, Reply, Request, VoiceAsk};
 use youmo_zip::ZipStream;
 
 // the pack's files the keys need
@@ -219,7 +219,11 @@ impl<'a> Work<'a> {
             desk.set_clipboard(self.system.clipboard());
             if let Some(listener) = self.system.listener().filter(|_| !desk.has_voice()) {
                 let key = voice::default_key(self.computer);
-                desk.set_voice(Some(Voice::new(key, Box::new(Process::new(listener)), self.system.now_ms())));
+                desk.set_voice(Some(Voice::new(
+                    key,
+                    Box::new(Process::new(listener, Limits::default())),
+                    self.system.now_ms(),
+                )));
             }
             desk.set_taps(!self.system.reads_aloud());
         }
@@ -240,7 +244,7 @@ impl<'a> Work<'a> {
     }
 
     fn rests(&self) -> bool {
-        self.desk.as_ref().is_none_or(Desk::rests)
+        self.desk.as_ref().is_none_or(|d| d.rests() && !d.talks())
     }
 
     // What the settings program asks. False: the engine there was is gone for good, and this process with it.
@@ -344,9 +348,6 @@ impl<'a> Work<'a> {
 
     // what the user put in or changed, with nothing typed; `quiet`: since the last key
     fn look(&mut self, quiet: Duration, note: &mut Note) -> Result<(), String> {
-        if let Some(desk) = &mut self.desk {
-            desk.set_taps(!self.system.reads_aloud());
-        }
         self.desk.as_mut().and_then(|d| d.typed_left(Instant::now()));
         if self.looked.is_some_and(|at| at.elapsed() < LOOK) {
             return Ok(());
@@ -357,6 +358,9 @@ impl<'a> Work<'a> {
             return Ok(());
         }
         self.looked = Some(Instant::now());
+        if let Some(desk) = &mut self.desk {
+            desk.set_taps(!self.system.reads_aloud());
+        }
         self.follow(note);
         self.settings(note);
         // the settings program puts a file there itself
@@ -550,11 +554,8 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
             }
             continue;
         }
-        // there the process is known, which any program that says otherwise is not
-        if work.home.computer() == Computer::Windows
-            && let Request::Focus { field, .. } = &mut envelope.request
-        {
-            field.program = Program::Untold;
+        if work.home.computer() == Computer::Windows {
+            by_its_process(&mut envelope.request);
         }
         if zone.elapsed() > ZONE_AGAIN {
             zone = Instant::now();
@@ -603,6 +604,13 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
 }
 
 // what turned the mode, with nothing of what is typed
+// Windows' text service is in the program itself: the process is known, which any program that says otherwise is not.
+fn by_its_process(request: &mut Request) {
+    if let Request::Focus { field, .. } | Request::Voice(VoiceAsk { field, .. }) = request {
+        field.program = Program::Untold;
+    }
+}
+
 fn turns(request: &Request) -> &'static str {
     match request {
         Request::Key { .. } => "a key",

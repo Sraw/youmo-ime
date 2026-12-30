@@ -169,8 +169,8 @@ pub struct VoiceAsk {
     pub down: Option<bool>,
     /// The mouse was clicked since the last asking.
     pub clicked: bool,
-    /// Characters of underlined words left in the field as text, or taken by the program, all since the text service
-    /// began: told again where an answer is lost, they count once.
+    /// Characters of underlined words left in the field as text, or taken by the program, all of this field since the
+    /// text service began: told again where an answer is lost, they count once.
     pub left: u32,
 }
 
@@ -559,7 +559,6 @@ impl<'a> Reader<'a> {
         Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen, alt_gr }))
     }
 
-    // nothing may be left over
     fn field(&mut self) -> Option<Field> {
         let (secret, private) = (self.bool()?, self.bool()?);
         // an older text service says nothing more

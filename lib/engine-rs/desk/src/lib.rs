@@ -476,8 +476,11 @@ impl Desk {
                     self.leave();
                     self.take_focus((id, ask.context));
                 }
+                let hears = self.hears_voice();
                 let (began, put) = match &mut self.voice {
-                    Some(voice) if !self.focus.is_none_or(|f| f.0 != id) => voice.asked((id, ask.context), ask, now_ms),
+                    Some(voice) if hears && !self.focus.is_none_or(|f| f.0 != id) => {
+                        voice.asked((id, ask.context), ask, now_ms)
+                    }
                     _ => (false, None),
                 };
                 if let Some(put) = put {
@@ -691,6 +694,11 @@ impl Desk {
         self.voice = voice;
     }
 
+    /// Whether a talk is on, or its words on their way.
+    pub fn talks(&self) -> bool {
+        self.voice.as_ref().is_some_and(Voice::talks)
+    }
+
     pub fn has_voice(&self) -> bool {
         self.voice.is_some()
     }
@@ -877,6 +885,12 @@ impl Desk {
     }
 
     fn would_take(&self, key: &Key) -> bool {
+        if self.hears_voice()
+            && let (Some(voice), Some(field)) = (&self.voice, self.focus)
+            && voice.wants(field, key)
+        {
+            return true;
+        }
         let Some(key) = &self.through(key) else { return self.ends_english(key) };
         if self.kind().secret {
             return false;

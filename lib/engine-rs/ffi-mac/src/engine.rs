@@ -223,8 +223,9 @@ impl<P: Ports> Typing<P> {
     fn settle(&mut self) {
         if self.link.settle().is_some() {
             (self.reached, self.silent) = (true, None);
-            self.orphaned = !self.shown.preedit.is_empty() && !self.talk.spoken();
-            self.tell_field();
+            let talks = self.tell_field();
+            // a talk goes on over a new line, but not in another engine
+            self.orphaned = !self.shown.preedit.is_empty() && !(talks && self.talk.spoken());
         }
     }
 
@@ -238,12 +239,15 @@ impl<P: Ports> Typing<P> {
         }
     }
 
-    fn tell_field(&mut self) {
+    // whether the engine knows of a talk there
+    fn tell_field(&mut self) -> bool {
         let field = self.told_field();
-        if let Some(Answer::Shown(shown)) =
-            self.link.call(Request::Focus { context: self.context, field }).map(|r| r.answer)
-        {
-            self.chinese = Some(shown.chinese);
+        match self.link.call(Request::Focus { context: self.context, field }).map(|r| r.answer) {
+            Some(Answer::Shown(shown)) => {
+                self.chinese = Some(shown.chinese);
+                shown.voice.is_some()
+            }
+            _ => false,
         }
     }
 
@@ -252,7 +256,7 @@ impl<P: Ports> Typing<P> {
         if !std::mem::take(&mut self.orphaned) {
             return String::new();
         }
-        self.unheard = true;
+        self.unheard = !self.talk.spoken();
         self.lost().put
     }
 
@@ -274,7 +278,7 @@ impl<P: Ports> Typing<P> {
     fn focus(&mut self, context: Option<u32>, field: MacField) {
         if self.context != context || field.secret {
             self.unheard = false;
-            self.talk.over();
+            self.talk.enter(context.unwrap_or_default());
         }
         self.passed = None;
         self.shown = Shown::default();
@@ -437,10 +441,10 @@ impl<P: Ports> Typing<P> {
     // How the talk goes; None: there is none.
     fn speak(&mut self, down: Option<bool>) -> Option<MacShown> {
         self.talk.again_ms()?;
-        let context = self.context.filter(|_| !self.field.secret)?;
+        self.context.filter(|_| !self.field.secret)?;
         self.settle();
         let left = self.orphan();
-        let ask = self.talk.ask(context, self.told_field(), down);
+        let ask = self.talk.ask(self.told_field(), down);
         let says = |s: &Shown| (s.aux.clone(), s.tip.clone(), page::on_show(s));
         let was = says(&self.shown);
         let done = match self.link.call(Request::Voice(ask)).map(|r| r.answer) {
@@ -1328,6 +1332,19 @@ mod tests {
         let shown = t.speak(None).unwrap();
         assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.again_ms), ("hello w", "", None));
         assert_eq!(t.speak(None), None);
+    }
+
+    #[test]
+    fn another_engine_that_knows_of_no_talk_leaves_the_words_as_text() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        talks(&desk, &mut t, talk("hello w", None));
+        desk.0.borrow_mut().there = false;
+        t.speak(None);
+        (desk.0.borrow_mut().there, desk.0.borrow_mut().now, desk.0.borrow_mut().talk) = (true, 1_000, None);
+        let shown = t.speak(None).unwrap();
+        assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.again_ms), ("hello w", "", None));
+        assert!(!t.unheard);
     }
 
     #[test]
