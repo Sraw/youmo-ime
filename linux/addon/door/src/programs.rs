@@ -46,9 +46,18 @@ const TERMINALS: [&str; 39] = [
     "yakuake",
 ];
 
+fn file(name: &str) -> String {
+    name.trim().rsplit('/').next().unwrap_or_default().to_ascii_lowercase()
+}
+
+/// Our own settings program, by its file or its window's name.
+pub fn is_ours(name: &str) -> bool {
+    ["youmo-settings", "io.github.sraw.youmo.settings"].contains(&&*file(name))
+}
+
 /// `terminal`: the field says it is one's.
 pub fn kind(name: &str, terminal: bool) -> Program {
-    let last = name.trim().rsplit('/').next().unwrap_or_default().to_ascii_lowercase();
+    let last = file(name);
     let plain = last.rsplit('.').next().unwrap_or_default();
     match () {
         () if terminal || TERMINALS.contains(&plain) => Program::Terminal,
@@ -60,6 +69,12 @@ pub fn kind(name: &str, terminal: bool) -> Program {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn our_settings_are_told_by_either_name() {
+        let all = ["youmo-settings", "/usr/bin/youmo-settings", "io.github.sraw.youmo.Settings", "gnome-settings", ""];
+        assert_eq!(all.map(is_ours), [true, true, true, false, false]);
+    }
 
     #[test]
     fn a_terminal_is_told_by_the_field_or_by_its_name() {

@@ -13,6 +13,7 @@ trap 'rm -rf "$send"' EXIT
 mkdir "$send/linux"
 cp -R "$here" "$send/linux/test"
 cp "$here/../../lib/engine-rs/parity/keys/hardware-keys-in.txt" "$send/linux/test/"
+cp "$here/../../lib/engine-rs/backup/tests/from-0.8.0.zip" "$send/linux/test/backup-0.8.0.zip"
 cp "${BUILT:-$out/built.tar}" "$send/linux/built.tar"
 [ -n "${EXTRA:-}" ] && mkdir "$send/linux/extra" && cp -R "$EXTRA" "$send/linux/extra/"
 command=$(printf '%q ' "$@")

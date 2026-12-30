@@ -340,8 +340,11 @@ pub unsafe extern "C" fn youmo_chinese(door: *mut YoumoDoor) -> bool {
 pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: *const CField) -> bool {
     // SAFETY: as said, `program` ending in a 0.
     let (door, f, name) = unsafe { (&mut *door, &*field, CStr::from_ptr((*field).program)) };
-    let program = programs::kind(&name.to_string_lossy(), f.terminal);
-    let field = Field { secret: f.secret, private: f.private, address: f.address, program };
+    let name = name.to_string_lossy();
+    let program = programs::kind(&name, f.terminal);
+    // its page says that nothing typed there is learned
+    let private = f.private || programs::is_ours(&name);
+    let field = Field { secret: f.secret, private, address: f.address, program };
     door.told &= door.field.replace((context, field)).is_some_and(|f| f.0 == context);
     door.with(false, |d| d.focus(context, field))
 }

@@ -5,6 +5,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Mutex, PoisonError};
 use youmo_settings_linux::fcitx5::session;
 use zbus::blocking::{Connection, Proxy, connection::Builder};
+use zbus::fdo::RequestNameFlags;
 
 const NAME: &str = "io.github.sraw.youmo.Settings";
 const PATH: &str = "/io/github/sraw/youmo/Settings";
@@ -42,10 +43,12 @@ pub struct Alone {
 /// None: another has the window, and was told of `page`.
 pub fn begin(page: &str) -> Option<Alone> {
     let (to, asked) = channel();
-    let first = Builder::session()
-        .and_then(|b| b.serve_at(PATH, Shows(Mutex::new(to))))
-        .and_then(|b| b.name(NAME))
-        .and_then(|b| b.build());
+    let first = Builder::session().and_then(|b| b.serve_at(PATH, Shows(Mutex::new(to)))).and_then(|b| b.build());
+    // else it would only wait for the name
+    let first = first.and_then(|bus| {
+        bus.request_name_with_flags(NAME, RequestNameFlags::DoNotQueue.into())?;
+        Ok(bus)
+    });
     if let Err(zbus::Error::NameTaken) = first
         && told(page).is_ok()
     {

@@ -408,6 +408,119 @@ def what_was_learned_of_a_candidate_is_forgotten_by_shift_and_delete(fc):
     same(words(), first)
 
 
+# ---- as on the other computers
+
+
+# what the engine starts for its pages; here it only says which one it was asked for
+SETTINGS = "/usr/bin/youmo-settings"
+
+
+def pages(fc):
+    """The settings program's place taken: gives what reads the pages asked for since the last look."""
+    asked = f"{fc.home}/pages"
+    if os.path.lexists(SETTINGS):
+        os.remove(SETTINGS)
+    with open(SETTINGS, "w") as out:
+        out.write(f'#!/bin/sh\necho "$1" >>{asked}\n')
+    os.chmod(SETTINGS, 0o755)
+
+    def since():
+        f.wait(lambda: os.path.exists(asked), 3)
+        got = open(asked).read().split() if os.path.exists(asked) else []
+        if got:
+            os.remove(asked)
+        return got
+    return since
+
+
+def words(t):
+    return [c[1].split()[0] for c in t.candidates]
+
+
+@case(config=NO_SHIFT)
+def the_highlight_goes_by_the_arrows_and_tab_and_pages_by_a_pair_of_their_own(fc):
+    t = fc.field(SHOWS)
+    holds(not any(t.tap(k) for k in (f.UP, f.DOWN, f.TAB)), "the program's where nothing is typed")
+    t.type("shi")
+    first = words(t)
+    for key, states, at in ((f.DOWN, 0, 1), (f.TAB, 0, 2), (f.UP, 0, 1), (f.TAB, f.SHIFT, 0), (f.DOWN, 0, 1), (f.DOWN, 0, 2)):
+        holds(t.tap(key, states), key)
+        f.pump()
+        same(t.highlighted, at)
+    t.type(" ")
+    same(t.text, first[2])
+    t.type("shi]")
+    same(t.text[-1], "】", "a mark by default")
+    fc.ask(**{"do": "settings.set", "values": {"desk_page_keys": "Brackets"}})
+    t.type("shi")
+    first = words(t)
+    t.type("]")
+    second = words(t)
+    t.type("[")
+    same((second != first, words(t)), (True, first))
+    t.tap(f.ESCAPE)
+
+
+@case(config=NO_SHIFT)
+def a_word_is_added_from_what_was_just_typed_and_not_over_a_click(fc):
+    since = pages(fc)
+    t = fc.field(SHOWS)
+    keys = f.CONTROL | f.ALT | f.SHIFT
+
+    def adding():
+        holds(t.tap(ord("A"), keys), "not ours")
+        same(since(), ["add"])
+        return fc.ask(do="words.typed")["text"]
+
+    t.type("ni ")
+    t.type("shi ")
+    same(adding(), t.text)
+    t.type("ni ")
+    # what a click does to a composition's field, by GTK and Qt
+    t.call("Reset")
+    f.pump()
+    at = len(t.text)
+    t.type("shi ")
+    same(adding(), t.text[at:], "after a click only what came since")
+    # a program that tells where its cursor is and no more
+    t.kind(SHOWS | f.SURROUNDING)
+    t.call("FocusIn")
+    t.type("ni ")
+    t.holds("别处")
+    f.pump()
+    at = len(t.text)
+    t.type("shi ")
+    same(adding(), t.text[at:], "the cursor elsewhere")
+
+
+@case(config=NO_SHIFT)
+def the_trays_menu_adds_a_word_and_leaves_the_users_habits_out(fc):
+    since = pages(fc)
+    tray = f.Tray()
+    try:
+        holds(f.wait(lambda: tray.item), "no icon")
+        t = fc.field(SHOWS)
+        fc.ask(**{"do": "phrases.put", "new": {"key": "dyz", "order": 1, "value": "长安街一号"}})
+
+        def first():
+            t.type("dyz")
+            word = words(t)[:1]
+            t.tap(f.ESCAPE)
+            f.pump()
+            return word
+        same(first(), ["长安街一号"])
+        same(tray.menu()["不用我的输入习惯"][0], False)
+        tray.click("不用我的输入习惯")
+        same((tray.menu()["不用我的输入习惯"][0], first() != ["长安街一号"]), (True, True))
+        tray.click("不用我的输入习惯")
+        same(first(), ["长安街一号"])
+        t.type("ni ")
+        tray.click("加词…")
+        same((since(), fc.ask(do="words.typed")["text"]), (["add"], t.text))
+    finally:
+        tray.close()
+
+
 # ---- every input method
 
 
@@ -593,7 +706,8 @@ def a_word_picked_in_an_ordinary_field_is_kept_over_an_engine_that_dies(fc):
 
 # the same in each field that teaches nothing, by what tells it from an ordinary one
 QUIET = [("private", SHOWS | f.SENSITIVE, "gedit"), ("terminal", SHOWS | f.TERMINAL, "gedit"),
-         ("terminal by its name", SHOWS, "foot"), ("unknown", SHOWS, "")]
+         ("terminal by its name", SHOWS, "foot"), ("unknown", SHOWS, ""),
+         ("our own settings", SHOWS, "youmo-settings")]
 
 
 @case()
@@ -907,8 +1021,8 @@ def run(one, fcitx):
                 print("    ", line)
 
 
-if __name__ == "__main__":
-    chosen = [c for c in CASES if len(sys.argv) < 2 or any(a in c[0].__name__ for a in sys.argv[1:])]
+def main(names):
+    chosen = [c for c in CASES if not names or any(a in c[0].__name__ for a in names)]
     failed = away = 0
     for one, fcitx in chosen:
         began = time.monotonic()
@@ -922,4 +1036,8 @@ if __name__ == "__main__":
             failed += 1
             print("FAIL", one.__name__, "-", type(e).__name__, e, flush=True)
     print(f"{len(chosen) - failed - away} of {len(chosen)} pass, {away} not of this system")
-    sys.exit(failed > 0 or not chosen)
+    return failed > 0 or not chosen
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
