@@ -2,6 +2,7 @@
 //! that some program has secure input on.
 
 use crate::border::caught;
+use youmo_wire::message::number;
 
 /// `youmo-wire`'s `Field`, and the program's kind.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Record)]
@@ -11,6 +12,9 @@ pub struct MacField {
     /// Typed in as any, nothing learned.
     pub private: bool,
     pub program: Program,
+    /// Which program, by a number; 0: not known.
+    #[uniffi(default = 0)]
+    pub of: u64,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Enum)]
@@ -87,7 +91,12 @@ const TERMINALS: [&str; 10] = [
 #[uniffi::export]
 pub fn mac_field(bundle: Option<String>, holder: Holder) -> MacField {
     // unknown, it is a password
-    caught(|| field(bundle, &holder)).unwrap_or(MacField { secret: true, private: true, program: Program::Unknown })
+    caught(|| field(bundle, &holder)).unwrap_or(MacField {
+        secret: true,
+        private: true,
+        program: Program::Unknown,
+        of: 0,
+    })
 }
 
 fn field(bundle: Option<String>, holder: &Holder) -> MacField {
@@ -100,7 +109,7 @@ fn field(bundle: Option<String>, holder: &Holder) -> MacField {
     let secure = secure(&name, holder);
     // a terminal keeps it on for hours, for every key typed there
     let secret = ASKING.contains(&name.as_str()) || program != Program::Terminal && secure == Secure::Here;
-    MacField { secret, private: secure != Secure::Off || name == SETTINGS, program }
+    MacField { secret, private: secure != Secure::Off || name == SETTINGS, program, of: number(&name) }
 }
 
 #[cfg(test)]
@@ -132,7 +141,7 @@ mod tests {
         ] {
             assert_eq!(
                 mac_field(Some(bundle.into()), holder.clone()),
-                MacField { secret, private, program: kind },
+                MacField { secret, private, program: kind, of: number(&bundle.to_ascii_lowercase()) },
                 "{bundle} {holder:?}"
             );
         }

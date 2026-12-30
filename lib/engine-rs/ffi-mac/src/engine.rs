@@ -226,6 +226,7 @@ impl<P: Ports> Typing<P> {
             secret: self.field.secret,
             private: self.field.private,
             program: program(&self.field),
+            of: self.field.of,
             ..Field::default()
         };
         if let Some(Answer::Shown(shown)) =
@@ -811,7 +812,7 @@ mod tests {
         (desk, t)
     }
 
-    const ORDINARY: MacField = MacField { secret: false, private: false, program: field::Program::Ordinary };
+    const ORDINARY: MacField = MacField { secret: false, private: false, program: field::Program::Ordinary, of: 1 };
 
     fn press(t: &mut Typing<Desk>, sym: i32) -> MacShown {
         t.key(&MacKey { sym, ..MacKey::default() }, None)
@@ -819,6 +820,25 @@ mod tests {
 
     fn typed(t: &mut Typing<Desk>, text: &str) -> MacShown {
         text.chars().map(|c| press(t, c as i32)).last().unwrap()
+    }
+
+    #[test]
+    fn the_engine_is_told_which_program_a_field_is_of() {
+        let (desk, mut t) = typing();
+        let mut told = |bundle: Option<&str>| {
+            desk.0.borrow_mut().said.clear();
+            t.focus(Some(1), field::mac_field(bundle.map(str::to_owned), field::Holder::Nobody));
+            let said = &desk.0.borrow().said;
+            match said.last() {
+                Some(Request::Focus { field, .. }) => field.of,
+                last => panic!("{last:?}"),
+            }
+        };
+        let notes = told(Some("com.apple.Notes"));
+        assert_ne!(notes, 0);
+        assert_eq!(told(Some("com.apple.Notes")), notes, "the same field, or another of the program");
+        assert_ne!(told(Some("com.apple.mail")), notes);
+        assert_eq!(told(None), 0);
     }
 
     #[test]
@@ -892,7 +912,7 @@ mod tests {
         for (secret, private, program) in
             [(true, false, Ordinary), (false, true, Ordinary), (false, false, Terminal), (false, false, Unknown)]
         {
-            t.focus(Some(3), MacField { secret, private, program });
+            t.focus(Some(3), MacField { secret, private, program, of: 1 });
             assert!(!t.reads(&n), "{secret} {private} {program:?}");
             desk.0.borrow_mut().said.clear();
             assert_eq!(press(&mut t, 'n' as i32).taken, !secret);
