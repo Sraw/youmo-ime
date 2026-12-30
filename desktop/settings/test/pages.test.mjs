@@ -1,6 +1,6 @@
 // The pages' parts that need no window.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { afterDialogs } from '../ui/dom.js';
 import { Failed, why, wrongWord } from '../ui/door.js';
@@ -53,9 +53,16 @@ test('macOS tells how to turn it on for as long as it is off, and no other does'
   assert.equal(told({ platform: 'windows', installed: true, enabled: false }), 0);
 });
 
-test('what a dialog, a word at the foot, a wait and an empty list look like is in the style sheet', () => {
-  const css = readFileSync(new URL('../ui/style.css', import.meta.url), 'utf8');
-  for (const what of ['dialog', '#toast', '.spin', '.empty']) assert.match(css, new RegExp(`(^|[\\s,}])${what.replace('.', '\\.')}[\\s,{:.\\[]`, 'm'), what);
+test('the style sheet is whole, with a rule for each class the pages use', () => {
+  const ui = new URL('../ui/', import.meta.url), read = (name) => readFileSync(new URL(name, ui), 'utf8');
+  const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(css.split('{').length, css.split('}').length);
+  const scripts = readdirSync(ui, { recursive: true }).filter((name) => name.endsWith('.js')).map(read).join('\n');
+  const said = [...scripts.matchAll(/class: (['"`])(.*?)\1/g)].flatMap((m) => m[2].replace(/\$\{[^}]*\}/g, ' ').split(/\s+/));
+  const classes = new Set(said.filter(Boolean));
+  assert.ok(classes.size > 20, `${classes.size} found`);
+  const rules = ['dialog', '#toast', '.first', '.danger', ...[...classes].map((name) => `.${name}`)];
+  assert.deepEqual(rules.filter((rule) => !new RegExp(`(^|[\\s,}])[\\w.#-]*${rule.replace('.', '\\.')}(?![\\w-])[^{}]*\\{`).test(css)), []);
 });
 
 test('Linux says each thing that is wrong with the way out of it, and nothing where all is well', () => {
