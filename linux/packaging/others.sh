@@ -12,7 +12,13 @@ for of in first again next; do
     fedora)
       laid=$(mktemp -d) made=${version/-/\~}
       tar --no-same-owner -C "$laid" -xf $of/laid.tar
-      rpmbuild -bb --define "laid $laid" --define "made $made" --define "_rpmdir /tmp/rpm-$of" "$here/youmo.spec" \
+      # the programs' own processor: they may be compiled elsewhere
+      case $(od -An -tu2 -j18 -N2 "$laid/youmo/usr/libexec/youmo/youmo-engine" | tr -d ' ') in
+        62) for=x86_64 ;;
+        183) for=aarch64 ;;
+        *) echo "youmo-engine is for another processor"; exit 1 ;;
+      esac
+      rpmbuild -bb --target $for --define "laid $laid" --define "made $made" --define "_rpmdir /tmp/rpm-$of" "$here/youmo.spec" \
         >/tmp/rpm.log 2>&1 || { tail -30 /tmp/rpm.log; exit 1; }
       # GitHub renames a file with a ~, and SHA256SUMS would not find it
       for file in /tmp/rpm-"$of"/*/*.rpm; do

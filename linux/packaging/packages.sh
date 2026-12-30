@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # The packages, from this checkout, in containers (../README.md): what is to be given out is in <results>/packages/first.
 #   packages.sh build <results>             Debian's, Fedora's and Arch's, and SHA256SUMS; ENGINE_DATA as for compile.sh
+#   packages.sh compile <results>           of it the programs and Debian's
+#   packages.sh others <results> [<image>…] of it Fedora's and Arch's, of what compile left there; Fedora's may be for
+#                                           another processor than this one's
 #   packages.sh check <results> [<image>…]  put in, typed with, changed for later ones and taken out (test/packages.py)
 #   packages.sh told <results> [<system>…]  put in by the commands of docs/linux.md, over the network, where no fcitx5 is: in the vm alone
 #   packages.sh fetch [<image>…]            once: what each system lacks for that; in the vm alone
@@ -20,6 +23,7 @@ if [ $# -eq 0 ]; then
   # Manjaro's for arm64 stands where it was two years ago: the settings' window stays away there
   [ "$what" != told ] || images=(debian:12 debian:13 ubuntu:24.04 ubuntu:26.04 fedora:44 fedora:45 youmo-linux:archarm
     opensuse/tumbleweed:latest)
+  [ "$what" != others ] || images=(fedora44 arch)
 fi
 send=$(mktemp -d)
 trap 'rm -rf "$send"' EXIT
@@ -45,14 +49,21 @@ case $what in
     done
     ;;
   build)
+    "$0" compile "$results"
+    "$0" others "$results"
+    ;;
+  compile)
     rm -rf "$results/packages"
     PACKAGES=1 "$test/compile.sh" "$results"
-    for image in fedora44 arch; do
+    ;;
+  others)
+    for image in "${images[@]}"; do
       inside "$image" "version laid.tar *.deb" 900 "$results/$image" \
         bash -c './webkit.sh run && ../extra/packages/others.sh ../extra/packages'
       cp -R "$results/$image/packages/." "$results/packages/"
     done
     cd "$results/packages/first"
+    shopt -s nullglob
     shasum -a 256 *.deb *.rpm *.pkg.tar.* | tee SHA256SUMS
     ;;
   check | told)

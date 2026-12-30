@@ -349,6 +349,43 @@ def in_the_field():
     return got
 
 
+def given(session):
+    """What 加词 has with it: what was just typed in the program that is in front, and no other's."""
+    def asked(what, how, *may):
+        how()
+        until(settings_pid, 20)
+        time.sleep(5)
+        # with a figure behind it, as of nothing nothing is copied
+        screen.press("End")
+        screen.type("7")
+        got = in_the_field()
+        guest("pkill -x youmo-settings; true")
+        look(f"{session.kind}: 加词 {what}", got in [m + "7" for m in may], repr(got))
+
+    def menu():
+        inside("tray", "加词")
+
+    def typed_in(window):
+        opened(window)
+        on()
+        screen.type("nihao ")
+        time.sleep(1)
+
+    guest("pkill -x youmo-settings; true")
+    # the desktop that names no program may bring nothing
+    typed_in("gtk4")
+    asked("by the menu, in the same program", menu, "你好", *[""] * session.gnome)
+    typed_in("gtk4")
+    asked("by its keys", lambda: screen.press("Ctrl+Alt+Shift+a"), "你好")
+    typed_in("gtk4")
+    terminal(session)
+    time.sleep(5)
+    look(f"{session.kind}: 加词, another program is in front", inside("focused"), inside("focused"))
+    asked("by the menu, in another program", menu, "")
+    stop("terminal")
+    stop("window")
+
+
 def survives(session, how, ends):
     settings()
     look(f"{session.kind}, {how}: a field of the settings", to_a_field())
@@ -590,7 +627,7 @@ def main(names):
         sys.exit("without is gnomex11's, and first a session's: name one")
     is_first = "first" in names
     for kind in kinds:
-        cases = [switched, copied, ours, killed, upgraded, typed, out_and_in]
+        cases = [switched, copied, given, ours, killed, upgraded, typed, out_and_in]
         if kind == "gnomex11" and "without" in names:
             cases.insert(-1, without)
         if is_first:
