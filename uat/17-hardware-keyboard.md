@@ -1336,14 +1336,14 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-M41 [P1] macOS：更新到一半失败，原来的照用
 - **前提**：装着旧版。
 - **操作**：安装时强制关机；开机后打字，再装一次。用 `chflags uchg` 锁住 `/Library/Input Methods/幽默输入法.app`，装一次；解开再装。
-- **预期**：关机那次，装着的不是旧版就是新版，都是完整的，能打；再装一次成功，不留 `/Library/Application Support/Youmo`。锁住那次安装程序说失败，两个程序都还是旧版；解开后能装。
-- **自测**：`update`（上次剩下的一半）、`update-fails`、`half-there`。
+- **预期**：关机那次，两个程序各自不是旧版就是新版，都是完整的，能打；正好一新一旧时打开设置，打字会断断续续；再装一次成功，不留 `/Library/Application Support/Youmo`。锁住那次安装程序说失败，两个程序都还是旧版；解开后能装。
+- **自测**：`update`（上次剩下的一半）、`update-fails`（写不进磁盘、第二个换不成）、`install`（原来没装过）、`half-there`。
 
 ### HK-M42 [P0] macOS：从设置里卸载，留词就只留词，不留就什么都没有
 - **前提**：选过几个词，加过一个词，改过设置，导入过主题。
-- **操作**：设置首页点「卸载」，密码那里先取消；再点一次，不勾，输密码；看下面几处；装回来，导入文字包，打那几个词。再卸载，勾上「学到的词和短语也删除」。
-- **预期**：取消以后什么都没变。密码框写着是幽默输入法设置在问。卸载以后两个程序都不在，`~/Library/Application Support/Youmo` 里只有 `engine` 和 `host-data`，输入法列表里没有幽默输入法，`pkgutil --pkgs` 里没有它，`~/Library` 的 `Caches`、`WebKit`、`Preferences`、`Saved Application State` 里没有它的名字。装回来以后词都在，设置是默认的。勾上的那次连 `Youmo` 文件夹也没有了。
-- **自测**：`remove`；设置程序的 `the_two_apps_go_and_nothing_beside_them`、`the_words_alone_stay_or_nothing_does`、`nothing_goes_while_an_engine_may_still_write`、`what_macos_keeps_of_the_programs_goes_once_they_have_ended`；`pages`。
+- **操作**：设置首页点「卸载」，密码那里先取消；再点一次，不勾，输密码；看下面几处；装回来，导入文字包，打那几个词。再卸载，勾上「学到的词和短语也删除」。另从装好的克隆卸一次：刚打过一个新词就卸，写着「正在卸载」时点窗口的红点、按 Cmd+Q、从程序坞退出；再锁住 `/Applications/幽默输入法设置.app`（`chflags uchg`）卸一次。
+- **预期**：取消以后什么都没变。密码框写着是幽默输入法设置在问。卸载以后两个程序都不在，`~/Library/Application Support/Youmo` 里只有 `engine` 和 `host-data`，输入法列表里没有幽默输入法，`pkgutil --pkgs` 里没有它，`~/Library` 的 `Caches`、`WebKit`、`Preferences`、`Saved Application State` 里没有它的名字。装回来以后词都在，设置是默认的。勾上的那次连 `Youmo` 文件夹也没有了。正在卸载时窗口关不掉、程序退不了，做完后同上，那个新词也在。锁住的那次说出错，两个程序都还在，能打。
+- **自测**：`remove`；设置程序的 `the_two_apps_go_and_nothing_beside_them`、`an_app_that_cannot_go_leaves_both_where_they_were`、`the_program_stays_until_the_removal_is_over`、`the_words_alone_stay_or_nothing_does`、`nothing_goes_while_an_engine_may_still_write`、`what_macos_keeps_of_the_programs_goes_once_they_have_ended`；`pages`。
 
 ### HK-M43 [P0] macOS：安装包装的，别的程序停在密码框时照样能打
 - **前提**：HK-M39；Safari 停在一个网页的密码框里，放在后台。

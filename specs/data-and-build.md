@@ -281,7 +281,7 @@ they stay: a pack carries no code.
 - **The macOS installer** is `mac/tools/package.sh` (`--test <n>` for a test's; `mac/tools/version.sh` has the numbers): a product
   archive with one package, which lays the two apps in `/Library/Application Support/Youmo/new`, never where they go, as
   Installer.app writes file by file and macOS drops an input method whose app is gone for a moment. `mac/Installer/postinstall` puts them in their
-  places by `place` (`renamex_np`'s swap), the settings program first, back again where the second fails, and then has
+  places by `place` (all of it flushed to the disk first, then `renamex_np`'s swap), the settings program first, back again where the second fails, and then has
   the settings program tell macOS (`youmo-settings register`, as the user at the screen). Neither app is relocatable: Installer.app would
   else update whichever copy macOS knows by that bundle id. It goes to `/Library` alone; in the user's folder macOS ends an input method while a program is
   at a password field. `check-package.py` unpacks each one made, with no installing (files, owners, modes, arm64 alone, least macOS, hardened runtime,
