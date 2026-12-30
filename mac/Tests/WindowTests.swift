@@ -93,6 +93,29 @@ final class WindowTests: XCTestCase {
         XCTAssertTrue(picture.frame.contains(panel.frame))
     }
 
+    func testAWordsWindowIsGoneAtOnceAndOffTheScreenOnlyWhereNoneFollows() throws {
+        _ = try up()
+        let window = try XCTUnwrap(keep.last), panel = try XCTUnwrap(window.panel), picture = try XCTUnwrap(window.picture)
+        var ordered: [Bool] = [], waiting: [() -> Void] = []
+        window.order = { ordered.append($1) }
+        window.later = { waiting.append($0) }
+        window.hide()
+        XCTAssertEqual([panel.alphaValue, picture.alphaValue], [0, 0])
+        XCTAssertTrue(panel.ignoresMouseEvents, "the clicks there are the program's")
+        XCTAssertEqual(ordered, [], "the window server is waited for")
+        _ = try up(window)
+        XCTAssertEqual([panel.alphaValue, picture.alphaValue], [1, 1])
+        XCTAssertFalse(panel.ignoresMouseEvents)
+        window.order = { ordered.append($1) }
+        waiting[0]()
+        XCTAssertEqual(ordered, [], "another word is there")
+        window.hide()
+        waiting[0]()
+        XCTAssertEqual(ordered, [], "one hidden since has its own wait")
+        waiting[1]()
+        XCTAssertEqual(ordered, [false, false])
+    }
+
     func testAppKitHasNothingToTellSpotlightOf() throws {
         _ = try up()
         let window = try XCTUnwrap(keep.last)

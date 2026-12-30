@@ -10,7 +10,10 @@ final class CandidateWindow {
     private let drawing = PictureView()
     /// Tests have no desktop to put it on.
     var order: (NSPanel, Bool) -> Void = { $1 ? $0.orderFrontRegardless() : $0.orderOut(nil) }
+    /// Taken off the screen only once no word follows for this long.
+    var later: (@escaping () -> Void) -> Void = { DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: $0) }
     private(set) var shown = false
+    private var hidden = 0
     var did: (MacDid) -> Void = { _ in }
     /// To a screen reader, which hears nothing of a window that takes no focus.
     var say: (String) -> Void = {
@@ -45,7 +48,9 @@ final class CandidateWindow {
             // over the program's own, a menu's or the search field's of the system too
             one.level = NSWindow.Level(rawValue: level + 1)
             order(one, true)
+            one.alphaValue = 1
         }
+        panel.ignoresMouseEvents = false
         shown = true
         changed(view)
         if news { say(laid.said) }
@@ -53,9 +58,17 @@ final class CandidateWindow {
 
     func hide() {
         guard shown, let picture, let panel else { return }
-        order(panel, false)
-        order(picture, false)
+        // orderOut waits for the window server, half a second a word where words come fast: the program waits with it
+        panel.ignoresMouseEvents = true
+        panel.alphaValue = 0
+        picture.alphaValue = 0
         shown = false
+        hidden += 1
+        later { [weak self, hidden] in
+            guard let self, !shown, hidden == self.hidden else { return }
+            order(panel, false)
+            order(picture, false)
+        }
         view.clear()
         drawing.scene = nil
     }
