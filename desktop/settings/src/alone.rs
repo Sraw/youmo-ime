@@ -9,7 +9,6 @@ use std::io::{Read, Seek, Write};
 use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
-use std::process::Command;
 use std::time::Duration;
 use windows::Win32::Foundation::{ERROR_SHARING_VIOLATION, HANDLE, WAIT_OBJECT_0};
 use windows::Win32::Storage::FileSystem::FILE_SHARE_READ;
@@ -18,7 +17,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, Result};
-use youmo_win_common::{diag, label, who};
+use youmo_win_common::{diag, installed, label, who};
 
 /// Those that can be asked for from outside, the first where none is.
 pub const PAGES: [&str; 3] = ["home", "quick", "add"];
@@ -130,7 +129,9 @@ fn told(path: &Path, page: &str) -> Option<()> {
 
 // this program again, at `page`
 fn again(page: &'static str) {
-    let child = std::env::current_exe().and_then(|exe| Command::new(exe).arg(page).spawn());
+    let child = installed::command("settings", installed::SETTINGS)
+        .ok_or(std::io::ErrorKind::NotFound.into())
+        .and_then(|mut start| start.arg(page).spawn());
     // SAFETY: a process's number; this one was let come to the front by the one that told it.
     let leave = child
         .as_ref()

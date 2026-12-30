@@ -6,7 +6,6 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
 use windows::core::Result;
-use youmo_win_common::engine::ENGINE;
 use youmo_win_common::place::{Door, Place};
 use youmo_win_common::registry::{Key, View};
 use youmo_win_common::who::Token;
@@ -23,21 +22,21 @@ const TRY: Duration = Duration::from_millis(100);
 /// At each start of an installed build: the engine's task, and the first time the input method in the user's list. What
 /// fails is on the first page, or tried at the next start.
 pub fn arrive() {
-    let (Some(own), true) = (installed::own(), installed::here()) else {
+    let (Some(starter), true) = (installed::starter(), installed::here()) else {
         return;
     };
-    let _ = tasked(&own.join(ENGINE));
+    let _ = tasked(&starter);
     let _ = listed();
 }
 
-fn tasked(engine: &Path) -> Result<()> {
+fn tasked(starter: &Path) -> Result<()> {
     let user = Token::own()?.user()?;
     // the installer's for a user who had not taken it yet starts the engine only where a program asks
-    let ready = |(e, at_logon): (std::path::PathBuf, bool)| {
-        at_logon && e.as_os_str().eq_ignore_ascii_case(engine.as_os_str())
+    let ready = |(s, at_logon): (std::path::PathBuf, bool)| {
+        at_logon && s.as_os_str().eq_ignore_ascii_case(starter.as_os_str())
     };
     if !task::engine_of(&user).is_some_and(ready) {
-        task::make(&user, engine)?;
+        task::make(&user, starter)?;
     }
     if Place::read(Door::Typing).is_some_and(|p| p.lives()) {
         Ok(())

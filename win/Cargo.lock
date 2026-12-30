@@ -4247,6 +4247,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-start"
+version = "0.8.1-test.11"
+dependencies = [
+ "tauri-winres",
+ "windows 0.101.0",
+ "youmo-win-common",
+]
+
+[[package]]
 name = "youmo-themes"
 version = "0.1.0"
 dependencies = [

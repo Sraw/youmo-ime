@@ -1,13 +1,13 @@
 //! The engine's process, asked over its management door.
 
 use serde_json::{Value as Json, json};
-use std::process::Command;
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY};
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::core::{Error, Result};
 use youmo_win_common::engine::{ENGINE, file, refused, whose};
+use youmo_win_common::installed;
 use youmo_win_common::now_ms;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_win_common::place::{Door, Place};
@@ -71,7 +71,8 @@ fn connect() -> Result<End> {
                 if now_ms() >= start_at {
                     if start(&user).is_err() {
                         // with no task to start it, as a child: this program has no more rights than the engine is to
-                        Command::new(ours.with_file_name(ENGINE))
+                        installed::command("engine", ENGINE)
+                            .ok_or_else(refused)?
                             .spawn()
                             .map_err(Error::from)?;
                     }

@@ -6,6 +6,7 @@ use std::path::Path;
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
 use windows::core::{Error, Result};
 use youmo_win_common::engine::ENGINE;
+use youmo_win_common::installed::STARTER;
 use youmo_win_common::registry::{Key, View};
 use youmo_win_common::{diag, installed, task, tip};
 
@@ -79,7 +80,9 @@ impl order::Machine for Here<'_> {
     }
 
     fn tasks(&mut self, of: &Build) -> Result<()> {
-        tasks(&of.folder.join(ENGINE))
+        // a build before the starter has its engine run itself, which takes no words
+        let starter = of.folder.join(STARTER);
+        tasks(&if starter.is_file() { starter } else { of.folder.join(ENGINE) })
     }
 
     fn tell(&mut self, build: &Build) -> Result<()> {
@@ -129,7 +132,7 @@ impl order::Machine for Here<'_> {
     }
 }
 
-fn tasks(engine: &Path) -> Result<()> {
+fn tasks(starter: &Path) -> Result<()> {
     let had = task::users()?;
     // Every user of the machine has a task the installer made, so that no other can take its name first. One who had none
     // has not taken the input method yet: theirs starts the engine only where a program asks.
@@ -139,7 +142,7 @@ fn tasks(engine: &Path) -> Result<()> {
     users.dedup();
     for user in &users {
         let at_logon = had.contains(user) && task::engine_of(user).is_none_or(|(_, at_logon)| at_logon);
-        let made = task::make_fresh(user, engine, at_logon);
+        let made = task::make_fresh(user, starter, at_logon);
         diag::note(|| format!("task of {user}: at logon {at_logon}, {made:?}"));
     }
     Ok(())

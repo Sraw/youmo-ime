@@ -1,5 +1,6 @@
 //! Whether a pipe is the engine's indeed.
 
+use crate::installed;
 use crate::pipe::End;
 use crate::place::Place;
 use crate::who::{self, Token};
@@ -23,7 +24,8 @@ pub fn refused() -> windows::core::Error {
 }
 
 /// The process at the other end is the one the registry names, the pipe `user`'s and made by one no less trusted than an
-/// ordinary program; where this process may look, that is the engine of a build beside that of `ours`, this program's file.
+/// ordinary program; where this process may look, that is the engine of a build beside that of `ours`, this program's file,
+/// or in the place the installer has written down for it.
 pub fn whose(end: &End, place: &Place, user: &str, ours: Option<&Path>) -> Result<()> {
     let mut process = 0;
     // SAFETY: an out parameter.
@@ -79,7 +81,16 @@ fn server(place: &Place, ours: &Path) -> Result<()> {
     if !place.is(&process) || Token::of(HANDLE(process.as_raw_handle()))?.integrity()? < who::MEDIUM {
         return Err(refused());
     }
-    if beside(&file(&process)?, ENGINE, ours) { Ok(()) } else { Err(refused()) }
+    if is_engine(&file(&process)?, ours, installed::place_of) { Ok(()) } else { Err(refused()) }
+}
+
+fn is_engine(file: &Path, ours: &Path, place_of: impl Fn(&str) -> Option<PathBuf>) -> bool {
+    let placed = || {
+        let folder = file.parent()?;
+        let place = place_of(folder.file_name()?.to_str()?)?;
+        Some(file.file_name()?.eq_ignore_ascii_case(ENGINE) && place.as_os_str().eq_ignore_ascii_case(folder))
+    };
+    beside(file, ENGINE, ours) || placed() == Some(true)
 }
 
 /// The file a process was started from.
@@ -140,13 +151,17 @@ mod tests {
     }
 
     #[test]
-    fn only_the_engine_of_a_build_beside_this_one_is_it() {
+    fn only_the_engine_of_a_build_beside_this_one_or_in_its_own_place_is_it() {
         let dll = Path::new(r"C:\Program Files\Youmo\2\youmo_tip.dll");
-        let is = |engine: &str| beside(Path::new(engine), ENGINE, dll);
+        let place_of = |build: &str| (build == "3").then(|| PathBuf::from(r"D:\Youmo\3"));
+        let is = |engine: &str| is_engine(Path::new(engine), dll, place_of);
         assert!(is(r"C:\Program Files\Youmo\1\youmo-engine.exe"));
         assert!(is(r"c:\program files\youmo\2\YOUMO-ENGINE.EXE"));
         assert!(!is(r"C:\Program Files\Youmo\1\other.exe"));
         assert!(!is(r"C:\Program Files\Other\1\youmo-engine.exe"));
         assert!(!is("youmo-engine.exe"));
+        assert!(is(r"d:\youmo\3\Youmo-Engine.exe"), "where the installer put it");
+        assert!(!is(r"D:\Youmo\3\other.exe") && !is(r"D:\Youmo\4\youmo-engine.exe"));
+        assert!(!is(r"E:\Youmo\3\youmo-engine.exe") && !is(r"D:\Youmo\3\in\youmo-engine.exe"));
     }
 }

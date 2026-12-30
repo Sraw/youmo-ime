@@ -10,7 +10,7 @@ use windows::Win32::System::RemoteDesktop::{
 };
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, PWSTR, Result};
-use youmo_win_common::{task, who};
+use youmo_win_common::{installed, task, who};
 
 fn told(session: u32, what: WTS_INFO_CLASS) -> Result<String> {
     let (mut text, mut bytes) = (PWSTR::null(), 0);
@@ -46,5 +46,11 @@ pub fn settings(words: &str, wait: Option<Duration>) -> Result<Option<i32>> {
     // only this program may take the front now, and it is for the window to come
     // SAFETY: a process's number.
     let front = |process| drop(unsafe { AllowSetForegroundWindow(process) });
-    task::run_once(&id()?, &folders::own()?.join("youmo-settings.exe"), words, wait, front)
+    task::run_once(
+        &id()?,
+        &folders::own()?.join(installed::STARTER),
+        format!("settings {words}").trim_end(),
+        wait,
+        front,
+    )
 }

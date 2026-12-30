@@ -1,0 +1,18 @@
+[package]
+name = "youmo-start"
+description = "Starts the engine and the settings program of its build from wherever they lie, once nobody can put another in their place"
+version.workspace = true
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "youmo-start"
+path = "src/main.rs"
+
+[build-dependencies]
+# as tauri-build has it
+tauri-winres = "=0.3.7"
+
+[target.'cfg(windows)'.dependencies]
+youmo-win-common = { path = "../common" }
+windows = { version = "0.101", features = ["Win32_UI_WindowsAndMessaging"] }

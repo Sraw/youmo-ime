@@ -3,7 +3,6 @@
 use crate::{clipboard, front, listen, manage};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::mpsc::channel;
 use std::time::Duration;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
@@ -71,7 +70,13 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
 
 fn setup(data: &Path) -> Setup {
     let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
-    Setup { computer: Computer::Windows, data: data.to_owned(), app, shared: None, checker: built::checker() }
+    Setup {
+        computer: Computer::Windows,
+        data: data.to_owned(),
+        app,
+        shared: installed::shared_pack(),
+        checker: built::checker(),
+    }
 }
 
 // with the log asked for by `--log`
@@ -117,8 +122,8 @@ impl System for Windows {
     }
 
     fn open_settings(&self, page: &str) -> Result<(), String> {
-        let exe = manage::settings_exe().map_err(|e| e.to_string())?;
-        let child = Command::new(exe).arg(page).spawn().map_err(|e| e.to_string())?;
+        let mut start = installed::command("settings", manage::SETTINGS_EXE).ok_or("no file of its own")?;
+        let child = start.arg(page).spawn().map_err(|e| e.to_string())?;
         // may come to the front if this process may, as the text service said it could
         // SAFETY: a process's number.
         let leave = unsafe { AllowSetForegroundWindow(child.id()) };
@@ -175,7 +180,7 @@ mod tests {
     use ed25519_dalek::{Signer, SigningKey};
     use serde_json::{Value as Json, json};
     use sha2::{Digest, Sha256};
-    use std::process::Stdio;
+    use std::process::{Command, Stdio};
     use youmo_desk::manage::Answered;
     use youmo_pack::built::TEXT_MIN_VERSION;
     use youmo_pack::testing::{scratch, stored_zip, test_seed};

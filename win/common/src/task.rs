@@ -27,6 +27,8 @@ pub const LEFT: i32 = 77;
 
 const FOLDER: &str = "Youmo";
 const ENGINE: &str = "Engine-";
+// what the starter is told
+const ENGINE_WORD: &str = "engine";
 
 const STARTS: Duration = Duration::from_secs(10);
 // how long after a run's end its code may still be on its way into the record
@@ -99,7 +101,7 @@ fn start_of(name: &str, user: &str) -> Result<()> {
     with(|service| unsafe { own(service, name, user)?.Run(&VARIANT::default()).map(|_| ()) })
 }
 
-/// The program `user`'s task starts, and whether it does so at the user's logon too; None where there is no task the
+/// The program `user`'s task runs, the starter of a build, and whether it does so at the user's logon too; None where there is no task the
 /// user can read, or it is another user's.
 pub fn engine_of(user: &str) -> Option<(PathBuf, bool)> {
     engine_in(&who::engine_task(user), user)
@@ -112,11 +114,11 @@ fn engine_in(name: &str, user: &str) -> Option<(PathBuf, bool)> {
     Some((unescaped(from.split_once("</Command>")?.0).into(), xml.contains("<LogonTrigger>")))
 }
 
-/// The user's own: makes or changes `user`'s task to start `engine`, which an installer's task keeps its rights through.
+/// The user's own: makes or changes `user`'s task to run `starter`, which an installer's task keeps its rights through.
 /// Another user's of the name goes first, or it is not made: its maker would keep the rights to it.
-pub fn make(user: &str, engine: &Path) -> Result<()> {
+pub fn make(user: &str, starter: &Path) -> Result<()> {
     make_way(&who::engine_task(user), user)?;
-    put(&who::engine_task(user), &described(user, engine, None, true), None)
+    put(&who::engine_task(user), &described(user, starter, None, true), None)
 }
 
 // Another user's task of the name of `user`'s goes; the user's own or the installer's stays.
@@ -133,8 +135,8 @@ fn make_way(name: &str, user: &str) -> Result<()> {
 /// The installer's: `user`'s task made anew, whatever there was, as any user may have put one of that name there first.
 /// Only the system, administrators and that user may change it. `at_logon`: false for a user who has not taken the
 /// input method yet, whose engine then starts only where a program asks for it.
-pub fn make_fresh(user: &str, engine: &Path, at_logon: bool) -> Result<()> {
-    put(&who::engine_task(user), &described(user, engine, None, at_logon), Some(user))
+pub fn make_fresh(user: &str, starter: &Path, at_logon: bool) -> Result<()> {
+    put(&who::engine_task(user), &described(user, starter, None, at_logon), Some(user))
 }
 
 /// A local or Entra ID user's SID, as a task's name may give it: never a service's or a group's, though anyone could name
@@ -416,7 +418,7 @@ fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) ->
     </TimeTrigger>"
         )
     };
-    let words = words.map(|w| format!("<Arguments>{}</Arguments>", escaped(w))).unwrap_or_default();
+    let words = format!("<Arguments>{}</Arguments>", escaped(words.unwrap_or(ENGINE_WORD)));
     format!(
         r#"<?xml version="1.0"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">

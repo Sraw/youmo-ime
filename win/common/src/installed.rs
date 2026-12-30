@@ -13,12 +13,50 @@ use windows::core::{PCWSTR, Result};
 
 const SOFTWARE: &str = "SOFTWARE";
 const KEY: &str = r"SOFTWARE\Youmo";
+// a key for each build there is, by its folder's name, written before it is used and not changed after
+const BUILDS: &str = r"SOFTWARE\Youmo\Builds";
+const PLACE: &str = "Place";
+const PACK: &str = "Pack";
 const FOLDER: &str = "Folder";
 // the installer reads them too
 const FLOOR: &str = "Floor";
 const FLOOR_NAME: &str = "FloorName";
 
-/// The installed build's folder.
+/// The program that starts the engine and the settings program, in the build's folder under Program Files.
+pub const STARTER: &str = "youmo-start.exe";
+pub const SETTINGS: &str = "youmo-settings.exe";
+
+/// The folder of the build named `build` that has its engine and settings program, wherever the user chose; None where that
+/// is the one under Program Files.
+pub fn place_of(build: &str) -> Option<PathBuf> {
+    of_build(build, PLACE)
+}
+
+/// The text pack that came with this program's build.
+pub fn shared_pack() -> Option<PathBuf> {
+    of_build(own()?.file_name()?.to_str()?, PACK)
+}
+
+fn of_build(build: &str, name: &str) -> Option<PathBuf> {
+    let key = Key::open(HKEY_LOCAL_MACHINE, &format!(r"{BUILDS}\{build}"), View::Bits64).ok()?;
+    key.text(name).filter(|f| !f.is_empty()).map(Into::into)
+}
+
+/// This program's build's [STARTER]; None in a build not from the installer.
+pub fn starter() -> Option<PathBuf> {
+    let programs = crate::known(&windows::Win32::UI::Shell::FOLDERID_ProgramFiles)?;
+    Some(programs.join("Youmo").join(own()?.file_name()?).join(STARTER)).filter(|s| s.is_file())
+}
+
+/// What starts `program` of this program's build ([STARTER] by its word `what`, or itself in a build without one).
+pub fn command(what: &str, program: &str) -> Option<std::process::Command> {
+    let Some(starter) = starter() else { return Some(std::process::Command::new(own()?.join(program))) };
+    let mut command = std::process::Command::new(starter);
+    command.arg(what);
+    Some(command)
+}
+
+/// The installed build's folder under Program Files.
 pub fn folder() -> Option<PathBuf> {
     read(HKEY_LOCAL_MACHINE, KEY)
 }
@@ -68,9 +106,21 @@ fn same(a: &Path, b: &Path) -> bool {
     a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
 }
 
+// `<version>-<16 hex digits>`, as the installer names a build's folders
+fn is_build(folder: &Path) -> bool {
+    let made = folder.file_name().and_then(|n| n.to_str()?.rsplit_once('-'));
+    made.is_some_and(|(_, made)| made.len() == 16 && made.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+// `own` is a folder of the build installed: that under Program Files, or the one of its name the user chose the place of
+fn is_of(own: &Path, installed: &Path) -> bool {
+    let names = own.file_name().zip(installed.file_name());
+    same(own, installed) || is_build(own) && names.is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
+}
+
 /// Whether this program is of the installed build.
 pub fn here() -> bool {
-    own().zip(folder()).is_some_and(|(own, installed)| same(&own, &installed))
+    own().zip(folder()).is_some_and(|(own, installed)| is_of(&own, &installed))
 }
 
 /// Runs `gone`, on a thread of its own, once this program's build is no longer the one installed, at once where another
@@ -87,8 +137,8 @@ pub fn when_replaced(gone: impl FnOnce() + Send + 'static) {
 // True: `own` was replaced; None or false: it is none of the installer's, or nothing tells.
 fn watch(root: HKEY, path: &str, own: &Path) -> Option<bool> {
     let first = read(root, path)?;
-    if !same(&first, own) {
-        return Some(first.parent().zip(own.parent()).is_some_and(|(a, b)| same(a, b)));
+    if !is_of(own, &first) {
+        return Some(is_build(own) || first.parent().zip(own.parent()).is_some_and(|(a, b)| same(a, b)));
     }
     // SAFETY: an unnamed event that resets itself, owned from here.
     let event = unsafe { OwnedHandle::from_raw_handle(CreateEventW(None, false, false, PCWSTR::null()).ok()?.0) };
@@ -102,7 +152,7 @@ fn watch(root: HKEY, path: &str, own: &Path) -> Option<bool> {
                 return Some(true);
             }
             // asked after the watch began, so that no change is missed
-            if !key.text(FOLDER).is_some_and(|f| same(Path::new(&f), own)) {
+            if !key.text(FOLDER).is_some_and(|f| is_of(own, Path::new(&f))) {
                 return Some(true);
             }
             WaitForSingleObject(event, INFINITE);
@@ -143,6 +193,16 @@ mod tests {
         assert_eq!(two.recv_timeout(soon), Err(RecvTimeoutError::Timeout));
         key.delete_value(FOLDER).unwrap();
         assert_eq!(two.recv_timeout(soon), Ok(Some(true)), "none is installed");
+        key.set_text(FOLDER, second).unwrap();
+        // the same build in a place of the user's choice, another there, and a dev build beside
+        let (old, new) = ("0.8.2-01dc0123456789ab", "0.8.3-01dc0123456789ac");
+        key.set_text(FOLDER, &root.join(old).to_string_lossy()).unwrap();
+        let there = watching(&format!(r"D:\Youmo\{old}"));
+        assert_eq!(there.recv_timeout(soon), Err(RecvTimeoutError::Timeout));
+        assert_eq!(watching(&format!(r"D:\Youmo\{new}")).recv_timeout(soon), Ok(Some(true)));
+        assert_eq!(watching(r"D:\youmo\dev").recv_timeout(soon), Ok(Some(false)));
+        key.set_text(FOLDER, &root.join(new).to_string_lossy()).unwrap();
+        assert_eq!(there.recv_timeout(soon), Ok(Some(true)));
         key.set_text(FOLDER, second).unwrap();
         let two = watching("2");
         assert_eq!(two.recv_timeout(soon), Err(RecvTimeoutError::Timeout));
