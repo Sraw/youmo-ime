@@ -186,11 +186,25 @@ final class ShellTests: XCTestCase {
     func testAFieldsLettersGoToTheClientItHasNow() {
         _ = type("ni")
         let again = FakeField()
+        again.marked = "ni"
         YoumoController().activateServer(again)
+        YoumoController().deactivateServer(field)
+        around.pass(1000)
+        XCTAssertEqual(field.text + again.text, "", "the one it had before is let go late")
         YoumoController().deactivateServer(again)
         around.pass(1000)
         XCTAssertEqual(field.text, "")
         XCTAssertEqual(again.text, "ni")
+    }
+
+    func testAnotherFieldOfTheSameProgramGetsNothingOfTheFirst() {
+        _ = type("ni")
+        let other = FakeField()
+        YoumoController().deactivateServer(field)
+        YoumoController().activateServer(other)
+        _ = type("hao", in: other)
+        XCTAssertEqual(field.text, "ni")
+        XCTAssertEqual(other.marked, "hao")
     }
 
     func testAProcessThatIsNoProgramOfItsOwnIsNoneThatIsBehind() {

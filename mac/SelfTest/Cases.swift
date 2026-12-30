@@ -217,7 +217,7 @@ private let typingCases: [Case] = [
         equal(first.text, "ni", "the first has its own letters")
         equal(second.marked, "hao", "the second is typed in still")
         let again = FakeField()
-        again.name = "second"
+        again.marked = "hao"
         YoumoController().activateServer(again)
         YoumoController().deactivateServer(again)
         c.wait(0.5)

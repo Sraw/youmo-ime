@@ -14,6 +14,7 @@ final class Machine: Around {
         return true
     }
 
+    override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
     override func quit() { quits += 1 }
     override func displays() -> [Display] { screens }
     override func holder() -> Holder { held }

@@ -10,6 +10,10 @@ final class Shell {
     let window: CandidateWindow
 
     private struct Typing {
+        let program: String
+        // the field's name, and that of the client it has now
+        let name: String
+        var own: String
         // the last one given for it: macOS may make another at any key, and the older ones reach nothing
         var client: Client
         var kind: MacField
@@ -60,18 +64,29 @@ final class Shell {
     }
 
     func entered(_ client: Client) {
-        act(fields.entered(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? ""), client)
+        let program = client.bundleIdentifier() ?? "", own = around.name(client)
+        // macOS may make a client anew in the middle of a word: another field would have nothing marked
+        if let typing, typing.own != own, typing.program == program, !typing.marked.isEmpty, client.markedRange().length > 0 {
+            self.typing?.own = own
+        }
+        act(fields.entered(program: program, name: name(own)), client, program, own)
         typing?.client = client
     }
 
     /// The window stays until the field is known to be left: a session may end and begin again at every key.
     func letGo(_ client: Client) {
-        guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "",
+        guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: name(around.name(client)),
                                       nowMs: around.now()) else { return }
         around.after(Double(wait) / 1000) { [weak self] in
             guard let self else { return }
             act(fields.passed(nowMs: around.now()), nil)
         }
+    }
+
+    // the field a client is of; the one its field had before is of none
+    private func name(_ own: String) -> String {
+        guard let typing else { return own }
+        return typing.own == own ? typing.name : typing.name == own ? own + "-" : own
     }
 
     /// The system or the program ends the composition: it goes in as the letters typed. Of a field left it comes late.
@@ -81,7 +96,7 @@ final class Shell {
 
     // macOS runs an activation, which may be another field's, inside the wait for any answer of a client's
     private func isCurrent(_ client: Client) -> Bool {
-        fields.isCurrent(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "")
+        fields.isCurrent(program: client.bundleIdentifier() ?? "", name: name(around.name(client)))
     }
 
     private func close(_ client: Client) {
@@ -131,7 +146,7 @@ final class Shell {
         show(shown, client)
     }
 
-    private func act(_ acts: [Act], _ client: Client?) {
+    private func act(_ acts: [Act], _ client: Client?, _ program: String = "", _ own: String = "") {
         for act in acts {
             switch act {
             case .leave:
@@ -141,7 +156,7 @@ final class Shell {
             case let .enter(field):
                 guard let client else { continue }
                 let kind = around.kind(client)
-                typing = Typing(client: client, kind: kind)
+                typing = Typing(program: program, name: name(own), own: own, client: client, kind: kind)
                 engine?.focus(field: field, kind: kind)
             }
         }
@@ -304,6 +319,9 @@ class Around {
         NSPasteboard.general.clearContents()
         return NSPasteboard.general.setString(text, forType: .string)
     }
+
+    /// `uniqueClientIdentifierString` is another one at every call: the object alone is a field's own.
+    func name(_ client: Client) -> String { String(UInt(bitPattern: ObjectIdentifier(client)), radix: 16) }
 
     func now() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
 

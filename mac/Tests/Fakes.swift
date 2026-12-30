@@ -7,6 +7,7 @@ class FakeField: NSObject, IMKTextInput {
     private static func onMain() { precondition(Thread.isMainThread, "a client called off the main thread") }
 
     var program: String? = "com.apple.TextEdit"
+    /// Another one is another field in the same object.
     var name = "field"
     var text = "", marked = ""
     var said: [String] = []
@@ -109,8 +110,8 @@ class FakeField: NSObject, IMKTextInput {
     }
     func uniqueClientIdentifierString() -> String! {
         Self.onMain()
-        during("name")
-        return name
+        // as macOS 27 has it
+        return UUID().uuidString
     }
     func string(from _: NSRange, actualRange _: NSRangePointer!) -> String! {
         Self.onMain()
@@ -265,6 +266,7 @@ final class FakeAround: Around {
     var ended = false
 
     override func quit() { ended = true }
+    override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
     override func now() -> Int64 { time }
     override func after(_ seconds: Double, _ work: @escaping () -> Void) { waiting.append((time + Int64(seconds * 1000), work)) }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }
