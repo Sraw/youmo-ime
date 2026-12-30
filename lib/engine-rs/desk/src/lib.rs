@@ -969,7 +969,7 @@ impl Desk {
     // English's digit where the text service cannot show the list it would pick from
     fn picks_unseen(&self, key: &Key) -> bool {
         key.unseen
-            && !(key.up || key.repeat)
+            && !key.up
             && key.states & (COMMANDS | KeyStates::SHIFT) == 0
             && typed(key.sym).is_some_and(|c| c.is_ascii_digit())
             && !self.mode()
