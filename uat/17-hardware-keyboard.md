@@ -1348,3 +1348,63 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：点开图标的菜单，点「繁體」，打 guojia 空格，再点一次；用 Shift 切到英文再切回来；按 Shift+空格；点「五笔」；换到别的输入法。
 - **预期**：菜单里有拼音、五笔、全角、繁體、中文标点、设置…，在用的打着勾；点「繁體」后打出「國家」；切到英文图标变成「英」，切回变「中」；全角打上勾；五笔打上勾；别的输入法的菜单里没有这几行。
 - **容器**：`the_menu_under_the_icon_is_the_engines`。
+
+### HK-L43 [P1] Linux：↑ ↓ Tab 移动候选的高亮，翻页键能加一对
+- **前提**：普通框，拼音。
+- **操作**：打 shi，按 ↓、Tab、↑、Shift+Tab，停在第三个按空格；打 shi 按 ]；设置 → 快捷键把 **翻页键** 换成「- = [ ]」，打 shi 按 ]、[；没在打字时按 ↑ ↓ Tab。
+- **预期**：高亮跟着走，空格上屏的是高亮那个；默认 ] 是「】」，换了以后翻页；没在打字时这几个键归程序。
+- **容器**：`the_highlight_goes_by_the_arrows_and_tab_and_pages_by_a_pair_of_their_own`。
+
+### HK-L44 [P1] Linux：打字时加词，带上刚打的几个字
+- **前提**：普通框，拼音；设置窗口关着。
+- **操作**：打 ni 空格 shi 空格，按 Ctrl+Alt+Shift+A；打一个词，在别处点一下，再打一个词，按快捷键；打一个词，点托盘菜单的「加词…」。
+- **预期**：打开设置的加词页，框里是刚打的字；点过别处的只有点了以后打的。终端和用 XIM 的老程序不告诉我们点过，两边的字会连在一起，自己删掉多的。
+- **容器**：`a_word_is_added_from_what_was_just_typed_and_not_over_a_click`、`the_trays_menu_adds_a_word_and_leaves_the_users_habits_out`。
+
+### HK-L45 [P1] Linux：托盘菜单里点「不用我的输入习惯」
+- **前提**：普通框；有一条自定义短语 dyz。
+- **操作**：点一次，打 dyz；看菜单；再点一次，再打。
+- **预期**：点了以后短语不出来，菜单这一项打着勾；再点一次短语回来。
+- **容器**：`the_trays_menu_adds_a_word_and_leaves_the_users_habits_out`。
+
+### HK-L46 [P1] Linux：右键候选做的事能撤销，「为什么排在这」能复制
+- **前提**：fcitx5 5.1.24 或更新，竖排，普通框。
+- **操作**：打 nihao，右键第一个候选点「屏蔽」再点「确定屏蔽」；再右键一个候选，点「撤销」。右键候选点「为什么排在这」，再点「复制给开发者」，在别的框里粘贴。
+- **预期**：屏蔽后它不见了，菜单最下面有「撤销　已屏蔽…」，点了它回来；粘贴出来是那份说明。没有图形会话的引擎没有「复制给开发者」这一行。
+- **容器**：`look.py` 最后一段；`what_is_taken_back_is_told_in_the_menus_line`。
+
+### HK-L47 [P1] Linux：基础词库导入，自定义短语、快速输入的导入导出
+- **前提**：拼音；`uat/fixtures` 的 `dict-words.txt`，手机导出的短语和快速输入文件。
+- **操作**：在设置里依次导入，打 kemiaotangpu 和短语的编码；再各自导出。
+- **预期**：词和短语打得出来；导出的文件手机能导入。
+- **容器**：`dictionaries_phrases_and_quick_input_come_from_files`。
+
+### HK-L48 [P0] Linux：安卓、Windows、macOS 的备份恢复了再导出，一行不差
+- **前提**：三个系统各一份备份，其中电脑的打开过「联想下一个词」「单词提示」、改过候选窗字号。
+- **操作**：设置 → 备份与恢复，依次恢复、再导出，用 `youmo-backup dump` 比。
+- **预期**：除了电脑自己的项和手机的剪贴板收藏，每一行都一样。
+- **容器**：`every_systems_backup_comes_in_and_goes_out_line_for_line`。
+
+### HK-L49 [P0] Linux：坏的文字包装不进，好的装上就能打
+- **前提**：没有文字包。
+- **操作**：在首页选一个改坏的、一个截断的、一张照片，再选好的。
+- **预期**：前三个都说为什么不行，什么都没变；好的装上后 nihao 空格出「你好」。
+- **容器**：`a_bad_pack_is_refused_and_a_good_one_types`。
+
+### HK-L50 [P0] Linux：首页说清楚为什么打不了字
+- **前提**：一台没装 fcitx5 的、一台只有 Flatpak 版的、一台 KDE（Wayland）没选虚拟键盘的、一台装好的。
+- **操作**：各打开设置看首页。
+- **预期**：没装：说没装，给这个发行版的安装命令；Flatpak：说装不进去，给换掉的命令；KDE：说去「系统设置 › 键盘 › 虚拟键盘」选 Fcitx 5，按钮能打开那一页；fcitx5 5.1.7 以前配 Plasma 6.7 说 Shift、Ctrl 可能失灵；装好的只说已启用。
+- **容器**：`each_thing_that_is_wrong_is_said_by_itself`、`kde_that_has_not_chosen_fcitx5_is_told_of_and_nothing_once_it_has`、`versions_that_do_not_go_together_are_told_of`、`nothing_is_said_where_all_is_well`。
+
+### HK-L51 [P1] Linux：在设置里启用，把 Shift 交给幽默
+- **前提**：装好 fcitx5 和 fcitx5-youmo，当前输入法里没有幽默。
+- **操作**：首页点 **启用**；Ctrl+空格 切过去打字；快捷键页打开「单按 Shift 由幽默管」，按左 Shift；再关掉。
+- **预期**：幽默加在原来那些后面，原来的不动；打开后左 Shift 切中英文、输入法不变，关掉后又由 fcitx5 切到键盘。
+- **容器**：`it_is_switched_on_behind_what_the_user_has`、`a_shift_is_given_over_and_back`。
+
+### HK-L52 [P1] Linux：设置窗口只有一个，每页都能看
+- **前提**：桌面会话。
+- **操作**：开着设置，再从托盘点「加词…」；逐页看；深色和浅色各一次。
+- **预期**：原来那个窗口到前面，换到加词页；没有文字被截断或看不见。
+- **容器**：`pages.py`。

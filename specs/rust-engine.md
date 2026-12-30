@@ -850,6 +850,16 @@ function itself 7–300 ns.
   why over a word: an engine that ends puts `Ended`'s name into `ended` beside the sockets, as the bus passes no exit
   code on. The text before the cursor comes from fcitx5's surrounding text and is told, unanswered, as a word is begun,
   of an ordinary program's field alone; one from before the engine's last commit, or a key the program had, is not.
+  fcitx5 tells of no click. What it has instead ends the word 加词 would offer: `reset`, which GTK and Qt send as the
+  cursor is put elsewhere in a composition's field, and a text before the cursor that is not what was typed, told with the
+  next word. A program that does neither (XIM, a terminal) has the characters of both sides offered together. The clipboard
+  is the engine's own way to the display (`clipboard.rs`), as fcitx5 gives an addon none it can write: Wayland's data
+  control or X11, given up on after 250 ms, and no copying row where the session gave the engine no display.
+  `settings` is the desktops' pages in a WebKitGTK window over `admin.sock`, one a session by a name on the bus. Its
+  `checks` say what keeps fcitx5 from typing, from `facts` alone: none installed, Flatpak's (it loads no addon from
+  outside), our addon missing or not read yet, not running, KDE's virtual keyboard not chosen, the input method not in the
+  user's group; and, typing all the same, versions that lose Shift together and GNOME without Kimpanel. It changes fcitx5
+  only at a button: our input method put behind those of the group, and the left Shift taken from fcitx5's own switch.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
