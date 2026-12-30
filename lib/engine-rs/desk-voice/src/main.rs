@@ -154,7 +154,7 @@ fn main() -> ExitCode {
             // SAFETY: as a recognizer's teardown may
             unsafe { atexit(hangs) };
         }
-        (Box::<MadeUp>::default(), Box::new(Silence { stuck: is("--stuck-mic") }))
+        (Box::new(MadeUp::new(is("--refuses"))), Box::new(Silence { stuck: is("--stuck-mic"), gone: is("--gone-mic") }))
     } else {
         match (of("--packs="), device(of("--wav="))) {
             #[cfg(unix)]
@@ -243,11 +243,10 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
         let now = now_ms();
         if let Some(Heard::Order(Order::Begin(number))) = next {
             talker.stop();
-            // here and not where orders are read, so that it opens for nobody who hangs
-            mic.open(number);
             let over = talker.begin(now).err();
-            if over.is_some() {
-                mic.close(None);
+            // here and not where orders are read, so that it opens for nobody who hangs, nor where nothing can recognize
+            if over.is_none() {
+                mic.open(number);
             }
             talk = Some(Talk { number, notice: None, over });
         }
@@ -272,13 +271,15 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
             Some(Heard::Closed(number, why)) if number == t.number => {
                 talker.closed(now);
                 talker.lift(now);
-                if why == Some(Close::Long) {
-                    t.notice = Some("说了 10 分钟，先停下");
-                }
+                t.notice = match why {
+                    Some(Close::Long) => Some("说了 10 分钟，先停下"),
+                    Some(Close::Gone) => Some("没有找到麦克风"),
+                    _ => t.notice,
+                };
             }
             Some(Heard::Failed(number, why)) if number == t.number => {
                 talker.stop();
-                t.over = Some(why);
+                t.over.get_or_insert(why);
             }
             _ => {}
         }
@@ -292,8 +293,8 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
                     }
                     Did::Say(said) => {
                         let words = matches!(&said, Said::Tail(_));
-                        if words {
-                            mic.heard();
+                        if let Said::Tail(tail) = &said {
+                            mic.heard(tail);
                         }
                         tell(t.number, &said);
                         if stuck && words {

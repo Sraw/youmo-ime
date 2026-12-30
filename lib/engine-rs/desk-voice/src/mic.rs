@@ -18,11 +18,17 @@ pub type Sink = Box<dyn Fn(&[i16]) + Send>;
 pub trait Device: Send {
     /// Open till what is returned is dropped; `on`: still wanted. What the user is told where it cannot be.
     fn open(&self, to: Sink, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String>;
+
+    /// Silence is sound too, so that one with none for a while is gone.
+    fn sounds(&self) -> bool {
+        true
+    }
 }
 
-/// None: words are made up. `stuck`: as one whose driver never returns.
+/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged.
 pub struct Silence {
     pub stuck: bool,
+    pub gone: bool,
 }
 
 impl Device for Silence {
@@ -33,6 +39,10 @@ impl Device for Silence {
             }
         }
         Ok(Box::new(()))
+    }
+
+    fn sounds(&self) -> bool {
+        self.gone
     }
 }
 
@@ -86,8 +96,12 @@ impl Mic {
         self.state().open.iter_mut().for_each(|o| o.guard.asked(now_ms()));
     }
 
-    pub fn heard(&self) {
-        self.state().open.iter_mut().for_each(|o| o.guard.heard(now_ms()));
+    pub fn heard(&self, tail: &str) {
+        self.state().open.iter_mut().for_each(|o| o.guard.heard(now_ms(), tail));
+    }
+
+    fn sound(&self, talk: u32) {
+        self.state().open.iter_mut().filter(|o| o.talk == talk).for_each(|o| o.guard.sound(now_ms()));
     }
 
     /// `talk`'s is told to be closed.
@@ -140,12 +154,16 @@ impl Mic {
 
     // till it is not wanted
     fn listen(&self, device: &dyn Device, talk: u32) {
-        let to = self.to.clone();
+        let (to, mic) = (self.to.clone(), self.clone());
         let sink = Box::new(move |samples: &[i16]| {
+            mic.sound(talk);
             let _ = to.send(Heard::Sound(talk, samples.to_vec()));
         });
         match device.open(sink, &|| self.wanted(talk)) {
             Ok(open) => {
+                if device.sounds() {
+                    self.sound(talk);
+                }
                 if self.wanted(talk) {
                     tell(talk, &Said::Mic(true));
                     let state =

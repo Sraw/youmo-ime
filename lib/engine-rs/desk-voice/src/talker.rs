@@ -24,15 +24,28 @@ pub trait Talker {
     fn stop(&mut self);
 }
 
+const REFUSED: &str = "还没有语音包";
+
 /// Made-up words.
 #[derive(Default)]
 pub struct MadeUp {
     talk: Option<Fake>,
     out: Vec<Did>,
+    refuses: bool,
+}
+
+impl MadeUp {
+    /// `refuses`: as with no voice pack.
+    pub fn new(refuses: bool) -> MadeUp {
+        MadeUp { refuses, ..MadeUp::default() }
+    }
 }
 
 impl Talker for MadeUp {
     fn begin(&mut self, now_ms: u64) -> Result<(), String> {
+        if self.refuses {
+            return Err(REFUSED.into());
+        }
         self.talk = Some(Fake::new(now_ms));
         self.out = vec![Did::Say(Said::Status("准备中…".into()))];
         Ok(())

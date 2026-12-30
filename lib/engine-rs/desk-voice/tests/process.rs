@@ -189,3 +189,32 @@ fn a_microphone_that_never_opens_holds_up_neither_the_orders_nor_the_end() {
     v.to = None;
     assert!(v.ended_within(Duration::from_millis(900)));
 }
+
+#[test]
+fn where_nothing_can_recognize_the_microphone_stays_closed_and_the_user_is_told_why() {
+    let mut v = Voice::with(&["--refuses"]);
+    v.order(Order::Begin(1));
+    let mut said = Vec::new();
+    while !matches!(said.last(), Some(Said::Over(_))) {
+        said.push(v.said.recv_timeout(Duration::from_secs(5)).expect("nothing is said").2);
+    }
+    assert_eq!(said, [Said::Over("还没有语音包".into())]);
+}
+
+#[test]
+fn a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told() {
+    let mut v = Voice::with(&["--gone-mic"]);
+    v.order(Order::Begin(1));
+    let opened = v.until(true, |s| *s == Said::Mic(true));
+    let mut said = Vec::new();
+    let over = Said::Over("没有找到麦克风".into());
+    while said.last().is_none_or(|(_, s)| *s != over) {
+        v.order(Order::Asked);
+        said.extend(v.said.recv_timeout(Duration::from_millis(100)).ok().map(|(at, _, s)| (at, s)));
+        assert!(opened.elapsed() < Duration::from_secs(8), "{said:?}");
+    }
+    let closed = said.iter().find(|(_, s)| *s == Said::Mic(false)).expect("told to be closed").0;
+    let took = closed.duration_since(opened);
+    assert!((1_900..2_800).contains(&took.as_millis()), "{took:?}");
+    assert!(said.iter().any(|(_, s)| matches!(s, Said::Piece(_))), "{said:?}");
+}

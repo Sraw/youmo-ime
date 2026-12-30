@@ -2,6 +2,7 @@
 
 use std::ffi::{CStr, c_char, c_void};
 use std::sync::mpsc::{RecvTimeoutError, channel};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use crate::mic::{Device, Sink};
@@ -87,6 +88,7 @@ fn send(name: &CStr) -> (Id, Id, unsafe extern "C" fn()) {
 
 const DENIED: &str = "没有允许用麦克风：系统设置 → 隐私与安全性 → 麦克风，打开幽默输入法";
 const NONE: &str = "没有找到麦克风";
+const ASKING: &str = "允许用麦克风后再按一次";
 
 // the system asks the user where nobody did
 fn allowed(on: &dyn Fn() -> bool) -> Result<(), String> {
@@ -130,14 +132,28 @@ fn allowed(on: &dyn Fn() -> bool) -> Result<(), String> {
             Err(RecvTimeoutError::Timeout) => {}
         }
     }
-    Err(String::new())
+    // let go before the answer, which this talk cannot use any more
+    Err(ASKING.into())
 }
 
-extern "C" fn heard(user: *mut c_void, queue: Id, buffer: *mut Buffer, _: *const c_void, _: u32, _: *const c_void) {
-    // SAFETY: [user] is the queue's sink, alive till the queue is disposed of; the buffer is the callback's
+// the queue's number, and where its sound goes: the queue is given the number alone, which a call that comes late may have
+static OPEN: Mutex<(usize, Option<Sink>)> = Mutex::new((0, None));
+
+fn opened() -> MutexGuard<'static, (usize, Option<Sink>)> {
+    OPEN.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+extern "C" fn heard(number: *mut c_void, queue: Id, buffer: *mut Buffer, _: *const c_void, _: u32, _: *const c_void) {
+    // held to the end: the queue is disposed of only after its sink is taken away
+    let open = opened();
+    let (_, Some(sink)) = &*open else { return };
+    if open.0 != number.addr() {
+        return;
+    }
+    // SAFETY: so the queue is there, and the buffer is the callback's
     unsafe {
         let b = &*buffer;
-        (*user.cast::<Sink>())(std::slice::from_raw_parts(b.data, b.bytes as usize / 2));
+        sink(std::slice::from_raw_parts(b.data, b.bytes as usize / 2));
         AudioQueueEnqueueBuffer(queue, buffer, 0, std::ptr::null());
     }
 }
@@ -146,7 +162,6 @@ pub struct Microphone;
 
 struct Recording {
     queue: Id,
-    sink: *mut Sink,
 }
 
 // SAFETY: an audio queue may be disposed of on any thread
@@ -154,11 +169,9 @@ unsafe impl Send for Recording {}
 
 impl Drop for Recording {
     fn drop(&mut self) {
-        // SAFETY: made in [open]; disposed of at once, it calls no more
-        unsafe {
-            AudioQueueDispose(self.queue, 1);
-            drop(Box::from_raw(self.sink));
-        }
+        opened().1 = None;
+        // SAFETY: made in [open]; a call still to come finds no sink
+        unsafe { AudioQueueDispose(self.queue, 1) };
     }
 }
 
@@ -178,16 +191,22 @@ impl Device for Microphone {
             bits: 16,
             reserved: 0,
         };
-        let sink = Box::into_raw(Box::new(to));
+        let number = {
+            let mut open = opened();
+            *open = (open.0 + 1, Some(to));
+            open.0
+        };
         let mut queue = std::ptr::null_mut();
-        // SAFETY: with no run loop given it calls on a thread of its own; [Recording] outlives its calls
+        // SAFETY: with no run loop given it calls on a thread of its own, and has a number for its user
         unsafe {
             let none = std::ptr::null_mut();
-            if AudioQueueNewInput(&format, heard, sink.cast(), none, none, 0, &mut queue) != 0 {
-                drop(Box::from_raw(sink));
+            if AudioQueueNewInput(&format, heard, std::ptr::without_provenance_mut(number), none, none, 0, &mut queue)
+                != 0
+            {
+                opened().1 = None;
                 return Err(NONE.into());
             }
-            let recording = Recording { queue, sink };
+            let recording = Recording { queue };
             for _ in 0..4 {
                 let mut buffer = std::ptr::null_mut();
                 // 40 ms

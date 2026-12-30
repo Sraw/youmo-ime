@@ -12,7 +12,7 @@ use youmo_voice::run::{Engine, RunConfig};
 use youmo_voice::writing::VoiceWriting;
 
 use crate::talker::{Did, Talker};
-use crate::voice::{Answer, PackAt, Press, Start, Turn, Voice, pack};
+use crate::voice::{Answer, FUN_KEEP_MS, PackAt, Press, Start, Turn, Voice, pack};
 use crate::voice_models::PackLoader;
 use crate::{Heard, voice_room};
 
@@ -28,8 +28,8 @@ pub fn import(file: &Path, packs: &Path) -> Result<i32, String> {
 pub struct Real {
     voice: Voice,
     packs: PathBuf,
-    // asked whether there is memory for it already
-    fits: Option<PackAt>,
+    // whose models were asked room for, and when they were last used
+    fits: Option<(PackAt, u64)>,
     beats: u32,
     lifted: bool,
     // silence given up to here, in place of a microphone that is closed
@@ -48,13 +48,16 @@ impl Real {
 }
 
 impl Talker for Real {
-    fn begin(&mut self, _: u64) -> Result<(), String> {
+    fn begin(&mut self, now_ms: u64) -> Result<(), String> {
         let at = pack::installed(youmo_pack::built::checker(), &self.packs)
             .ok_or("还没有语音包：在设置的「资源包」里导入")?;
-        if self.fits.as_ref() != Some(&at) {
-            memory::short(at.engine == Engine::Fun, memory::free()).map_or(Ok(()), Err)?;
-            self.fits = Some(at.clone());
+        // models still loaded have their room; the enhanced pack's are given up before this process is
+        let fun = at.engine == Engine::Fun;
+        let loaded = |(pack, used): &(PackAt, u64)| *pack == at && (!fun || now_ms.saturating_sub(*used) < FUN_KEEP_MS);
+        if !self.fits.as_ref().is_some_and(loaded) {
+            memory::short(fun, memory::free()).map_or(Ok(()), Err)?;
         }
+        self.fits = Some((at.clone(), now_ms));
         (self.lifted, self.silent) = (false, None);
         let config = RunConfig {
             // the engine holds back a held talk's
@@ -63,7 +66,7 @@ impl Talker for Real {
             end_mark: Mode::Auto,
             field: Field::Other,
             polish_hinted: Vec::new(),
-            enhanced: at.engine == Engine::Fun,
+            enhanced: fun,
             sensitivity: Sensitivity::Normal,
             marks_as_spaces: false,
         };
@@ -89,6 +92,7 @@ impl Talker for Real {
     }
 
     fn did(&mut self, now_ms: u64) -> Vec<Did> {
+        self.fits.iter_mut().for_each(|f| f.1 = now_ms);
         // the end of the last word is found in what follows it
         if let Some(from) = &mut self.silent {
             let ms = now_ms.saturating_sub(*from).min(1_000);

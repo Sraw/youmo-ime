@@ -104,6 +104,7 @@ app() {
       cp "$OUT/voice/silero_vad.ort" "$to/Contents/Resources/"
       # the promise in PRIVACY.md: what listens reaches no network
       if otool -L "$to/Contents/MacOS/youmo-voice" | grep -i network ||
+        nm -u "$to/Contents/MacOS/youmo-voice" | grep -E '_(socket|connect|bind|sendto|getaddrinfo|CFSocket.*|CFStreamCreate.*)$' ||
         strings "$to/Contents/MacOS/youmo-voice" | grep -i "events.data.microsoft"; then
         echo "youmo-voice could reach the network" >&2
         exit 1

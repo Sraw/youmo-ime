@@ -9,6 +9,8 @@ pub const QUIET_MS: u64 = 60_000;
 pub const LONGEST_MS: u64 = 600_000;
 /// The key is up this long: the last word was recorded, had what recognizes said so or not.
 pub const LIFTED_MS: u64 = 1_000;
+/// An open microphone gave no sound at all this long: it was unplugged, or the system stopped it.
+pub const GONE_MS: u64 = 2_000;
 /// Between two looks: longer apart, the computer slept, or its clock was set.
 pub const SLEPT_MS: u64 = 3_000;
 
@@ -32,22 +34,36 @@ pub enum Close {
     Quiet,
     Long,
     Slept,
+    Gone,
 }
 
 /// Of one talk, from the microphone's opening. The clock goes on while the computer sleeps.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Guard {
     began: u64,
     asked: u64,
     heard: u64,
     looked: u64,
     lifted: Option<u64>,
+    // since the microphone is open
+    sound: Option<u64>,
+    // the words last heard
+    tail: String,
     limits: Limits,
 }
 
 impl Guard {
     pub fn new(now_ms: u64, limits: Limits) -> Guard {
-        Guard { began: now_ms, asked: now_ms, heard: now_ms, looked: now_ms, lifted: None, limits }
+        Guard {
+            began: now_ms,
+            asked: now_ms,
+            heard: now_ms,
+            looked: now_ms,
+            lifted: None,
+            sound: None,
+            tail: String::new(),
+            limits,
+        }
     }
 
     pub fn asked(&mut self, now_ms: u64) {
@@ -58,9 +74,17 @@ impl Guard {
         self.lifted.get_or_insert(now_ms);
     }
 
-    /// Words that were not there before.
-    pub fn heard(&mut self, now_ms: u64) {
-        self.heard = now_ms;
+    /// It is open now, or gave sound, silence too.
+    pub fn sound(&mut self, now_ms: u64) {
+        self.sound = Some(now_ms);
+    }
+
+    /// The words not typed yet; told again at every step of what recognizes, the same ones are nothing new.
+    pub fn heard(&mut self, now_ms: u64, tail: &str) {
+        if self.tail != tail {
+            self.heard = now_ms;
+            tail.clone_into(&mut self.tail);
+        }
     }
 
     /// Whether it closes now; looked at several times a second.
@@ -76,6 +100,8 @@ impl Guard {
             Some(Close::Unasked)
         } else if self.lifted.is_some_and(|l| since(l) >= LIFTED_MS) {
             Some(Close::Lifted)
+        } else if self.sound.is_some_and(|s| since(s) >= GONE_MS) {
+            Some(Close::Gone)
         } else if since(self.heard) >= self.limits.quiet {
             Some(Close::Quiet)
         } else if since(self.began) >= self.limits.longest {
@@ -98,7 +124,7 @@ mod tests {
                 guard.asked(now);
             }
             if hears(now) {
-                guard.heard(now);
+                guard.heard(now, &now.to_string());
             }
             if let Some(why) = guard.look(now) {
                 return (now, why);
@@ -123,8 +149,38 @@ mod tests {
     }
 
     #[test]
+    fn one_that_gives_no_sound_any_more_is_gone_and_one_not_open_yet_is_waited_for() {
+        let mut guard = Guard::new(0, Limits::default());
+        let mut look = |now, sound| {
+            guard.asked(now);
+            if sound {
+                guard.sound(now);
+            }
+            guard.look(now)
+        };
+        assert_eq!(look(2_500, false), None);
+        assert_eq!(look(5_000, true), None);
+        assert_eq!(look(6_900, true), None);
+        assert_eq!(look(8_899, false), None);
+        assert_eq!(look(8_900, false), Some(Close::Gone));
+    }
+
+    #[test]
     fn a_quiet_minute_closes_it() {
         assert_eq!(closes(|_| true, |t| t <= 7_000), (67_000, Close::Quiet));
+    }
+
+    #[test]
+    fn the_same_words_again_are_quiet() {
+        let mut guard = Guard::new(0, Limits::default());
+        let mut look = |now, tail| {
+            guard.asked(now);
+            guard.heard(now, tail);
+            guard.look(now)
+        };
+        assert!((1..=50).all(|s| look(s * 1_000, "好").is_none()));
+        assert!((51..=110).all(|s| look(s * 1_000, "好的").is_none()));
+        assert_eq!(look(111_000, "好的"), Some(Close::Quiet));
     }
 
     #[test]
@@ -146,7 +202,7 @@ mod tests {
         assert_eq!(guard.look(100), None);
         // the text service asks at once on waking
         guard.asked(8 * 3_600_000);
-        guard.heard(8 * 3_600_000);
+        guard.heard(8 * 3_600_000, "好");
         assert_eq!(guard.look(8 * 3_600_000), Some(Close::Slept));
     }
 }
