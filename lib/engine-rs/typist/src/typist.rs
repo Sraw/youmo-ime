@@ -74,20 +74,20 @@ pub fn to_sink(level: Level, class: &str, message: &str) {
 pub struct Went {
     pub commit: String,
     pub cursor_back: i32,
-    /// The failed call put some of it in, so that what asked for it is done.
+    /// The failed call put some of it in and took what asked for it: a key left to the program is still to be typed.
     pub done: bool,
     /// What was typed as that call failed: the same as before, or begun after what went in, as a table's next code.
     pub preedit: String,
 }
 
 impl Went {
-    fn add(&mut self, reply: &Reply, failed: bool) {
+    fn add(&mut self, reply: &Reply, failed: bool, took: bool) {
         if reply.commit.is_empty() {
             return;
         }
         self.commit.push_str(&reply.commit);
         self.cursor_back = reply.cursor_back;
-        self.done = failed;
+        self.done = failed && took;
         if failed {
             self.preedit.clone_from(&reply.preedit);
         }
@@ -895,7 +895,7 @@ impl Typist {
         let mut shown = self.shown.lock().unwrap_or_else(|p| p.into_inner());
         let mut files = self.files.lock().unwrap_or_else(|p| p.into_inner());
         let mut reply = shown.still_shown();
-        let mut told = Ok(());
+        let (mut told, mut took) = (Ok(()), false);
         for out in outs {
             let list = |o: &RsHostOut| {
                 o.events.iter().any(|e| matches!(e, RsHostEvent::Candidates { .. } | RsHostEvent::Paged { .. }))
@@ -903,7 +903,9 @@ impl Typist {
             if out.as_ref().is_ok_and(list) {
                 self.lists.fetch_add(1, Ordering::Relaxed);
             }
+            let (answer, commit) = (out.as_ref().is_ok_and(|o| o.answer), reply.commit.len());
             told = told.and(out.and_then(|o| reply.told(o, &self.host, &mut files)));
+            took |= answer && reply.commit.len() > commit;
         }
         shown.clone_from(&reply);
         // the router resets a session that failed, and that answer is the one told: what the reply lacks is no typing
@@ -912,7 +914,7 @@ impl Typist {
             told = told.and(Err(EngineError::Panic { reason: "a call failed inside a key".to_string() }));
         }
         if let Some(went) = self.went.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
-            went.add(&reply, told.is_err());
+            went.add(&reply, told.is_err(), took);
         }
         told.map(|()| reply).map_err(|e| describe(&e))
     }

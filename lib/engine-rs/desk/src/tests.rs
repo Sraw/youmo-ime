@@ -2809,6 +2809,10 @@ fn what_went_in_before_the_failure_wins_over_the_letters() {
         (went("你好，", true), key(comma, false), "你好，", true),
         (went("你好", false), key(comma, false), "你好,", true),
         (went("", false), key(comma, false), "nihao,", true),
+        // a mark with no Chinese one, left to be typed after the word
+        (went("你好", false), key('@' as i32, false), "你好@", true),
+        // turned by its release, which stays the program's
+        (went("nihao", false), key(SHIFTS[0], true), "nihao", false),
         // the mark or the digit alone went in
         (went("，", true), key(comma, false), "nihao，", true),
         (went("1", true), key('1' as i32, false), "nihao1", true),
@@ -2825,6 +2829,9 @@ fn what_went_in_before_the_failure_wins_over_the_letters() {
         let shown = left("ni hao", went, &request);
         assert_eq!((shown.commit.as_str(), shown.taken), (commit, taken), "{request:?}");
     }
+    // a mark's candidates open, a letter ends them
+    let shown = left("", went("，", false), &key('n' as i32, false));
+    assert_eq!((shown.commit.as_str(), shown.taken), ("，n", true));
 }
 
 #[test]

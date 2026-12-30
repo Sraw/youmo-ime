@@ -576,6 +576,13 @@ fn what_went_in_before_a_failure_is_known_after_it() {
     assert_eq!(t.went(), Went { commit: word.clone(), done: true, ..Went::default() });
     t.begins();
     assert_eq!(t.went(), Went::default());
+    // the word goes in, and the key after it is the program's
+    typed(&mut t, "ni");
+    t.begins();
+    let sent = t.host.send_key(t.time(), '@' as i32, 0, false, false, 0, None);
+    assert!(sent.as_ref().is_ok_and(|o| !o.answer));
+    assert!(t.told([sent, Err(EngineError::Closed)]).is_err());
+    assert!(t.went().commit.starts_with(&word) && !t.went().done, "{:?}", t.went());
     // an answer before the failed one: what the failed one was asked is not done
     typed(&mut t, "ni");
     t.begins();
