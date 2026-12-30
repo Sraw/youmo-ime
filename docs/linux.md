@@ -79,7 +79,7 @@ XMODIFIERS=@im=fcitx
 
 ## 和 Windows 版不一样的
 
-- 从图标的菜单点 **加词…**，GNOME 上打开是空的：桌面不告诉输入法现在是哪个程序，怕带出别的程序里打的字。按 `Ctrl+Alt+Shift+A` 会带上刚打的几个字。
+- 从图标的菜单点 **加词…**，GNOME 上有些打开是空的（Ubuntu 26.04 就是）：桌面不告诉输入法现在是哪个程序，怕带出别的程序里打的字。按 `Ctrl+Alt+Shift+A` 都会带上刚打的几个字。
 - Ubuntu 自带的 Firefox（snap 版）在 X11 会话里连不上 fcitx5，打不了中文：先关掉它，再用 `env GTK_IM_MODULE=xim firefox` 启动，或者改用 Wayland 会话登录。
 - 单按左 Shift 默认归 fcitx5（见上）；deepin 25 的 fcitx5 不管 Shift，由幽默切换中英文。
 - 没有词卡和字上面的读音，读音写在候选后面。

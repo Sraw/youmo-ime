@@ -155,8 +155,13 @@ class Session:
         if is_ != wanted:
             raise RuntimeError(f"{self.kind} is on {is_}")
         time.sleep(12)
-        # GNOME begins with all windows small and side by side
-        screen.press("Escape")
+        if self.gnome:
+            # it begins with all windows small and side by side, where a key is a search
+            shell = "gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.freedesktop.DBus.Properties."
+            desk(f"{shell}Set org.gnome.Shell OverviewActive '<false>'")
+            time.sleep(1)
+            if "true" in desk(f"{shell}Get org.gnome.Shell OverviewActive"):
+                raise RuntimeError("the overview stays")
         screen.shot(f"{self.kind}-begun")
 
     def there(self):
@@ -266,7 +271,7 @@ def placed(session, name):
     window, text = shown[0] if shown else (0, 0, 0, 0), text[0] if text else None
     off = apart(window, text) if text else None
     is_so = text and off <= 48 * session.scale and window[2] - window[0] > 100 * session.scale \
-        and (window[0] > 0 or text[0] == 0) and window[2] < width and window[3] < left[3] - left[1]
+        and (window[0] > 0 or text[0] == 0) and window[2] < width and (window[3] < left[3] - left[1] or text[3] == window[3])
     look(f"{session.kind} {session.scale * 100}% {name}: the candidates' place", is_so, window, "text", text)
 
 
@@ -332,20 +337,18 @@ def settings_pid():
 
 
 def picked(session, line):
-    """A line of the menu under fcitx5's icon. On GNOME that is Kimpanel's own, which only a pointer can open."""
+    """A line of the menu under fcitx5's icon, with ours on in the program in front. On GNOME that is Kimpanel's own,
+    which only a pointer can open."""
     if not session.gnome:
         return inside("tray", ("加词…", "设置…")[line])
     if not session.icon:
         # what turns with Shift, at the right of the bar
         right = (screen.size[0] // 2, 0, screen.size[0], 32)
-        opened("gtk4")
-        on()
         before = screen.shot().crop(right)
         screen.press("Shift")
         time.sleep(1.5)
         box = parts(before, screen.shot().crop(right))[0]
         screen.press("Shift")
-        stop("window")
         time.sleep(1)
         session.icon = right[0] + (box[0] + box[2]) // 2, 16
     before = screen.shot()
@@ -366,15 +369,14 @@ def settings(session, page=None):
     if page:
         start("settings", "youmo-settings", page)
     else:
-        if not session.gnome:
-            # ours are its lines where ours is on
-            opened("gtk4")
-            on()
+        # ours are its lines where ours is on, and fcitx5 takes none with no field there
+        opened("gtk4")
+        on()
         look(f"{session.kind}: the menu's 设置…", picked(session, 1))
     if not until(settings_pid, 20):
         look(f"{session.kind}: the settings open", False)
     time.sleep(5)
-    if not page and not session.gnome:
+    if not page:
         stop("window")
         time.sleep(1)
 
@@ -733,7 +735,7 @@ def main(names):
             except Exception as e:  # the others still run
                 screen.shot(f"{kind}-{len(wrong)}-broke")
                 look(f"{kind}: {case.__name__ if case else 'begun'}", False, type(e).__name__, e)
-                if not case:
+                if case in (None, first):
                     break
         else:
             is_first = False

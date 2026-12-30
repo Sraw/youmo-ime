@@ -176,7 +176,7 @@ END
     ;;
   put)
     case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in
-      *fedora* | *suse*) quiet rpm -U --oldpackage --replacepkgs "$2"/*.rpm ;;
+      *fedora* | *suse*) quiet rpm -U --nosignature --oldpackage --replacepkgs "$2"/*.rpm ;;
       *arch*) quiet pacman -U --noconfirm "$2"/*.pkg.tar.* ;;
       *) quiet apt-get install -y --allow-downgrades "$2"/*.deb ;;
     esac
