@@ -3,7 +3,8 @@
   focused        whether a field has the focus, by fcitx5's account, and what program's
   tray <words>   that line of the menu under fcitx5's icon in the desktop's own tray clicked
   learned        a sum for each file the engine keeps
-  ask <JSON>     the settings program's own door (ask.rs)"""
+  ask <JSON>     the settings program's own door (ask.rs)
+  scale <n>      GNOME's"""
 import hashlib
 import json
 import os
@@ -57,4 +58,14 @@ def ask(what):
     return json.loads(subprocess.run(["/tests/ask"], input=what + "\n", capture_output=True, text=True, timeout=60).stdout)
 
 
-print(json.dumps({"focused": focused, "tray": tray, "learned": learned, "ask": ask}[sys.argv[1]](*sys.argv[2:])))
+def scale(n):
+    at = ("org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig", "org.gnome.Mutter.DisplayConfig")
+    serial, ((about, modes, _),), _, _ = call(*at, "GetCurrentState")
+    mode = next(m[0] for m in modes if m[6].get("is-current"))
+    # 1: until the session ends
+    call(*at, "ApplyMonitorsConfig", GLib.Variant("(uua(iiduba(ssa{sv}))a{sv})", (
+        serial, 1, [(0, 0, float(n), 0, True, [(about[0], mode, {})])], {})))
+
+
+ASKED = {"focused": focused, "tray": tray, "learned": learned, "ask": ask, "scale": scale}
+print(json.dumps(ASKED[sys.argv[1]](*sys.argv[2:])))

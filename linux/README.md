@@ -46,9 +46,12 @@ Ubuntu's own cloud image, compiles the packages for arm64 in a Debian 12 inside 
 `cases.py` type in them by the machine's screen, first as `docs/linux.md` says: the candidates' place at 100% and 200% in GTK,
 Qt, Firefox and a terminal, Shift and Ctrl+Space, what the engine copies, the settings' window, its dialog and dark, the
 engine killed and changed for a later one with the settings open, out and in again; on GNOME (Wayland) and Plasma (Wayland
-and X11). It takes 20 GB of disk and 6 GB of memory; `vm.sh delete` ends it.
+and X11). It takes 20 GB of disk and 6 GB of memory; `vm.sh delete` ends it. GNOME has a session on X11 no later than in
+Ubuntu 24.04: a machine of that, after the other is deleted, with the packages made there and `first gnomex11 gnome`. There
+the variables that `im-config` sets are taken away once too.
 
-`ENGINE_DATA=… PYTHON=<one with Pillow> test/vm/all.sh <ubuntu-26.04-server-cloudimg-arm64.img> <text pack> <results>`
+`ENGINE_DATA=… PYTHON=<one with Pillow> test/vm/all.sh <ubuntu-26.04-server-cloudimg-arm64.img> <text pack> <results>`, then
+`MADE=<results> … test/vm/all.sh <ubuntu-24.04-server-cloudimg-arm64.img> <text pack> <other results> first gnomex11 gnome`
 
 `headless.py`, `settings.py`, `packages.py`, `look.py`, `pages.py`, `window.py` and `gnome.py settings` fail by themselves; the other sessions end well whatever they saw: a line with `WRONG` is what failed, and the rest is to be read. `direct.rs` gives the engine a script of
 keys with no fcitx5 between, to hold what comes through it to; `tap.py` stands between the two and writes down what the

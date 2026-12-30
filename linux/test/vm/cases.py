@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The machine of vm.sh used as a person would: keys and pictures by its screen, from outside of its desktops, and what
 came of it looked up by ssh. Pictures and said.txt into <results>; a line with WRONG is what failed, and ends it with 1.
-  cases.py <results> [first] [gnome] [plasma] [plasmax11]    first: the packages put in as docs/linux.md says
+  cases.py <results> [first] [gnome] [gnomex11] [plasma] [plasmax11]    first: the packages put in as docs/linux.md says
 Pillow is needed. all.sh has what comes before."""
 import json
 import os
@@ -53,8 +53,13 @@ def guest(command, given=None, seconds=120):
     return done.stdout.strip()
 
 
+def desk(command):
+    """As a program of the desktop's session, which knows what desktop it is and its display."""
+    return guest(shlex.join(["systemd-run", "--user", "--quiet", "--collect", "--wait", "--pipe", "sh", "-c", command]))
+
+
 def inside(*words):
-    return json.loads(guest(shlex.join(["python3", "/home/test/vm/inside.py", *words])))
+    return json.loads(desk(shlex.join(["python3", "/home/test/vm/inside.py", *words])))
 
 
 def start(name, *command):
@@ -173,7 +178,7 @@ def apart(a, b):
 
 class Session:
     def __init__(self, kind):
-        self.kind, self.scale = kind, 1
+        self.kind, self.scale, self.gnome = kind, 1, kind.startswith("gnome")
         guest(f"sudo bash -s session {kind}", open(f"{HERE}/guest.sh").read())
         self.begun()
 
@@ -182,6 +187,10 @@ class Session:
         if not until(lambda: guest(up) == "yes", 120, 2):
             screen.shot(f"{self.kind}-never-up")
             raise RuntimeError(f"{self.kind} is not up")
+        wanted = "x11" if self.kind.endswith("x11") else "wayland"
+        is_ = guest("loginctl show-user test -p Display --value | xargs loginctl show-session -p Type --value")
+        if is_ != wanted:
+            raise RuntimeError(f"{self.kind} is on {is_}")
         time.sleep(12)
         # GNOME begins with all windows small and side by side
         screen.press("Escape")
@@ -189,13 +198,13 @@ class Session:
 
     def again(self):
         """Out and in, by the desktop's own word and the password."""
-        guest("gnome-session-quit --logout --no-prompt" if self.kind == "gnome" else
+        desk("gnome-session-quit --logout --no-prompt" if self.gnome else
               "qdbus6 org.kde.Shutdown /Shutdown org.kde.Shutdown.logout")
         out = until(lambda: guest("systemctl --user is-active graphical-session.target || true") != "active", 60, 2)
         time.sleep(8)
         screen.shot(f"{self.kind}-out")
         look(f"{self.kind}: logged out", out)
-        if self.kind == "gnome":
+        if self.gnome:
             screen.press("Return")
             time.sleep(2)
         with open(f"{STATE}/password") as password:
@@ -204,11 +213,10 @@ class Session:
         self.begun()
 
     def to_scale(self, scale):
-        if self.kind == "gnome":
-            monitor = re.search(r"Monitor (\S+)", guest("gdctl show"))[1]
-            guest(f"gdctl set --logical-monitor --primary --scale {scale} --monitor {monitor}")
+        if self.gnome:
+            inside("scale", str(scale))
         elif self.kind == "plasma":
-            guest(f"kscreen-doctor output.1.scale.{scale}")
+            desk(f"kscreen-doctor output.1.scale.{scale}")
         else:
             # read as the session begins
             guest(f"kwriteconfig6 --file kcmfonts --group General --key forceFontDPI {96 * scale}")
@@ -217,9 +225,19 @@ class Session:
         time.sleep(4)
 
     def dark(self, is_so):
-        guest(f"gsettings set org.gnome.desktop.interface color-scheme prefer-{'dark' if is_so else 'light'}"
-              if self.kind == "gnome" else f"plasma-apply-colorscheme Breeze{'Dark' if is_so else 'Light'}")
+        desk(f"gsettings set org.gnome.desktop.interface color-scheme prefer-{'dark' if is_so else 'light'}"
+              if self.gnome else f"plasma-apply-colorscheme Breeze{'Dark' if is_so else 'Light'}")
         time.sleep(3)
+
+
+def terminal(session, *command):
+    """The desktop's own."""
+    if not session.gnome:
+        start("terminal", "konsole", *(["-e", *command] if command else []))
+    elif guest("command -v ptyxis || true"):
+        start("terminal", "ptyxis", "--standalone", *(["--", *command] if command else []))
+    else:
+        start("terminal", "gnome-terminal", "--wait", *(["--", *command] if command else []))
 
 
 def on():
@@ -248,7 +266,7 @@ def placed(session, name):
     """nihao typed and taken: the candidates were at where the text then is, and whole."""
     # but for the desktop's bar, whose clock goes on
     bar, (width, height) = 40 * session.scale, screen.size
-    left = (0, bar, width, height) if session.kind == "gnome" else (0, 0, width, height - bar - 8)
+    left = (0, bar, width, height) if session.gnome else (0, 0, width, height - bar - 8)
     before = screen.shot().crop(left)
     screen.type("nihao")
     time.sleep(1.5)
@@ -277,8 +295,7 @@ def typed(session):
         placed(session, "low")
         stop("window")
         guest("rm -f /tmp/said-terminal")
-        start("terminal", *(["ptyxis", "--standalone", "--"] if session.kind == "gnome" else ["konsole", "-e"]),
-              "sh", "-c", "cat >/tmp/said-terminal")
+        terminal(session, "sh", "-c", "cat >/tmp/said-terminal")
         until(lambda: inside("focused"), 20)
         time.sleep(3)
         on()
@@ -426,7 +443,7 @@ def chosen(session, path, name):
     """A path given to the desktop's own dialog."""
     time.sleep(4)
     guest("fcitx5-remote -c")
-    if session.kind == "gnome":
+    if session.gnome:
         screen.press("Ctrl+l")
         time.sleep(0.5)
     screen.type(path)
@@ -444,7 +461,7 @@ def first(session):
     """docs/linux.md from its top, in the terminal and then in the settings, as one who has neither fcitx5 nor us."""
     guest("! command -v fcitx5")
     row = re.search(r"^\| Debian.*?`sudo ([^`]+)`", open(f"{HERE}/../../../docs/linux.md").read(), re.M)[1]
-    start("terminal", *(["ptyxis", "--standalone"] if session.kind == "gnome" else ["konsole"]))
+    terminal(session)
     time.sleep(5)
     screen.type("cd ~/Downloads\n")
     screen.type(f"sudo {row}\n")
@@ -459,14 +476,17 @@ def first(session):
     screen.type("im-config -n fcitx5\n")
     time.sleep(3)
     screen.shot("first-im-config")
+    # GNOME's older one is not the program that was started
+    screen.type("exit\n")
     stop("terminal")
-    if session.kind == "gnome":
+    if session.gnome:
         site = "https://extensions.gnome.org"
-        about = json.loads(guest(f"curl -sSf '{site}/extension-info/?uuid=kimpanel@kde.org&shell_version=50'"))
+        shell = re.search(r"\d+", guest("gnome-shell --version"))[0]
+        about = json.loads(guest(f"curl -sSf '{site}/extension-info/?uuid=kimpanel@kde.org&shell_version={shell}'"))
         guest(f"curl -sSfL -o /tmp/kimpanel.zip '{site}{about['download_url']}' && "
               "gnome-extensions install --force /tmp/kimpanel.zip")
     session.again()
-    if session.kind == "gnome":
+    if session.gnome:
         guest("gnome-extensions enable kimpanel@kde.org")
         time.sleep(3)
     start("settings", "gtk-launch", "youmo-settings")
@@ -495,6 +515,42 @@ def first(session):
     time.sleep(1.5)
     look("first: Ctrl+Space, nihao", said("gtk4") == "你好", repr(said("gtk4")))
     stop("window")
+
+
+def without(session):
+    """The three variables not set, as where the step of the docs that sets them is left out: either every program can be
+    typed in all the same, or the first page says that something is wrong."""
+    guest("im-config -n none")
+    session.again()
+    there = guest("systemctl --user show-environment | grep -E '^(GTK_IM_MODULE|QT_IM_MODULE|XMODIFIERS)=' || true")
+    look(f"{session.kind}, without: the variables are away", "fcitx" not in there, repr(there))
+    page = told()
+    start("settings", "youmo-settings")
+    until(settings_pid, 20)
+    time.sleep(6)
+    screen.shot("without-page")
+    guest("pkill -x youmo-settings; true")
+    if "stopped" in page:
+        # by hand, to see of the variables alone what they do
+        start("fcitx5", "fcitx5")
+        time.sleep(4)
+        page += told()
+    typed_in = {}
+    for window in "gtk3", "gtk4", "qt6":
+        opened(window)
+        on()
+        screen.type("nihao ")
+        time.sleep(1.5)
+        screen.shot(f"without-{window}")
+        typed_in[window] = said(window)
+        stop("window")
+    fine = all(text == "你好" for text in typed_in.values())
+    # these are of something else
+    page = [is_ for is_ in page if is_ not in ("old", "plasma", "kimpanel")]
+    look(f"{session.kind}, without: typed all the same, or the first page says what is wrong", fine or page, typed_in, page)
+    stop("fcitx5")
+    guest("im-config -n fcitx5")
+    session.again()
 
 
 def keyboard():
@@ -526,6 +582,8 @@ def main(names):
                 screen.shot(f"{kind}-{len(wrong)}-broke")
                 look(f"{kind}: {getattr(case, '__name__', case)}", False, type(e).__name__, e)
         put("first")
+        if kind == "gnomex11":
+            without(session)
         session.again()
         opened("gtk4")
         on()

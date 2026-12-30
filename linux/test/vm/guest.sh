@@ -2,8 +2,8 @@
 # Inside the machine, as root: vm.sh ssh sudo bash -s <what> <guest.sh
 #   compiler        a Debian 12 to compile in, as ../images/deb12.Dockerfile
 #   compiler-away   its 5 GB again
-#   desktops        GNOME and Plasma as Ubuntu has them, in Chinese, and what the cases type in; no fcitx5
-#   session gnome | plasma | plasmax11    logs the user in to that one; nothing is asked
+#   desktops [plasma]    GNOME, and Plasma too, as Ubuntu has them, in Chinese, and what the cases type in; no fcitx5
+#   session gnome | gnomex11 | plasma | plasmax11    logs the user in to that one; nothing is asked
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 quiet() {
@@ -26,7 +26,8 @@ case $1 in
       sh -s -- -y --no-modify-path --profile minimal --default-toolchain "$0" -c clippy' "$2"
     ;;
   compiler-away)
-    for of in proc sys dev; do umount -R $root/$of; done
+    [ -d $root ] || exit 0
+    for of in proc sys dev; do ! mountpoint -q $root/$of || umount -R $root/$of; done
     # never through one that would not go
     ! grep -q " $root/" /proc/mounts || { echo "still mounted" >&2; exit 1; }
     rm -rf --one-file-system $root
@@ -37,11 +38,11 @@ case $1 in
     quiet apt-get install -y linux-generic ubuntu-desktop-minimal language-pack-zh-hans language-pack-gnome-zh-hans \
       fonts-noto-cjk
     apt-get clean
-    quiet apt-get install -y kde-plasma-desktop plasma-session-x11 sddm konsole qdbus-qt6
+    [ "${2:-}" != plasma ] || quiet apt-get install -y kde-plasma-desktop plasma-session-x11 sddm konsole qdbus-qt6
     quiet apt-get install -y python3-gi gir1.2-gtk-3.0 gir1.2-gtk-4.0 python3-pyqt6
     apt-get clean
     systemctl disable -q --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer || true
-    snap list firefox
+    snap list firefox 2>/dev/null || snap install firefox
     update-locale LANG=zh_CN.UTF-8
     systemctl set-default -q graphical.target
     # nothing of the desktops' own comes over what is looked at
@@ -65,9 +66,19 @@ END
     ;;
   session)
     case $2 in
-      gnome) by=gdm3 unit=gdm ;;
+      gnome | gnomex11)
+        by=gdm3 unit=gdm
+        # where there is one for X11 too, each has a name of its own
+        name=ubuntu
+        [ ! -f /usr/share/wayland-sessions/ubuntu-wayland.desktop ] || name=ubuntu-wayland
+        [ "$2" = gnome ] || name=ubuntu-xorg
+        mkdir -p /var/lib/AccountsService/users
+        # it writes again what it read of the user
+        systemctl stop accounts-daemon
+        printf '[User]\nSession=%s\nSystemAccount=false\n' $name >/var/lib/AccountsService/users/test
+        ;;
       plasma | plasmax11) by=sddm unit=sddm ;;
-      *) echo "gnome, plasma or plasmax11" >&2; exit 2 ;;
+      *) echo "gnome, gnomex11, plasma or plasmax11" >&2; exit 2 ;;
     esac
     printf '[daemon]\nAutomaticLoginEnable=true\nAutomaticLogin=test\n' >/etc/gdm3/custom.conf
     mkdir -p /etc/sddm.conf.d
