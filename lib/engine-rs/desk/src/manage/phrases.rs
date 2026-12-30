@@ -1,7 +1,7 @@
 //! 自定义短语 and 快速输入's own entries, listed, edited, and in and out of files.
 
 use super::{Answered, Done, Fail, Here, Manager, Picked, fail, now_ms, text};
-use crate::home::{PHRASES, put};
+use crate::home::{PHRASES, put_out};
 use serde_json::{Value as Json, json};
 use std::path::Path;
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase};
@@ -107,7 +107,7 @@ impl Manager {
     }
 
     pub(super) fn phrases_export(&self, at: &Here, ask: &Json) -> Done {
-        put(Path::new(text(ask, "path")?), &phrases_text(&phrases_of(&at.home.text(PHRASES)?)))?;
+        put_out(Path::new(text(ask, "path")?), &phrases_text(&phrases_of(&at.home.text(PHRASES)?)))?;
         Ok(json!({}))
     }
 
@@ -160,7 +160,7 @@ impl Manager {
     }
 
     pub(super) fn quick_export(&self, at: &Here, ask: &Json) -> Done {
-        put(Path::new(text(ask, "path")?), &at.home.phrases().export()?)?;
+        put_out(Path::new(text(ask, "path")?), &at.home.phrases().export()?)?;
         Ok(json!({}))
     }
 

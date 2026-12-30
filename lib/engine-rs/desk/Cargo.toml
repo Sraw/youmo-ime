@@ -24,6 +24,7 @@ youmo-wire = { path = "../wire" }
 youmo-zip = { path = "../zip" }
 
 [dev-dependencies]
+youmo-typist = { path = "../typist", features = ["testing"] }
 youmo-os-file = { path = "../os-file", features = ["testing"] }
 ed25519-dalek = { version = "3", default-features = false }
 sha2 = { version = "0.11", default-features = false }

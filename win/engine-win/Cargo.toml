@@ -17,6 +17,7 @@ test-key = ["youmo-pack/test-key"]
 
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
+youmo-host = { path = "../../lib/engine-rs/host" }
 youmo-pack = { path = "../../lib/engine-rs/pack" }
 youmo-scene = { path = "../../lib/engine-rs/scene" }
 youmo-win-common = { path = "../common" }
@@ -35,7 +36,10 @@ windows = { version = "0.101", features = [
     "Wdk_System_Threading",
     "Win32_Security",
     "Win32_Storage_FileSystem",
+    "Win32_System_DataExchange",
     "Win32_System_IO",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
     "Win32_System_Pipes",
     "Win32_System_Registry",
     "Win32_System_SystemServices",

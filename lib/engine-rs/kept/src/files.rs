@@ -147,11 +147,13 @@ impl Kept {
         if FULL.get() {
             return Err(ErrorKind::StorageFull.into());
         }
-        let mut file = File::create(&new)?;
-        file.write_all(bytes)?;
-        written(&file)?;
+        let mut file = youmo_os_file::create_anew(&new)?;
+        let whole = file.write_all(bytes).and_then(|()| written(&file));
+        drop(file);
         // between two keys: a scanner is not waited for longer than a program waits for the next
-        youmo_os_file::rename_within(new, to, Duration::from_millis(100))
+        whole
+            .and_then(|()| youmo_os_file::rename_within(&new, to, Duration::from_millis(100)))
+            .inspect_err(|_| drop(fs::remove_file(&new)))
     }
 }
 
@@ -196,6 +198,14 @@ mod tests {
             std::mem::forget(other.hold().unwrap());
         })));
         assert_eq!(kept.hold().map_err(|e| e.kind()).err(), Some(ErrorKind::WouldBlock));
+    }
+
+    #[test]
+    fn a_file_that_cannot_take_its_place_leaves_nothing_beside_it() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join("a")).unwrap();
+        assert!(Kept::new(dir.path().into()).replace("a", b"x").is_err());
+        assert!(!dir.path().join("a.new").exists());
     }
 
     #[test]

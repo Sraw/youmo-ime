@@ -1,7 +1,7 @@
 //! 常用词: the user's words and what each is to give first, listed, edited, moved, and in and out of files.
 
 use super::{Answered, Done, Fail, Here, Manager, Picked, fail, text};
-use crate::home::{COMMON_WORDS, put};
+use crate::home::{COMMON_WORDS, put_out};
 use serde_json::{Value as Json, json};
 use std::path::Path;
 use youmo_engine::phrase::CommonWords;
@@ -115,7 +115,7 @@ impl Manager {
     /// With the file's lines that did not read, so that another computer or phone loses none.
     pub(super) fn common_export(&self, at: &Here, ask: &Json) -> Done {
         let file = common_words_text(&listed(at)?, &at.home.text(COMMON_WORDS)?)?;
-        put(Path::new(text(ask, "path")?), &file)?;
+        put_out(Path::new(text(ask, "path")?), &file)?;
         Ok(json!({}))
     }
 }

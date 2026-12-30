@@ -210,20 +210,18 @@ pub fn charset_shown(c: Charset) -> Option<&'static str> {
 
 // beside [to] then renamed over it: whole or not there, on the disk before it is told of
 fn write(to: &Path, bytes: &[u8]) -> io::Result<()> {
-    let mut temp = to.as_os_str().to_owned();
-    temp.push(".tmp");
-    let temp = Path::new(&temp);
+    let (temp, mut f) = youmo_os_file::create_beside(to)?;
     let done = (|| {
-        let mut f = File::create(temp)?;
         f.write_all(bytes)?;
         f.sync_all()?;
-        youmo_os_file::rename(temp, to)?;
+        drop(f);
+        youmo_os_file::rename(&temp, to)?;
         // the name too, where a directory syncs: a clear after an export must not outlast it
         let _ = to.parent().map_or(Ok(()), |d| File::open(d)?.sync_all());
         Ok(())
     })();
     if done.is_err() {
-        let _ = std::fs::remove_file(temp);
+        let _ = std::fs::remove_file(&temp);
     }
     done
 }
