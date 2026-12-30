@@ -330,7 +330,7 @@ impl<P: Ports> Typing<P> {
         if letter.is_some() {
             self.passed = letter.filter(|_| !taken);
         }
-        let done = self.apply(shown, key.states == 0);
+        let done = self.apply(shown, key.states == 0 && !keys::may_be_shortcut(&key));
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
         let follows = !self.shown.candidates.is_empty() && self.shown.aux.is_empty() && page::predicts(&self.shown);
@@ -750,9 +750,10 @@ mod tests {
     use super::*;
     use std::cell::RefCell;
     use std::rc::Rc;
+    use youmo_desk::blank::Blank;
     use youmo_wire::PROTO;
     use youmo_wire::link::{Pipe, Welcome, hello};
-    use youmo_wire::message::{self, Envelope, Reply};
+    use youmo_wire::message::{self, Envelope, Look, Reply};
 
     /// An engine that composes letters with a space before each `h`, puts in 你好 at a space, and turns at a Shift.
     #[derive(Default)]
@@ -1105,6 +1106,55 @@ mod tests {
         say("why");
         assert_eq!(press(&mut t, 0x31).passes_ms, mac_notice_ms());
         assert_eq!(ctrl(&mut t), mac_notice_ms(), "still the one the letters brought");
+        say("拼音");
+        assert_eq!(press(&mut t, 0xffc2).passes_ms, MOMENT_MS, "a shortcut may be on an F key alone");
+    }
+
+    /// What answers while there is no text pack.
+    #[derive(Clone, Default)]
+    struct Empty(Rc<RefCell<(Blank, Option<Vec<u8>>)>>);
+
+    impl Pipe for Empty {
+        fn send(&mut self, frame: &[u8], _: u64) -> Option<()> {
+            let e = Envelope::read(&frame[4..])?;
+            let (blank, answer) = &mut *self.0.borrow_mut();
+            let said = blank.hear(1, &e, "1", "why", &Look::default(), |_| true);
+            *answer = said.map(|answer| Reply { seq: e.seq, engine_us: 0, answer }.frame()[4..].to_vec());
+            Some(())
+        }
+        fn receive(&mut self, _: u64) -> Option<Vec<u8>> {
+            self.0.borrow_mut().1.take()
+        }
+    }
+
+    impl Ports for Empty {
+        type Pipe = Empty;
+        fn now_ms(&self) -> u64 {
+            0
+        }
+        fn dial(&mut self, _: u64) {}
+        fn dialled(&mut self) -> Option<Option<(Empty, Welcome)>> {
+            let mut pipe = self.clone();
+            Some(hello(&mut pipe, 1, 1, "1").map(|w| (pipe, w)))
+        }
+    }
+
+    #[test]
+    fn with_no_pack_why_is_said_once_in_each_program_and_the_keys_are_the_programs() {
+        let mut t = Typing::new(Link::new(Empty::default()));
+        let mut at = |of, time_ms, sym: u32| {
+            t.focus(Some(of as u32), MacField { of, ..ORDINARY });
+            let s = t.key(&MacKey { sym: sym as i32, time_ms, ..MacKey::default() }, None);
+            (s.taken, s.put, s.passes_ms)
+        };
+        let (n, long) = ('n' as u32, mac_notice_ms());
+        assert_eq!(at(1, 0, n), (true, "n".into(), long));
+        for other in [0x20, 0xff0d, 0xff08] {
+            assert_eq!(at(1, 100, other), (false, String::new(), long), "{other:x}");
+        }
+        assert_eq!(at(1, 8000, n), (false, String::new(), 0));
+        assert_eq!(at(2, 8100, n), (true, "n".into(), long));
+        assert_eq!(at(1, 8200, n), (false, String::new(), 0));
     }
 
     // two calls, then a new connection to an engine that has nothing
