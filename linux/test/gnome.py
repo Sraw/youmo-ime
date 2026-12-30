@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A GNOME session without a screen or logind, fcitx5 in it: does the shell come up, does a program get typed in, what is
-drawn, and is what the engine copies pasted. `gnome.py settings`: is nothing learned of what is typed in our own window, whose
-program GNOME does not name (WebKitGTK fetched first: webkit.sh)."""
+drawn, and does the engine say so where nothing can be copied. `gnome.py settings`: is nothing learned of what is typed in
+our own window, whose program GNOME does not name (WebKitGTK fetched first: webkit.sh)."""
 import os
 import shutil
 import subprocess
@@ -10,7 +10,7 @@ import sys
 from gi.repository import Gio, GLib
 
 import field as f
-from screen import ACTIVE, OUT, copied, fields, holds, look, pasted, run, settle, start, told
+from screen import ACTIVE, OUT, copied, fields, holds, look, run, settle, start, told, wrong
 
 os.environ.update(XDG_RUNTIME_DIR="/tmp/run", XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="GNOME", LANG="C.UTF-8",
                   XDG_SESSION_DESKTOP="gnome", LIBGL_ALWAYS_SOFTWARE="1", GSETTINGS_BACKEND="keyfile",
@@ -76,14 +76,6 @@ def key(text):
     settle(0.6)
 
 
-def paste():
-    turn("CONTROL", True)
-    key("v")
-    turn("CONTROL", False)
-    settle()
-    key("\n")
-
-
 def typed_in_ours(name, **env):
     """Whether our own window teaches, the field reached by Tab, with these for GTK."""
     program = start(["/usr/bin/youmo-settings"], {**fc.where, "LANG": "zh_CN.UTF-8", **env}, f"settings-{name}")
@@ -131,6 +123,7 @@ key("\n")
 settle(1)
 holds("gtk4 got", open(f"{OUT}/zenity.out").read(), "你好")
 look("letters the engine had", sum(c.startswith("key") for c in fc.calls()))
-copied()
-pasted(paste)
+# GNOME gives its clipboard to no program without a window, but by Xwayland, which is not here; vm/cases.py pastes it
+holds("nothing copied, and said so", copied(), "没复制成")
 open(f"{OUT}/fcitx.log", "w").write(fc.log())
+sys.exit(bool(wrong))

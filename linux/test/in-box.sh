@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# What compile.sh made installed in a container, and a command run in this directory there, with no network but for NET=bridge.
+# What compile.sh made installed in a container, and a command run in this directory there, with no network but for ONLINE=1.
 #   in-box.sh <image> <seconds> <results' directory> <command>
 # BUILT: the archive (default <results>/built.tar). EXTRA=<directory>: sent along, as linux/extra/<its name>. What the
 # command puts into /out comes back too.

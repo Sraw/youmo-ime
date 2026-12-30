@@ -30,7 +30,8 @@ read=(app/packs.properties app/pack-keys app/src/main/host-assets/pkgdata app/sr
   app/src/main/res/values-zh-rCN/strings.xml app/src/main/res/mipmap-{m,h,xh,xxxh}dpi/ic_launcher.png app/licenses LICENSE
   desktop/settings win/Cargo.toml win/common
   lib/keyboard-scene/src/commonMain/layouts lib/keyboard-scene/src/commonMain/themes)
-# the times are the files' own, by which cargo knows what is new: of one checkout, so each has a place of its own
+# cargo goes by the times: all are of now, or what another checkout left there, compiled later than a file here was
+# written, would go into these programs
 work=/work/$(basename "$top")
 seconds=3000
 [ -z "${PACKAGES:-}" ] || seconds=6000
@@ -38,7 +39,7 @@ seconds=3000
 COPYFILE_DISABLE=1 tar --no-xattrs --exclude target --exclude lib/engine-rs/parity --exclude 'lib/engine-rs/*.png' \
   -cf - -C "$top" lib/engine-rs linux "${read[@]}" -C "$share" share |
   CACHE=rw MEMORY=$memory "$box" run deb12 "$seconds" bash -c "
-    mkdir -p $work /out && cd $work && tar -xf - && CHECK=${CHECK:-} PACKAGES=${PACKAGES:-} ${jobs:+CARGO_BUILD_JOBS=$jobs} ionice -c3 nice -n 19 linux/test/make.sh /out >/out/said 2>&1 || echo failed >>/out/said
+    mkdir -p $work /out && cd $work && tar -xmf - && CHECK=${CHECK:-} PACKAGES=${PACKAGES:-} ${jobs:+CARGO_BUILD_JOBS=$jobs} ionice -c3 nice -n 19 linux/test/make.sh /out >/out/said 2>&1 || echo failed >>/out/said
     tar -C /out -cf - ." | tar -C "$out" -xf -
 cat "$out/said"
 ! tail -1 "$out/said" | grep -qx failed

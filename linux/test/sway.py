@@ -8,7 +8,7 @@ import sys
 
 import field as f
 from pointer import Keyboard
-from screen import ACTIVE, OUT, fields, look, run, settle, start, told
+from screen import ACTIVE, OUT, fields, look, run, settle, start, told, wrong
 
 SCALE = "1"
 KEYBOARD = None
@@ -142,3 +142,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    sys.exit(bool(wrong))

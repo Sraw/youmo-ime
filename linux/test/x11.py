@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 import field as f
-from screen import ACTIVE, OUT, fields, holds, look, run, settle, start, told
+from screen import ACTIVE, OUT, fields, holds, look, run, settle, start, told, wrong
 
 os.environ.update(DISPLAY=":7", XMODIFIERS="@im=fcitx", LANG="zh_CN.UTF-8", LC_ALL="zh_CN.UTF-8")
 GTK2 = """
@@ -79,3 +79,4 @@ for module in "xim", "fcitx":
     holds(f"gtk2-{module} left in the middle of nihao", open(f"{OUT}/gtk2-{module}.out").read(), "你nihao")
 open(f"{OUT}/fcitx.log", "w").write(fc.log())
 fc.close()
+sys.exit(bool(wrong))

@@ -27,7 +27,13 @@ def said(name):
     return open(path, errors="replace").read().strip() if os.path.exists(path) else ""
 
 
+# what was not as it should be; each script ends by it
+wrong = []
+
+
 def look(what, *seen):
+    if "WRONG" in seen:
+        wrong.append(what)
     print(f"{what}:", *seen, flush=True)
 
 
@@ -64,6 +70,7 @@ def copied():
     done = subprocess.run(["/tests/direct", f"{home}/run/youmo", f"{home}/youmo"], input=keys + "copy\n", capture_output=True,
                           text=True, timeout=60)
     look("copied", done.stdout.splitlines()[-1:], done.stderr)
+    return done.stdout
 
 
 def pasted(paste):

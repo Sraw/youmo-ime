@@ -16,7 +16,7 @@ umask 077
 mkdir -p "$YOUMO_VM"
 cd "$YOUMO_VM"
 # in the session of the one who is logged in, without which there is no key of the machine's to be had
-tart() { sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart "$@"; }
+tart() { ${LIMIT:+timeout $LIMIT} sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart "$@"; }
 machine() { ssh -F conf guest "$@"; }
 
 # beside one of macOS at most
@@ -34,20 +34,28 @@ between() { echo $(($3 < $1 ? $1 : $3 > $2 ? $2 : $3)); }
 
 # Its disk grows as it is written to: it is shut down before the Mac has less than 20 GB, whoever else took them.
 guard() {
-  local free trimmed=-600
-  while tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; do
+  local free trimmed=-600 away=0 list
+  # one that does not answer, or is only starting, is no reason to go
+  while ((away < 8)); do
+    sleep 15
+    if ! list=$(LIMIT=60 tart list) || ! awk -v me=$name '$2 == me {print $NF}' <<<"$list" | grep -q running; then
+      away=$((away + 1))
+      continue
+    fi
+    away=0
     free=$(df -g "$HOME" | awk 'END {print $4}')
     # what the machine has deleted is the Mac's again only once it is trimmed
     if ((free < 25 && SECONDS - trimmed >= 600)); then
       trimmed=$SECONDS
-      machine 'docker image prune -f; docker builder prune -f; sudo fstrim /' </dev/null >/dev/null 2>&1 || true
+      # its disk may be full, and it with it
+      timeout 120 ssh -F conf guest 'docker image prune -f; docker builder prune -f; sudo fstrim /' </dev/null >/dev/null 2>&1 || true
       echo "$(date +%T) $free GB free on the Mac: trimmed, now $(df -g "$HOME" | awk 'END {print $4}')"
     elif ((free < 20)); then
       echo "$(date +%T) under 20 GB free on the Mac: stopped" | tee stopped
-      tart stop $name
+      LIMIT=120 tart stop $name || true
     fi
-    sleep 15
   done
+  echo "$(date +%T) it does not run"
 }
 
 lasting() { ssh -F conf -M -fN -o ControlPersist=yes guest </dev/null >/dev/null 2>&1; }
@@ -155,7 +163,8 @@ END
     # one that is not put in yet
     also=()
     [ ! -f installer ] || also=(--disk "$(cat installer):ro")
-    # its screen is on this Mac's own address, under a password Tart makes anew
+    # Its screen, under a password Tart makes anew, listens on every address, but the Mac's firewall lets nobody else have
+    # a byte of it.
     if ! tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; then
       cores=$(($(sysctl -n hw.ncpu) - $(sysctl -n vm.loadavg | awk '{print int($3)}')))
       spare=$(vm_stat | awk '/page size/ {size = $8} /^Pages (free|inactive|speculative|purgeable)/ {n += $NF} END {print int(n * size / 1048576)}')
@@ -164,9 +173,8 @@ END
       (nohup sudo -n launchctl asuser "$(id -u)" sudo -n -u "$(id -un)" /opt/homebrew/bin/tart run --no-graphics \
         --vnc-experimental --no-audio --no-clipboard --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
       rm -f stopped
-      sleep 5
-      (nohup "$here/vm.sh" guard >guard.log 2>&1 </dev/null &)
     fi
+    pgrep -f '[v]m\.sh guard' >/dev/null || (nohup "$here/vm.sh" guard >guard.log 2>&1 </dev/null &)
     if [ -f installer ]; then
       sleep 5
       grep -o 'vnc://[^ ]*' log | tail -1 >screen

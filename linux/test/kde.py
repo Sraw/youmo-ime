@@ -4,9 +4,10 @@ engine copies pasted."""
 import os
 import shutil
 import subprocess
+import sys
 
 import field as f
-from screen import ACTIVE, OUT, copied, fields, holds, look, pasted, run, settle, start, told
+from screen import ACTIVE, OUT, copied, fields, holds, look, pasted, run, settle, start, told, wrong
 
 os.environ.update(XDG_RUNTIME_DIR="/tmp/run", XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="KDE", LANG="C.UTF-8",
                   LIBGL_ALWAYS_SOFTWARE="1", KWIN_WAYLAND_NO_PERMISSION_CHECKS="1")
@@ -58,3 +59,4 @@ copied()
 pasted(lambda: (run("/tmp/fake-keys", "29+47"), settle(), key("\n")))
 open(f"{OUT}/fcitx.log", "w").write(fc.log())
 open(f"{OUT}/kwin.log", "w").write(open(f"{fc.home}/through").read())
+sys.exit(bool(wrong))
