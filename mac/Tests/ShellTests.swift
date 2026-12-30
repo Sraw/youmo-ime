@@ -49,19 +49,46 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.first, "focus 1")
     }
 
-    func testASessionEndedAndBegunAtEveryKeyLosesNothing() {
-        for c in "nihao" {
-            YoumoController().activateServer(field)
-            _ = type(String(c))
+    func testASessionEndedAndBegunAgainIsTheSameField() {
+        for _ in 0..<3 {
+            _ = type("nihao ")
             YoumoController().deactivateServer(field)
             around.pass(40)
-            XCTAssertTrue(shell.window.shown)
+            YoumoController().activateServer(field)
         }
-        XCTAssertEqual(field.marked, "nihao")
-        _ = type(" ")
         around.pass(1000)
-        XCTAssertEqual(field.text, "你好")
+        XCTAssertEqual(field.text, "你好你好你好")
         XCTAssertEqual(engine.said.filter { !$0.hasPrefix("key") }, ["focus 1"])
+    }
+
+    // later it would take the keyboard back from the field entered
+    func testAFieldLetGoHasItsLettersAtOnce() {
+        _ = type("ni")
+        YoumoController().deactivateServer(field)
+        XCTAssertEqual(field.said.last, "insert ni")
+        XCTAssertFalse(shell.window.shown)
+        let (other, said) = (FakeField(), field.said)
+        YoumoController().activateServer(other)
+        _ = type("hao ", in: other)
+        around.pass(1000)
+        XCTAssertEqual(field.said, said)
+        XCTAssertEqual(other.text, "你好")
+    }
+
+    func testAClickNoProgramTellsOfBeginsANewWord() {
+        _ = type("ni")
+        (around.time, around.click) = (500, 400)
+        YoumoController().commitComposition(field)
+        XCTAssertEqual(engine.said.suffix(2), ["finish", "clicked"])
+        around.time = 600
+        _ = type("ni ")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 1, "told of once")
+        (around.time, around.click) = (900, 800)
+        _ = type("n")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 2, "with nothing composed too")
+        (around.time, around.click) = (1200, 1100)
+        _ = type("i")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 2, "what is composed goes on")
     }
 
     func testAFieldLeftHasItsLettersAndTheNextBeginsAnew() {

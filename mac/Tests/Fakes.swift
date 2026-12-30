@@ -270,6 +270,8 @@ final class FakeAround: Around {
 
     override func quit() { ended = true }
     override func name(_ client: Client) -> String { super.name(client) + ((client as? FakeField)?.name ?? "") }
+    var click: Int64 = -1
+    override func clickedAt() -> Int64 { click }
     override func now() -> Int64 { time }
     override func after(_ seconds: Double, _ work: @escaping () -> Void) { waiting.append((time + Int64(seconds * 1000), work)) }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }

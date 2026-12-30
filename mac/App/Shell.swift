@@ -30,6 +30,8 @@ final class Shell {
     private(set) var failed: String?
     private var told: String?
     private var inserting = false
+    // the last key, or the last click known of
+    private var acted: Int64 = 0
     // it stays while the user types on
     private var telling = false
     private var lines: [MacMenuLine] = []
@@ -51,6 +53,8 @@ final class Shell {
         guard let engine, let key = macKey(press: press) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
+        moved(client)
+        acted = max(acted, around.now())
         // Spotlight tells where the line is only while nothing is marked
         if typing?.looked == false, !key.up, !press.modifier {
             let caret = Self.line(client)
@@ -83,10 +87,12 @@ final class Shell {
         typing?.client = client
     }
 
-    /// The window stays until the field is known to be left: a session may end and begin again at every key.
+    /// The session of a field may end and begin again: it is known to be left only once it does not come back.
     func letGo(_ client: Client) {
         guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: name(around.name(client)),
                                       nowMs: around.now()) else { return }
+        // once another field has the keyboard, letters put in here would take it from that one
+        if typing?.marked.isEmpty == false { putIn(client) }
         around.after(Double(wait) / 1000) { [weak self] in
             guard let self else { return }
             act(fields.passed(nowMs: around.now()), nil)
@@ -101,12 +107,23 @@ final class Shell {
 
     /// The system or the program ends the composition: it goes in as the letters typed. Of a field left it comes late.
     func finish(_ client: Client) {
-        if !inserting, isCurrent(client) { close(client) }
+        guard !inserting, isCurrent(client) else { return }
+        close(client)
+        moved(client)
     }
 
     // macOS runs an activation, which may be another field's, inside the wait for any answer of a client's
     private func isCurrent(_ client: Client) -> Bool {
         fields.isCurrent(program: client.bundleIdentifier() ?? "", name: name(around.name(client)))
+    }
+
+    // A text view tells of no click, and macOS ends the composition for one as for anything else: a click since the last
+    // key moved the cursor, and what is typed next is a new word
+    private func moved(_ client: Client) {
+        guard let engine, typing?.marked.isEmpty == true, around.clickedAt() > acted else { return }
+        acted = around.now()
+        let shown = engine.clicked()
+        if changes(shown) { show(shown, client) }
     }
 
     private func close(_ client: Client) {
@@ -143,11 +160,13 @@ final class Shell {
             if !inside.boolValue { close(client) }
         }
         guard let engine, let here = typing?.client else { return }
+        acted = around.now()
         let shown = engine.clicked()
         if changes(shown) { show(shown, here) }
     }
 
     private func did(_ did: MacDid) {
+        acted = around.now()
         guard let client = typing?.client else { return }
         let kind = typing?.kind
         look(again: client)
@@ -338,6 +357,12 @@ class Around {
     func name(_ client: Client) -> String { String(UInt(bitPattern: ObjectIdentifier(client)), radix: 16) }
 
     func now() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+
+    /// When a button of the mouse last went down, in any program.
+    func clickedAt() -> Int64 {
+        let since = [CGEventType.leftMouseDown, .rightMouseDown].map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) }
+        return now() - Int64(since.min()! * 1000)
+    }
 
     func after(_ seconds: Double, _ work: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
