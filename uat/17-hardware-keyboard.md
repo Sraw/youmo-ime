@@ -1370,8 +1370,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-L46 [P1] Linux：右键候选做的事能撤销，「为什么排在这」能复制
 - **前提**：fcitx5 5.1.24 或更新，竖排，普通框。
 - **操作**：打 nihao，右键第一个候选点「屏蔽」再点「确定屏蔽」；再右键一个候选，点「撤销」。右键候选点「为什么排在这」，再点「复制给开发者」，在别的框里粘贴。
-- **预期**：屏蔽后它不见了，菜单最下面有「撤销　已屏蔽…」，点了它回来；粘贴出来是那份说明。没有图形会话的引擎没有「复制给开发者」这一行。
-- **容器**：`look.py` 最后一段；`what_is_taken_back_is_told_in_the_menus_line`。
+- **预期**：屏蔽后它不见了，菜单最下面有「撤销　已屏蔽…」，点了它回来；粘贴出来是那份说明。没有图形会话的引擎没有「复制给开发者」这一行；显示服务器卡住时说没复制成，正在打的字母还在。
+- **容器**：`look.py` 最后一段；`what_is_taken_back_is_told_in_the_menus_line`；`a_display_that_hangs_makes_no_copy_wait_longer_than_a_key_does`；`kde.py`、`gnome.py` 的 `pasted` 一行。
 
 ### HK-L47 [P1] Linux：基础词库导入，自定义短语、快速输入的导入导出
 - **前提**：拼音；`uat/fixtures` 的 `dict-words.txt`，手机导出的短语和快速输入文件。
@@ -1383,34 +1383,46 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：三个系统各一份备份，其中电脑的打开过「联想下一个词」「单词提示」、改过候选窗字号。
 - **操作**：设置 → 备份与恢复，依次恢复、再导出，用 `youmo-backup dump` 比。
 - **预期**：除了电脑自己的项和手机的剪贴板收藏，每一行都一样。
-- **容器**：`every_systems_backup_comes_in_and_goes_out_line_for_line`。
+- **容器**：`a_phones_backup_comes_in_and_goes_out_line_for_line`；`a_backup_of_windows_comes_in_and_goes_out_line_for_line`、`what_a_user_of_windows_turned_on_stays_on`，macOS 的同名。
 
 ### HK-L49 [P0] Linux：坏的文字包装不进，好的装上就能打
 - **前提**：没有文字包。
-- **操作**：在首页选一个改坏的、一个截断的、一张照片，再选好的。
-- **预期**：前三个都说为什么不行，什么都没变；好的装上后 nihao 空格出「你好」。
-- **容器**：`a_bad_pack_is_refused_and_a_good_one_types`。
+- **操作**：在首页选一个改坏的、一个截断的、一张照片、一个管道文件（mkfifo），再选好的。
+- **预期**：前四个都说为什么不行，什么都没变；好的装上后 nihao 空格出「你好」。
+- **容器**：`a_bad_pack_is_refused_and_a_good_one_types`、`a_pipe_is_no_file`。
 
 ### HK-L50 [P0] Linux：首页说清楚为什么打不了字
 - **前提**：一台没装 fcitx5 的、一台只有 Flatpak 版的、一台 KDE（Wayland）没选虚拟键盘的、一台装好的。
 - **操作**：各打开设置看首页。
-- **预期**：没装：说没装，给这个发行版的安装命令；Flatpak：说装不进去，给换掉的命令；KDE：说去「系统设置 › 键盘 › 虚拟键盘」选 Fcitx 5，按钮能打开那一页；fcitx5 5.1.7 以前配 Plasma 6.7 说 Shift、Ctrl 可能失灵；装好的只说已启用。
+- **预期**：没装：说没装，给这个发行版的安装命令；Flatpak：说装不进去，给换掉的命令；KDE：说去「系统设置 › 键盘 › 虚拟键盘」选 Fcitx 5，按钮能打开那一页；fcitx5 5.1.7 以前配 Plasma 6.7 说 Shift、Ctrl 可能失灵；装好的只说已启用；fcitx5 卡住不答：说没有回答，不叫人重启。
 - **容器**：`each_thing_that_is_wrong_is_said_by_itself`、`kde_that_has_not_chosen_fcitx5_is_told_of_and_nothing_once_it_has`、`versions_that_do_not_go_together_are_told_of`、`nothing_is_said_where_all_is_well`。
 
 ### HK-L51 [P1] Linux：在设置里启用，把 Shift 交给幽默
 - **前提**：装好 fcitx5 和 fcitx5-youmo，当前输入法里没有幽默。
-- **操作**：首页点 **启用**；Ctrl+空格 切过去打字；快捷键页打开「单按 Shift 由幽默管」，按左 Shift；再关掉。
-- **预期**：幽默加在原来那些后面，原来的不动；打开后左 Shift 切中英文、输入法不变，关掉后又由 fcitx5 切到键盘。
-- **容器**：`it_is_switched_on_behind_what_the_user_has`、`a_shift_is_given_over_and_back`。
+- **操作**：首页点 **启用**；按住 Ctrl 连按空格，换到幽默后打字（只有幽默一个时按一次就是）；快捷键页打开「单按 Shift 由幽默管」，按左 Shift；再关掉。
+- **预期**：幽默加在原来那些后面，原来的不动；打开后左 Shift 切中英文、输入法不变，关掉后又由 fcitx5 切到键盘，原来左右都归它的，两个都还回去；Shift 设成 fcitx5 的「切换启用/禁用」时，这一项显示关着。没装 fcitx5-configtool 时点「fcitx5 设置」，说没有装。
+- **容器**：`it_is_switched_on_behind_what_the_user_has`、`a_shift_is_given_over_and_back`、`each_shift_comes_back_to_where_it_was`、`a_shift_that_turns_fcitx5_on_is_not_ours`、`its_own_settings_are_said_not_to_be_installed_where_they_are_not`。
 
 ### HK-L52 [P1] Linux：设置窗口只有一个，每页都能看
 - **前提**：桌面会话。
-- **操作**：开着设置，再从托盘点「加词…」；逐页看；深色和浅色各一次。
-- **预期**：原来那个窗口到前面，换到加词页；没有文字被截断或看不见。
-- **容器**：`pages.py`。
+- **操作**：开着设置，再从托盘点「加词…」；逐页看；深色和浅色各一次；快速输入页导入、导出一个文件；没有显示器时从终端开一次。
+- **预期**：原来那个窗口到前面，换到加词页；没有文字被截断或看不见；桌面换深浅色，窗口跟着换；文件对话框打得开、存得下；没有显示器时说一句中文，退出码 1。
+- **容器**：`pages.py`（X11，浅色，每页一张图；没有显示器）；`window.py`（sway：到前面、文件对话框、深浅色）。
 
 ### HK-L53 [P1] Linux：从 fcitx5 的设置进到幽默的设置
 - **前提**：装好 fcitx5-configtool（KDE 用系统设置的「输入法」页）。
 - **操作**：在 fcitx5 的设置里点「幽默输入法」旁边的「配置」，点「幽默输入法设置」。
 - **预期**：打开幽默的设置窗口；已经开着就换到前面。
 - **容器**：`fcitx5s_own_settings_lead_to_ours`。
+
+### HK-L54 [P0] Linux：在设置窗口里打的字不学
+- **前提**：KDE、GNOME（Wayland）、sway 各一次；GNOME 上装和不装 fcitx5 的 GTK 3 模块各一次。
+- **操作**：在首页「试打」里打 shishi，选第三个词，两遍；在文件对话框里也打几个字；再到别的程序里打 shishi。
+- **预期**：那个词没有提前，学习记录的文件不变；离开设置 3 秒后，别的程序里照常学。
+- **容器**：`what_is_typed_in_the_settings_window_is_not_learned_whatever_the_program_is_called`；`window.py`；`gnome.py settings`。
+
+### HK-L55 [P1] Linux：设置开着时引擎退出、更新
+- **前提**：从托盘打开的设置窗口，正在加词的框里打字。
+- **操作**：杀掉引擎，接着在设置里点保存；再在读一个文件时杀；再换成新版本的包。
+- **预期**：窗口还在，打的字还在；保存成功（引擎自己又起来）；读文件时说引擎重新启动了、再试一次；换了版本后说刚更新过、再打开一次。引擎起不来时说原因，不会每隔几秒再起一次。
+- **容器**：`an_engine_killed_while_the_settings_are_open_is_started_for_the_next_question`、`an_engine_killed_over_a_question_is_told_of_and_the_next_is_answered`、`a_settings_program_that_was_replaced_says_so_and_starts_no_engine`、`a_data_folder_that_cannot_be_is_why_no_engine_starts`；从托盘打开的窗口留得住，要有 systemd 的用户会话才看得到。

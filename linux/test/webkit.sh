@@ -1,21 +1,43 @@
 #!/usr/bin/env bash
-# Inside the deb12 container: WebKitGTK, which its image has not. The packages stay in the volume of what cargo makes.
-#   webkit.sh dev     to compile with, fetched where they are not there yet
+# Inside a container: WebKitGTK, which no image has. The packages stay in the volume of what cargo makes, each system's
+# apart.
+#   webkit.sh dev     deb12: to compile with, fetched where they are not there yet
+#   webkit.sh fetch   to run with, on another system: CACHE=rw ./box.sh run arch 900 bash -s fetch <webkit.sh
 #   webkit.sh run     to run with, no network
 set -euo pipefail
-kept=/cache/target/debs
-on=(-y --no-install-recommends -o Dir::Cache::archives=$kept)
+. /etc/os-release
+case $ID in
+  debian) kept=/cache/target/debs ;;
+  *) kept=/cache/target/webkit-$ID${VERSION_ID:-} ;;
+esac
+on=(-y --no-install-recommends -o "Dir::Cache::archives=$kept")
 export DEBIAN_FRONTEND=noninteractive
-case $1 in
-  dev)
-    mkdir -p $kept/partial $kept/lists
-    apt-get -qq update
-    apt-get -qq install "${on[@]}" libwebkit2gtk-4.1-dev >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
-    cp -r /var/lib/apt/lists/. $kept/lists/
+
+quiet() {
+  "$@" >/tmp/webkit.log 2>&1 </dev/null || { tail -20 /tmp/webkit.log; exit 1; }
+}
+
+debs() {
+  mkdir -p "$kept/partial" "$kept/lists"
+  quiet apt-get -qq update
+  quiet apt-get -qq install "${on[@]}" "$@"
+  cp -r /var/lib/apt/lists/. "$kept/lists/"
+}
+
+case $1-$ID in
+  dev-debian) debs libwebkit2gtk-4.1-dev ;;
+  fetch-arch)
+    # what goes with the image's own packages: those of the day it was made
+    day=$(grep -oE '^\[[0-9]{4}-[0-9]{2}-[0-9]{2}' /var/log/pacman.log | tail -1 | tr -d '[' | tr - /)
+    echo "Server = https://archive.archlinux.org/repos/$day/\$repo/os/\$arch" >/etc/pacman.d/mirrorlist
+    mkdir -p "$kept"
+    quiet pacman -Syw --noconfirm --cachedir "$kept" webkit2gtk-4.1
     ;;
-  run)
-    apt-get -qq install "${on[@]}" --no-download -o Dir::State::lists=$kept/lists -o Debug::NoLocking=1 \
-      libwebkit2gtk-4.1-0 >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+  fetch-*) debs -d libwebkit2gtk-4.1-0 ;;
+  run-arch) quiet pacman -U --noconfirm --needed "$kept"/*.pkg.tar.zst ;;
+  run-*)
+    quiet apt-get -qq install "${on[@]}" --no-download -o "Dir::State::lists=$kept/lists" -o Debug::NoLocking=1 \
+      libwebkit2gtk-4.1-0
     ;;
-  *) echo "dev or run" >&2; exit 2 ;;
+  *) echo "dev, fetch or run" >&2; exit 2 ;;
 esac

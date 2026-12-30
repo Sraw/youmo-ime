@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The settings program's own window on X11 with WebKitGTK: a picture of each page, a second start, a file picked, and the
-first page as fcitx5 is missing. In the deb12 container: see README.md."""
+"""The settings program's own window on X11 with WebKitGTK: what is said without a screen, a picture of each page, a second
+start, and the first page as fcitx5 is missing. In the deb12 container: see README.md."""
 import os
 import subprocess
 import sys
@@ -10,6 +10,7 @@ import headless as h
 from screen import OUT, look, run, settle, start
 
 subprocess.run(["./webkit.sh", "run"], check=True)
+NO_SCREEN = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
 os.environ.update(DISPLAY=":7", LANG="zh_CN.UTF-8", LC_ALL="zh_CN.UTF-8", GTK_IM_MODULE="fcitx", NO_AT_BRIDGE="1")
 start(["Xvfb", ":7", "-screen", "0", "1040x760x24"])
 f.wait(lambda: os.path.exists("/tmp/.X11-unix/X7"))
@@ -49,6 +50,9 @@ def click(x, y):
 
 
 if __name__ == "__main__":
+    alone = subprocess.run(["/usr/bin/youmo-settings"], env=NO_SCREEN, capture_output=True, text=True, timeout=20)
+    right("no screen", alone.returncode == 1 and "没有显示器" in alone.stderr and "panicked" not in alone.stderr,
+          alone.returncode, alone.stderr)
     fc = f.Fcitx(h.NO_SHIFT)
     fc.field()
     first = opened(fc.where)
