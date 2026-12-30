@@ -1837,6 +1837,10 @@ fn kept(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
 // the third word for `ni` picked four times in `field` and the engine closed: whether a byte it keeps changed, and
 // whether the word stands higher where the engine opens again
 fn taught(name: &str, field: Kind, front: bool) -> (bool, bool) {
+    taught_where(name, field, front, false)
+}
+
+fn taught_where(name: &str, field: Kind, front: bool, in_settings: bool) -> (bool, bool) {
     let dir = scratch(name);
     let desk = || {
         let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
@@ -1852,6 +1856,8 @@ fn taught(name: &str, field: Kind, front: bool) -> (bool, bool) {
     let mut r = desk();
     r.front = (!front).then_some(2);
     r.shown(1, Request::Focus { context: Some(1), field });
+    // told over another door, a little after
+    r.desk.set_in_settings(in_settings);
     for _ in 0..4 {
         let at = r.typed(1, "ni").candidates.iter().position(|c| c.text == word);
         r.press(1, '1' as i32 + at.unwrap_or(2) as i32, 0, false);
@@ -1878,6 +1884,8 @@ fn an_ordinary_programs_field_teaches_and_the_others_leave_every_byte_as_it_was(
     for (name, field, front) in not {
         assert_eq!(taught(&format!("teaches-not-{name}"), field, front), (false, false), "{name}");
     }
+    let shell = "our own window by another's name";
+    assert_eq!(taught_where("teaches-not-settings", field, true, true), (false, false), "{shell}");
 }
 
 #[test]

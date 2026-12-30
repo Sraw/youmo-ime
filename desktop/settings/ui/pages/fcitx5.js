@@ -8,9 +8,10 @@ const NOTES = ['old', 'plasma', 'kimpanel'];
 
 async function turnOn() {
   if (await enable()) return t('service_enabled');
-  await languages();
-  return t('service_by_hand');
+  return t(await languages() ? 'service_by_hand' : 'fcitx5_configtool');
 }
+
+const settings = async () => (await languages() ? null : t('fcitx5_configtool'));
 
 const ends = (app) => ({
   off: () => button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''),
@@ -21,7 +22,7 @@ const ends = (app) => ({
 export function checks(app) {
   const { enabled, troubles } = app.system;
   return [
-    enabled && row({ title: t('service'), summary: t('service_on'), mark: 'ok' }, button(t('service_settings'), languages)),
+    enabled && row({ title: t('service'), summary: t('service_on'), mark: 'ok' }, button(t('service_settings'), () => app.does(settings))),
     troubles.map(({ is, args = [], command }) => row({
       title: t('service'), mark: NOTES.includes(is) || is === 'off' ? 'warn' : 'err',
       summary: [is === 'off' ? t('service_off') : t(`fcitx5_${is}`, ...args), command && h('code', { class: 'command' }, command)],

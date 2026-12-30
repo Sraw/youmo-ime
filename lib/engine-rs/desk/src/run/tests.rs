@@ -431,3 +431,29 @@ fn the_menus_line_puts_the_users_habits_aside_and_takes_them_up_again() {
     drop(to);
     assert_eq!(serving.join().unwrap(), Ok(()));
 }
+
+#[test]
+fn the_settings_programs_window_is_told_of_until_it_says_otherwise_or_nothing() {
+    let data = scratch("engine-in-settings");
+    std::fs::create_dir_all(data.join("packs")).unwrap();
+    std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let mut work = Work::new(&Machine, setup(&data).into(), &mut |_| {}).unwrap();
+    let say = |work: &mut Work<'_>, is: bool| {
+        let (reply, answer) = channel();
+        assert_eq!(work.asked(&json!({"do": "in_settings", "is": is}), &reply, &mut |_| {}), Ok(true));
+        said(answer.recv().unwrap());
+        work.desk.as_ref().unwrap().in_settings
+    };
+    assert!(say(&mut work, true) && !say(&mut work, false) && say(&mut work, true));
+    work.tell_in_settings();
+    assert!(work.desk.as_ref().unwrap().in_settings, "it has just said so");
+    // another engine meanwhile, as another pack is put in
+    work.desk.as_mut().unwrap().set_in_settings(false);
+    work.opened = 0;
+    work.came(&mut |_| {}).unwrap();
+    assert!(work.desk.as_ref().unwrap().in_settings);
+    // as of a program that ended with the user in its window
+    work.in_settings = Instant::now().checked_sub(IN_SETTINGS);
+    work.tell_in_settings();
+    assert!(!work.desk.as_ref().unwrap().in_settings);
+}

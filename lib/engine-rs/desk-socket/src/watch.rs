@@ -20,7 +20,8 @@ impl Own {
         Own::of(std::env::current_exe()?)
     }
 
-    fn of(file: PathBuf) -> io::Result<Own> {
+    /// The same of the program file `file`.
+    pub fn of(file: PathBuf) -> io::Result<Own> {
         let id = FileId::at(&file)?;
         Ok(Own { file, id })
     }

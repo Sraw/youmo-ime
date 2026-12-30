@@ -1,7 +1,7 @@
 //! The portable backup made, read and put back, and the last one undone: the order a phone's app does it in, with no
 //! engine on the learning while files are put in place.
 
-use super::{Answered, Done, Fail, Here, LEARNING_WAIT, Manager, What, answer, fail, now_ms, random, text};
+use super::{Answered, Done, Fail, Here, LEARNING_WAIT, Manager, What, answer, fail, is_file, now_ms, random, text};
 use crate::home::Home;
 use crate::settings::{HINTS, HINTS_OFF, METHODS, METHODS_AWAY, Settings, take_back_hints, value};
 use serde_json::{Map, Value as Json, json};
@@ -299,6 +299,7 @@ impl Manager {
         }
         let (caps, launch, owner) = (self.caps(at), self.launch.clone(), random());
         self.stage(move || {
+            is_file(&path)?;
             let preview = youmo_backup::inspect(&path, &caps, &roots, &owner, &launch).map_err(refused)?;
             Ok((What::Backup { roots: Box::new(roots), owner }, shown(&preview)))
         })

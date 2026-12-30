@@ -117,7 +117,14 @@ kbd {
 .cell[aria-pressed="true"] { background: none; border-style: dashed; }
 .cell[aria-pressed="true"] .char { color: var(--muted); text-decoration: line-through; }
 .cell:disabled { cursor: default; }
-.command { display: block; margin-top: 4px; user-select: text; overflow-wrap: anywhere; }
+/* WebKitGTK's own is grey, and taller than the buttons beside it */
+[data-platform="linux"] select {
+  appearance: none; padding-right: 26px;
+  background: linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 14px center / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%) right 9px center / 5px 5px no-repeat, var(--panel);
+}
+/* one click has it all, to copy */
+.command { display: block; margin-top: 4px; user-select: all; overflow-wrap: anywhere; }
 .empty { padding: 28px 14px; text-align: center; color: var(--muted); }
 
 dialog {
