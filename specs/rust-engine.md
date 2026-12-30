@@ -850,8 +850,10 @@ function itself 7–300 ns.
   killed process).
 - In the sign-in and lock screens and an administrator's prompt the text service does nothing (`win/tsf-win/src/secure.rs`):
   it is let in there by `GUID_TFCAT_TIPCAP_SECUREMODE`, and activates with no key sink, pipe, log or button where TSF says
-  secure mode, the program is the system's, or the desktop is `Winlogon`. An installer that puts an older build back takes
-  the category out, and `FLOOR` keeps older installers from leaving it over theirs.
+  secure mode, the program is the system's, or the desktop is `Winlogon`. An older build
+  would work there, so the category is registered last of all, after the floor that keeps older installers out, and is out
+  (looked at, not taken from the call's answer) before an older build is put back or the floor goes. `win/setup/src/order.rs`
+  has that order, tested with every step cut off or failing.
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
   leave the program; Chromium marks a private window's fields `IS_PRIVATE`). In the same session, for the first letter of
@@ -935,14 +937,15 @@ function itself 7–300 ns.
   (`win/tools/package.sh` builds it, from a commit) writes the files and has no plug-in, which would be a DLL unpacked where
   the user can write and loaded with an administrator's rights. `win/setup` (`youmo-setup.exe`, an administrator's) does the
   machine's part from that folder: the registration (`common`'s `tip.rs`, which `DllRegisterServer` shares), the system's
-  list of programs, every user's task pointed to the new engine (`task.rs`), and last `HKLM\SOFTWARE\Youmo`'s `Folder`.
+  list of programs, every user's task pointed to the new engine (`task.rs`), then `HKLM\SOFTWARE\Youmo`'s `Folder`, the
+  floor and the sign-in screen's category.
   The engine and the settings window watch that line (`installed.rs`) and end by themselves once it names another build or
   is gone, the engine after writing down what it learned; the next key or the task starts the new one. Nothing ends a
   process of another user. The user's part is the settings program's (`user.rs`), never the administrator's, who may be
   somebody else: at each ordinary start the engine's task, at the first the input method in the user's list. `youmo-setup`
   runs it as the desktop's user through a task (`task::run_once`). Uninstalling goes the other way round: the tasks, the
   line, then `youmo-settings leave [forget]` as that user, other users' registry where it is loaded, the registration, the
-  folders. Another user's words are never deleted. The version of the installer is `win/Cargo.toml`'s own line, not the
+  folders, the floor. Another user's words are never deleted. The version of the installer is `win/Cargo.toml`'s own line, not the
   engine's.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
