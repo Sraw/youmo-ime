@@ -137,7 +137,11 @@ impl<W: Window> Work<W> {
     }
 
     fn dress(&self) -> Result<(), String> {
-        let Some(before) = self.before()? else { return Ok(()) };
+        let before = match self.before()? {
+            Some(before) => before,
+            None if self.themes().join(NAMES[0]).exists() => Config::new(),
+            None => return Ok(()),
+        };
         let files = self.new_files();
         // as an engine starts nothing is new, and fcitx5 is not asked
         if files.is_empty() && !before.contains_key(FONT_NEXT) {
@@ -491,6 +495,18 @@ mod tests {
             w.dressed(bigger).unwrap();
             assert_eq!(w.window.get().unwrap()["Font"], theme::font("Noto Sans", size));
         }
+    }
+
+    #[test]
+    fn the_look_is_followed_though_what_was_before_is_no_longer_known() {
+        let mut w = work("gone", &NEW);
+        w.on().unwrap();
+        fs::remove_file(w.data.join(BEFORE)).unwrap();
+        w.dressed([look(14, 0xffff_0000), look(14, 0xff00_ff00)]).unwrap();
+        assert_eq!(*w.window.1.borrow(), 2);
+        w.off().unwrap();
+        let off = w.window.get().unwrap();
+        assert_eq!((&*off["Theme"], &*off["DarkTheme"], there(&w)), ("default", "default-dark", false));
     }
 
     #[test]
