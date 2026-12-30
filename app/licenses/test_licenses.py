@@ -1,5 +1,7 @@
 import json
+import pathlib
 import re
+import tempfile
 import unittest
 
 import licenses
@@ -64,6 +66,36 @@ class LicensesTest(unittest.TestCase):
         self.assertFalse([n for n in rows if "手写识别模型" in n])
         self.assertNotIn("clearurls", licenses.read(licenses.REPO / "ios/project.yml"))
         self.assertNotIn("ClearURLs", "".join(rows))
+
+    def test_windows(self):
+        rows = self.rows("windows")
+        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "webview2-com:", "microsoft/WebView2 loader:", "Rust 标准库")
+        self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "onnxruntime" in n])
+        released = licenses.read(licenses.REPO / "win/tools/stage-release.sh")
+        self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", released)), set(licenses.APPS["windows"][1]["win"]))
+
+    def test_a_crate_with_no_licence_text_is_no_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            crate = {"name": "bare", "version": "1.0.0", "license": "MIT", "repository": "https://github.com/x/bare",
+                     "manifest_path": str(root / "Cargo.toml")}
+            with self.assertRaisesRegex(SystemExit, "bare 1.0.0"):
+                licenses.crate_text(crate)
+            with self.assertRaisesRegex(SystemExit, "bare 1.0.0"):
+                licenses.crate_text({**crate, "license": None, "repository": None})
+            for name, text in (("LICENSE-MIT", "mit"), ("LICENSE-APACHE", "apache"), ("src/tables/LICENSE-UNICODE", "tables"),
+                               ("assets/LICENSE", "a picture")):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            self.assertEqual(licenses.crate_text({**crate, "license": "MIT OR Apache-2.0"}), "mit\n\ntables")
+            self.assertEqual(licenses.crate_text({**crate, "license": "Apache-2.0 AND MIT"}), "apache\n\nmit\n\ntables")
+
+    def test_a_file_has_each_text_once_under_all_it_is_of(self):
+        a, b, c = (licenses.credit(n, "MIT", f"https://{n}", t) for n, t in (("a", "one"), ("b", "two"), ("c", "one")))
+        said = licenses.plain([{"title": "Rust", "credits": [a, b, c]}])
+        self.assertEqual((said.count("one"), said.count("two")), (1, 1))
+        self.assertLess(said.index("https://c"), said.index("one"))
+        self.assertLess(said.index("one"), said.index("https://b"))
 
 
 if __name__ == "__main__":
