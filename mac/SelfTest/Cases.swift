@@ -133,6 +133,10 @@ private let typingCases: [Case] = [
         equal(c.put("ni"), "ni", "the second time")
         c.wait(2)
         check(YoumoController.shell.failed != nil, "told: \(YoumoController.shell.failed ?? "nothing")")
+        let log = c.log()
+        equal(log.filter { $0.contains("faults.rs:") }.count, 2, "where, each time, in the system's log: \(log)")
+        equal(log.filter { $0.hasSuffix("Failed") }.count, 1, "and why there is no engine")
+        check(!log.contains { $0.contains("ni") && $0.contains("hao") }, "nothing typed")
         equal(c.put("hao "), "hao ", "letters are the program's")
         check(c.window.shown, "said beside them")
         let menu = YoumoController().menu()!
@@ -306,6 +310,8 @@ private let typingCases: [Case] = [
         check(c.window.shown, "words that may follow")
         c.hands.tap(Hands.none, [.control, .option, .shift])
         check(c.window.shown, "Option held for a shortcut leaves them")
+        c.hands.tap(Hands.none, [.control, .option], firstUp: true)
+        check(c.window.shown, "and let go after the Ctrl")
         c.hands.tap(Hands.none, .option)
         check(!c.window.shown, "alone it goes to the program's menu")
     },

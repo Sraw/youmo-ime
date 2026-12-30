@@ -88,6 +88,8 @@ final class WindowTests: XCTestCase {
         _ = try up()
         let window = try XCTUnwrap(keep.last), panel = try XCTUnwrap(window.panel), picture = try XCTUnwrap(window.picture)
         XCTAssertTrue(picture.ignoresMouseEvents)
+        XCTAssertFalse(picture.isAccessibilityElement(), "a screen reader has the card alone")
+        XCTAssertTrue(panel.isAccessibilityElement())
         XCTAssertFalse(panel.ignoresMouseEvents)
         XCTAssertEqual(panel.frame, NSRect(x: 300, y: 462, width: 337, height: 34))
         XCTAssertTrue(picture.frame.contains(panel.frame))

@@ -35,6 +35,7 @@ pub trait MacApp: Send + Sync {
     fn copy(&self, text: String) -> bool;
     /// No engine serves in this process any more; `text` says so to the user. Not to be waited in.
     fn ended(&self, text: String);
+    /// For the system's log: never what is typed.
     fn note(&self, line: String);
 }
 
@@ -329,7 +330,7 @@ impl<P: Ports> Typing<P> {
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
         let follows = !self.shown.candidates.is_empty() && self.shown.aux.is_empty() && page::predicts(&self.shown);
-        if taken || !((!key.up && keys::acts(key.sym)) || (keys::is_for_menu(&key) && follows)) {
+        if taken || !((!key.up && keys::acts(key.sym)) || (!key.up && keys::is_for_menu(&key) && follows)) {
             return done;
         }
         let (tip, notice) = (self.shown.tip.is_empty(), self.shown.candidates.is_empty());
@@ -459,7 +460,7 @@ pub struct MacEngine {
 /// the program's own file cannot be found any more, or there is no room for a thread.
 #[uniffi::export]
 pub fn mac_open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<Arc<MacEngine>> {
-    hush();
+    hush(&host);
     caught(|| open(data, app, dark, host)).flatten()
 }
 
@@ -703,10 +704,8 @@ impl System for Machine {
         done.map_err(|e| e.kind().to_string())
     }
     fn ended(&self, _: i32, why: Ended) {
+        self.host.note(format!("no engine: {why:?}"));
         self.host.ended(said(why).to_owned());
-    }
-    fn note(&self, line: String) {
-        self.host.note(line);
     }
 }
 

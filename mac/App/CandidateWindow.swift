@@ -79,6 +79,8 @@ final class CandidateWindow {
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         // said either way: left alone, the clicks on what is transparent are the program's under it
         p.ignoresMouseEvents = !mouse
+        // VoiceOver would find a second window with nothing in it
+        if !mouse { p.setAccessibilityElement(false) }
         // AppKit tells Spotlight of every window a program has, by number and title, each time it comes and goes
         p.isExcludedFromWindowsMenu = true
         self.view.did = { [weak self] in self?.did($0) }

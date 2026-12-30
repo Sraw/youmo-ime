@@ -1,4 +1,5 @@
 import AppKit
+import os
 
 /// What the engine asks of the app, on its own thread: the shell goes to the main one by itself.
 final class Host: MacApp, @unchecked Sendable {
@@ -20,7 +21,12 @@ final class Host: MacApp, @unchecked Sendable {
 
     func ended(text: String) { shell.ended(text) }
 
-    func note(line _: String) {}
+    static let log = "io.github.sraw.inputmethod.youmo"
+
+    private static let system = Logger(subsystem: log, category: "engine")
+
+    /// Why the engine ended, and where it failed: nothing in it is the user's, so it is to be read in Console.
+    func note(line: String) { Self.system.error("\(line, privacy: .public)") }
 
     private static var colours: NSKeyValueObservation?
 

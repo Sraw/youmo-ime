@@ -19,7 +19,6 @@ final class Shell {
         var kind: MacField
         // the text underlined in the program
         var marked = ""
-        var cursor = 0
         var caret: Area?
         // it was asked for before anything was marked
         var looked = false
@@ -247,7 +246,6 @@ final class Shell {
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
             let text = NSAttributedString(string: shown.preedit, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
             typing?.marked = shown.preedit
-            typing?.cursor = Int(shown.cursor)
             client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
         }
         // the next word may be elsewhere
@@ -300,11 +298,11 @@ final class Shell {
         return Area(line)
     }
 
-    /// From the line what is composed begins in to the one its cursor is in, where the field broke it.
+    /// From the line what is composed begins in to the one it ends in, where the field broke it.
     private func lines(_ client: Client) -> Area {
         let first = Self.line(client)
-        guard let typing, typing.cursor > 1, !typing.marked.isEmpty else { return first }
-        let last = Self.line(client, at: typing.cursor - 1), down = first.y - last.y
+        guard let length = typing?.marked.utf16.count, length > 1 else { return first }
+        let last = Self.line(client, at: length - 1), down = first.y - last.y
         guard last.height > 0, down >= first.height / 2, down <= 10 * first.height else { return first }
         return Area(x: first.x, y: last.y, width: first.width, height: down + first.height)
     }

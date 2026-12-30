@@ -1,5 +1,6 @@
 import AppKit
 import CryptoKit
+import OSLog
 
 /// The machine as far as a test says it: one screen, and who has secure input on.
 final class Machine: Around {
@@ -115,6 +116,12 @@ final class Child {
         let texts = scene.base.compactMap { op -> String? in if case let .text(t) = op { t.text } else { nil } }
         // each after its number
         return zip(texts, texts.dropFirst()).compactMap { number, text in Int(number.trimmingCharacters(in: ["."])) == nil ? nil : text }
+    }
+
+    /// What this process has told the system's log as an input method.
+    func log() -> [String] {
+        let store = try! OSLogStore(scope: .currentProcessIdentifier)
+        return try! store.getEntries().compactMap { $0 as? OSLogEntryLog }.filter { $0.subsystem == Host.log }.map(\.composedMessage)
     }
 
     /// Every file of what is learned, by its content.

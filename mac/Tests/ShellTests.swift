@@ -297,6 +297,10 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.asked?.line, Spot(display: 0, left: 600, top: 928, right: 602, bottom: 964))
         _ = type("a")
         XCTAssertEqual(engine.asked?.line, Spot(display: 0, left: 600, top: 928, right: 602, bottom: 1008))
+        engine.back = true
+        _ = type("a")
+        XCTAssertEqual(engine.asked?.line, Spot(display: 0, left: 600, top: 928, right: 602, bottom: 1008), "the cursor before the word")
+        engine.back = false
         // some tell of the character after as of none, or of one far away
         for other in [NSRect.zero, NSRect(x: 0, y: 0, width: 1, height: 18), NSRect(x: 0, y: 900, width: 1, height: 18)] {
             field.wraps?.line = other

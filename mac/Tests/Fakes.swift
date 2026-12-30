@@ -189,12 +189,14 @@ final class FakeEngine: Engine {
     var asked: (line: Spot, screen: CGSize, scale: Double)?
     var before: [String?] = []
     var tips = false
+    /// The cursor is before what is composed.
+    var back = false
     /// The next space puts in 你 alone, and the rest stays composed.
     var part = false
     var lines: [MacMenuLine] = []
 
     private func shown(taken: Bool = false, put: String = "", window: Bool = false, passing: Bool = false) -> MacShown {
-        MacShown(taken: taken, put: put, preedit: composed, cursor: UInt32(composed.count), window: window, passing: passing)
+        MacShown(taken: taken, put: put, preedit: composed, cursor: back ? 0 : UInt32(composed.count), window: window, passing: passing)
     }
 
     func key(key: MacKey, before: String?) -> MacShown {

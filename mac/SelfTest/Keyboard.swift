@@ -72,9 +72,9 @@ final class Hands {
                      timeMs: Int64(clock * 1000))
     }
 
-    /// A key with modifiers held, each going down and up by itself. Whether the program got the key.
+    /// A key with modifiers held, each going down and up by itself, the last one down the first up. Whether the program got the key.
     @discardableResult
-    func tap(_ code: UInt16, _ flags: NSEvent.ModifierFlags = [], meanwhile: () -> Void = {}) -> Bool {
+    func tap(_ code: UInt16, _ flags: NSEvent.ModifierFlags = [], firstUp: Bool = false, meanwhile: () -> Void = {}) -> Bool {
         var held = NSEvent.ModifierFlags(), bits: UInt = 0
         func modifier(_ side: (NSEvent.ModifierFlags, UInt16, UInt), down: Bool) {
             clock += 0.02
@@ -88,7 +88,7 @@ final class Hands {
         let taken = code == Self.none || send(press(code, flags, up: false))
         if !taken, flags.isDisjoint(with: [.command, .control]) { field.typed(layout.typed(code, flags), code) }
         if code != Self.none { _ = send(press(code, flags, up: true)) }
-        sides.reversed().forEach { modifier($0, down: false) }
+        (firstUp ? sides : sides.reversed()).forEach { modifier($0, down: false) }
         return !taken
     }
 
