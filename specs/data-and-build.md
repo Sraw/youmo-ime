@@ -253,7 +253,7 @@ they stay: a pack carries no code.
   `test_licenses.py`; the libraries' are AboutLibraries'; the Rust crates' come with their texts, as MIT and BSD ask, from
   `licenses.py android`, which `:app:rustLicenses` writes to `raw/rust_licenses.json` (python3 and cargo in every app build). A desktop's
   package has the same as a file: `licenses.py windows <file>.txt [<target>]` (each desktop a row of `APPS`: its crates, and the
-  folder of what else is linked in, as `win/licenses`). A crate without a licence text stops it, till its repository's is in
+  folder of what else is linked in, as `win/licenses`); macOS's is in the settings app, `Contents/Resources/licenses.txt`. A crate without a licence text stops it, till its repository's is in
   `app/licenses/texts/`.
 - **Taking out a 辅助码 table** (鹤形 or 虎码首末, should an author ask): `AuxScheme` (`stroke/aux_code.rs`), `AUX_SCHEMES`
   (`settings/src/table.rs`, then its export), `EngineDataPlugin.AUX_TABLES`, `EngineSettings` and `InputMethodSettings`
@@ -281,6 +281,24 @@ they stay: a pack carries no code.
   being there does not stand in for the data group: told there is none, the keyboard asks again at each field, and a release opens no engine without it. `TEXT_PACK` names the pack for
   `harmony/tools/build-hap.sh`; a debug build may have none (its keyboard asks for an import), a release without one, or with one
   `pack-check.py` refuses (packs.properties' version, whole, the release key), fails, and `release-check.sh` wants the module in the .app.
+- **The macOS installer** is `mac/tools/package.sh` (`--test <n>` for a test's; `mac/tools/version.sh` has the numbers): a product
+  archive with one package, which lays the two apps in `/Library/Application Support/Youmo/new`, never where they go, as
+  Installer.app writes file by file and macOS drops an input method whose app is gone for a moment. `mac/Installer/postinstall` puts them in their
+  places by `place` (all of it flushed to the disk first, then `renamex_np`'s swap), the settings program first, back again where the second fails, and then has
+  the settings program tell macOS (`youmo-settings register`, as the user at the screen). macOS starts no input method that was not there as the login began, though it can be turned on and
+  chosen, and all that is typed with it is lost: postinstall writes on the app which logins there are as it first comes (`io.github.sraw.youmo.first`, an attribute an update keeps; the logins are
+  utmpx's, by user and time, asked of `youmo-settings logins`), and the settings program's first page says to log out while its own login is one of them. Logins are
+  compared, not clocks, which may be set right in between; where it cannot be told, the page says what to do if nothing is typed and bars nothing. `TISEnableInputSource` only has macOS ask the user, over System Settings, and
+  tells nothing of the answer; after a no it asks again only once System Settings was closed, so the way by hand stays on the page. Neither app is relocatable: Installer.app would
+  else update whichever copy macOS knows by that bundle id. It goes to `/Library` alone; in the user's folder macOS ends an input method while a program is
+  at a password field. `check-package.py` unpacks each one made, with no installing (files, owners, modes, arm64 alone, least macOS, hardened runtime,
+  signatures, no test key, no path of the machine, no name of the account's or a certificate's), and `test_package.py` holds each check to a bad sample.
+  `package.sh` wants `--try <text pack>` or `--untried`; with the first, `try-package.py` has to pass before the package has its own name, which an untried one never has (`-untried`): in a clone of a clean virtual Mac (tart's; `YOUMO_VM` has its key and
+  password) it installs as docs/macos.md says, logs out and in, imports the pack in the settings window, turns the input method on, allows it and types nihao in
+  TextEdit and Notes, by the screen, the mouse and the keys (Vision reads the screen), finds no error of ours in the system's log, then deletes the clone: four minutes. The self-tests type on
+  fields of their own and passed a package that typed no Chinese in a real one.
+  Ad hoc by default; `--sign` and `--notarise` take the Developer ID identities and notarytool's profile from arguments or
+  the environment and print no name. The payload is the same bytes for the same tree; the archive around it has the time it was made.
 - **The App Store's build** is `ios/tools/release.sh`: pack, data and engine made, an archive in Release without the tests'
   hooks, then `release-check.py` on it (arm64 for iOS alone, the iPhone alone as device (`TARGETED_DEVICE_FAMILY` 1 on the app and
   keyboard targets: xcodegen's preset sets "1,2" per target, over the project's), version, icon, both privacy manifests against the symbols used and

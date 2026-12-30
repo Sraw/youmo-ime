@@ -115,6 +115,8 @@ targets:
         group: Scene
       - path: Keyboard/Scene/ScenePainter.swift
         group: Scene
+      - path: Keyboard/Scene/ScenePainterShapes.swift
+        group: Scene
       - path: Keyboard/Scene/SceneRounds.swift
         group: Scene
       - path: Keyboard/Scene/ThemeFiles.swift

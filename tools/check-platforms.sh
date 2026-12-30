@@ -1,11 +1,12 @@
 #!/bin/bash
-# Do the three platforms compile, their tests' sources too? For a branch before it is merged: git merges what no compiler has
-# read together, and neither CI nor `./gradlew verify` builds ArkTS or Swift. Nothing is run or installed.
-#   tools/check-platforms.sh [rust] [android] [harmony] [ios]     default: all four, in this order
+# Do the three platforms, and macOS's shell, compile, their tests' sources too? For a branch before it is merged: git merges what no compiler has
+# read together, and neither CI nor `./gradlew verify` builds ArkTS or Swift. Nothing is installed.
+#   tools/check-platforms.sh [rust] [android] [harmony] [ios] [mac]     default: all five, in this order
 #     rust      cargo check of the bindings for the machines they run on: ffi (Android, and this one), ffi-ios, ffi-ohos; about a minute
 #     android   the debug app, its unit tests' and its device tests' sources
 #     harmony   the app's HAP and its test HAP (entry/src/ohosTest)
 #     ios       the app, the keyboard and every test bundle, for the simulator
+#     mac       the input method and the settings program, and their tests, which take seconds and are run
 # One line a part with its time and OK, FAILED with the end of its log, or SKIPPED with what this machine lacks. Exit 1 where one
 # failed, 3 where none did but one was skipped: that platform is not known to compile.
 # YOUMO_ORT_DIR as for harmony/tools/build-hap.sh; GRADLE: how Gradle is run (default ./gradlew). LOGS: where the logs go
@@ -72,10 +73,12 @@ ios_lacks() {
   targets_lack aarch64-apple-ios aarch64-apple-ios-sim
 }
 ios() { data && ios/tools/build.sh; }
+mac_lacks() { xcodebuild -version >/dev/null 2>&1 || echo "no Xcode"; }
+mac() { mac/tools/build.sh rust && mac/tools/build.sh test && mac/tools/build.sh settings-test; }
 
-[ $# -gt 0 ] || set -- rust android harmony ios
+[ $# -gt 0 ] || set -- rust android harmony ios mac
 for part; do
-  case $part in rust | android | harmony | ios) ;; *) echo "usage: $0 [rust] [android] [harmony] [ios]" >&2; exit 2 ;; esac
+  case $part in rust | android | harmony | ios | mac) ;; *) echo "usage: $0 [rust] [android] [harmony] [ios] [mac]" >&2; exit 2 ;; esac
 done
 failed=0 skipped=0
 for part; do

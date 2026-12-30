@@ -32,20 +32,29 @@ function pack(app) {
     button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }));
 }
 
-async function turnOn() {
+async function turnOn(app) {
   if (await enable()) return t('service_enabled');
-  await languages();
+  // macOS opens its settings itself, with a question
+  if (app.system.platform !== 'macos') await languages();
   return t('service_by_hand');
 }
 
 function service(app) {
-  const { installed, enabled, platform } = app.system;
+  const { installed, enabled, platform, relogin } = app.system;
   if (platform === 'linux') return checks(app);
   if (!installed) return row({ title: t('service'), summary: t('service_missing'), mark: 'err' });
-  return row({ title: t('service'), summary: t(enabled ? 'service_on' : 'service_off'), mark: enabled ? 'ok' : 'warn' },
+  if (relogin === 'yes') return row({ title: t('service'), summary: t('service_relogin'), mark: 'err' });
+  const said = t(enabled ? 'service_on' : 'service_off');
+  return row({ title: t('service'), summary: relogin ? `${said}\n${t('service_relogin_maybe')}` : said, mark: enabled ? 'ok' : 'warn' },
     enabled ? button(t('service_settings'), languages)
-      : button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''));
+      : button(t('enable_ime'), () => app.does(() => turnOn(app)), app.state.open ? 'first' : ''));
 }
+
+// where macOS does not ask, as after a no with its settings still open
+export const steps = ({ system: { platform, installed, enabled, relogin } }) => platform === 'macos' && installed && !enabled && relogin !== 'yes'
+  && section(t('enable_steps'), h('ol', { class: 'steps' },
+    [t('enable_step_again'), t('enable_step_login'), t('enable_step_edit'), t('enable_step_add'), t('enable_step_pick')].map((text) => h('li', {}, text))),
+  h('div', { class: 'bar' }, button(t('enable_open'), languages)));
 
 const troubles = (app) => [
   app.state.open && !app.state.keeps && row({ title: t('words_kept'), summary: t('words_elsewhere'), mark: 'err' }),
@@ -91,6 +100,7 @@ export async function home(app) {
     h('h1', {}, t('app')),
     h('p', { class: 'lead' }, t('home_lead')),
     section(t('home_state'), pack(app), service(app), troubles(app)),
+    steps(app),
     section(t('try_it'), h('div', { class: 'row' }, h('textarea', { rows: 3, placeholder: t('try_here'), 'aria-label': t('try_it'), 'data-id': 'try', spellcheck: 'false' }))),
     section(t('about'),
       row({ title: t('app_language') },

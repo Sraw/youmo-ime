@@ -26,6 +26,16 @@ export const OWN = {
   service_missing: ['输入法没有安装好：重新运行安装程序', 'The input method is not installed right: run the installer again'],
   service_enabled: ['已启用。按 Win+空格 切换到幽默输入法', 'It is on now: Win+Space switches to it'],
   service_by_hand: ['没能直接启用，已打开系统的「语言和区域」：在「中文（简体，中国）」的「语言选项」里添加「幽默输入法」', 'It could not be turned on here. In Language & region, which is now open, add Youmo IME under Chinese (Simplified, China), Language options'],
+  // macOS alone
+  service_relogin: ['刚装好，要先注销再登录一次：点屏幕左上角的苹果标志，选「退出登录」。不注销就用，打的字会全部丢掉', 'Just installed: log out and in again first (Apple menu, Log Out). If you use it before that, every letter you type is lost'],
+  service_relogin_maybe: ['要是打字什么都不出来：注销，再登录一次', 'If nothing appears as you type: log out and in again'],
+  enable_steps: ['系统没有问的话，自己加', 'If macOS asks nothing, add it yourself'],
+  enable_step_again: ['退出「系统设置」，再点一次「启用输入法」。还是没有问，再做下面几步', 'Quit System Settings and click Enable Input Method again. If it still asks nothing, go on here'],
+  enable_open: ['打开系统设置', 'Open System Settings'],
+  enable_step_login: ['装好以后还没有注销过：先注销，再登录一次。不注销就用，打的字会全部丢掉', 'If you have not logged out since installing, log out and in again first: until then, every letter you type is lost'],
+  enable_step_edit: ['在「系统设置 › 键盘」里，点「文字输入」旁边的「编辑…」', 'In System Settings › Keyboard, click Edit… next to Text Input'],
+  enable_step_add: ['点左下角的「+」', 'Click + at the lower left'],
+  enable_step_pick: ['左边选「简体中文」，右边选「幽默输入法」，点「添加」', 'Pick Chinese, Simplified on the left and 幽默输入法 on the right, then click Add'],
   service_settings: ['系统设置', 'Windows settings'],
   // Linux alone: what fcitx5 lacks, by the program's name for it
   fcitx5_none: ['没有装 fcitx5，幽默输入法要靠它打字。在终端里运行下面这一行，再装上下载的 fcitx5-youmo 包，然后注销再登录', 'fcitx5 is not installed, and Youmo IME types through it. Run the line below in a terminal, install the fcitx5-youmo package you downloaded, then log out and in again'],
@@ -361,7 +371,15 @@ const elsewhere = {
   skip_bad: ['%s：读不出来或不完整，没有恢复', '%s: unreadable or not whole; not restored'],
 };
 export const COMPUTER = {
-  macos: { ...elsewhere, version_line: ['Mac 测试版 %1$s（引擎 %2$s）', 'Mac test version %1$s (engine %2$s)'] },
+  macos: {
+    ...elsewhere,
+    service_on: ['已启用。点菜单栏上的输入法图标，切换到幽默输入法', 'On. Switch to Youmo IME from the input menu in the menu bar'],
+    service_off: ['还没启用：点「启用输入法」，系统问的时候点「允许」', 'Not on yet: click Enable Input Method, then Allow when macOS asks'],
+    service_enabled: ['已启用。点菜单栏上的输入法图标，切换到幽默输入法', 'It is on now: switch to it from the input menu in the menu bar'],
+    service_by_hand: ['系统问的时候点「允许」，这里会变成「已启用」。没有问，就照页面上的几步做', 'Click Allow when macOS asks, and this page will say it is on. If it asks nothing, do as the page says'],
+    e_no_process: ['连不上输入法。先切换到幽默输入法，再回来试一次', 'The input method cannot be reached. Switch to Youmo IME, then come back and try again'],
+    version_line: ['Mac 测试版 %1$s（引擎 %2$s）', 'Mac test version %1$s (engine %2$s)'],
+  },
   linux: {
     ...elsewhere,
     service_on: ['已启用。按 Ctrl+空格 打开输入法；还有别的输入法时，按住 Ctrl 连按空格，直到换成幽默输入法', 'On. Ctrl+Space turns the input method on; with others besides, hold Ctrl and press Space again until it is Youmo IME'],

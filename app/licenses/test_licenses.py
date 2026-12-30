@@ -77,6 +77,11 @@ class LicensesTest(unittest.TestCase):
         self.assertRegex(released, r'licenses\.py" windows "\$dir/licenses\.txt"')
         self.assertIn('File "${FILES}/*"', licenses.read(licenses.REPO / "win/setup/installer/youmo.nsi"))
 
+    def test_macos(self):
+        rows = self.rows("macos")
+        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "objc2-app-kit:", "uniffi:", "Rust 标准库")
+        self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "webview2" in n])
+
     def test_a_crate_with_no_licence_text_is_no_page(self):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)

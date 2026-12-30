@@ -1,13 +1,13 @@
 // The pages' parts that need no window.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { afterDialogs } from '../ui/dom.js';
 import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { gone, made, removal } from '../ui/pages/home.js';
+import { gone, made, removal, steps } from '../ui/pages/home.js';
 import { bring as bringCommon, done, told } from '../ui/pages/common.js';
 import { bring, told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -36,6 +36,34 @@ test('what a backup of a later version has besides is told of with no name', () 
   const said = skipLine({ kind: null, reason: 'newer', count: 2, examples: ['a'] });
   assert.ok(said.includes(t('backup_item_other')) && said.endsWith('(a…)'), said);
   assert.ok(skipLine({ kind: 'quick-phrase', reason: 'bad', count: 1, examples: [] }).includes(t('backup_item_quick_phrase')));
+});
+
+test('macOS tells how to turn it on for as long as it is off, and no other does', () => {
+  const texts = [];
+  globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
+  const told = (system) => {
+    texts.length = 0;
+    steps({ system });
+    return texts.length;
+  };
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false }), 7);
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false, relogin: 'maybe' }), 7, 'where it is not known the way stays open');
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false, relogin: 'yes' }), 0, 'not before the user has logged in again');
+  assert.equal(told({ platform: 'macos', installed: true, enabled: true }), 0);
+  assert.equal(told({ platform: 'macos', installed: false, enabled: false }), 0);
+  assert.equal(told({ platform: 'windows', installed: true, enabled: false }), 0);
+});
+
+test('the style sheet is whole, with a rule for each class the pages use', () => {
+  const ui = new URL('../ui/', import.meta.url), read = (name) => readFileSync(new URL(name, ui), 'utf8');
+  const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(css.split('{').length, css.split('}').length);
+  const scripts = readdirSync(ui, { recursive: true }).filter((name) => name.endsWith('.js')).map(read).join('\n');
+  const said = [...scripts.matchAll(/class: (['"`])(.*?)\1/g)].flatMap((m) => m[2].replace(/\$\{[^}]*\}/g, ' ').split(/\s+/));
+  const classes = new Set(said.filter(Boolean));
+  assert.ok(classes.size > 20, `${classes.size} found`);
+  const rules = ['dialog', '#toast', '.first', '.danger', ...[...classes].map((name) => `.${name}`)];
+  assert.deepEqual(rules.filter((rule) => !new RegExp(`(^|[\\s,}])[\\w.#-]*${rule.replace('.', '\\.')}(?![\\w-])[^{}]*\\{`).test(css)), []);
 });
 
 test('Linux says each thing that is wrong with the way out of it, and nothing where all is well', () => {
