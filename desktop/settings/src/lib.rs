@@ -3,4 +3,5 @@
 #[cfg(unix)]
 pub mod door;
 pub mod first;
+pub mod front;
 pub mod kinds;

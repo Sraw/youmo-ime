@@ -69,7 +69,7 @@ class LicensesTest(unittest.TestCase):
 
     def test_windows(self):
         rows = self.rows("windows")
-        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "webview2-com:", "microsoft/WebView2 loader:", "Rust 标准库")
+        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "webview2-com:", "microsoft/WebView2 loader:", "NSIS:", "Rust 标准库")
         self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "onnxruntime" in n])
         released = licenses.read(licenses.REPO / "win/tools/stage-release.sh")
         self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", released)), set(licenses.APPS["windows"][1]["win"]))

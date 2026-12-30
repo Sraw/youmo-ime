@@ -16,8 +16,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
+use youmo_settings::front::{Looks, Next};
 use youmo_settings::{first::First, kinds};
-use youmo_win_common::{diag, label};
+use youmo_win_common::{diag, installed, label};
 
 const MAIN: &str = "main";
 // where Tauri serves the page from
@@ -70,8 +71,32 @@ fn system(first: State<'_, First>) -> Json {
     json!({
         "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": first.page(),
         "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON,
-        "platform": "windows"
+        "platform": "windows", "licenses": licences_file()
     })
+}
+
+// a build not from the installer has none
+fn licences_file() -> Option<PathBuf> {
+    installed::own()
+        .map(|own| own.join("licenses.txt"))
+        .filter(|file| file.is_file())
+}
+
+/// The file of what the program holds of others', in what the user reads texts with.
+#[tauri::command(async)]
+fn licenses() -> Json {
+    let opened = licences_file()
+        .ok_or_else(|| "licenses.txt".to_owned())
+        .and_then(|file| {
+            Command::new("explorer.exe")
+                .arg(file)
+                .spawn()
+                .map_err(|e| e.to_string())
+        });
+    match opened {
+        Ok(_) => json!({}),
+        Err(why) => json!({"error": "io", "why": why}),
+    }
 }
 
 /// A test build's logs and state into a zip on the desktop; its name, or the error.
@@ -138,7 +163,7 @@ pub fn run(page: &'static str, alone: Alone, data: &Path) {
         .manage(Engine::default())
         .manage(First::new(page))
         .invoke_handler(tauri::generate_handler![
-            ask, file, system, enable, languages, diagnosis
+            ask, file, system, enable, languages, licenses, diagnosis
         ])
         .setup(|app| {
             open(app.handle(), browser)?;
@@ -202,31 +227,35 @@ fn show(app: &AppHandle, page: &'static str) -> bool {
     true
 }
 
-// or a dialog of its own
-fn in_front(window: &WebviewWindow) -> bool {
+// the window in front, or the one whose dialog it is
+fn front() -> isize {
     // SAFETY: plain questions.
-    let front = unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) };
-    window.hwnd().is_ok_and(|own| own.0 == front.0)
+    unsafe { GetAncestor(GetForegroundWindow(), GA_ROOTOWNER) }.0 as isize
 }
 
 // Asked for more than once: any key pressed since this program was let come to the front takes the leave back, a held
-// one's repeats too.
+// one's repeats too. Each asking that is refused presses Alt for the user, so none is made that may be spared.
 fn to_front(window: &WebviewWindow) {
-    let _ = window.set_focus();
+    let Ok(own) = window.hwnd().map(|own| own.0 as isize) else {
+        return;
+    };
+    if front() != own {
+        let _ = window.set_focus();
+    }
     let window = window.clone();
     std::thread::spawn(move || {
-        let came = (1..=LOOKS).find(|look| {
+        let mut looks = Looks::new(own);
+        let end = (1..=LOOKS).find_map(|look| {
             sleep(LOOK_AGAIN);
-            let there = in_front(&window);
-            if !there && *look < LOOKS {
-                let _ = window.set_focus();
+            match looks.at(front()) {
+                Next::There => return Some(format!("in front at look {look}")),
+                Next::Leave => return Some(format!("another came in front at look {look}")),
+                Next::Ask if look < LOOKS => drop(window.set_focus()),
+                Next::Ask | Next::Wait => {}
             }
-            there
+            None
         });
-        diag::note(|| match came {
-            Some(look) => format!("in front at look {look}"),
-            None => format!("not in front after {LOOKS} looks"),
-        });
+        diag::note(|| end.unwrap_or_else(|| format!("not in front after {LOOKS} looks")));
     });
 }
 

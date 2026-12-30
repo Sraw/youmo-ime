@@ -47,7 +47,7 @@ lend "$dir"
 # what the package holds of others', and under which licences
 case $arch in arm64) target=aarch64-pc-windows-msvc ;; *) target=x86_64-pc-windows-msvc ;; esac
 PATH="/opt/homebrew/opt/rustup/bin:$PATH" python3 "$win/../app/licenses/licenses.py" windows "$dir/licenses.txt" "$target"
-for name in LGPL-2.1-or-later "WebView2 loader" "Rust 标准库" tauri: windows:; do
+for name in LGPL-2.1-or-later "WebView2 loader" NSIS: "Rust 标准库" tauri: windows:; do
     grep -q "$name" "$dir/licenses.txt" || { echo "licenses.txt says nothing of $name" >&2; exit 1; }
 done
 if [ ${#diag[@]} -gt 0 ]; then

@@ -1,0 +1,54 @@
+//! Whether a window is to ask to come to the front once more.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Next {
+    /// It is there.
+    There,
+    /// Asked again: what was in front still is.
+    Ask,
+    /// Nothing is in front for the moment.
+    Wait,
+    /// The user went on to another window, which is theirs.
+    Leave,
+}
+
+/// The looks at which window is in front after a window asked to be, by the windows' numbers; 0 is none.
+pub struct Looks {
+    own: isize,
+    // in the way at the first look: what the user clicked for it, as a menu, may have closed until then
+    first: Option<isize>,
+}
+
+impl Looks {
+    pub fn new(own: isize) -> Looks {
+        Looks { own, first: None }
+    }
+
+    pub fn at(&mut self, front: isize) -> Next {
+        match front {
+            0 => Next::Wait,
+            front if front == self.own => Next::There,
+            front if *self.first.get_or_insert(front) == front => Next::Ask,
+            _ => Next::Leave,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn all(fronts: &[isize]) -> Vec<Next> {
+        let mut looks = Looks::new(1);
+        fronts.iter().map(|f| looks.at(*f)).collect()
+    }
+
+    #[test]
+    fn the_front_is_asked_for_only_while_the_same_window_has_it() {
+        use Next::{Ask, Leave, There, Wait};
+        assert_eq!(all(&[1]), [There]);
+        assert_eq!(all(&[2, 2, 1]), [Ask, Ask, There]);
+        assert_eq!(all(&[2, 3]), [Ask, Leave], "not taken from a third window");
+        assert_eq!(all(&[0, 2, 0, 2, 3]), [Wait, Ask, Wait, Ask, Leave]);
+    }
+}

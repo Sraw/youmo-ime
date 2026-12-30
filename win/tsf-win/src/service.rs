@@ -1020,7 +1020,7 @@ impl TextService_Impl {
             let theirs = self.greeted.get() && self.field().is_some();
             // the engine's log has none of what is said before it greets
             youmo_win_common::diag::note(|| {
-                format!("the system's switch turned: chinese {chinese}, by the user {theirs}")
+                format!("the system's switch turned: chinese {chinese}, in a field {theirs}")
             });
             if theirs {
                 self.turn(chinese);
