@@ -82,7 +82,7 @@ final class Shell {
         let program = client.bundleIdentifier() ?? "", own = around.name(client)
         // macOS may make a client anew in the middle of a word: another field would have nothing marked
         if let typing, typing.own != own, typing.program == program, !typing.marked.isEmpty,
-           client.markedRange().length == typing.marked.utf16.count {
+           client.markedRange().length == typing.marked.utf16.count, self.typing?.own == typing.own {
             self.typing?.own = own
         }
         act(fields.entered(program: program, name: name(own)), client, program, own)
@@ -220,6 +220,7 @@ final class Shell {
         // letters not underlined yet are there where the field is left from inside an insertion
         let left = letters.isEmpty ? typing?.marked ?? "" : letters
         if !left.isEmpty { insert(left, client) }
+        typing?.looked = false
         hide()
     }
 
@@ -236,6 +237,7 @@ final class Shell {
     }
 
     private func show(_ shown: MacShown, _ client: Client) {
+        let composed = typing?.marked.isEmpty == false
         if !shown.put.isEmpty {
             insert(shown.put, client)
             guard isCurrent(client) else { return }
@@ -246,6 +248,8 @@ final class Shell {
             typing?.marked = shown.preedit
             client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
         }
+        // the next word may be elsewhere
+        if composed, shown.preedit.isEmpty { typing?.looked = false }
         guard shown.window else { return telling ? () : hide() }
         place(client) { [typing, measure, engine] line, screen, scale in
             engine?.window(line: line, width: screen.width, height: screen.height, scale: scale, over: typing?.over ?? false, measure: measure)
@@ -363,8 +367,18 @@ class Around {
         return NSPasteboard.general.setString(text, forType: .string)
     }
 
-    /// `uniqueClientIdentifierString` is another one at every call: the object alone is a field's own.
-    func name(_ client: Client) -> String { String(UInt(bitPattern: ObjectIdentifier(client)), radix: 16) }
+    private static var names = 0
+    private static var named: UInt8 = 0
+
+    /// `uniqueClientIdentifierString` is another one at every call: the object alone is a field's own, by a number it
+    /// carries, as another object may come to be where it was.
+    func name(_ client: Client) -> String {
+        if let name = objc_getAssociatedObject(client, &Self.named) as? String { return name }
+        Self.names += 1
+        let name = String(Self.names)
+        objc_setAssociatedObject(client, &Self.named, name, .OBJC_ASSOCIATION_RETAIN)
+        return name
+    }
 
     func now() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
 

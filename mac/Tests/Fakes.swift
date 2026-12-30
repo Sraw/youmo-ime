@@ -50,6 +50,7 @@ class FakeField: NSObject, IMKTextInput {
     }
     func markedRange() -> NSRange {
         Self.onMain()
+        during("marked")
         if marked.isEmpty { return NSRange(location: NSNotFound, length: NSNotFound) }
         return NSRange(location: text.utf16.count, length: marked.utf16.count)
     }

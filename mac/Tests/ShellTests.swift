@@ -77,6 +77,27 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(Around.ms(ago: 1.5), 1500)
     }
 
+    func testAnObjectWhereAnotherWasIsAnotherField() {
+        let real = Around()
+        XCTAssertEqual(real.name(field), real.name(field))
+        var names = Set<String>()
+        for _ in 0..<200 { autoreleasepool { _ = names.insert(real.name(FakeField())) } }
+        XCTAssertEqual(names.count, 200)
+    }
+
+    func testAFieldEnteredAsAnotherIsAskedWhatIsMarkedIsNotTakenForIt() {
+        _ = type("ni")
+        let anew = FakeField(), other = FakeField()
+        anew.marked = "ni"
+        anew.during = { [unowned anew] in
+            guard $0 == "marked" else { return }
+            anew.during = { _ in }
+            YoumoController().activateServer(other)
+        }
+        YoumoController().activateServer(anew)
+        XCTAssertEqual(engine.said.filter { $0.hasPrefix("focus") }, ["focus 1", "focus 2", "focus 3"])
+    }
+
     // later it would take the keyboard back from the field entered
     func testAFieldLetGoHasItsLettersAtOnce() {
         _ = type("ni")
@@ -259,6 +280,15 @@ final class ShellTests: XCTestCase {
         _ = type("ni")
         XCTAssertEqual(engine.asked?.0.left, 498 * 2)
         XCTAssertEqual(around.listed, 0)
+    }
+
+    func testTheNextWordOfAFieldThatTellsItsLineThenAloneHasTheWindowWhereItIsNow() {
+        field.shy = true
+        field.caret = NSRect(x: 498, y: 730, width: 1, height: 38)
+        _ = type("nihao ")
+        field.caret.origin.x = 560
+        _ = type("ni")
+        XCTAssertEqual(engine.asked?.0.left, 560 * 2)
     }
 
     func testAProcessThatIsNoProgramOfItsOwnIsNoneThatIsBehind() {
@@ -504,11 +534,12 @@ final class ShellTests: XCTestCase {
     }
 
     func testACompositionEndedInsideTheLastWaitLeavesNoWindow() {
-        // the first key of a field asks for the line by itself
-        _ = type("n ")
-        for call in ["line", "level"] {
+        // the first key of a word asks for the line by itself
+        for (call, last) in [("line", 2), ("level", 1)] {
+            var asked = 0
             field.during = { [field] in
-                guard $0 == call else { return }
+                asked += $0 == call ? 1 : 0
+                guard $0 == call, asked == last else { return }
                 field.during = { _ in }
                 YoumoController().commitComposition(field)
             }
