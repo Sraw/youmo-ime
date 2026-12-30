@@ -1123,7 +1123,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-M05 [P1] macOS：打到一半点别处，留下的是字母
 - **前提**：备忘录，两个窗口。
 - **操作**：打 nihao，点同一个框里编码以外的地方，打 hao 空格；再打 nihao，点另一个窗口。
-- **预期**：编码以字母 `nihao` 留在原来的框里，没有空格，只有一份；候选窗收起；点完接着打的是「好」。
+- **预期**：编码以字母 `nihao` 留在原来的框里，只有一份（点的是同一个框里的别处时是 `ni hao`，文本框自己收的，苹果的拼音也这样）；候选窗收起；点完接着打的是「好」，点的是另一个框时进那个框。
 - **自测**：`click`、`fields`；外壳的 `testAClickOutOfTheCompositionPutsItIn`、`testAFieldLeftHasItsLettersAndTheNextBeginsAnew`；ffi-mac 的 `a_composition_the_system_ends_goes_in_without_its_spaces_and_its_word_goes_on_in_the_program`。
 
 ### HK-M06 [P0] macOS：法文、德文、Dvorak 键盘按布局打
@@ -1145,9 +1145,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **自测**：`learns`。
 
 ### HK-M09 [P0] macOS：别的程序开着安全输入、认不出的程序里：能打，不学
-- **前提**：后台的 Safari 停在密码框；一个没有标识的程序。
+- **前提**：Safari 停在密码框，再换到别的程序；一个没有标识的程序；一个在后面占着安全输入不放的程序。
 - **操作**：在备忘录和那个程序里各打 yishi 选几遍。
-- **预期**：照常上屏中文；学习文件一个字节没变。
+- **预期**：Safari 离开时就放开了，照常上屏中文；没有标识的程序里也是，不学。有程序占着不放时是字母，没有候选，也不学：系统只说最前面的程序占着，分不出是不是真的密码框。
 - **自测**：`secure-behind`、`unknown`。
 
 ### HK-M10 [P1] macOS：双拼、五笔 86 和 98、仓颉
