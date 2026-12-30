@@ -1,11 +1,13 @@
 //! What macOS has of the input method: whether it is there, whether the user has it on, and the page to turn it on. No
 //! program can do that for the user: `TISEnableInputSource` says it did, and did nothing.
 
-use objc2::{AnyThread, MainThreadMarker};
+use objc2::rc::Retained;
+use objc2::{AnyThread, MainThreadMarker, msg_send};
 use objc2_core_foundation::{CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType};
 use objc2_foundation::{
-    NSAppleScript, NSAppleScriptErrorMessage, NSAppleScriptErrorNumber, NSBundle, NSFileManager,
-    NSLocale, NSNumber, NSSearchPathDirectory, NSSearchPathDomainMask, NSString, NSURL, ns_string,
+    NSAppleScript, NSAppleScriptErrorMessage, NSAppleScriptErrorNumber, NSBundle, NSDictionary,
+    NSFileManager, NSLocale, NSNumber, NSObject, NSSearchPathDirectory, NSSearchPathDomainMask,
+    NSString, NSURL, ns_string,
 };
 use std::ffi::{OsStr, c_void};
 use std::os::unix::ffi::OsStrExt;
@@ -156,13 +158,19 @@ pub fn take_out(_: MainThreadMarker) -> i32 {
     } else {
         "An administrator's password is needed to uninstall Youmo IME."
     };
-    let text = NSString::from_str(&as_administrator(&removal::command(""), why));
+    ran(&as_administrator(&removal::command(""), why))
+}
+
+fn ran(script: &str) -> i32 {
+    let text = NSString::from_str(script);
     let Some(script) = NSAppleScript::initWithSource(NSAppleScript::alloc(), &text) else {
         return 1;
     };
-    let mut wrong = None;
-    // SAFETY: on the main thread, as it has to be.
-    unsafe { script.executeAndReturnError(Some(&mut wrong)) };
+    let mut wrong: Option<Retained<NSDictionary>> = None;
+    // SAFETY: on the main thread, as it has to be. The crate's own has it return something always, and panics at the
+    // nothing of an error.
+    let _: Option<Retained<NSObject>> =
+        unsafe { msg_send![&script, executeAndReturnError: &mut wrong] };
     let Some(wrong) = wrong else { return 0 };
     // SAFETY: the system's own names.
     let (number, text) = unsafe { (NSAppleScriptErrorNumber, NSAppleScriptErrorMessage) };
@@ -249,6 +257,13 @@ mod tests {
             .status();
         assert!(made.unwrap().success());
         std::fs::remove_file(to).unwrap();
+    }
+
+    #[test]
+    fn a_password_not_given_is_no_error() {
+        assert_eq!(ran("return 1"), 0);
+        assert_eq!(ran("error number -128"), NO);
+        assert_eq!(ran("error \"x\""), 1);
     }
 
     #[test]
