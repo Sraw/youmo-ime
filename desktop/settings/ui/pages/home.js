@@ -55,14 +55,17 @@ const troubles = (app) => [
   app.state.restore?.pending && row({ title: t('restore_waits'), mark: 'warn' }, button(t('go_there'), () => app.go('backup'))),
 ];
 
+/** What is said once it is uninstalled: `everything` was to go, the words too; `left`: the folder some of it is still in. */
+export const gone = (everything, left) =>
+  [everything ? t(left ? 'uninstalled_left' : 'uninstalled_all', left) : t(left ? 'uninstalled_words_left' : 'uninstalled_words', left)];
+
 async function uninstall() {
   const all = h('input', { type: 'checkbox' });
   const about = [t('uninstall_about'), t('uninstall_backup'), h('label', { class: 'check' }, all, t('uninstall_words'))];
   if (!await confirm(t('uninstall_confirm'), about, t('uninstall'), true)) return;
   const done = await waiting(t('uninstalling'), remove(!all.checked));
   if (done.cancelled) return;
-  await dialog(t('uninstalled'), [t(all.checked ? 'uninstalled_all' : 'uninstalled_words'), done.left && t('uninstalled_left', done.left)].filter(Boolean),
-    [[t('close'), true, 'first']]);
+  await dialog(t('uninstalled'), gone(all.checked, done.left), [[t('close'), true, 'first']]);
   await quit();
 }
 
