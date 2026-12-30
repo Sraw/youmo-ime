@@ -223,6 +223,9 @@ END
         mkdir -p /etc/lightdm/lightdm.conf.d
         printf '[Seat:*]\nautologin-user=test\nautologin-session=%s\nuser-session=%s\ngreeter-hide-users=false\n' $name $name \
           >/etc/lightdm/lightdm.conf.d/youmo.conf
+        # its screen offers what the user had last
+        systemctl stop accounts-daemon
+        printf '[User]\nSession=%s\nXSession=%s\nSystemAccount=false\n' $name $name >/var/lib/AccountsService/users/test
         ;;
     esac
     # by which Debian's know whether they are the one
