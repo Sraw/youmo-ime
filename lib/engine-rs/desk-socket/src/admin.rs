@@ -53,6 +53,7 @@ pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn
             Ok(mut socket) => match ask(&mut socket, &json!({"do": "hello"})) {
                 Some(said) if said["version"] == version => return Ok(socket),
                 Some(_) => {
+                    mute = None;
                     let _ = ask(&mut socket, &json!({"do": "leave"}));
                 }
                 None => {}

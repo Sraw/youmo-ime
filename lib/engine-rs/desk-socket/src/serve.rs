@@ -2,7 +2,7 @@
 
 use crate::doors::{self, Numbers, Shut, There};
 use crate::folder;
-use crate::lock::{self, Lock, Taken};
+use crate::lock::{self, DATA_LOCK, Lock, Taken};
 use crate::watch::Own;
 use std::fs::{self, File};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -18,8 +18,7 @@ pub const FAILED: i32 = 1;
 /// Another engine has the folder.
 pub const TAKEN: i32 = 2;
 
-/// In the data folder; the folders beside it in `run` are where macOS passes the user's files on.
-pub const DATA_LOCK: &str = "data.lock";
+// in `run`, where macOS passes the user's files on
 const PASSED: [&str; 2] = ["in", "out"];
 
 // one that served this long is worth starting again, where the shell's process ends with it

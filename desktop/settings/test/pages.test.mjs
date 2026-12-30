@@ -7,15 +7,30 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { steps } from '../ui/pages/home.js';
+import { gone, removal, steps } from '../ui/pages/home.js';
 import { told } from '../ui/pages/common.js';
 import { told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
 import { keys, leave } from '../ui/pages/keys.js';
+import { checks } from '../ui/pages/fcitx5.js';
 import { auxTables, schemes } from '../ui/pages/methods.js';
 import { about, box } from '../ui/pages/rare.js';
 import { addTyped } from '../ui/pages/words.js';
 import { t } from '../ui/text.js';
+
+test('a system with its own place to uninstall from has none on the page', () => {
+  for (const system of [{ platform: 'windows' }, { platform: 'macos', removable: false }]) assert.ok(!removal({ system }));
+});
+
+test('what could not be deleted is never said to be gone, and the words kept are not told to be deleted', () => {
+  assert.deepEqual(gone(true, null), [t('uninstalled_all')]);
+  assert.deepEqual(gone(false, null), [t('uninstalled_words')]);
+  assert.deepEqual(gone(true, '/x/Youmo'), [t('uninstalled_left', '/x/Youmo')]);
+  const [told, ...more] = gone(false, '/x/Youmo');
+  assert.deepEqual(more, []);
+  assert.notEqual(told, t('uninstalled_left', '/x/Youmo'));
+  for (const part of ['/x/Youmo', 'engine', 'host-data']) assert.ok(told.includes(part), part);
+});
 
 test('what a backup of a later version has besides is told of with no name', () => {
   const said = skipLine({ kind: null, reason: 'newer', count: 2, examples: ['a'] });
@@ -35,6 +50,22 @@ test('macOS tells how to turn it on for as long as it is off, and no other does'
   assert.equal(told({ platform: 'macos', installed: true, enabled: true }), 0);
   assert.equal(told({ platform: 'macos', installed: false, enabled: false }), 0);
   assert.equal(told({ platform: 'windows', installed: true, enabled: false }), 0);
+});
+
+test('Linux says each thing that is wrong with the way out of it, and nothing where all is well', () => {
+  const texts = [];
+  globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
+  const told = (enabled, ...troubles) => {
+    texts.length = 0;
+    checks({ state: { open: true }, system: { platform: 'linux', enabled, troubles } });
+    return texts.filter((text) => text !== t('service'));
+  };
+  assert.deepEqual(told(true), [t('service_settings'), t('service_on')]);
+  assert.deepEqual(told(false, { is: 'off' }), [t('enable_ime'), t('service_off')]);
+  assert.deepEqual(told(false, { is: 'none', command: 'sudo apt install fcitx5' }), ['sudo apt install fcitx5', t('fcitx5_none')]);
+  assert.deepEqual(told(false, { is: 'keyboard' }, { is: 'off' }).length, 4);
+  assert.ok(told(true, { is: 'plasma', args: ['5.1.7', '6.7'] }).some((text) => text.includes('5.1.7') && text.includes('6.7')));
+  for (const is of ['flatpak', 'addon', 'stopped', 'stopped_bare', 'relogin', 'restart', 'old', 'kimpanel']) assert.equal(told(false, { is, args: ['5'] }).length, 1, is);
 });
 
 test('a page left hears no more keys for a shortcut', async () => {

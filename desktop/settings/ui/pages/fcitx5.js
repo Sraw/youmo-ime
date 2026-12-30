@@ -1,0 +1,45 @@
+// fcitx5 on Linux: what keeps the input method from typing there, and what of its own it leaves to us where asked.
+import { button, h, row, toggle } from '../dom.js';
+import { ask, enable, keyboard, languages, shift } from '../door.js';
+import { t } from '../text.js';
+
+// typing goes on with these
+const NOTES = ['old', 'plasma', 'kimpanel'];
+
+async function turnOn() {
+  if (await enable()) return t('service_enabled');
+  await languages();
+  return t('service_by_hand');
+}
+
+const ends = (app) => ({
+  off: () => button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''),
+  keyboard: () => button(t('fcitx5_keyboard_open'), () => app.does(keyboard)),
+});
+
+/** One line for each thing that is wrong, and where none is that it is on. `troubles`: `{ is, args, command }`. */
+export function checks(app) {
+  const { enabled, troubles } = app.system;
+  return [
+    enabled && row({ title: t('service'), summary: t('service_on'), mark: 'ok' }, button(t('service_settings'), languages)),
+    troubles.map(({ is, args = [], command }) => row({
+      title: t('service'), mark: NOTES.includes(is) || is === 'off' ? 'warn' : 'err',
+      summary: [is === 'off' ? t('service_off') : t(`fcitx5_${is}`, ...args), command && h('code', { class: 'command' }, command)],
+    }, ends(app)[is]?.() ?? [])),
+  ];
+}
+
+// null: fcitx5 does not run
+const asked = (what) => what.catch(() => null);
+
+export async function theme(app) {
+  const is = await asked(ask('fcitx5.theme'));
+  return row({ title: t('fcitx5_theme'), summary: t(is ? 'fcitx5_theme_summary' : 'fcitx5_away'), off: !is },
+    is && toggle(t('fcitx5_theme'), is.on, (on) => app.does(async () => void await ask('fcitx5.theme', { on }))));
+}
+
+export async function shiftRow(app) {
+  const is = await asked(shift());
+  return row({ title: t('fcitx5_shift'), summary: t(is ? 'fcitx5_shift_summary' : 'fcitx5_away'), off: !is },
+    is && toggle(t('fcitx5_shift'), is.ours, (ours) => app.does(async () => void await shift(ours))));
+}

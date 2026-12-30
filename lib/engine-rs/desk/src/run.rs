@@ -196,6 +196,7 @@ impl<'a> Work<'a> {
                 }
             }
         }
+        self.system.keys_with_alt(&self.settings.shortcuts.with_alt());
         self.dress();
         taken
     }
@@ -361,6 +362,7 @@ impl<'a> Work<'a> {
         let Some(page) = page else { return };
         // a program may ask without end, and typing waits for each start
         if self.started.is_some_and(|at| at.elapsed() < START_AGAIN) {
+            note("the settings were asked for again too soon".into());
             return;
         }
         self.started = Some(Instant::now());

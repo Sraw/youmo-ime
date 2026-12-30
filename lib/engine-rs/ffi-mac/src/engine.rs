@@ -329,7 +329,7 @@ impl<P: Ports> Typing<P> {
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
         let follows = !self.shown.candidates.is_empty() && self.shown.aux.is_empty() && page::predicts(&self.shown);
-        if taken || !((!key.up && keys::acts(key.sym)) || (keys::is_alt(key.sym) && follows)) {
+        if taken || !((!key.up && keys::acts(key.sym)) || (keys::is_for_menu(&key) && follows)) {
             return done;
         }
         let (tip, notice) = (self.shown.tip.is_empty(), self.shown.candidates.is_empty());

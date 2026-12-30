@@ -297,6 +297,13 @@ private let typingCases: [Case] = [
         equal(c.field.marked, "ni", "Shift+Delete forgets, and stays")
         c.hands.tap(escape)
         check(c.hands.tap(forward, .shift), "with nothing composed it is the program's")
+        c.settings(#"{"Prediction": true}"#)
+        c.hands.type("nihao ")
+        check(c.window.shown, "words that may follow")
+        c.hands.tap(Hands.none, [.control, .option, .shift])
+        check(c.window.shown, "Option held for a shortcut leaves them")
+        c.hands.tap(Hands.none, .option)
+        check(!c.window.shown, "alone it goes to the program's menu")
     },
     Case(name: "layouts") { c in
         c.up()

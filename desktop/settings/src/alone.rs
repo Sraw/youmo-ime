@@ -9,6 +9,7 @@ use std::io::{Read, Seek, Write};
 use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
+use std::process::Command;
 use std::time::Duration;
 use windows::Win32::Foundation::{ERROR_SHARING_VIOLATION, HANDLE, WAIT_OBJECT_0};
 use windows::Win32::Storage::FileSystem::FILE_SHARE_READ;
@@ -17,7 +18,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, Result};
-use youmo_win_common::{label, who};
+use youmo_win_common::{diag, label, who};
 
 /// Those that can be asked for from outside, the first where none is.
 pub const PAGES: [&str; 3] = ["home", "quick", "add"];
@@ -116,14 +117,41 @@ fn told(path: &Path, page: &str) -> Option<()> {
                 .ok()?
                 .0,
         );
-        let _ = AllowSetForegroundWindow(process.parse().ok()?);
-        SetEvent(HANDLE(event.as_raw_handle())).ok()
+        let leave = AllowSetForegroundWindow(process.parse().ok()?);
+        let told = SetEvent(HANDLE(event.as_raw_handle()));
+        diag::note(|| {
+            format!(
+                "told {process}, which has the window: {told:?}, its leave to the front: {leave:?}"
+            )
+        });
+        told.ok()
     }
 }
 
+// this program again, at `page`
+fn again(page: &'static str) {
+    let child = std::env::current_exe().and_then(|exe| Command::new(exe).arg(page).spawn());
+    // SAFETY: a process's number; this one was let come to the front by the one that told it.
+    let leave = child
+        .as_ref()
+        .map(|c| unsafe { AllowSetForegroundWindow(c.id()) });
+    diag::note(|| {
+        format!("no window here any more, another started, its leave to the front: {leave:?}")
+    });
+}
+
 impl Alone {
-    /// Calls `show` with each page asked for, for as long as the program lives.
-    pub fn listen(self, show: impl Fn(&'static str) + Send + 'static) {
+    /// Calls `show` with each page asked for, for as long as the program lives. False from it: the window is gone and the
+    /// program about to be, so another is started for the page.
+    pub fn listen(self, show: impl Fn(&'static str) -> bool + Send + 'static) {
+        self.listen_or(show, again);
+    }
+
+    fn listen_or(
+        self,
+        show: impl Fn(&'static str) -> bool + Send + 'static,
+        again: impl Fn(&'static str) + Send + 'static,
+    ) {
         std::thread::spawn(move || {
             // both of them: a closure takes only what it names, and the file would be let go here
             let Alone { _held, pages } = self;
@@ -132,7 +160,12 @@ impl Alone {
                 // SAFETY: handles this thread owns.
                 let set = unsafe { WaitForMultipleObjects(&handles, false, INFINITE) };
                 match PAGES.get(set.0.wrapping_sub(WAIT_OBJECT_0.0) as usize) {
-                    Some(page) => show(page),
+                    Some(page) if show(page) => {}
+                    Some(page) => {
+                        // first, or the other would tell this one
+                        drop((_held, pages));
+                        return again(page);
+                    }
                     // nothing can be asked of this one; the file stays held
                     None => std::thread::park(),
                 }
@@ -154,7 +187,7 @@ mod tests {
         let first = begin(&data, "home").expect("the first");
         assert!(first._held.is_some() && first.pages.len() == PAGES.len());
         let (to, asked) = channel();
-        first.listen(move |page| to.send(page).unwrap());
+        first.listen(move |page| to.send(page).is_ok());
         for page in ["quick", "home", "add"] {
             assert!(begin(&data, page).is_none());
             assert_eq!(asked.recv_timeout(Duration::from_secs(5)), Ok(page));
@@ -172,5 +205,16 @@ mod tests {
         assert!(begin(&other, "home").is_some_and(|a| a._held.is_none()));
         drop(silent);
         assert!(begin(&other, "home").is_some_and(|a| a._held.is_some()));
+    }
+
+    #[test]
+    fn a_page_asked_for_of_one_whose_window_is_gone_opens_in_another() {
+        let data = std::env::temp_dir().join(format!("youmo-gone-{}", std::process::id()));
+        let (to, asked) = channel();
+        let first = begin(&data, "home").expect("the first");
+        first.listen_or(|_| false, move |page| to.send(page).unwrap());
+        assert!(begin(&data, "add").is_none());
+        assert_eq!(asked.recv_timeout(Duration::from_secs(5)), Ok("add"));
+        assert!(begin(&data, "add").is_some_and(|a| a._held.is_some()));
     }
 }
