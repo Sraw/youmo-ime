@@ -553,8 +553,8 @@ impl Desk {
         self.focus.is_some_and(|f| f.0 == id)
     }
 
-    // everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held
-    fn mode(&self) -> bool {
+    /// Everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held.
+    pub fn mode(&self) -> bool {
         self.typist.method() != im::ENGLISH
     }
 
@@ -1267,9 +1267,10 @@ const NO_PRESS: Press =
 
 fn shown(r: Reply, taken: bool) -> Shown {
     let hint = |i: usize| r.hints.get(i).cloned().unwrap_or_default();
-    // no numbers where a digit types itself: the words that may follow, and quick input's own with nothing typed
-    let follow = r.preedit.is_empty() && (r.aux.is_empty() || r.quick_phrase);
-    let label = |i: usize| if follow { String::new() } else { ((i + 1) % 10).to_string() };
+    // no numbers where a digit types itself: the words that may follow, quick input's own with nothing typed, and the
+    // characters found by name, the only page laid out top to bottom
+    let typed = r.vertical || r.preedit.is_empty() && (r.aux.is_empty() || r.quick_phrase);
+    let label = |i: usize| if typed { String::new() } else { ((i + 1) % 10).to_string() };
     let candidates = r.candidates.iter().enumerate();
     Shown {
         taken,

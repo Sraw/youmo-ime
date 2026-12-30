@@ -119,9 +119,8 @@ impl Just {
     /// `field` is typed in now.
     pub(crate) fn entered(&mut self, field: (u64, u32)) {
         if self.field.is_none_or(|f| f.0 != field.0) {
-            self.elsewhere.clear();
-        }
-        if self.field != Some(field) && !self.text.is_empty() {
+            self.ends();
+        } else if self.field != Some(field) && !self.text.is_empty() {
             self.elsewhere = std::mem::take(&mut self.text);
         }
     }
