@@ -41,6 +41,9 @@ static MADE: AtomicU32 = AtomicU32::new(0);
 
 thread_local! {
     static OVER: Cell<bool> = const { Cell::new(true) };
+    // the keys of no keyboard sent, so that a program does not take an Alt for one alone
+    pub static NOTHINGS: Cell<u32> = const { Cell::new(0) };
+    pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
     static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -775,12 +778,12 @@ fn a_shortcut_with_alt_is_heard_from_a_program_that_tells_of_no_such_key() {
         p.service.focus(Some(&p.context), true);
     };
     again(&[a]);
-    let press = |toggled: u8| {
+    let press = |toggled: bool| {
+        TOGGLED.set(toggled.then_some(0x41).into_iter().collect());
         let mut held = [0; 256];
         for key in [VK_SHIFT, VK_CONTROL, VK_MENU] {
             held[usize::from(key.0)] = 0x80;
         }
-        held[0x41] = 0x80 | toggled;
         // SAFETY: this thread's own state.
         unsafe { SetKeyboardState(&held).unwrap() };
         // SAFETY: on the service's thread.
@@ -790,10 +793,13 @@ fn a_shortcut_with_alt_is_heard_from_a_program_that_tells_of_no_such_key() {
         taken
     };
     // pressed and held, and pressed again
-    assert!([1, 1, 0].map(press).iter().all(|&taken| taken));
+    assert!([true, true, false].map(press).iter().all(|&taken| taken));
     assert_eq!(p.engine.model().shortcuts, [(0x41, false), (0x41, true), (0x41, false)]);
     again(&[n]);
-    assert!(!press(1), "the user set another");
+    assert_eq!(NOTHINGS.get(), 3);
+    p.press(usize::from(NOTHING.0));
+    assert!(p.engine.model().heard.iter().all(|r| !matches!(r, Request::Seen { key, .. } if key.vk == NOTHING.0)));
+    assert!(!press(true), "the user set another");
     // TSF keeps keys for a text service it activated itself, which this is not
     assert_eq!(*p.service.kept.borrow(), [n]);
     HELD_KEYS.take();

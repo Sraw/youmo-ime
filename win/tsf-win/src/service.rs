@@ -25,7 +25,8 @@ use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, GetKeyboardLayout, MAPVK_VK_TO_VSC, MapVirtualKeyW, ToUnicodeEx, VK_CAPITAL, VK_CONTROL,
+    GetFocus, GetKeyState, GetKeyboardLayout, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT,
+    KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, ToUnicodeEx, VIRTUAL_KEY, VK_CAPITAL, VK_CONTROL,
     VK_LBUTTON, VK_LWIN, VK_MENU, VK_PACKET, VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
@@ -69,12 +70,38 @@ fn kept_id(key: HeldKey) -> GUID {
     GUID { data2: key.held as u16, data3: key.vk, ..FIRST }
 }
 
+// a key no keyboard has
+const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xe8);
+
+// The program saw Alt pressed and nothing since, and would open its menu as Alt is let go.
+fn types_nothing() {
+    let input = |flags| {
+        let ki = KEYBDINPUT { wVk: NOTHING, dwFlags: flags, ..KEYBDINPUT::default() };
+        INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki } }
+    };
+    #[cfg(test)]
+    tests::NOTHINGS.set(tests::NOTHINGS.get() + 1);
+    if cfg!(not(test)) {
+        // SAFETY: whole inputs, with their size.
+        unsafe { SendInput(&[input(KEYBD_EVENT_FLAGS(0)), input(KEYEVENTF_KEYUP)], size_of::<INPUT>() as i32) };
+    }
+}
+
 // the shortcuts pressed with Alt, as the engine wrote them last
 fn held_keys_now() -> Option<Vec<HeldKey>> {
     #[cfg(test)]
     return tests::held_keys();
     #[cfg(not(test))]
     held_keys::read()
+}
+
+// Turns over at each press of the key, and not at its repeats.
+fn toggled(vk: u16) -> bool {
+    #[cfg(test)]
+    return tests::TOGGLED.with_borrow(|on| on.contains(&vk));
+    // SAFETY: a plain call.
+    #[cfg(not(test))]
+    return unsafe { GetKeyState(vk.into()) } & 1 != 0;
 }
 
 // Turns over at each press of the mouse's left button, which may move the cursor.
@@ -542,6 +569,9 @@ fn program() -> String {
 }
 
 fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
+    if w.0 == usize::from(NOTHING.0) {
+        return None;
+    }
     // SAFETY: the thread's own keyboard state, as of the message it is handling.
     let held = |key: u16| unsafe { GetKeyState(key.into()) } < 0;
     let (key, (shift, ctrl, alt)) = (w.0 as u16, (held(VK_SHIFT.0), held(VK_CONTROL.0), held(VK_MENU.0)));
@@ -1270,10 +1300,10 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         let Some(vk) = id.and_then(|id| self.kept.borrow().iter().find(|k| kept_id(**k) == *id).map(|k| k.vk)) else {
             return Ok(false.into());
         };
-        // SAFETY: plain questions.
-        let (scan, toggled) = unsafe { (MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC), GetKeyState(vk.into()) & 1 != 0) };
+        // SAFETY: a plain question.
+        let scan = unsafe { MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC) };
         // TSF does not say whether the key is held; its toggle turns over with each press and not with its repeats
-        let (press, now) = ((vk, toggled), Instant::now());
+        let (press, now) = ((vk, toggled(vk)), Instant::now());
         let before = self.kept_last.replace(Some((press, now)));
         let repeat = before.is_some_and(|(p, at)| p == press && now - at < REPEATS_WITHIN);
         let (w, l) = (WPARAM(vk.into()), LPARAM((scan << 16 | u32::from(repeat) << 30 | 1) as isize));
@@ -1281,7 +1311,11 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         if !self.would_take(context.as_ref().into(), w, l, false)?.as_bool() {
             return Ok(false.into());
         }
-        self.key(context.as_ref().into(), w, l, false)
+        let taken = self.key(context.as_ref().into(), w, l, false)?;
+        if taken.as_bool() {
+            types_nothing();
+        }
+        Ok(taken)
     }
 }
 
