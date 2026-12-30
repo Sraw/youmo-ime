@@ -61,6 +61,17 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.filter { !$0.hasPrefix("key") }, ["focus 1"])
     }
 
+    func testASessionEndedInTheMiddleOfAWordAndBegunAgainIsHeardOn() {
+        _ = type("ni")
+        YoumoController().deactivateServer(field)
+        around.pass(5)
+        YoumoController().activateServer(field)
+        XCTAssertEqual(type("hao "), [true, true, true, true])
+        XCTAssertEqual(field.text, "ni你好")
+        XCTAssertEqual(engine.said.filter { $0 == "clicked" }.count, 1)
+        XCTAssertEqual(engine.said.filter { $0.hasPrefix("focus") }, ["focus 1"])
+    }
+
     // later it would take the keyboard back from the field entered
     func testAFieldLetGoHasItsLettersAtOnce() {
         _ = type("ni")
@@ -195,11 +206,14 @@ final class ShellTests: XCTestCase {
         let other = FakeField()
         other.name = "other"
         once { YoumoController().activateServer(other) }
+        // the rest of a word ended is the program's
+        _ = engine.clicked()
         _ = type("ni")
         YoumoController().commitComposition(field)
         XCTAssertEqual(field.text, "nini")
         // the rest of what is composed stays, where a part of it went in
         once { [field] in YoumoController().commitComposition(field) }
+        _ = engine.clicked()
         _ = type("nihao")
         engine.part = true
         _ = type(" ")

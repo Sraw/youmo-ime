@@ -178,6 +178,8 @@ extension CandidateView {
 final class FakeEngine: Engine {
     var composed = ""
     var chinese = true
+    /// The rest of a word that was ended is the program's, until something else is heard.
+    private var unheard = false
     var answers = true
     var said: [String] = []
     var laid: MacWindow?
@@ -193,14 +195,19 @@ final class FakeEngine: Engine {
     }
 
     func key(key: MacKey, before: String?) -> MacShown {
-        guard answers else { return shown(put: finish()) }
+        guard answers else {
+            defer { unheard = false }
+            return shown(put: finish())
+        }
         said.append("key \(key.sym)")
         if reads(key: key) { self.before.append(before) }
         if key.sym == 0xFFE1, key.up {
             chinese.toggle()
             return shown(window: tips, passing: tips)
         }
-        let plain = !key.up && key.states == 0
+        let plain = !key.up && key.states == 0, letter = (0x61...0x7A).contains(key.sym)
+        if !key.up, !letter { unheard = false }
+        if unheard, letter { return shown() }
         if chinese, plain, (0x61...0x7A).contains(key.sym) {
             composed.unicodeScalars.append(Unicode.Scalar(UInt32(key.sym))!)
             return shown(taken: true, window: true)
@@ -221,17 +228,20 @@ final class FakeEngine: Engine {
 
     func focus(field: UInt32?, kind: MacField) {
         composed = ""
+        unheard = false
         said.append("focus \(field.map(String.init) ?? "none")\(kind.secret ? " secret" : "")\(kind.private ? " private" : "")")
     }
 
     func finish() -> String {
         defer { composed = "" }
+        unheard = unheard || !composed.isEmpty
         if !composed.isEmpty { said.append("finish") }
         return composed
     }
 
     func clicked() -> MacShown {
         said.append("clicked")
+        unheard = false
         return shown(window: !composed.isEmpty)
     }
 

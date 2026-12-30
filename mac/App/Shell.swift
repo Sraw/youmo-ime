@@ -22,6 +22,8 @@ final class Shell {
         var caret: Area?
         // it was asked for before anything was marked
         var looked = false
+        // let go with a word in it, which the engine takes to have been ended by the program
+        var cut = false
         // the window was above the line of this composition
         var over = false
     }
@@ -85,6 +87,11 @@ final class Shell {
         }
         act(fields.entered(program: program, name: name(own)), client, program, own)
         typing?.client = client
+        if let engine, typing?.cut == true {
+            typing?.cut = false
+            let shown = engine.clicked()
+            if changes(shown) { show(shown, client) }
+        }
     }
 
     /// The session of a field may end and begin again: it is known to be left only once it does not come back.
@@ -92,7 +99,10 @@ final class Shell {
         guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: name(around.name(client)),
                                       nowMs: around.now()) else { return }
         // once another field has the keyboard, letters put in here would take it from that one
-        if typing?.marked.isEmpty == false { putIn(client) }
+        if typing?.marked.isEmpty == false {
+            putIn(client)
+            typing?.cut = true
+        }
         around.after(Double(wait) / 1000) { [weak self] in
             guard let self else { return }
             act(fields.passed(nowMs: around.now()), nil)
