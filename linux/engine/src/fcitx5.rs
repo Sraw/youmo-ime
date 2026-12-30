@@ -118,7 +118,9 @@ impl<W: Window> Work<W> {
         if !ours(&now) {
             return Ok(());
         }
-        let mut new = Config::from([(THEME.into(), now[THEME].clone())]);
+        // the user may have put one of the two away
+        let both = [THEME, DARK_THEME].into_iter().filter(|key| has_ours(&now, key));
+        let mut new: Config = both.map(|key| (key.into(), now[key].clone())).collect();
         // a font the user set there since is theirs
         if now.get(FONT) == before.get(&set(FONT)) {
             let font = self.font(&now);
@@ -202,15 +204,20 @@ impl<W: Window> Work<W> {
     }
 }
 
+// whether the window has our theme, on a light desktop or a dark one
 fn ours(now: &Config) -> bool {
-    now.get(THEME).is_some_and(|t| NAMES.contains(&&**t))
+    has_ours(now, THEME) || has_ours(now, DARK_THEME)
+}
+
+fn has_ours(now: &Config, key: &str) -> bool {
+    now.get(key).is_some_and(|t| NAMES.contains(&&**t))
 }
 
 // the user's own, of what is changed here: what `now` has, but where that is ours
 fn theirs(now: &Config, before: &Config) -> Config {
-    let dark = now.get(DARK_THEME).is_some_and(|t| t == NAMES[1]);
+    let dark = has_ours(now, DARK_THEME);
     let is_ours = [
-        (THEME, "default", ours(now)),
+        (THEME, "default", has_ours(now, THEME)),
         (DARK_THEME, "default-dark", dark),
         (USE_DARK, "False", dark),
         (FONT, "Sans 10", now.get(FONT) == before.get(&set(FONT))),
@@ -350,6 +357,23 @@ mod tests {
     }
 
     #[test]
+    fn a_dark_desktop_still_has_it_where_only_the_light_theme_was_put_away() {
+        let mut w = work("dark", &NEW);
+        w.on().unwrap();
+        w.window.set(&config(&[("Theme", "Gruvbox")])).unwrap();
+        assert!(ours(&w.window.get().unwrap()));
+        let sets = *w.window.1.borrow();
+        w.dressed([look(20, 0xffff_0000), look(20, 0xff00_ff00)]).unwrap();
+        let on = w.window.get().unwrap();
+        assert_eq!((&*on["Theme"], &*on["Font"], *w.window.1.borrow()), ("Gruvbox", "Noto Sans 15", sets + 1));
+        w.off().unwrap();
+        let mut left = config(&NEW);
+        left.insert("Theme".into(), "Gruvbox".into());
+        assert_eq!(w.window.get().unwrap(), left);
+        assert!(!ours(&left));
+    }
+
+    #[test]
     fn what_was_there_is_not_guessed_at_where_it_cannot_be_read() {
         let mut w = work("broken", &NEW);
         w.on().unwrap();
@@ -391,7 +415,6 @@ mod tests {
         w.dressed([look(16, 0xffff_0000), look(16, 0xff00_ff00)]).unwrap();
         assert_eq!(w.window.get().unwrap()["Font"], "Kai 18");
         w.window.set(&config(&[("Theme", "Gruvbox")])).unwrap();
-        w.dressed([look(18, 0xffff_0000), look(18, 0xff00_ff00)]).unwrap();
         // asked for again after another theme was chosen there
         w.on().unwrap();
         assert_eq!(w.window.get().unwrap()["Theme"], "youmo");
