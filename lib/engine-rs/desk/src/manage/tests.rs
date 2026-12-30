@@ -385,7 +385,7 @@ fn a_file_of_phrases_is_counted_added_and_written_as_it_was_read() {
     assert_eq!(e.ok(json!({"do": "phrases"}))["rows"], json!([one]), "not yet");
     assert_eq!(e.error(json!({"do": "quick.import", "token": told["token"]})), "gone", "read for another thing");
     let token = read(&mut e)["token"].clone();
-    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token}))["added"], json!(1));
+    assert_eq!(e.ok(json!({"do": "phrases.import", "token": token})), json!({"added": 1, "over": 0, "most": 5_000}));
     assert_eq!(e.error(json!({"do": "phrases.import", "token": token})), "gone");
     assert_eq!(typed(&mut e, "dy")[0], "第一行\n第二行", "typed at once");
     assert_eq!(list(&e.ok(json!({"do": "phrases"})), "key"), ["dy", "dz"]);

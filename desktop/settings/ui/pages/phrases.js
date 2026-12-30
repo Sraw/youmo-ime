@@ -27,8 +27,7 @@ export async function bring(name, title, told) {
   if (read.added === 0) {
     await dialog(t('import_file'), [line], [[t('close'), false, 'first']]);
   } else if (await confirm(t('import_file'), [line], t('import_file'))) {
-    await ask(`${name}.import`, { token: read.token });
-    return told(read, true);
+    return told(await ask(`${name}.import`, { token: read.token }), true);
   }
   await ask('cancel');
 }
@@ -44,7 +43,7 @@ export const counted = (added, done) => (added === 0 ? t('import_nothing') : t(d
 
 export function told({ added, over, most }, done) {
   const said = counted(added, done);
-  return over === 0 ? said : t('import_no_room', said, over, most);
+  return over > 0 ? t('import_no_room', said, over, most) : said;
 }
 
 async function open(old) {

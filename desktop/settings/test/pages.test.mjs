@@ -8,8 +8,8 @@ import { about as aboutBase, described, progress, reads } from '../ui/pages/base
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
 import { gone, removal } from '../ui/pages/home.js';
-import { done, told } from '../ui/pages/common.js';
-import { told as phraseCounts } from '../ui/pages/phrases.js';
+import { bring as bringCommon, done, told } from '../ui/pages/common.js';
+import { bring, told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
 import { keys, leave } from '../ui/pages/keys.js';
 import { checks } from '../ui/pages/fcitx5.js';
@@ -157,6 +157,39 @@ test('an import of phrases or quick input says what of the file it takes and wha
   assert.equal(quickCounts({ ...none, bad_key: 1 }), '没有新的可以导入；没有关键词或关键词、注释太长的 1 条跳过（关键词最多 30 个字符，注释最多 30 个字）');
   assert.equal(quickCounts({ ...none, added: 4, duplicates: 1, too_long: 2, over: 3, keyless: 1 }, true),
     '已导入 4 条；重复的 1 条跳过；超过 5000 字的 2 条跳过；放不下的 3 条跳过：导入最多加到 5000 条；其中 1 条没有英文关键词（原来用中文的，旧关键词在注释里），点它们的「编辑」补上');
+});
+
+test('once it is done an import says what the engine put in, not what was counted before', async (at) => {
+  const parts = [];
+  const part = () => ({
+    on: {}, kids: [], classList: { contains: () => false },
+    setAttribute() {}, remove() {}, showModal() {}, close() {}, focus() {}, querySelector: () => null,
+    append(...kids) { this.kids.push(...kids); },
+    addEventListener(name, does) { this.on[name] = does; },
+  });
+  globalThis.document = { createElement: () => parts[parts.push(part()) - 1], body: part(), documentElement: {} };
+  setLanguage('zh');
+  at.after(() => delete globalThis.document);
+  const none = { duplicates: 0, too_long: 0, bad_key: 0, keyless: 0, over: 0, updated: 0, passed: 0, skipped: [], full: [], most: 5000 };
+  let file;
+  let done;
+  globalThis.window = {
+    addEventListener() {},
+    __TAURI_INTERNALS__: { invoke: async (name, { request }) => (name === 'file' || request.do === 'common.import' && !request.sure ? { token: 1, ...none, ...file } : { ...none, ...done })
+    },
+  };
+  // the list was changed while the question was open
+  for (const [bringIn, before, after, said] of [
+    [() => bring('phrases', '', phraseCounts), { added: 3 }, { added: 2, over: 1 }, '已导入 2 条；放不下的 1 条跳过：导入最多加到 5000 条'],
+    [() => bring('quick', '', quickCounts), { added: 3 }, { added: 1, duplicates: 2 }, '已导入 1 条；重复的 2 条跳过'],
+    [bringCommon, { added: 3 }, { added: 1, updated: 2, passed: 4 }, '已新增 1 个，更新 2 个，跳过 4 行'],
+  ]) {
+    [file, done] = [before, after];
+    const saying = bringIn();
+    await new Promise(setImmediate);
+    parts.findLast((p) => p.kids.includes(t('import_file')) && p.on.click).on.click();
+    assert.equal(await saying, said);
+  }
 });
 
 test('a word asked for over a dialog comes once it is closed, and one time', (at) => {
