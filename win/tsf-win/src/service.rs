@@ -170,6 +170,8 @@ pub struct State {
     link: RefCell<Option<Link<Dialer>>>,
     // the engine logs times, for measuring
     notes: Cell<bool>,
+    // the engine told the mode it has
+    greeted: Cell<bool>,
     field: RefCell<Option<Field>>,
     // goes up with each field entered, and is its name to the engine
     entered: Cell<u32>,
@@ -257,6 +259,7 @@ impl TextService {
             on: RefCell::default(),
             link: RefCell::default(),
             notes: Cell::new(false),
+            greeted: Cell::default(),
             field: RefCell::default(),
             entered: Cell::new(0),
             raised: Cell::new(true),
@@ -348,6 +351,7 @@ impl State {
         }
         if let Some(Welcome { chinese, notes, .. }) = welcome {
             self.notes.set(notes);
+            self.greeted.set(true);
             self.mode(chinese);
             self.note(|| format!("hello from {}", program()));
             // it may have greeted long ago, and the mode changed since in another program
@@ -1004,16 +1008,23 @@ impl TextService_Impl {
         self.turn(!chinese);
     }
 
-    // the system's switch was turned, here or by a program
+    // The system's switch was turned, here or by a program. Windows turns that of a new thread off by itself before anything
+    // there has the focus, as a file dialog's: so one says something of the user only in a field, with the mode shown the
+    // engine's. The field that comes next puts it right.
     fn turned(&self) {
         let Some((open, shown)) = self.on.borrow().as_ref().and_then(|on| Some((on.open.clone()?, on.mode.chinese())))
         else {
             return;
         };
         if let Some(chinese) = open.is().filter(|c| *c != shown) {
-            let greeted = self.notes.get();
-            self.turn(chinese);
-            self.note(|| format!("{}: the system's switch turned: chinese {chinese}, greeted before {greeted}", program()));
+            let theirs = self.greeted.get() && self.field().is_some();
+            // the engine's log has none of what is said before it greets
+            youmo_win_common::diag::note(|| {
+                format!("the system's switch turned: chinese {chinese}, by the user {theirs}")
+            });
+            if theirs {
+                self.turn(chinese);
+            }
         }
     }
 
@@ -1201,6 +1212,7 @@ impl TextService_Impl {
             }
         }
         let _ = touch::advise(manager, client);
+        self.greeted.set(false);
         self.link.replace(Some(Link::new(Dialer::new())));
         Ok(())
     }

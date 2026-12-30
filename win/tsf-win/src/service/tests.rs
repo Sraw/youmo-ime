@@ -1640,6 +1640,35 @@ fn a_click_on_the_mode_and_the_systems_switch_turn_it_once_each() {
     assert_eq!(p.engine.model().heard[before], Request::Menu);
 }
 
+// Windows turns a new thread's switch off by itself, as a file dialog's, before anything is typed in there
+#[test]
+fn the_systems_switch_says_nothing_of_the_user_where_nothing_is_typed_in() {
+    let p = Program::new();
+    // SAFETY: on the service's thread.
+    let open = unsafe {
+        let all: ITfCompartmentMgr = p.manager.cast().unwrap();
+        all.GetCompartment(&GUID_COMPARTMENT_KEYBOARD_OPENCLOSE).unwrap()
+    };
+    // SAFETY: as above.
+    let set = |v: i32| unsafe { open.SetValue(p.client, &VARIANT::from(v)).unwrap() };
+    let turns = || p.engine.model().heard.iter().filter(|r| matches!(r, Request::Mode { .. })).count();
+    p.service.focus(None, false);
+    set(0);
+    assert_eq!(turns(), 0, "left the field");
+    p.service.focus(Some(&p.context), true);
+    // SAFETY: as above.
+    let is = || unsafe { i32::try_from(&open.GetValue().unwrap()).unwrap() };
+    assert_eq!((p.mode().as_str(), is()), ("中", 1), "put right");
+    p.service.greeted.set(false);
+    set(0);
+    assert_eq!(turns(), 0, "before the engine told its mode");
+    p.service.greeted.set(true);
+    p.service.focus(Some(&p.context), true);
+    assert_eq!((p.mode().as_str(), is()), ("中", 1), "put right");
+    set(0);
+    assert_eq!((p.mode().as_str(), turns()), ("英", 1), "the user's, in a field");
+}
+
 // which is chosen and all of them, at each change; None: no more of them
 type Seen = Rc<RefCell<Vec<(Option<u32>, Vec<String>)>>>;
 
