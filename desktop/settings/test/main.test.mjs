@@ -48,7 +48,7 @@ test('an engine that does not start is asked for once, and again as the user com
 test('an engine that ended behind a page is started once by itself, and not again until something is done', async (at) => {
   let there = true;
   const answer = () => (there ? { settings: {}, methods: { on: [], all: [] }, read: true, open: true, keeps: true, pack: { is: 'ready', version: 1, bytes: 1 } } : { error: 'lost' });
-  const { asked, wait } = await begun(at, answer, LINUX);
+  const { hears, asked, wait } = await begun(at, answer, LINUX);
   const before = asked.length;
   await wait(4_000);
   assert.equal(asked.length, before + 1, 'it is looked after while it answers');
@@ -56,6 +56,15 @@ test('an engine that ended behind a page is started once by itself, and not agai
   await wait(4_000);
   await wait(60_000);
   assert.equal(asked.length, before + 2);
+  // back from another window, with something typed and not saved
+  document.activeElement = { matches: (what) => what.includes('input') };
+  hears.focus();
+  await settled();
+  assert.equal(asked.length, before + 2, 'the page stands');
+  document.activeElement = null;
+  hears.focus();
+  await settled();
+  assert.equal(asked.length, before + 3);
 });
 
 test('a page asked for while the window is made is shown once, whoever tells of it', async (at) => {
