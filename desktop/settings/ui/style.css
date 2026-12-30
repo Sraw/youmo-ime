@@ -50,6 +50,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 2px 6p
 .row .summary { color: var(--muted); font-size: 12.5px; white-space: pre-line; }
 .row.off .what > div:first-child { color: var(--muted); }
 .row .ends { display: flex; gap: 6px; align-items: center; flex: none; }
+/* under the button that imports, or a narrow window has no room for what the row says */
+.ends:has(.downloads) { flex-direction: column; align-items: flex-end; }
+.downloads { display: flex; gap: 6px; }
 button.row { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
 button.row + .row, button.row + button.row { border-top: 1px solid var(--line); }
 button.row:hover { background: var(--hover); }

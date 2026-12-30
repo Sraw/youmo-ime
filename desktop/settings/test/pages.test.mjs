@@ -7,7 +7,7 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS, voiceKeys } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { gone, made, removal, steps, voicePack } from '../ui/pages/home.js';
+import { gone, made, pack, removal, steps, voicePack } from '../ui/pages/home.js';
 import { bring as bringCommon, done, told } from '../ui/pages/common.js';
 import { bring, told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -89,6 +89,39 @@ test('the licences are told of with their file, where there is one', () => {
   const file = 'C:\\Program Files\\Youmo\\0.8.1\\licenses.txt';
   made({ system: { licenses: file } });
   assert.deepEqual(texts.sort(), [t('licenses'), t('licenses_about', file), t('licenses_open')].sort());
+});
+
+test('both places to download a pack from are in its row whatever is there, and only their names leave the page', async () => {
+  let buttons;
+  let texts;
+  globalThis.document = {
+    createElement: (tag) => {
+      const el = { tag, said: '', attributes: {}, on: {}, classList: { add() {}, contains: () => false }, focus() {}, setAttribute: (k, v) => { el.attributes[k] = v; }, addEventListener: (k, f) => { el.on[k] = f; }, showModal() {}, close() {}, remove() {}, querySelector: () => null, append(...kids) { for (const k of kids) if (typeof k === 'string') { el.said += k; texts.push(k); } } };
+      if (tag === 'button') buttons.push(el);
+      return el;
+    },
+    body: { append() {} },
+  };
+  const app = { does: (work) => work() };
+  const drawn = (is, open) => {
+    [buttons, texts] = [[], []];
+    pack({ ...app, state: { open, pack: { is, version: 5, bytes: 1 } } });
+    return buttons.map((b) => b.said);
+  };
+  const all = [t('pack_import_text'), t('pack_download_github'), t('pack_download_123')];
+  for (const [is, open] of [['missing', false], ['old', false], ['new', false], ['damaged', false], ['ready', false], ['ready', true]]) assert.deepEqual(drawn(is, open), all, is);
+
+  const asked = [];
+  const answers = { github: {}, 123: { error: 'browser', at: 'https://x/y?z#', why: '2' } };
+  globalThis.window = { __TAURI_INTERNALS__: { invoke: async (name, args) => (asked.push([name, args]), answers[args.from]) } };
+  const [, github, other] = buttons;
+  await github.on.click();
+  const closes = other.on.click();
+  await new Promise((go) => setTimeout(go));
+  assert.deepEqual(asked, [['download', { from: 'github' }], ['download', { from: '123' }]]);
+  assert.ok(texts.some((s) => s.includes('https://x/y?z#')), texts.join('|'));
+  buttons.at(-1).on.click();
+  await closes;
 });
 
 test('each way an engine ends without having begun has its words', () => {
@@ -366,10 +399,11 @@ test('the voice pack has a row where this program can listen, with what it is an
   globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
   const told = (voice_pack) => {
     texts.length = 0;
-    return voicePack({ state: { voice_pack } }) && texts.filter((text) => text !== t('voice_pack_import') && text !== t('pack_voice')).join();
+    return voicePack({ state: { voice_pack } }) && texts.filter((text) => !['voice_pack_import', 'pack_voice', 'pack_download_github', 'pack_download_123'].map((name) => t(name)).includes(text)).join();
   };
   assert.equal(told(null), null);
   assert.ok(told({ is: 'missing' }).includes('CC BY-NC-SA'));
+  assert.ok(texts.includes(t('pack_download_github')));
   assert.ok(told({ is: 'ready', version: 4, bytes: 177_000_000, enhanced: false }).startsWith(t('pack_voice_basic_long')));
   assert.ok(told({ is: 'ready', version: 1, bytes: 561_000_000, enhanced: true }).startsWith(t('pack_voice_fun_long')));
   for (const is of ['old', 'new', 'damaged']) assert.ok(told({ is, version: 2 }).includes('2'), is);

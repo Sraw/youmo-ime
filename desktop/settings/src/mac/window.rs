@@ -14,7 +14,7 @@ use tauri::{
     WindowEvent, Wry,
 };
 use youmo_settings::door::Door;
-use youmo_settings::{kinds, passed, removal};
+use youmo_settings::{downloads, kinds, passed, removal};
 
 const MAIN: &str = "main";
 const QUIT: &str = "quit";
@@ -154,6 +154,11 @@ fn licenses() -> Json {
 }
 
 #[tauri::command(async)]
+fn download(from: String) -> Json {
+    downloads::open(&from, system::browse)
+}
+
+#[tauri::command(async)]
 fn languages() -> bool {
     system::open_keyboard()
 }
@@ -209,7 +214,7 @@ pub fn run(door: Door, run: PathBuf, data: PathBuf) {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            ask, file, system, enable, languages, licenses, remove, quit
+            ask, file, system, enable, languages, licenses, download, remove, quit
         ])
         .setup(|app| Ok(open(app.handle())?))
         .build(tauri::generate_context!());

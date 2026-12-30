@@ -2,8 +2,7 @@
 
 use crate::{SETTINGS, settings_line};
 use std::collections::HashMap;
-use youmo_wire::message::Program;
-use youmo_wire::message::{Answer, Envelope, Key, Look, Request, Shown};
+use youmo_wire::message::{Answer, Envelope, Key, Look, Program, Request, Shown, TELLS_MS};
 use youmo_wire::{PROTO, speaks};
 
 struct Client {
@@ -15,9 +14,6 @@ struct Client {
     // when it was first told why, by its keys' clock
     told: Option<i64>,
 }
-
-// Long enough to read while the word goes on being typed.
-const TELLS_MS: i64 = 4_000;
 
 /// What a [Desk](crate::Desk) that comes now is to hear of a connection first.
 pub(crate) struct Known {
@@ -161,7 +157,8 @@ mod tests {
         assert_eq!(typed(&mut b, 1, Key { up: true, ..at(1050, b'n') }, true), why(""));
         assert_eq!(typed(&mut b, 1, at(1100, b'i'), true), why("i"));
         assert_eq!(typed(&mut b, 1, at(1200, b' '), true), nothing);
-        assert_eq!(typed(&mut b, 1, at(5000, b'h'), true), nothing, "not again");
+        assert_eq!(typed(&mut b, 1, at(8999, b'h'), true), why("h"), "as long as any notice");
+        assert_eq!(typed(&mut b, 1, at(9000, b'a'), true), nothing, "not again");
         say(&mut b, 2, focus(false), true);
         assert_eq!(typed(&mut b, 2, letter(b'a'), true).1, "why");
 
