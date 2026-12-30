@@ -7,6 +7,7 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
+import { removal } from '../ui/pages/home.js';
 import { told } from '../ui/pages/common.js';
 import { told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -16,6 +17,10 @@ import { auxTables, schemes } from '../ui/pages/methods.js';
 import { about, box } from '../ui/pages/rare.js';
 import { addTyped } from '../ui/pages/words.js';
 import { t } from '../ui/text.js';
+
+test('a system with its own place to uninstall from has none on the page', () => {
+  for (const system of [{ platform: 'windows' }, { platform: 'macos', removable: false }]) assert.ok(!removal({ system }));
+});
 
 test('what a backup of a later version has besides is told of with no name', () => {
   const said = skipLine({ kind: null, reason: 'newer', count: 2, examples: ['a'] });

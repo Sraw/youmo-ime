@@ -34,6 +34,8 @@ export const languages = () => call('languages');
 // Linux: KDE's page of who types for it, and whether a Shift tapped alone is ours and not fcitx5's
 export const keyboard = () => call('keyboard');
 export const shift = async (ours = null) => given(await call('shift', { ours }));
+export const remove = async (wordsStay) => given(await call('remove', { wordsStay }));
+export const quit = () => call('quit');
 export const diagnosis = async () => given(await call('diagnosis'));
 
 /** What is wrong with a common word, by the engine's name for it. */
