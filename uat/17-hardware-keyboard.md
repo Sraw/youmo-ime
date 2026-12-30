@@ -1133,6 +1133,89 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 两次登录后右下角都是幽默，不是 ENG，上屏 `你`。2、3 密码按键盘上的字母原样进去，一次就对；没有候选窗，没有幽默的图标、菜单和程序。4 没有。5 升级后和第 1 步一样；旧安装包说不能装，不改动什么；卸载后两处都没有。安装程序的日志（`C:\Program Files\Youmo\logs`）里，装完是 `let into the sign-in screen: Ok(()), listed there: Ok(true)`，卸载时是 `kept out of the sign-in screen: Ok(())`。
 - **Rust**：youmo-tip 的 `secure::tests::any_sign_of_the_sign_in_screen_is_enough_and_an_ordinary_program_has_none`、`service::tests::in_the_sign_in_screen_nothing_of_the_text_service_begins_however_it_is_activated`；youmo-setup 的 `order::tests::wherever_it_is_cut_off_no_text_service_that_types_there_is_let_into_the_sign_in_screen`、`order::tests::an_older_build_is_put_back_only_once_it_is_kept_out`。
 
+### HK-W129 [P0] Windows：带文字包的安装包，装好就能打，几个用户共用一份
+- **前提**：B0-Windows，没装过；`with-text` 的安装包；另有一个标准用户。
+- **操作**：
+  1. 一路用默认的位置装，完成页勾着「打开设置」。在记事本打 `ni` 空格。
+  2. 另一个用户登录，从开始菜单打开一次设置，在记事本打 `ni` 空格。看两人的 `%LOCALAPPDATA%\Youmo\packs`。
+- **预期**：1、2 都上屏 `你`，没有导入过；两人的 `packs` 里都没有文字包，`C:\Program Files\Youmo` 里有一个 `text-….youmopack`。
+
+### HK-W130 [P0] Windows：装到别的盘，各种程序里都能打
+- **前提**：B0-Windows，没装过；有一块 NTFS 的 D 盘。
+- **操作**：
+  1. 位置写 `D:\`，装。在记事本、浏览器、一个 32 位程序、以管理员身份运行的记事本里各打 `ni` 空格；从「中」的菜单打开设置。
+  2. 重启 Windows，再打。
+- **预期**：都上屏 `你`，设置窗口在最前面。引擎和文字包在 `D:\Youmo`，`C:\Program Files\Youmo\<构建>` 里只有 DLL、`youmo-setup.exe`、`youmo-start.exe`、`files.txt`。
+
+### HK-W131 [P0] Windows：别的用户换掉上层的文件夹，也换不掉输入法
+- **前提**：B0-Windows，标准用户甲自己建了 `D:\软件`；另有用户乙。
+- **操作**：
+  1. 装到 `D:\软件`。甲试着改、删 `D:\软件\Youmo` 里的文件，在引擎跑着时给 `D:\软件` 改名。
+  2. 所有引擎都不在跑时（注销后用另一个管理员结束），甲给 `D:\软件` 改名，自己建一个同样的 `D:\软件\Youmo\<构建>\youmo-engine.exe`（换成记事本）；再换成指向别处的 junction。每次都让乙登录，打字。
+  3. 在那种状态下，运行新版的安装包装到 `C:` 的默认位置，再卸载。
+- **预期**：1 都不行。2 乙那里不启动甲的程序，打字只出字母。3 装得上、卸得掉，甲放的文件一个不少，卸载时说 `D:\软件\Youmo` 里的没删掉。
+
+### HK-W132 [P1] Windows：不能装的位置，话说得对，什么都不改
+- **前提**：B0-Windows，没装过；有 U 盘、USB 硬盘、一块 exFAT 盘。
+- **操作**：
+  1. 位置依次写：U 盘、USB 硬盘、`\\localhost\c$\x`、exFAT 盘、`C:\Windows\x`、自己的「文档」、不存在的盘、有别的文件的 `D:\Youmo`、快满的盘。每次点「安装」。
+- **预期**：每次说清为什么，回到位置页；没有留下文件夹，没有 `HKLM\SOFTWARE\Youmo\Builds` 里的记录。
+
+### HK-W133 [P0] Windows：从 0.8.1 更新，开着的程序接着打
+- **前提**：B0-Windows，装着 0.8.1，有学过的词和自己导入的文字包；开着记事本。
+- **操作**：
+  1. 装新版，不改位置。不重开记事本，打 `ni` 空格。
+  2. 再装更新的一版。
+- **预期**：1 说明页写着从哪版更新到哪版，位置页出现一次，填着原来的位置；上屏 `你`，词和设置都在。2 不出现位置页，点「更新」就装。
+
+### HK-W134 [P1] Windows：换位置
+- **前提**：B0-Windows，装在默认位置，用 `with-text` 装的。
+- **操作**：
+  1. 用同一个版本**不带**文字包的安装包，选 `D:\`。重开记事本，打字。
+  2. 再换回默认位置。
+- **预期**：说明页写着已经装好了、装在哪里。1、2 换完都能打中文，旧位置的 `Youmo`（默认位置只有里面的引擎和文字包）清掉了。
+
+### HK-W135 [P1] Windows：随安装包来的文字包和自己导入的
+- **前提**：B0-Windows，用 `with-text` 装的，文字包是 v5。
+- **操作**：
+  1. 用不带文字包的新版更新，打字。
+  2. 导入一个更旧的文字包，打字，看设置首页；再点改用随输入法装的。
+  3. 导入一个更新的，再用带 v5 的安装包装一次。
+- **预期**：1 照常能打。2 用的是自己选的旧包，首页写着另一个没在用；改用以后自己那份删掉了。3 用的还是自己的新包，没有删。
+
+### HK-W136 [P1] Windows：装的盘不在
+- **前提**：B0-Windows，装在 D 盘。
+- **操作**：
+  1. 脱机 D 盘后重启，打字；再联机，等一分钟，打字。
+  2. 再脱机，卸载。
+- **预期**：1 盘不在时只出字母，没有弹窗；接上一分钟内能打中文。2 卸得掉，最后说 D 盘里的文件没删掉。
+
+### HK-W137 [P1] Windows：装到一半断掉
+- **前提**：B0-Windows，装着旧版，在 D 盘。
+- **操作**：
+  1. 装新版，分别在放文件、放文字包、登记、清理旧版本时结束安装程序；再各做一次强制断电。每次之后打字，再装一次。
+  2. 让登记失败（停掉「任务计划程序」服务），看旧版。
+- **预期**：每次之后旧版或新版能打中文；再装一次就干净，D 盘和 `C:\Program Files\Youmo` 里各只有一个构建，没有 `text.part`。2 旧版还能打，还在「应用」列表里。
+
+### HK-W138 [P1] Windows：不要窗口的安装
+- **前提**：B0-Windows，没装过。
+- **操作**：
+  1. `<安装包> /S`；`<安装包> /S /D=D:\软 件`；`/S /D=` 一个 U 盘。各看退出码（`cmd /c start /wait`）。
+- **预期**：没有窗口。前两个退出码 0，装在 Program Files 和 `D:\软 件\Youmo`；第三个是 6，`HKLM\SOFTWARE\Youmo` 的 `Refused` 是 `removable`，原来装的没变。
+
+### HK-W139 [P2] Windows：安装程序每一页的样子
+- **前提**：B0-Windows，100%、150%、200% 缩放；中文和英文的 Windows；深色模式。
+- **操作**：
+  1. 每种走一遍新装、更新、同版本、换回旧版的页面。用 `with-text` 装时量一次从点「安装」到完成的时间。
+- **预期**：字不缺、不叠，按钮上的字对；从点「安装」到完成在固态硬盘上 15 秒左右。
+
+### HK-W140 [P1] Windows：卸载干净
+- **前提**：B0-Windows，装在 D 盘，用 `with-text` 装的，学过词。
+- **操作**：
+  1. 卸载，不勾；看 D 盘、`C:\Program Files\Youmo`、注册表、任务计划程序、开始菜单、`%LOCALAPPDATA%\Youmo`。
+  2. 再装，卸载时勾上「同时删除……」。
+- **预期**：1 前五处都没有了（还被占着的 DLL 重启后没有），学到的词还在。2 学到的词也没有了。
+
 ### HK-W126 [P0] Windows：真的重启电脑，终端的中文标点还是上次切的
 - **前提**：B0-Windows（用安装包装的）；拼音；Windows Terminal。
 - **操作**：

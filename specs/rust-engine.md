@@ -935,13 +935,26 @@ function itself 7–300 ns.
   `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
   the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
 - **Installed.** Each build has a folder of its own under `Program Files\Youmo\`, named by its version and a stamp never used
-  before, as programs keep the DLL they loaded and Windows may still be to delete an older folder at its next start; both
-  kinds of DLL lie in it, as the text service takes only an engine beside its own build. `win/setup/installer/youmo.nsi`
+  before, as programs keep the DLL they loaded and Windows may still be to delete an older folder at its next start: both
+  kinds of DLL, `youmo-setup.exe` and `youmo-start.exe`, as every program and every user runs these. The engine, the settings
+  program and their files lie in a folder of the same name wherever the user chose (`<place>\Youmo\<build>`, or here), the
+  text pack that came with the installer beside it (`text-<digest>.youmopack`, one for all users: `desk`'s `shared`); both
+  are written down in `HKLM\SOFTWARE\Youmo\Builds\<build>` (`Place`, `Pack`) before anything is put there. The text service
+  takes an engine beside its own build or in the place written down for the engine's (`engine.rs`).
+  `win/setup/installer/youmo.nsi`
   (`win/tools/package.sh` builds it, from a commit) writes the files and has no plug-in, which would be a DLL unpacked where
   the user can write and loaded with an administrator's rights. `win/setup` (`youmo-setup.exe`, an administrator's) does the
   machine's part from that folder: the registration (`common`'s `tip.rs`, which `DllRegisterServer` shares), the system's
   list of programs, every user's task pointed to the new engine (`task.rs`), then `HKLM\SOFTWARE\Youmo`'s `Folder`, the
   floor and the sign-in screen's category.
+  The place's folder `Youmo` is made the administrators' (`place.rs`, which also says what places are refused), but one
+  above it may be a user's, who could rename it and put another there. So nothing trusts it by its path: `youmo-start.exe`
+  (`win/start`), which the tasks, the shortcut and the engine's 「设置…」 run, opens the folder and the program so that
+  neither can be moved or replaced (`common`'s `held.rs`), looks at where they truly lie and who may change them
+  (`rights.rs`), and holds them while the program runs. The installer does the same: `youmo-setup hold` keeps the place
+  while NSIS writes, `install` flushes what was written and renames the text pack only once all of it was read, and
+  `sweep`, once the new build is in use, deletes the builds before by the names in their `files.txt`, never all there is.
+  NSIS itself deletes nothing in the place. A build whose drive is away stays written down and goes at a later install.
   The engine and the settings window watch that line (`installed.rs`) and end by themselves once it names another build or
   is gone, the engine after writing down what it learned; the next key or the task starts the new one. Nothing ends a
   process of another user. The user's part is the settings program's (`user.rs`), never the administrator's, who may be
