@@ -3,7 +3,7 @@
 
 use crate::{Desk, shown};
 use youmo_typist::card::{CardHead, CharShown, ReadingShown, WordShown};
-use youmo_typist::menu::MenuLine;
+use youmo_typist::menu::{MenuDone, MenuLine};
 use youmo_wire::message::{Card, Row, Shown};
 
 /// The row that shuts the card; no card has as many.
@@ -17,6 +17,7 @@ enum Act {
     Commit,
     Menu(i32),
     Then(Vec<MenuLine>),
+    Undo(i64),
 }
 
 pub(crate) struct Held {
@@ -25,13 +26,16 @@ pub(crate) struct Held {
     index: i32,
     text: String,
     menu: Vec<MenuLine>,
+    // what was done last and may be taken back: what was said of it, and its token
+    undo: Option<(String, i64)>,
     // its menu is one that teaches
     learns: bool,
 }
 
 impl Held {
-    fn new(index: i32, text: &str, head: Option<&CardHead>, menu: Vec<MenuLine>, learns: bool) -> Held {
-        let mut held = Held { card: Card::default(), acts: Vec::new(), index, text: text.to_owned(), menu, learns };
+    // on the candidate in its place now
+    fn with(self, head: Option<&CardHead>) -> Held {
+        let mut held = self;
         held.show(head);
         held
     }
@@ -61,6 +65,9 @@ impl Held {
             }
         }
         self.lines(&self.menu.clone());
+        if let Some((said, token)) = self.undo.clone() {
+            self.row("撤销", said, Act::Undo(token));
+        }
     }
 
     fn word(&mut self, word: &WordShown) {
@@ -78,9 +85,8 @@ impl Held {
         self.card.lines.extend(c.lines.iter().cloned());
     }
 
-    // a desktop's window puts nothing on the clipboard
     fn lines(&mut self, lines: &[MenuLine]) {
-        for line in lines.iter().filter(|l| !l.copies) {
+        for line in lines {
             match (line.enabled, line.then.is_empty()) {
                 (false, _) => self.card.rows.push(Row { text: line.label.clone(), ..Row::default() }),
                 (true, true) => self.row(&line.label, String::new(), Act::Menu(line.id)),
@@ -102,9 +108,15 @@ impl Desk {
         let Some((index, text)) = there else { return Ok(self.now()) };
         let text = &*text;
         let head = if self.cards { self.typist.card(index, text, true)? } else { None };
-        let menu = self.typist.menu(index, text, true, self.learns())?;
+        let learns = self.learns();
+        let mut menu = self.typist.menu(index, text, true, learns)?;
+        if self.clipboard.is_none() {
+            uncopied(&mut menu);
+        }
         if head.is_some() || !menu.is_empty() {
-            self.card = Some(Held::new(index, text, head.as_ref(), menu, self.learns()));
+            let undo = self.undo.clone().filter(|_| learns);
+            let held = Held { card: Card::default(), acts: Vec::new(), index, text: text.into(), menu, undo, learns };
+            self.card = Some(held.with(head.as_ref()));
         }
         Ok(self.now())
     }
@@ -121,10 +133,15 @@ impl Desk {
                 return self.typist.pick(held.index, &held.text, self.learns()).map(|r| shown(r, true));
             }
             // what was offered in front is not done for a program behind
-            Some(Act::Menu(_)) if held.learns && !self.learns() => return Ok(self.now()),
+            Some(Act::Menu(_) | Act::Undo(_)) if held.learns && !self.learns() => return Ok(self.now()),
             Some(Act::Menu(id)) => {
                 let done = self.typist.menu_act(id)?;
-                return Ok(Shown { tip: done.said, ..shown(done.reply, true) });
+                return Ok(self.did(done));
+            }
+            Some(Act::Undo(token)) => {
+                self.undo = None;
+                let done = self.typist.undo_act(token)?;
+                return Ok(self.did(done));
             }
             Some(Act::Then(lines)) => {
                 (held.card.rows, held.acts) = (Vec::new(), Vec::new());
@@ -140,4 +157,22 @@ impl Desk {
         self.card = Some(held);
         Ok(self.now())
     }
+
+    // an act on a candidate, told of: what it can be taken back by is kept, and what it gives is copied
+    pub(crate) fn did(&mut self, done: MenuDone) -> Shown {
+        if done.undo != 0 {
+            self.undo = Some((done.said.clone(), done.undo));
+        }
+        let copied = done.copy.is_none_or(|text| self.clipboard.is_some_and(|copy| copy(&text)));
+        let said = if copied { done.said } else { NOT_COPIED.to_owned() };
+        Shown { tip: said, ..shown(done.reply, true) }
+    }
+}
+
+const NOT_COPIED: &str = "没复制成，再试一次";
+
+// where the system has no clipboard for the engine
+fn uncopied(lines: &mut Vec<MenuLine>) {
+    lines.retain(|l| !l.copies);
+    lines.iter_mut().for_each(|l| uncopied(&mut l.then));
 }

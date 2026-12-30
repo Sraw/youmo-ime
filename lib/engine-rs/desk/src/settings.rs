@@ -16,7 +16,8 @@ pub const METHODS: &str = "input_methods";
 /// that restore left a phone's default of 单词提示 out.
 pub const METHODS_AWAY: &str = "input_methods_away";
 pub(crate) const HINTS_OFF: &str = "hints_off";
-const HABITS: &str = "learning.use_habits";
+/// 用我的输入习惯.
+pub(crate) const HABITS: &str = "learning.use_habits";
 const AUTO_BACKUP: &str = "learning.auto_backup";
 const SWITCHING: &str = "hardware_switch_shortcuts";
 const ORIENTATION: &str = "candidates_window_orientation";
@@ -31,6 +32,8 @@ const DARK_KEPT: &str = "dark_mode_theme_kept";
 const NORMAL_KEPT: &str = "normal_mode_theme_kept";
 /// A computer's own (the schema has it on computers alone): a backup carries it, and a phone restoring one skips it.
 pub const AUTOCORRECT: &str = "desk_english_autocorrect";
+// a computer's own as well
+const PAGE_KEYS: &str = "desk_page_keys";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
@@ -53,6 +56,8 @@ pub struct Settings {
     pub autocorrect: bool,
     /// The shortcuts as the user set them.
     pub shortcuts: Bindings,
+    /// The keys that turn the page back and on, beside `-` `=`.
+    pub page_keys: Option<(char, char)>,
     /// What was left out, and why.
     pub wrong: Vec<String>,
     /// Nobody's: settings.json is not read yet, or does not read.
@@ -91,6 +96,7 @@ impl Default for Settings {
             reads: false,
             autocorrect: false,
             shortcuts: Bindings::default(),
+            page_keys: None,
             wrong: Vec::new(),
             stand_in: true,
         }
@@ -152,6 +158,13 @@ impl Settings {
                 (_, Value::Bool(on), NORMAL_KEPT) => out.theme.normal_kept = *on,
                 (_, Value::Text(t), ORIENTATION) => out.vertical = (t != "Automatic").then(|| t == "Vertical"),
                 (_, Value::Int(n), FONT_SIZE) => out.font_size = u16::try_from(*n).ok(),
+                (_, Value::Text(t), PAGE_KEYS) => {
+                    out.page_keys = match t.as_str() {
+                        "Brackets" => Some(('[', ']')),
+                        "CommaPeriod" => Some((',', '.')),
+                        _ => None,
+                    }
+                }
                 (_, Value::Text(t), DESK_SHORTCUTS) => {
                     let (set, wrong) = Bindings::read(t);
                     out.shortcuts = set;

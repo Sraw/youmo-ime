@@ -123,7 +123,7 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
     let lost: Vec<&String> = android.difference(&windows).collect();
     // and a computer's own settings, which a phone skips
     let extra: Vec<&String> = windows.difference(&android).collect();
-    assert!(extra.iter().all(|l| l.contains("desk_english_autocorrect") || l.contains("desk_shortcuts")), "{extra:#?}");
+    assert!(extra.iter().all(|l| l.starts_with("setting\tdesk_")), "{extra:#?}");
     // the phone's defaults of what a computer has its own default for are not taken
     let gone = |l: &String| {
         l.starts_with("file\tclipboard/favorites.json\t")

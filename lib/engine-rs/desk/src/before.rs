@@ -1,5 +1,6 @@
 //! What the engine knows to stand before the cursor, by which a text a shell reads there is news to it or not.
 
+use std::time::{Duration, Instant};
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_wire::message::{BEFORE_MOST, Before, Key};
 
@@ -49,6 +50,114 @@ impl Stands {
         } else {
             self.0 = None;
         }
+    }
+}
+
+// a word's length and some: past it there is more to delete than to type
+const JUST_MOST: usize = 8;
+/// As long as they are kept, once nothing more is typed.
+pub(crate) const JUST_FOR: Duration = Duration::from_secs(5 * 60);
+
+// what a word was asked for of, for the settings' page till it has it: of `field`, and since then
+struct Asked {
+    text: String,
+    field: Option<(u64, u32)>,
+    since: Instant,
+}
+
+/// The characters just typed in a field, for a word to be made of; in memory alone.
+#[derive(Default)]
+pub(crate) struct Just {
+    field: Option<(u64, u32)>,
+    text: Vec<char>,
+    since: Option<Instant>,
+    asked: Option<Asked>,
+}
+
+impl Just {
+    /// The engine put `text` in. A mark or a letter as typed begins anew.
+    pub(crate) fn put(&mut self, field: Option<(u64, u32)>, text: &str) {
+        self.typed(field);
+        if self.field != field {
+            self.text.clear();
+            self.field = field;
+        }
+        for c in text.chars() {
+            if c.is_alphabetic() && !c.is_ascii() { self.text.push(c) } else { self.text.clear() }
+        }
+        self.text.drain(..self.text.len().saturating_sub(JUST_MOST));
+        self.since = Some(Instant::now());
+    }
+
+    /// The program got `key`, typed in `field`.
+    pub(crate) fn passed(&mut self, field: Option<(u64, u32)>, key: &Key) {
+        if key.up || crate::is_held(key.sym) {
+            return;
+        }
+        self.typed(field);
+        match key.sym {
+            KeySyms::BACKSPACE if key.states & !KeyStates::SHIFT == 0 => _ = self.text.pop(),
+            _ => self.text.clear(),
+        }
+    }
+
+    // The page's own field may have the focus before the page asks: what is asked goes once another is typed in.
+    fn typed(&mut self, field: Option<(u64, u32)>) {
+        self.asked.take_if(|a| a.field != field);
+    }
+
+    /// `text` stands before the cursor, which another may have moved.
+    pub(crate) fn stands(&mut self, text: &str) {
+        if !text.ends_with(&self.text.iter().collect::<String>()) {
+            self.text.clear();
+        }
+    }
+
+    /// `field` is typed in now.
+    pub(crate) fn entered(&mut self, field: (u64, u32)) {
+        if self.field != Some(field) {
+            self.text.clear();
+        }
+    }
+
+    /// The client `id` has no field any more.
+    pub(crate) fn gone(&mut self, id: u64) {
+        self.asked.take_if(|a| a.field.is_some_and(|f| f.0 == id));
+        if self.field.is_some_and(|f| f.0 == id) {
+            self.text.clear();
+        }
+    }
+
+    /// A field nothing may be known of is typed in now.
+    pub(crate) fn private(&mut self) {
+        self.asked = None;
+    }
+
+    /// What goes on is typed elsewhere, or as something else.
+    pub(crate) fn ends(&mut self) {
+        self.text.clear();
+    }
+
+    /// What was typed in `field`, with none held in the one there was last, is what a word is asked for of.
+    pub(crate) fn ask(&mut self, field: Option<(u64, u32)>) {
+        let here = field.is_none() || field == self.field;
+        let text = if here { self.text.iter().collect() } else { String::new() };
+        self.asked = Some(Asked { text, field: self.field, since: Instant::now() }).filter(|a| !a.text.is_empty());
+    }
+
+    pub(crate) fn take(&mut self) -> String {
+        self.asked.take().map(|a| a.text).unwrap_or_default()
+    }
+
+    /// How long the first of the two is kept still, each forgotten here once that is over; None: there is nothing.
+    pub(crate) fn left(&mut self, now: Instant) -> Option<Duration> {
+        let left = |since| JUST_FOR.checked_sub(now.saturating_duration_since(since)).filter(|l| !l.is_zero());
+        let text = self.since.filter(|_| !self.text.is_empty()).and_then(left);
+        if text.is_none() {
+            self.text.clear();
+        }
+        self.asked.take_if(|a| left(a.since).is_none());
+        text.into_iter().chain(self.asked.as_ref().and_then(|a| left(a.since))).min()
     }
 }
 

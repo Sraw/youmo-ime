@@ -1003,6 +1003,95 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 终端里是 `,`，记事本是「，」；2 三处都是「，」；3 菜单里有勾（是这个程序自己的，不是终端的），点了以后只有记事本变成 `,`，终端照旧；4 和重启前一样；5 记事本变回「，」，终端不变。全角、繁體和中/英是所有程序共用的。
 - **Rust**：youmo-desk 的 `home::tests::a_terminals_marks_and_the_others_are_as_last_turned_in_every_program_and_after_the_engine_starts_again`、`tests::a_menu_with_no_field_has_the_toggles_of_the_program_that_asks_and_not_of_the_last_one_typed_in`。
 
+### HK-W114 [P1] Windows：基础词库导入、关闭、删除
+- **前提**：B0-Windows；`uat/fixtures` 的 `dict-words.txt`（有「氪喵糖铺」）在这台电脑上，记事本开着。
+- **操作**：
+  1. 设置 → 用户词库 → **基础词库**，点「导入」选这个文件，看确认框，点 **导入词库**。
+  2. 导入的进度走着的时候在记事本里打字；完成后打 `kemiaotangpu`。
+  3. 点它的 **关闭**，好了再打一次；点 **开启**，再打一次；点 **删除**。
+  4. 换一个几十万词以上的词库导入，中途点 **取消**。
+- **预期**：1 确认框写着文件名、认出的格式和词数。2 进度那一行一步一步走，打字一直不卡；完成后提示导入完成和词数，停下两三秒后候选里有「氪喵糖铺」，不用重启。3 关闭后没有它，开启后又有，删除先问一次，删了就没有。4 取消后列表里没有它，原来的照旧。
+- **Rust**：youmo-desk 的 `manage::tests::a_dictionary_imported_is_typed_turned_off_and_deleted`、`run::tests::keys_are_answered_while_a_dictionary_is_compiled_and_its_words_come_once_nothing_is_typed`、`manage::tests::while_dictionaries_are_compiled_nothing_moves_their_files_and_an_import_may_be_cancelled`；页面 `desktop/settings/test/pages.test.mjs`。
+
+### HK-W115 [P1] Windows：导入坏的词库、导入到一半被结束，原来的词库照用
+- **前提**：HK-W114 的 `dict-words.txt` 已导入；一张改名成 `photo.txt` 的照片，一个截掉一半的 `.scel`，一个几十万词以上的词库。
+- **操作**：
+  1. 在「基础词库」里依次导入照片、半个 `.scel`、和已有的同名的文件。
+  2. 导入大词库，进度走到一半时在任务管理器里结束 `youmo-engine.exe`；打 `kemiaotangpu`，再打开「基础词库」。
+  3. 再选大词库，在「正在分析格式…」时点 **取消**；再选一次，这时关掉设置窗口。
+- **预期**：1 都说为什么不能导入，列表和候选不变。2 引擎自己再起来，候选里照样有「氪喵糖铺」；列表里大词库要么没有，要么过一会儿整个可用，没有半个的。3 取消后马上回到列表，什么都没加，能马上再选文件；关掉窗口后引擎不再占着处理器。
+- **Rust**：youmo-desk 的 `manage::tests::a_file_being_read_for_the_dictionaries_is_stopped_by_cancel_and_by_the_page_gone`、`manage::tests::a_file_that_is_no_dictionary_is_refused_and_those_there_stay`、`manage::tests::killed_at_any_moment_of_an_import_the_dictionaries_there_were_are_typed`。
+
+### HK-W116 [P1] Windows：恢复手机备份后，备份里的基础词库能打
+- **前提**：B0-Windows；手机上把 `dict-words.txt` 并入了基础词库，备份的文件拷到这台电脑。
+- **操作**：设置 → 备份与恢复，恢复它；在记事本里打 `kemiaotangpu`；看「用户词库 → 基础词库」；点「撤销上次恢复」，再打一次。
+- **预期**：恢复后不用做别的，过一会儿候选里有「氪喵糖铺」，「基础词库」里列着它；撤销后都没有了。
+- **Rust**：youmo-desk 的 `manage::tests::a_restored_backups_dictionaries_are_compiled_and_typed`。
+
+### HK-W117 [P1] Windows：↑ ↓ Tab 移动候选的高亮
+- **前提**：B0-Windows；拼音，记事本开着。
+- **操作**：
+  1. 打 `shi`，按 `↓`、`Tab`、`↑`、`Shift+Tab`；一直按 `↓` 过了这一页最后一个，再按 `↑`；停在第三个，按空格。
+  2. 打 `shi`，移到第三个，按 `,`；再打 `shi`，移到第二个，按回车；再打 `shi`，按 `=` 翻到第二页，按 `,`。
+  3. 选过的词移到高亮上，按 `Shift+Delete`。
+  4. 没在打字时按 `↑` `↓` `Tab`。
+- **预期**：1 高亮跟着走，`Shift+Tab` 不切中英；过了最后一个翻到下一页第一个，`↑` 回到上一页最后一个；空格上屏高亮的那个。2 上屏第三个加「，」；回车上屏 `shi`；翻页那次上屏第二页的第一个加「，」。3 忘掉的是高亮的那个。4 归记事本：移动光标、打出 Tab。
+- **Rust**：youmo-desk 的 `tests::arrows_and_tab_move_the_highlight_through_the_pages_and_space_picks_it`、`tests::what_ends_the_word_puts_in_the_highlighted_one`、`tests::shift_delete_forgets_the_candidate_the_highlight_was_moved_to`；手机的实体键盘不变：`tests::a_phones_hardware_keyboard_has_none_of_a_desktops_keys_over_the_candidates`。
+
+### HK-W118 [P1] Windows：`;` `'` 选第二、三个，翻页键能加一对
+- **前提**：B0-Windows；启用拼音、双拼、五笔。
+- **操作**：
+  1. 拼音打 `shi` 按 `;`；打 `xi` 按 `'` 再打 `an`。五笔打 `g`，分别按 `;`、`'`。
+  2. 双拼方案选微软，打 `y;`；再打 `ui` 按 `;`。
+  3. 设置 → 快捷键，**翻页键** 选「- = [ ]」，打 `shi` 按 `]`、`[`；没在打字时按 `[`。换成「- = , .」再试一遍。
+- **预期**：1 `;` 上屏第二个；拼音里 `'` 是隔音符，出「西安」；五笔 `'` 上屏第三个。2 `y;` 是 ying；`ui;` 上屏第一个加「；」。3 默认「- =」时 `[` `]` `,` `.` 都是标点；选了以后打字时翻页，没在打字时照样打标点。
+- **Rust**：youmo-desk 的 `tests::semicolon_and_quote_pick_the_second_and_third_where_they_are_no_code`、`tests::the_pair_of_keys_set_turns_the_page_and_none_does_until_then`；页面 `desktop/settings/test/pages.test.mjs`。
+
+### HK-W119 [P1] Windows：打字时加词，带上刚打的几个字
+- **前提**：B0-Windows；拼音，记事本开着，设置窗口关着。
+- **操作**：
+  1. 打两个词（不打标点），按 `Ctrl+Alt+Shift+A`；在框里改成想加的词，点 **添加**，回到记事本打它的拼音。
+  2. 打一个词，右键「中」点 **加词…**；取消后不打字再点一次。
+  3. 打一个词、按 `Backspace`、再打几个字母不选字，按 `Ctrl+Alt+Shift+A`。
+  4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键。
+  5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词。5 都回到最前面；对话框关掉后出「添加词」。
+- **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+
+### HK-W120 [P1] Windows：分两段选出来的词，打过两次第三次直接出来
+- **前提**：B0-Windows；拼音，记事本；一个词库里没有的 2–4 字的词（比如一个人名）。
+- **操作**：打它的全部拼音，分两段选字上屏，打一个「，」；再来一遍；第三次打同样的拼音。
+- **预期**：第三次它排第一，空格上屏。
+- **Rust**：youmo-desk 的 `tests::a_word_picked_in_two_pieces_twice_comes_whole_the_third_time`。
+
+### HK-W121 [P1] Windows：右键候选做的事能撤销，「为什么排在这」能复制
+- **前提**：B0-Windows；拼音，记事本。
+- **操作**：
+  1. 打 `ni`，右键点一个候选，屏蔽它（要点 **确定屏蔽**）；再右键点另一个候选，点最下面的 **撤销**。
+  2. 用固定首位、往后排、`Shift+Delete` 忘掉各做一次，每次再右键点一个候选撤销。
+  3. 右键点候选，点 **为什么排在这**，再点 **复制给开发者**，在记事本里粘贴。
+- **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。
+- **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`。
+
+### HK-W122 [P1] Windows：自定义短语、快速输入的导入导出
+- **前提**：B0-Windows；手机上 **自定义短语** 和 **快速输入** 各导出一个文件，拷到电脑上；另有一张照片改名成 `photo.txt`。
+- **操作**：
+  1. 设置 → **自定义短语** → **导入**，选手机的文件，看清楚再确定；打其中一个输入码。
+  2. 再导入同一个文件；导入 `photo.txt`。
+  3. 点 **导出** 存成文件，删掉一条，再导入这个文件。
+  4. **快速输入** 页照 1–3 做一遍，用 `Ctrl+Shift+\` 打开看；导出的 `QuickPhrase.mb` 用手机导入。
+- **预期**：1 先说「导入 N 条短语」，确定后才加，列表里有，马上打得出。2 第二次是 0 条，没有重复的；照片那次说这不是文本文件，原来的都在。3 删掉的那条回来，关掉的仍是关的。4 先说导入几条、跳过几条重复，确定后加；手机能读电脑导出的，内容、注释、目录一样。取消选文件或确认时什么都不变。列表是空的时没有「导出」。
+- **Rust**：youmo-desk 的 `manage::tests::a_file_of_phrases_is_counted_added_and_written_as_it_was_read`、`manage::tests::a_file_of_quick_input_is_counted_added_and_written_as_fcitx_reads_it`。
+
+### HK-W123 [P1] Windows：「中」的菜单里点「不用我的输入习惯」
+- **前提**：B0-Windows；拼音；有一个自己的词（比如人名）打它的拼音排第一，和一条自定义短语。
+- **操作**：
+  1. 右键「中」点 **不用我的输入习惯**，在记事本打那个词和短语的编码；连着选几次一个靠后的候选。
+  2. 再右键「中」看这一项，打开设置看 **用户词库** 页；重新登录 Windows 后再看菜单。
+  3. 再点一次这一项，重新打。
+- **预期**：1 自己的词和短语都不出现，选过的候选不往前挪。2 这一项前面打了勾，设置里 **用我的输入习惯** 是关的；重新登录后还是。3 勾没了，自己的词和短语回来，借出去时选的没有学进去。
+- **Rust**：youmo-desk 的 `run::tests::the_menus_line_puts_the_users_habits_aside_and_takes_them_up_again`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+
 ## Linux
 
 在 sraw-server 的容器里跑（linux/README.md）：引擎和插件是真的，fcitx5 是真的，框是测试程序经 D-Bus 建的。先 `linux/test/compile.sh`，再

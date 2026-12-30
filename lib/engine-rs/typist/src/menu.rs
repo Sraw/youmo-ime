@@ -273,8 +273,12 @@ impl Typist {
     /// A hardware keyboard's Shift+Delete: the page's highlighted candidate deleted or what it learned forgotten, as its
     /// menu's line does (Android's `forgetHighlighted`). None where none is highlighted or it has no such line.
     pub fn forget_highlighted(&mut self, learning: bool) -> Result<Option<MenuDone>, String> {
+        self.forget_at(self.shown_now().page_cursor, learning)
+    }
+
+    /// The same of the candidate at [index] of the page.
+    pub fn forget_at(&mut self, index: i32, learning: bool) -> Result<Option<MenuDone>, String> {
         let shown = self.shown_now();
-        let index = shown.page_cursor;
         let Some(text) = usize::try_from(index).ok().and_then(|i| shown.candidates.get(i)) else { return Ok(None) };
         if !learning || shown.quick_phrase {
             return Ok(None);

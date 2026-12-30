@@ -32,6 +32,13 @@ impl Typist {
         self.host.would_take(&self.engine, sym, states, up).map_err(|e| describe(&e))
     }
 
+    /// With an input method's candidates for what is typed on show: whether [c] is one of its code's keys, and whether
+    /// what is typed ends with it, the first candidate going in. None with anything else on show.
+    pub fn reads_next(&self, c: char) -> Result<Option<(bool, bool)>, String> {
+        let c = c.encode_utf16(&mut [0; 2])[0];
+        self.host.reads_next(&self.engine, c).map_err(|e| describe(&e))
+    }
+
     /// The folder [Typist::turn_quick_folder] has 快速输入's open list viewed by ("" 未分类); None: all together.
     pub fn quick_list_folder(&self) -> Result<Option<String>, String> {
         self.host.quick_list_folder().map_err(|e| describe(&e))

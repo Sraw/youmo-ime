@@ -1191,6 +1191,12 @@ impl RustHost {
         })
     }
 
+    /// With an input method's candidates for what is typed on show: whether [c] is one of its code's keys, and whether
+    /// what is typed ends with it ([HostCore::composing], [Engines::reads_next]); None with anything else on show.
+    pub fn reads_next(&self, engine: &RustEngine, c: u16) -> Result<Option<(bool, bool)>, EngineError> {
+        self.ask(|h| h.composing())?.map(|im| engine.reads_next(&im, c)).transpose()
+    }
+
     // [f] at [time], with the events it made (the timers' due by then first)
     fn run(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>) -> bool) -> Result<RsHostOut, EngineError> {
         let mut s = self.state()?;

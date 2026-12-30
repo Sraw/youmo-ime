@@ -111,6 +111,12 @@ pub trait System {
     /// What tells the bytes the user may still write where a path is.
     fn free(&self) -> fn(&Path) -> Option<u64>;
 
+    /// What puts a text on the clipboard, for the row of a candidate's card that copies: false where it was not put there.
+    /// None: the engine's process cannot, and the row is left out.
+    fn clipboard(&self) -> Option<fn(&str) -> bool> {
+        None
+    }
+
     /// Starts the settings program on `page`, or brings the one there to the front.
     fn open_settings(&self, page: &str) -> Result<(), String>;
 

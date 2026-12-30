@@ -89,10 +89,15 @@ export function dialog(title, body, buttons) {
 export const confirm = (title, body, yes, danger = false) =>
   dialog(title, body, [[t('cancel'), false], [yes, true, danger ? 'danger' : 'first']]);
 
-// shown while `work` goes on, where it takes longer than a blink
-export async function waiting(text, work) {
-  const el = h('dialog', { 'aria-label': text }, h('div', { class: 'wait' }, h('span', { class: 'spin' }), text));
-  el.addEventListener('cancel', (e) => e.preventDefault());
+// shown while `work` goes on, where it takes longer than a blink; `line`: in the text's place, where it changes;
+// `stop`: 取消 does it
+export async function waiting(text, work, { line = text, stop } = {}) {
+  const el = h('dialog', { 'aria-label': text }, h('div', { class: 'wait' }, h('span', { class: 'spin' }), line),
+    stop && h('div', { class: 'ends' }, button(t('cancel'), stop)));
+  el.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    stop?.();
+  });
   document.body.append(el);
   const late = setTimeout(() => el.showModal(), 250);
   try {
@@ -103,4 +108,22 @@ export async function waiting(text, work) {
     if (el.open) el.close();
     el.remove();
   }
+}
+
+let later = null;
+
+/** `go` now, or with a dialog open once it and those that come straight after it are closed: `waits`, else never. */
+export function afterDialogs(go, waits) {
+  const open = () => document.querySelector('dialog') !== null;
+  if (!open()) return go();
+  if (!waits || later) return undefined;
+  let clear = 0;
+  later = setInterval(() => {
+    clear = open() ? 0 : clear + 1;
+    if (clear < 2) return;
+    clearInterval(later);
+    later = null;
+    go();
+  }, 200);
+  return undefined;
 }

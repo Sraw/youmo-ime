@@ -639,7 +639,7 @@ impl Dictionaries {
             .map(|f| self.path(&f))
     }
 
-    fn has(&self, name: &str) -> bool {
+    pub fn has(&self, name: &str) -> bool {
         self.files_of(name).iter().any(|p| p.exists())
     }
 

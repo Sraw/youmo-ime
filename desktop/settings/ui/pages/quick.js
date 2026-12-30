@@ -2,15 +2,27 @@
 import { button, confirm, field, h, row, section, toggle } from '../dom.js';
 import { ask } from '../door.js';
 import { t } from '../text.js';
-import { edit } from './phrases.js';
+import { edit, files } from './phrases.js';
 
 const TABLES = { 'emoji.mb': 'quick_phrase_built_in_emoji', 'emoji-eac.mb': 'quick_phrase_built_in_emoji_eac', 'latex.mb': 'quick_phrase_built_in_latex' };
 
+// QuickPhraseBook's and QuickPhraseStore's
+const [MOST, LONGEST, KEY, NOTE] = [5000, 5000, 30, 30];
+
 let find = '';
+
+/** What an import would do, and did. */
+export function told({ added, duplicates, too_long: long, bad_key: bad, keyless, over }) {
+  if (added + duplicates + long + over + bad === 0) return t('quick_phrase_import_none');
+  let said = long === 0 ? t('quick_phrase_import_done', added, duplicates) : t('quick_phrase_import_done_too_long', added, duplicates, long, LONGEST);
+  if (bad > 0) said = t('quick_phrase_import_bad_key', said, bad, KEY, NOTE);
+  if (over > 0) said = t('import_over_limit', said, over, MOST);
+  return keyless > 0 ? t('quick_import_keyless', said, keyless) : said;
+}
 
 async function open(old) {
   const input = (value, maxlength) => h('input', { type: 'text', value: value ?? '', maxlength, spellcheck: 'false' });
-  const [key, note, folder] = [input(old?.key, 30), input(old?.note, 30), input(old?.folder, 20)];
+  const [key, note, folder] = [input(old?.key, KEY), input(old?.note, NOTE), input(old?.folder, 20)];
   const content = h('textarea', { rows: 5 });
   content.value = old?.content ?? '';
   const put = () => ask('quick.put', {
@@ -56,7 +68,8 @@ export async function quick(app) {
           fill();
         },
       }),
-      button(t('quick_phrase_new'), () => app.does(() => open(null)), 'first', { 'data-id': 'new' })),
+      button(t('quick_phrase_new'), () => app.does(() => open(null)), 'first', { 'data-id': 'new' }),
+      ...files(app, 'quick', t('quick_phrases'), told, total > 0)),
     total > rows.length && h('p', { class: 'muted' }, t('first_shown', rows.length, total)),
     there,
     section(t('quick_phrase_built_in'), tables.map(({ name, on }) => row({ title: TABLES[name] ? t(TABLES[name]) : name },
