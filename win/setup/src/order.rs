@@ -318,6 +318,12 @@ mod tests {
         }
     }
 
+    // what it installs, whatever its number, it lets in: numbered below, it would refuse itself the second time
+    #[test]
+    fn this_versions_own_number_is_not_below_the_first_that_is_let_in() {
+        assert!(is_secure(env!("CARGO_PKG_VERSION")), "win/Cargo.toml: {}", env!("CARGO_PKG_VERSION"));
+    }
+
     #[test]
     fn a_build_is_let_into_the_sign_in_screen_only_where_it_does_nothing_there() {
         for (version, secure) in
