@@ -150,6 +150,8 @@ pub struct Setup {
     pub data: PathBuf,
     /// Where what the app has and the pack lacks lies ([crate::home::LENT]).
     pub app: PathBuf,
+    /// The text pack that came with the program ([Home::shared](crate::home::Home::shared)).
+    pub shared: Option<PathBuf>,
     pub checker: Checker,
 }
 
@@ -159,11 +161,12 @@ pub struct Again {
     pub(crate) computer: Computer,
     pub(crate) data: PathBuf,
     pub(crate) app: PathBuf,
+    pub(crate) shared: Option<PathBuf>,
     pub(crate) checker: Arc<Checker>,
 }
 
 impl From<Setup> for Again {
-    fn from(Setup { computer, data, app, checker }: Setup) -> Again {
-        Again { computer, data, app, checker: Arc::new(checker) }
+    fn from(Setup { computer, data, app, shared, checker }: Setup) -> Again {
+        Again { computer, data, app, shared, checker: Arc::new(checker) }
     }
 }

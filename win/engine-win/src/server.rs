@@ -71,7 +71,7 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
 
 fn setup(data: &Path) -> Setup {
     let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
-    Setup { computer: Computer::Windows, data: data.to_owned(), app, checker: built::checker() }
+    Setup { computer: Computer::Windows, data: data.to_owned(), app, shared: None, checker: built::checker() }
 }
 
 // with the log asked for by `--log`

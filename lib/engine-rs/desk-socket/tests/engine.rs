@@ -96,7 +96,7 @@ impl System for Machine {
 fn setup(data: PathBuf) -> Setup {
     let checker =
         Checker::new(vec![SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes()], requirements()).unwrap();
-    Setup { computer: Computer::Linux, data, app: PathBuf::new(), checker }
+    Setup { computer: Computer::Linux, data, app: PathBuf::new(), shared: None, checker }
 }
 
 /// The engine, where [ENGINE] says so; else nothing.

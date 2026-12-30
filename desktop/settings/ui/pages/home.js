@@ -32,6 +32,20 @@ function pack(app) {
     button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }));
 }
 
+// The pack that came with the program and one of the user's own, where both are there: the one not used.
+function otherPack(app) {
+  const { version, shared, other } = app.state.pack;
+  if (!other) return;
+  const use = async () => {
+    const about = shared ? t('pack_own_delete_about', version) : t('pack_shared_use_about', other.version);
+    if (!await confirm(t(shared ? 'pack_own_delete' : 'pack_shared_use', other.version), about, t(shared ? 'delete' : 'pack_replace'))) return;
+    await waiting(t('pack_opening'), ask('pack.shared'));
+    return t('pack_shared_done', shared ? version : other.version);
+  };
+  return row({ title: t(shared ? 'pack_own' : 'pack_shared', other.version), summary: t(shared ? 'pack_own_unused' : 'pack_shared_unused', megabytes(other.bytes)) },
+    button(t(shared ? 'delete' : 'pack_shared_use_short'), () => app.does(use), '', { 'data-id': 'pack-other' }));
+}
+
 async function turnOn() {
   if (await enable()) return t('service_enabled');
   await languages();
@@ -90,7 +104,7 @@ export async function home(app) {
   return [
     h('h1', {}, t('app')),
     h('p', { class: 'lead' }, t('home_lead')),
-    section(t('home_state'), pack(app), service(app), troubles(app)),
+    section(t('home_state'), pack(app), otherPack(app), service(app), troubles(app)),
     section(t('try_it'), h('div', { class: 'row' }, h('textarea', { rows: 3, placeholder: t('try_here'), 'aria-label': t('try_it'), 'data-id': 'try', spellcheck: 'false' }))),
     section(t('about'),
       row({ title: t('app_language') },

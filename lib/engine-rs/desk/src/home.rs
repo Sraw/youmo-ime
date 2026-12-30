@@ -89,6 +89,8 @@ pub struct Home {
     tried: Option<Instant>,
     /// A pack here the user is still asked about.
     pub waits: Option<PathBuf>,
+    /// The text pack that came with the program, for every user of the computer.
+    pub shared: Option<PathBuf>,
     // the pack an engine opened last, and what of it the dictionaries go by
     opened: Option<(PathBuf, Option<Base>)>,
     // the dictionaries as last read
@@ -127,6 +129,7 @@ impl Home {
             dropped: None,
             tried: None,
             waits: None,
+            shared: None,
             opened: None,
             merged: RefCell::default(),
             given: Files::new(),
@@ -147,19 +150,46 @@ impl Home {
 
     /// The text pack to open: the one in use, or else the one put in.
     pub fn pack(&mut self) -> Result<PathBuf, String> {
-        match packs::current(&self.checker, &self.packs()) {
-            Ok(Some(path)) => Ok(path),
-            none => self.take_dropped().map_err(|e| format!("no text pack: {e}; in use: {none:?}")),
+        if let Some(path) = self.usable().into_iter().next() {
+            return Ok(path);
+        }
+        let none = packs::current(&self.checker, &self.packs());
+        self.take_dropped().map_err(|e| format!("no text pack: {e}; in use: {none:?}"))
+    }
+
+    /// The user's own and the shared one, as far as they may be opened, the one to use first.
+    pub(crate) fn usable(&self) -> Vec<PathBuf> {
+        packs::usable(&self.checker, &self.packs(), self.shared.as_deref())
+    }
+
+    /// The pack in use, else what is wrong with the one there is; and whether that is the shared one. `open`: an engine is.
+    pub(crate) fn status(&self, open: bool) -> (Status, bool) {
+        let used = if open { self.opened.as_ref().map(|o| o.0.clone()) } else { self.usable().into_iter().next() };
+        if let Some(path) = used {
+            return (packs::status_of(&self.checker, &path), self.shared.as_ref() == Some(&path));
+        }
+        match (packs::status(&self.checker, &self.packs()), &self.shared) {
+            (Status::Missing, Some(shared)) => (packs::status_of(&self.checker, shared), true),
+            (own, _) => (own, false),
         }
     }
 
-    /// The engine over [Home::pack]; where that one does not open, over the one put in, which need not be newer.
+    /// The engine over [Home::pack]; where that one does not open, over the other there is, or the one put in, which need
+    /// not be newer.
     pub fn start(&mut self, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
         let pack = self.pack()?;
-        self.open(&pack, offset_ms, wait).or_else(|e| {
-            let other = self.take_dropped().map_err(|none| format!("{e}; put in: {none}"))?;
-            self.open(&other, offset_ms, wait)
-        })
+        let mut said = match self.open(&pack, offset_ms, wait) {
+            Ok(typist) => return Ok(typist),
+            Err(e) => e,
+        };
+        for other in self.usable().into_iter().filter(|p| *p != pack) {
+            match self.open(&other, offset_ms, wait) {
+                Ok(typist) => return Ok(typist),
+                Err(e) => said = format!("{said}; {e}"),
+            }
+        }
+        let other = self.take_dropped().map_err(|none| format!("{said}; put in: {none}"))?;
+        self.open(&other, offset_ms, wait)
     }
 
     pub fn computer(&self) -> Computer {
@@ -168,7 +198,7 @@ impl Home {
 
     /// What a program is told where no engine opened.
     pub fn why_none(&self) -> &'static str {
-        match packs::status(&self.checker, &self.packs()) {
+        match self.status(false).0 {
             Status::Missing => self.computer.no_pack(),
             Status::NeedsNewerApp(_) => "文字包要更新版本的输入法才能用：装新版本，或在设置里导入旧一点的文字包",
             _ => self.computer.bad_pack(),
@@ -189,7 +219,7 @@ impl Home {
     fn take_dropped(&mut self) -> Result<PathBuf, String> {
         let dir = self.packs();
         self.dropped = seen(&dir.join(packs::DROPPED));
-        packs::receive(&self.checker, &dir, true)
+        packs::receive(&self.checker, &dir, None)
     }
 
     /// A pack put in since the last look: what checks it and gives where it is, for a thread of its own.
@@ -198,8 +228,8 @@ impl Home {
         let now = seen(&dir.join(packs::DROPPED));
         let new = now.is_some() && now != self.dropped;
         self.dropped = now;
-        let checker = self.checker.clone();
-        new.then_some(move || packs::receive(&checker, &dir, false))
+        let (checker, over) = (self.checker.clone(), self.usable().into_iter().next());
+        new.then_some(move || packs::receive(&checker, &dir, over.as_deref()))
     }
 
     /// The engine over `pack`, which is then the one in use. It learns in memory alone where the learning is another

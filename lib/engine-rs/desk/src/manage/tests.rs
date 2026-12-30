@@ -22,7 +22,12 @@ impl Engine {
     }
 
     fn with(root: &Path, free: fn(&Path) -> Option<u64>) -> Engine {
-        let home = Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap();
+        Engine::beside(root, None, free)
+    }
+
+    fn beside(root: &Path, shared: Option<&Path>, free: fn(&Path) -> Option<u64>) -> Engine {
+        let mut home = Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap();
+        home.shared = shared.map(Path::to_owned);
         let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, free };
         let mut e = Engine { home, desk: None, manager: Manager::new(about) };
         let Engine { home, desk, manager } = &mut e;
@@ -103,6 +108,65 @@ impl Engine {
 
 fn file(root: &Path) -> Json {
     serde_json::from_slice(&fs::read(root.join("settings.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn the_shared_pack_is_used_until_the_user_takes_their_own_which_goes_only_when_asked() {
+    let root = scratch("manage-shared");
+    let shared = root.join("text-00aa.youmopack");
+    fs::write(&shared, pack(TEXT_MIN_VERSION + 1, b"shared")).unwrap();
+    let start = |shared: &Path| Engine::beside(&root, Some(shared), |_| Some(u64::MAX / 2));
+    let of = |e: &mut Engine| {
+        let pack = e.ok(json!({"do": "state"}))["pack"].clone();
+        let version = |v: &Json| v.as_i64().map(|v| v as i32 - TEXT_MIN_VERSION);
+        (version(&pack["version"]), pack["shared"] == true, version(&pack["other"]["version"]))
+    };
+    let packs = || fs::read_dir(root.join("packs")).unwrap().count();
+    let file = root.join("a.youmopack");
+    let read = |e: &mut Engine, version: i32, bytes: &[u8]| {
+        fs::write(&file, pack(version, bytes)).unwrap();
+        e.ask(json!({"do": "pack.file", "path": file}))
+    };
+
+    let mut e = start(&shared);
+    assert_eq!(of(&mut e), (Some(1), true, None));
+    assert_eq!(packs(), 0, "nothing of it is copied");
+    assert_eq!(read(&mut e, TEXT_MIN_VERSION + 1, b"shared")["error"], json!("pack.same"));
+    let older = read(&mut e, TEXT_MIN_VERSION, b"own");
+    assert_eq!(older["now"], json!(TEXT_MIN_VERSION + 1));
+    e.ok(json!({"do": "pack.use", "token": older["token"]}));
+    assert_eq!(of(&mut e), (Some(0), false, Some(1)));
+    e.close();
+    let mut e = start(&shared);
+    assert_eq!(of(&mut e), (Some(0), false, Some(1)), "chosen, it stays though it is older");
+    e.close();
+
+    let newer = root.join("text-00bb.youmopack");
+    fs::write(&newer, pack(TEXT_MIN_VERSION + 2, b"newer")).unwrap();
+    let mut e = start(&newer);
+    assert_eq!(of(&mut e), (Some(2), true, Some(0)), "another shared one was not what it was chosen over");
+    // read again while it lies there unused, and not taken
+    let again = read(&mut e, TEXT_MIN_VERSION, b"own");
+    assert!(again["token"].is_u64(), "{again}");
+    e.ok(json!({"do": "cancel"}));
+    assert_eq!(of(&mut e), (Some(2), true, Some(0)), "the user's own is there still");
+    e.ok(json!({"do": "pack.shared"}));
+    assert_eq!((of(&mut e), packs()), ((Some(2), true, None), 0));
+    e.close();
+
+    let mut e = start(&newer);
+    let own = read(&mut e, TEXT_MIN_VERSION + 3, b"own");
+    e.ok(json!({"do": "pack.use", "token": own["token"]}));
+    e.close();
+    fs::remove_file(&newer).unwrap();
+    let mut e = start(&newer);
+    assert_eq!(of(&mut e), (Some(3), false, None), "the drive of the shared one is not there");
+    assert_eq!(e.error(json!({"do": "pack.shared"})), "gone");
+    fs::write(&newer, pack(TEXT_MIN_VERSION + 2, b"newer")).unwrap();
+    assert_eq!(of(&mut e), (Some(3), false, Some(2)));
+    e.ok(json!({"do": "pack.shared"}));
+    assert_eq!((of(&mut e), packs()), ((Some(2), true, None), 0));
+    e.close();
 }
 
 #[test]

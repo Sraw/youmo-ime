@@ -1,6 +1,7 @@
 //! The text pack on a desktop: `text-<digest>.youmopack`, the one in use named by `current`. A pack put in as
 //! [DROPPED] is taken from there: read through and checked, written as a file of its own, and named by [settle] once an
-//! engine opened on it, so whatever stops this before then the pack in use stays.
+//! engine opened on it, so whatever stops this before then the pack in use stays. Beside the user's own there may be a
+//! shared one, which came with the program: read where it lies, for every user of the computer, and never changed here.
 
 use std::ffi::OsStr;
 use std::fs;
@@ -12,6 +13,8 @@ use youmo_pack::shelf::{Checker, Checking, Refusal, Status};
 pub const DROPPED: &str = "text.youmopack";
 const CURRENT: &str = "current";
 const PART: &str = "text.part";
+// the shared pack the user took their own over, by its file's name
+const CHOSEN: &str = "chosen";
 
 /// The pack in use in `dir`, its signature checked again; Ok(None) where there is none. What is said goes into a log, so
 /// it has the file's name alone: the path names the user.
@@ -29,24 +32,59 @@ fn named(dir: &Path) -> Result<Option<PathBuf>, String> {
     if ours(OsStr::new(name)) { Ok(Some(dir.join(name))) } else { Err(format!("{CURRENT}: not a pack's name")) }
 }
 
-/// The pack in use, as a page tells of it.
+/// The packs that may be opened, the one to use first: the user's own where it is newer than the `shared` one, or was
+/// chosen over that very one.
+pub fn usable(checker: &Checker, dir: &Path, shared: Option<&Path>) -> Vec<PathBuf> {
+    let own = current(checker, dir).ok().flatten().and_then(|p| Some((manifest(checker, &p).ok()?.version, p)));
+    let shared = shared.and_then(|p| Some((manifest(checker, p).ok()?.version, p.to_owned())));
+    let own_first = own.as_ref().zip(shared.as_ref()).is_some_and(|(o, s)| o.0 > s.0 || chosen_over(dir, &s.1));
+    let both = if own_first { [own, shared] } else { [shared, own] };
+    both.into_iter().flatten().map(|(_, path)| path).collect()
+}
+
+fn chosen_over(dir: &Path, shared: &Path) -> bool {
+    fs::read_to_string(dir.join(CHOSEN)).is_ok_and(|name| shared.file_name() == Some(OsStr::new(name.trim())))
+}
+
+/// The user's own is the one to use over `shared`, until another lies there.
+pub fn choose(dir: &Path, shared: &Path) -> Result<(), String> {
+    let name = shared.file_name().and_then(OsStr::to_str).unwrap_or_default();
+    write_name(dir, CHOSEN, name)
+}
+
+/// The user's own goes, as they asked: one an engine still has open goes the next time.
+pub fn forget(dir: &Path) -> Result<(), String> {
+    for name in [CURRENT, CHOSEN] {
+        match fs::remove_file(dir.join(name)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{name}: {e}")),
+            _ => {}
+        }
+    }
+    tidy(dir, None, None);
+    Ok(())
+}
+
+/// The user's own pack, as a page tells of it.
 pub fn status(checker: &Checker, dir: &Path) -> Status {
-    let Ok(Some(path)) = named(dir) else { return Status::Missing };
-    match checker.installed(&path) {
+    named(dir).ok().flatten().map_or(Status::Missing, |path| status_of(checker, &path))
+}
+
+/// That of the pack at `path`.
+pub fn status_of(checker: &Checker, path: &Path) -> Status {
+    match checker.installed(path) {
         Ok(m) => checker.judge(&m),
         // its name alone is left
         Err(_) => Status::Missing,
     }
 }
 
-/// The pack at [DROPPED] checked whole and written beside the others, not in use yet. `older`: one older than the pack
-/// in use will do too.
-pub fn receive(checker: &Checker, dir: &Path, older: bool) -> Result<PathBuf, String> {
+/// The pack at [DROPPED] checked whole and written beside the others, not in use yet. `over`: the pack in use, which one
+/// older does not take the place of.
+pub fn receive(checker: &Checker, dir: &Path, over: Option<&Path>) -> Result<PathBuf, String> {
     let checking = checker.begin(&dir.join(DROPPED)).map_err(|e| format!("{e:?}"))?;
     let new = checking.manifest();
-    if !older
-        && let Ok(Some(path)) = current(checker, dir)
-        && let Ok(old) = manifest(checker, &path)
+    if let Some(path) = over
+        && let Ok(old) = manifest(checker, path)
         && new.version < old.version
     {
         return Err(format!("version {} is older than {}, in use", new.version, old.version));
@@ -78,32 +116,39 @@ pub fn file_name(m: &Manifest) -> String {
 }
 
 /// `pack`, which an engine opened, is the one in use from now on. `waits`: one the user is still asked about. `done`: so is
-/// the one at [DROPPED] with, taken already.
+/// the one at [DROPPED] with, taken already. With the shared one the user's own stays as it is.
 pub fn settle(dir: &Path, pack: &Path, waits: Option<&Path>, done: bool) -> Result<(), String> {
-    let new = dir.join(format!("{CURRENT}.new"));
-    let name = pack.file_name().and_then(OsStr::to_str).unwrap_or_default();
-    let write = || {
-        // the same again would turn a pack that works away where nothing can be written
-        if named(dir).is_ok_and(|now| now.as_deref() == Some(pack)) {
-            return Ok(());
-        }
-        let mut file = create_anew(&new)?;
-        std::io::Write::write_all(&mut file, name.as_bytes())?;
-        file.sync_all()?;
-        drop(file);
-        rename(&new, dir.join(CURRENT))
-    };
-    write().map_err(|e| format!("{CURRENT}: {e}"))?;
+    let shared = pack.parent() != Some(dir);
+    // the same again would turn a pack that works away where nothing can be written
+    if !shared && !named(dir).is_ok_and(|now| now.as_deref() == Some(pack)) {
+        write_name(dir, CURRENT, pack.file_name().and_then(OsStr::to_str).unwrap_or_default())?;
+    }
     if done {
         let _ = fs::remove_file(dir.join(DROPPED));
     }
-    tidy(dir, pack, waits);
+    if !shared {
+        tidy(dir, Some(pack), waits);
+    } else if let Ok(own) = named(dir) {
+        tidy(dir, own.as_deref(), waits);
+    }
     Ok(())
 }
 
-/// Every pack here but `pack` and `waits` deleted; one an engine still has open goes the next time.
-pub fn tidy(dir: &Path, pack: &Path, waits: Option<&Path>) {
-    let kept = [Some(pack), waits].map(|p| p.and_then(Path::file_name));
+fn write_name(dir: &Path, file: &str, name: &str) -> Result<(), String> {
+    let new = dir.join(format!("{file}.new"));
+    let write = || {
+        let mut out = create_anew(&new)?;
+        std::io::Write::write_all(&mut out, name.as_bytes())?;
+        out.sync_all()?;
+        drop(out);
+        rename(&new, dir.join(file))
+    };
+    write().map_err(|e| format!("{file}: {e}"))
+}
+
+/// Every pack here but `own` and `waits` deleted; one an engine still has open goes the next time.
+fn tidy(dir: &Path, own: Option<&Path>, waits: Option<&Path>) {
+    let kept = [own, waits].map(|p| p.and_then(Path::file_name));
     let entries = fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.file_name());
     for name in entries.filter(|n| (ours(n) || n == PART) && !kept.contains(&Some(n))) {
         let _ = fs::remove_file(dir.join(name));

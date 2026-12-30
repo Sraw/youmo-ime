@@ -99,11 +99,12 @@ struct Work<'a> {
 
 impl<'a> Work<'a> {
     fn new(system: &'a dyn System, setup: Again, note: &mut Note) -> Result<Work<'a>, String> {
-        let Again { computer, data, app, checker } = setup;
+        let Again { computer, data, app, shared, checker } = setup;
         if let Err(e) = std::fs::create_dir_all(&data).map_err(|e| e.to_string()).and_then(|()| system.shut(&data)) {
             note(format!("not all of the folder is kept from programs of low integrity: {e}"));
         }
         let mut home = Home::new(computer, &data, &app, checker).map_err(|e| format!("the folder: {}", e.kind()))?;
+        home.shared = shared;
         if let Ok(ahead) = home.pack() {
             std::thread::spawn(move || fetch(&ahead));
         }

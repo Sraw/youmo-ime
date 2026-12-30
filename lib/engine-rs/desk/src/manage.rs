@@ -41,13 +41,14 @@ const ROOM_MARGIN: u64 = 64 << 20;
 
 // what reads, moves or changes the dictionaries' files, or puts another pack in the place of the one they are compiled
 // with: not while they are compiled
-const BASES: [&str; 12] = [
+const BASES: [&str; 13] = [
     "bases.update",
     "bases.file",
     "bases.import",
     "bases.turn",
     "bases.delete",
     "pack.use",
+    "pack.shared",
     "open",
     "backup.export",
     "backup.restore",
@@ -367,6 +368,7 @@ impl Manager {
             "state" => Ok(self.state(at)),
             "open" => self.open(at),
             "pack.use" => self.pack_use(at, ask),
+            "pack.shared" => self.pack_shared(at),
             "settings" => Ok(self.settings(at)),
             "settings.set" => self.set(at, ask),
             "settings.put_by" => at.home.put_by().map(|name| json!({"name": name})).map_err(Fail::from),
@@ -530,13 +532,23 @@ impl Manager {
     }
 
     fn state(&self, at: &mut Here) -> Json {
-        let pack = match packs::status(at.home.checker(), &at.home.packs()) {
+        let (status, shared) = at.home.status(at.desk.is_some());
+        let mut pack = match status {
             Status::Missing => json!({"is": "missing"}),
             Status::Ready(m) => json!({"is": "ready", "version": m.version, "bytes": m.size()}),
             Status::NeedsUpdate(m) => json!({"is": "old", "version": m.version}),
             Status::NeedsNewerApp(m) => json!({"is": "new", "version": m.version}),
             Status::Damaged(m) => json!({"is": "damaged", "version": m.version}),
         };
+        // the other of the two: the user's own not used, or the shared one that could be
+        let other = if shared {
+            packs::status(at.home.checker(), &at.home.packs())
+        } else {
+            let usable = at.home.shared.as_deref().filter(|s| at.home.usable().iter().any(|p| p == s));
+            usable.map_or(Status::Missing, |p| packs::status_of(at.home.checker(), p))
+        };
+        pack["shared"] = shared.into();
+        pack["other"] = other.manifest().map(|m| json!({"version": m.version, "bytes": m.size()})).into();
         json!({
             "version": self.about.version,
             "pack": pack,
@@ -608,7 +620,7 @@ impl Manager {
             Err(f) => return Answered::Now(f.json()),
         };
         let (checker, dir, opens) = (at.home.checker().clone(), at.home.packs(), at.desk.is_some());
-        let free = self.about.free;
+        let (free, (now, _)) = (self.about.free, at.home.status(opens));
         self.stage(move || {
             is_file(&path)?;
             let checking = checker.begin(&path).map_err(|r| refused(&checker, r))?;
@@ -616,10 +628,7 @@ impl Manager {
             if new.kind != PackKind::Text {
                 return Err(fail("pack.voice"));
             }
-            let now = match packs::status(&checker, &dir) {
-                Status::Ready(m) | Status::NeedsUpdate(m) | Status::NeedsNewerApp(m) | Status::Damaged(m) => Some(m),
-                Status::Missing => None,
-            };
+            let now = now.manifest();
             let same = now.as_ref().is_some_and(|m| packs::file_name(m) == packs::file_name(&new));
             if same && opens {
                 return Err(Fail::with("pack.same", json!({"version": new.version})));
@@ -628,15 +637,16 @@ impl Manager {
             if let Some(free) = free(&dir).filter(|f| *f < need) {
                 return Err(Fail::with("pack.no_room", json!({"need": need, "free": free})));
             }
+            let there = dir.join(packs::file_name(&new)).is_file();
             let to = packs::take(checking, &dir).map_err(|r| refused(&checker, r))?;
             let said = json!({"version": new.version, "now": now.map(|m| m.version)});
-            Ok((What::Pack(to, !same), said))
+            Ok((What::Pack(to, !there), said))
         })
     }
 
     fn pack_use(&mut self, at: &mut Here, ask: &Json) -> Done {
         let What::Pack(path, new) = self.take(ask)? else { return Err(fail("gone")) };
-        let before = packs::current(at.home.checker(), &at.home.packs()).ok().flatten();
+        let before = at.home.usable().into_iter().next();
         if let Err(why) = self.again(at, Some(&path), |_, _| {}) {
             if new {
                 let _ = fs::remove_file(&path);
@@ -646,6 +656,26 @@ impl Manager {
             }
             return Err(Fail::with("pack.not_opened", json!({"why": why})));
         }
+        // an older one would give way to the shared one at the next start
+        if let Some(shared) = &at.home.shared {
+            packs::choose(&at.home.packs(), shared).map_err(|why| Fail::with("pack.not_kept", json!({"why": why})))?;
+        }
+        Ok(json!({}))
+    }
+
+    // The shared pack in the place of the user's own, which goes.
+    fn pack_shared(&mut self, at: &mut Here) -> Done {
+        let shared = at.home.shared.clone().filter(|s| at.home.usable().contains(s)).ok_or_else(|| fail("gone"))?;
+        if at.desk.is_none() || at.home.opened() != Some(&shared) {
+            let before = at.home.opened().map(Path::to_owned);
+            if let Err(why) = self.again(at, Some(&shared), |_, _| {}) {
+                if at.desk.is_some() && before.is_none_or(|p| self.again(at, Some(&p), |_, _| {}).is_err()) {
+                    *at.desk = None;
+                }
+                return Err(Fail::with("pack.not_opened", json!({"why": why})));
+            }
+        }
+        packs::forget(&at.home.packs()).map_err(|why| Fail::with("pack.not_kept", json!({"why": why})))?;
         Ok(json!({}))
     }
 }

@@ -130,6 +130,29 @@ fn a_pack_that_is_damaged_older_or_anothers_leaves_the_one_in_use() {
 }
 
 #[test]
+fn where_the_shared_pack_does_not_open_the_users_own_does_and_is_left_alone() {
+    let root = scratch("home-shared");
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"own"));
+    let mut h = home(&root);
+    let own = h.pack().unwrap();
+    h.open(&own, 0, WAIT).unwrap().close(1_000).unwrap();
+    let kept = names(&root);
+    let shared = root.join("text-00aa.youmopack");
+    std::fs::write(&shared, pack(TEXT_MIN_VERSION + 1, b"shared")).unwrap();
+    h.shared = Some(shared.clone());
+    assert_eq!(h.pack().unwrap(), shared, "one as new");
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    assert_eq!(names(&root), kept);
+    std::fs::write(&shared, b"a photo").unwrap();
+    assert_eq!(h.pack().unwrap(), own);
+    // named by nothing that reads, nothing here is known to be of no use
+    std::fs::write(&shared, pack(TEXT_MIN_VERSION + 2, b"shared")).unwrap();
+    std::fs::write(root.join("packs/current"), "a photo").unwrap();
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    assert_eq!(names(&root), kept);
+}
+
+#[test]
 fn a_pack_in_use_that_is_damaged_gives_way_to_one_put_in() {
     let root = scratch("home-damaged");
     let version = TEXT_MIN_VERSION + 2;

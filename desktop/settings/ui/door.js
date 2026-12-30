@@ -61,6 +61,7 @@ export function why(e) {
     case 'pack.same': return t(`e_${said.error}`, said.version);
     case 'pack.no_room': return t('e_pack.no_room', megabytes(said.need), megabytes(said.free));
     case 'pack.unreadable': return t('e_pack.unreadable', said.why);
+    case 'pack.not_kept':
     case 'pack.not_opened':
     case 'not_opened': return t('e_pack.not_opened', said.why);
     case 'words.format': return t('e_words.format', t(`dict_refused_${said.reason.toLowerCase()}`));

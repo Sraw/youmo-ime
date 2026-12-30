@@ -46,7 +46,7 @@ impl System for Machine {
 }
 
 fn setup(data: &Path) -> Setup {
-    Setup { computer: Computer::Windows, data: data.to_owned(), app: PathBuf::new(), checker: checker() }
+    Setup { computer: Computer::Windows, data: data.to_owned(), app: PathBuf::new(), shared: None, checker: checker() }
 }
 
 fn said(answered: Answered) -> Json {
