@@ -923,9 +923,11 @@ function itself 7–300 ns.
   processes read it. A file is named only by the program's own side: the page can ask for none.
 - `desktop/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
-  (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
+  (`capabilities/window.json` is empty) and a CSP of its own files; it calls the commands of `window.rs`: `ask` (passed to the
   door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
-  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. Raised by an
+  `system`, `enable`, `languages`, `licenses`, `diagnosis`, and `download`, which opens one of two pages in the user's own
+  browser: the page says `github` or `123`, the addresses are the shared `downloads.rs`' (held to `Const.kt` by its test), and each system
+  gives it only what opens an address; where that fails the page shows the address. Navigation elsewhere is refused and WebView2's background networking is off. Raised by an
   administrator (a token with an ordinary one beside it: `common`'s `who::raised`), it and the engine say to be opened the
   ordinary way and end before anything is read, as WebView2's variables and folder are any program's of the user to set;
   with UAC off there is no other way and they run. Texts: `ui/android.js` is made from Android's `strings.xml` by
