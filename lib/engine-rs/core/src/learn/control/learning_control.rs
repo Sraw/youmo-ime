@@ -3,9 +3,9 @@
 
 //! The user's controls over the learning record (`LearningControl`): an undoable long-press act, 清掉最近 and
 //! 清空学到的, each a log rewrite under its compaction lock ([LearnLog::rewrite]). Keeps only the last act, for the
-//! chip to take back while nothing was written after it. [legacy] are the older builds' learning files, deleted
-//! (never read) with what is cleared, so a build put back shows none of it; [copies] (records kept aside whole) go
-//! with every clear.
+//! chip or the card to take back, whatever is typed after it, till the user does something else to the record.
+//! [legacy] are the older builds' learning files, deleted (never read) with what is cleared, so a build put back shows
+//! none of it; [copies] (records kept aside whole) go with every clear.
 
 use super::log_rewrites;
 use crate::learn::LearnLog;
@@ -76,13 +76,15 @@ struct Act {
     token: i64,
     records: Vec<LearnRecord>,
     rewrites: i64,
+    // something was typed after it
+    since: bool,
     inverse: Inverse,
 }
 
 #[derive(Default)]
 struct Acts {
     last: Option<Act>,
-    // what the running act wrote; None: none runs, and any record written cancels the last act's undo
+    // what the running act wrote; None: none runs, and any record written but of typing cancels the last act's undo
     recording: Option<Vec<LearnRecord>>,
 }
 
@@ -98,6 +100,12 @@ pub struct LearningControl {
 
 fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+// a commit, one a backspace took back, or a word a table's run of characters made; the user's own acts are not to be mixed up with an undo
+fn typing(r: &LearnRecord) -> bool {
+    use LearnRecord::*;
+    matches!(r, Commit(_) | EnCommit(_) | Undo { .. } | Absorbed { remembered: true, .. })
 }
 
 // the running act's recording ended even if it panics
@@ -156,14 +164,15 @@ impl LearningControl {
             let mut a = locked(&acts);
             match a.recording.as_mut() {
                 Some(written) => written.push(r.clone()),
+                None if typing(r) => a.last.iter_mut().for_each(|l| l.since = true),
                 None => a.last = None,
             }
         }));
     }
 
     /// Runs [act] so [undo](Self::undo) with the returned token takes back its log writes as one, running
-    /// [inverse] for effects elsewhere; only the last act, while nothing was written after it. [act] must not hold
-    /// the log locked past its own writes.
+    /// [inverse] for effects elsewhere; only the last act, while nothing but typing was written after it. [act]
+    /// must not hold the log locked past its own writes.
     pub fn undoable(&mut self, inverse: impl FnOnce() + Send + 'static, act: impl FnOnce()) -> i64 {
         let rewrites = {
             let shared = (self.log)();
@@ -185,12 +194,14 @@ impl LearningControl {
         };
         self.tokens += 1;
         let token = self.tokens;
-        locked(&self.acts).last = Some(Act { token, records: written, rewrites, inverse: Box::new(inverse) });
+        locked(&self.acts).last =
+            Some(Act { token, records: written, rewrites, since: false, inverse: Box::new(inverse) });
         token
     }
 
     /// Takes back the act [token] names, if still the last: by writing opposites where they exist (pin, prediction
-    /// off), else by rewriting the log without it. Not after a rewrite (restore, clear): its records may be gone.
+    /// off), else by rewriting the log without it; what was typed since stays learned. Not after a rewrite
+    /// (restore, clear): its records may be gone.
     pub fn undo(&mut self, token: i64) -> bool {
         self.take_back(token) == TakenBack::Done
     }
@@ -218,7 +229,10 @@ impl LearningControl {
                     opposites
                 });
             } else {
-                match log.rewrite(&mut |bytes, out| log_rewrites::drop_last(bytes, &act.records, out)) {
+                match log.rewrite(&mut |bytes, out| match act.since {
+                    true => log_rewrites::without_run(bytes, &act.records, out),
+                    false => log_rewrites::drop_last(bytes, &act.records, out),
+                }) {
                     Err(e) => {
                         drop(log);
                         (self.on_error)(e);
@@ -232,6 +246,19 @@ impl LearningControl {
         drop(log);
         (act.inverse)();
         TakenBack::Done
+    }
+
+    /// Whether [take_back](Self::take_back) of [token] still can: not where the log was rewritten since, nor where an
+    /// act with no opposite may be folded into the snapshot by now.
+    pub fn holds(&self, token: i64) -> bool {
+        let shared = (self.log)();
+        let log = locked(&shared);
+        // a fold behind tells nobody: what it may have reached counts as folded
+        let cut = log.cut().max(clock::cut(&*self.clock));
+        let acts = locked(&self.acts);
+        let Some(act) = acts.last.as_ref().filter(|a| a.token == token) else { return false };
+        let there = |r: &LearnRecord| opposite(r).is_some() || r.minute().is_none_or(|m| m > cut);
+        log.rewrites() == act.rewrites && act.records.iter().all(there)
     }
 
     /// What the act [token] names, still the last, wrote: for [take_out](Self::take_out) by another control.

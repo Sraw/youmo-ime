@@ -39,9 +39,11 @@ impl Computer {
 
     pub(crate) fn no_pack(self) -> &'static str {
         match self {
-            Computer::Windows => "还没有文字包：右键点任务栏的「中」，在设置里导入",
-            Computer::Mac => "还没有文字包：点菜单栏的输入法图标 › 设置…，在那里导入",
-            Computer::Linux => "还没有文字包：点 fcitx5（或 IBus）的图标 › 设置…，在那里导入",
+            Computer::Windows => "还没有文字包：右键点任务栏的「中」，在设置里下载（GitHub 或 123 云盘）、导入",
+            Computer::Mac => "还没有文字包：点菜单栏的输入法图标 › 设置…，在那里下载（GitHub 或 123 云盘）、导入",
+            Computer::Linux => {
+                "还没有文字包：点 fcitx5（或 IBus）的图标 › 设置…，在那里下载（GitHub 或 123 云盘）、导入"
+            }
         }
     }
 
@@ -148,8 +150,8 @@ pub trait System {
     /// For the log of a build that has one: times, sizes and errors, never what is typed.
     fn note(&self, _line: String) {}
 
-    /// An error an engine did not start or ended by, for a system whose log is always kept; as [System::note]'s, never what
-    /// is typed.
+    /// An error: what an engine did not start or ended by, and what went wrong in one that goes on. For a system whose log
+    /// is always kept; as [System::note]'s, never what is typed.
     fn failed(&self, line: String) {
         self.note(line);
     }

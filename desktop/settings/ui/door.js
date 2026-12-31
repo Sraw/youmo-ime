@@ -39,6 +39,8 @@ export const remove = async (wordsStay) => given(await call('remove', { wordsSta
 export const quit = () => call('quit');
 /** The file of what the program holds of others', in the system's own reader. */
 export const licenses = async () => given(await call('licenses'));
+/** Where the packs are downloaded, in the user's browser: `from` is `github` or `123`, the addresses the program's own. */
+export const download = async (from) => given(await call('download', { from }));
 export const diagnosis = async () => given(await call('diagnosis'));
 
 /** What is wrong with a common word, by the engine's name for it. */
@@ -84,6 +86,7 @@ export function why(e) {
     case 'not_started': return t('e_not_started', has(`ended_${said.code}`) ? t(`ended_${said.code}`, said.why) : said.why);
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
     case 'fcitx5': return t('e_fcitx5', said.why);
+    case 'browser': return t('e_browser', said.at);
     case 'io': return has(`e_io.${said.kind}`) ? t(`e_io.${said.kind}`, said.why) : t('e_failed', said.why ?? '');
     case 'failed': return t('e_failed', said.why ?? '');
     default: return t(has(`e_${said.error}`) ? `e_${said.error}` : 'learning_try_again');

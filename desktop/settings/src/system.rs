@@ -11,10 +11,14 @@ use windows::Win32::System::LibraryLoader::{
     GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
+use windows::Win32::UI::Shell::{
+    SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW,
+};
 use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, TF_INPUTPROCESSORPROFILE,
     TF_IPP_FLAG_ENABLED, TF_PROFILETYPE_INPUTPROCESSOR,
 };
+use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{BOOL, HSTRING, PCWSTR, Result, s, w};
 use youmo_win_common::tip::{self, CHINESE, PROFILE, SERVICE};
 
@@ -55,6 +59,29 @@ unsafe fn profile() -> Result<TF_INPUTPROCESSORPROFILE> {
         )?;
     }
     Ok(out)
+}
+
+/// `at` in the user's browser. [main] runs raised only with UAC off, where every program is, the browser too.
+pub fn browse(at: &str) -> std::result::Result<(), String> {
+    let at = HSTRING::from(at);
+    let mut asked = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        // this thread pumps no messages; and what went wrong the page says
+        fMask: SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI,
+        lpVerb: w!("open"),
+        lpFile: PCWSTR(at.as_ptr()),
+        nShow: SW_SHOWNORMAL.0,
+        ..Default::default()
+    };
+    // SAFETY: strings that outlive the call; COM is initialized for it, as what opens the address may be of COM.
+    unsafe {
+        let began = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let done = ShellExecuteExW(&mut asked);
+        if began.is_ok() {
+            CoUninitialize();
+        }
+        done.map_err(|e| e.to_string())
+    }
 }
 
 /// Adds it to the user's input methods, as the system's own page does.

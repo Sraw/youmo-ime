@@ -19,18 +19,18 @@ use windows::Win32::UI::HiDpi::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CREATESTRUCTW, CS_DBLCLKS, CS_IME, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA,
-    GetWindowLongPtrW, HTTRANSPARENT, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, PostMessageW,
+    GetWindowLongPtrW, HTTRANSPARENT, HWND_TOPMOST, IDC_ARROW, KillTimer, LoadCursorW, MA_NOACTIVATE, PostMessageW,
     RegisterClassExW, RegisterWindowMessageW, SW_HIDE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-    SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW, WM_DESTROY, WM_DPICHANGED,
+    SWP_SHOWWINDOW, SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW, WM_DESTROY, WM_DPICHANGED,
     WM_GETOBJECT, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL,
-    WM_NCCREATE, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    WM_NCCREATE, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_TIMER, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{PCWSTR, Result, w};
 use youmo_board::candidate_window::{self, Look, Page, Target};
 use youmo_desk_ui::page;
 use youmo_scene::shape::Rect;
-use youmo_wire::message::Shown;
+use youmo_wire::message::{Shown, TELLS_MS};
 
 const CLASS: PCWSTR = w!("YoumoCandidates");
 // how many of them there are, on all of the program's threads
@@ -63,6 +63,8 @@ const NOTCH: i32 = 120;
 /// What the user did with it. `page`: the one that was on the screen, [Shown::page].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Did {
+    /// Pressed the left button on it, which may do nothing.
+    Pressed,
     Picked {
         page: u32,
         index: u32,
@@ -86,6 +88,18 @@ pub enum Did {
     },
     /// Its place is to be looked for anew: another scale, or a keyboard on the screen.
     Moved,
+    /// What it said beside the cursor, with nothing else in it, has been there long enough.
+    Told,
+}
+
+const TELLS: usize = 1;
+
+pub fn tells_alone(shown: &Shown) -> bool {
+    shown.preedit.is_empty()
+        && shown.aux.is_empty()
+        && shown.candidates.is_empty()
+        && shown.card.is_none()
+        && !shown.tip.is_empty()
 }
 
 /// What drawing for the first time in this program took, in microseconds.
@@ -310,6 +324,14 @@ impl Window {
         self.state.narrator.shows(shown, &of.page, &window, (left, top));
         let (page, rows) = (shown.page, page::rows(shown));
         self.state.laid.replace(Rc::new(Laid { of: Some(of), window, page, rows, left, top, over }));
+        // SAFETY: our own window, whose timer ends with it.
+        unsafe {
+            if tells_alone(shown) {
+                SetTimer(Some(self.hwnd), TELLS, TELLS_MS as u32, None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd), TELLS);
+            }
+        }
         let took = start.elapsed().as_micros();
         self.state.measured.set(took);
         if let Some(first) = self.state.first.get().filter(|f| f.measured == 0) {
@@ -327,7 +349,10 @@ impl Window {
     pub fn hide(&self) {
         if self.state.up.replace(false) {
             // SAFETY: our own window.
-            let _ = unsafe { ShowWindow(self.hwnd, SW_HIDE) };
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd), TELLS);
+                let _ = ShowWindow(self.hwnd, SW_HIDE);
+            }
             self.state.narrator.hides();
         }
     }
@@ -530,9 +555,15 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 }
             },
             m if m != 0 && m == posted().press => &|| state.click(l.0 as u32, w.0),
-            WM_LBUTTONDOWN => &|| state.press(Button::Left, l),
+            WM_LBUTTONDOWN => &|| {
+                (state.did)(Did::Pressed);
+                state.press(Button::Left, l);
+            },
             WM_RBUTTONDOWN => &|| state.press(Button::Right, l),
-            WM_LBUTTONDBLCLK => &|| state.press_again(Button::Left, l),
+            WM_LBUTTONDBLCLK => &|| {
+                (state.did)(Did::Pressed);
+                state.press_again(Button::Left, l);
+            },
             WM_LBUTTONUP => &|| state.release(Button::Left, l),
             WM_RBUTTONUP => &|| state.release(Button::Right, l),
             // let go elsewhere
@@ -543,6 +574,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 let _ = PostMessageW(Some(hwnd), posted().moved, WPARAM(0), LPARAM(0));
                 return LRESULT(0);
             }
+            WM_TIMER if w.0 == TELLS && state.up.get() => &|| (state.did)(Did::Told),
             m if m != 0 && m == posted().moved => &|| (state.did)(Did::Moved),
             _ => return DefWindowProcW(hwnd, message, w, l),
         };

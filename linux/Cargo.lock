@@ -4832,7 +4832,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-settings-win"
-version = "0.8.0-test.6"
+version = "0.8.1-test.11"
 dependencies = [
  "serde_json",
  "tauri",

@@ -1,18 +1,18 @@
 //! All of it taken out: first what starts it, so that nothing comes back, then the user's own part, then the machine's.
 
-use crate::install::{PROGRAM, PROGRAMS};
-use crate::{folders, user};
+use crate::install::{Here, PROGRAM};
+use crate::{folders, order, user};
 use std::time::Duration;
 use windows::Win32::Foundation::ERROR_CANCELLED;
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
-use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, HKEY_USERS};
+use windows::Win32::System::Registry::HKEY_USERS;
 use windows::Win32::UI::Controls::{
     TASKDIALOG_BUTTON, TASKDIALOGCONFIG, TD_INFORMATION_ICON, TDCBF_CANCEL_BUTTON, TDCBF_CLOSE_BUTTON,
     TDF_ALLOW_DIALOG_CANCELLATION, TDF_SIZE_TO_CONTENT, TaskDialogIndirect,
 };
 use windows::core::{BOOL, Error, HSTRING, PCWSTR, Result, w};
 use youmo_win_common::registry::{Key, View};
-use youmo_win_common::{diag, installed, task, tip};
+use youmo_win_common::{diag, task, tip};
 
 const GO: i32 = 100;
 // the engine writes the last words down and ends, a browser's processes go
@@ -25,26 +25,27 @@ pub fn uninstall(quiet: bool) -> Result<()> {
     // what any user put there too; without the scheduler, nothing it would start is there after this either
     let removed = task::remove_all();
     diag::note(|| format!("words go {words_go}; tasks: {removed:?}"));
-    // the engines and settings windows of all users end
-    installed::forget()?;
-    let left = user::settings(if words_go { "leave forget" } else { "leave" }, Some(USERS_PART));
-    diag::note(|| format!("the user's part: {left:?}"));
-    for user in Key::open(HKEY_USERS, "", View::Own)?.keys().iter().filter(|u| !u.ends_with("_Classes")) {
-        let _ = forget(user);
-    }
-    let removed = task::remove_all();
-    let unregistered = tip::unregister(&[View::Bits64, View::Bits32]);
-    diag::note(|| format!("tasks again: {removed:?}; registration: {unregistered:?}"));
-    unregistered?;
-    for file in [folders::shortcut()?, folders::shortcut_diagnosis()?] {
-        let _ = std::fs::remove_file(file);
-    }
-    folders::icon_gone(&root);
-    // this program's own folder is always among them
-    folders::sweep(&root, None);
-    folders::later(&root);
-    // last: while it is there, all of this can be done again
-    Key::open_to_change(HKEY_LOCAL_MACHINE, PROGRAMS, View::Bits64)?.delete(PROGRAM)?;
+    let mut left = Ok(None);
+    let users = || {
+        left = user::settings(if words_go { "leave forget" } else { "leave" }, Some(USERS_PART));
+        diag::note(|| format!("the user's part: {left:?}"));
+        let all = Key::open(HKEY_USERS, "", View::Own).map(|k| k.keys()).unwrap_or_default();
+        for user in all.iter().filter(|u| !u.ends_with("_Classes")) {
+            let _ = forget(user);
+        }
+        let removed = task::remove_all();
+        diag::note(|| format!("tasks again: {removed:?}"));
+    };
+    let files = || {
+        for file in [folders::shortcut(), folders::shortcut_diagnosis()].into_iter().flatten() {
+            let _ = std::fs::remove_file(file);
+        }
+        folders::icon_gone(&root);
+        // this program's own folder is always among them
+        folders::sweep(&root, None);
+        folders::later(&root);
+    };
+    order::remove(&mut Here { icon: &folders::icon(&root) }, users, files)?;
     if !quiet {
         done(words_go && !matches!(left, Ok(Some(task::LEFT))));
     }

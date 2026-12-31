@@ -208,6 +208,42 @@ fn a_learning_that_cannot_be_written_is_not_opened_again_and_again() {
 }
 
 #[test]
+fn a_file_not_written_whole_leaves_no_half_of_it() {
+    let root = scratch("home-half");
+    std::fs::create_dir_all(&root).unwrap();
+    let new = root.join("a.new");
+    let half = |mut file: fs::File| {
+        file.write_all(b"half")?;
+        Err(ErrorKind::StorageFull.into())
+    };
+    assert!(write_by(&new, half).is_err() && !new.exists());
+    write_new(&new, "whole").unwrap();
+    assert_eq!(std::fs::read_to_string(&new).unwrap(), "whole");
+}
+
+#[cfg(unix)]
+#[test]
+fn nothing_the_home_writes_goes_through_a_link() {
+    let root = scratch("home-links");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b"one"));
+    let elsewhere = root.join("elsewhere");
+    std::fs::write(&elsewhere, "kept").unwrap();
+    for name in ["settings.json.new", "packs/current.new", "packs/text.part", "host-config/conf/punctuation.conf.new"] {
+        let link = root.join(name);
+        std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, &link).unwrap();
+    }
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    h.store(&Map::new()).unwrap();
+    t.flip(youmo_board::toolbar::Button::Punctuation).unwrap();
+    h.keep(&t, Instant::now()).unwrap();
+    t.close(1_000).unwrap();
+    assert!(root.join("host-config/conf/punctuation.conf").exists());
+    assert_eq!(std::fs::read_to_string(&elsewhere).unwrap(), "kept");
+}
+
+#[test]
 fn a_pack_in_use_opens_where_its_name_cannot_be_written_again() {
     let root = scratch("home-packs-unwritable");
     put_in(&root, &pack(TEXT_MIN_VERSION, b"one"));

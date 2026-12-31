@@ -32,7 +32,9 @@ fn opened(dir: &Path) -> Typist {
         let names = parity.join("../../../app/src/main/host-assets/pkgdata/unicode/charselectdata");
         files.push(("unicode/charselectdata", std::fs::read(names).unwrap()));
     }
-    for name in CODED {
+    // a pack with no 仓颉, whose keys then fail
+    let lacks = dir.to_string_lossy().contains("lacking");
+    for name in CODED.into_iter().filter(|n| !lacks || !n.contains("cj")) {
         files.push((name, std::fs::read(parity.join("engine/files").join(name)).unwrap()));
     }
     let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (*n, b.as_slice())).collect();
@@ -2544,6 +2546,18 @@ fn the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them(
 }
 
 #[test]
+fn a_click_told_of_as_a_key_of_no_name_parts_two_words() {
+    let mut r = Room::new("clicked");
+    r.shown(1, told(1, false, false));
+    r.typed(1, "ni ");
+    let key = Key { sym: 0xff_ffff, ..Key::default() };
+    assert_eq!(r.say(1, Request::Seen { context: 1, key }), None);
+    let last = r.typed(1, "shi ").commit;
+    r.press(1, 'A' as i32, HARD | KeyStates::SHIFT, false);
+    assert_eq!(r.desk.take_to_add(), last);
+}
+
+#[test]
 fn the_characters_a_word_is_asked_for_of_wait_for_the_page_alone() {
     let ask = |name: &str| {
         let mut r = Room::new(name);
@@ -2657,6 +2671,80 @@ fn what_was_done_to_a_candidate_is_taken_back_from_the_next_card() {
 }
 
 #[test]
+fn what_was_done_to_a_candidate_is_taken_back_after_its_word_was_typed_again() {
+    use youmo_typist::typist::ItemList;
+    for (name, asks) in [("固定首位", None), ("往后排", None), ("屏蔽", Some("确定屏蔽"))] {
+        let mut r = Room::new("card-undo-typed");
+        r.shown(1, told(7, false, false));
+        let index = if name == "往后排" { 0 } else { 1 };
+        let word = r.typed(7, "shi").candidates[index].text.clone();
+        let mut card = held(&mut r, index as u32, &word);
+        if asks.is_some() {
+            let line = row(&card, name);
+            card = *r.choose(line).card.unwrap();
+        }
+        let done = r.choose(row(&card, asks.unwrap_or(name))).tip;
+        let kept = |r: &Room| {
+            let of = |what| r.desk.typist.list_items(what).unwrap().len();
+            (
+                of(ItemList::Pins),
+                of(ItemList::Demoted),
+                r.desk.typist.user_words(youmo_typist::typist::WordKind::Blocked).unwrap().len(),
+            )
+        };
+        assert_ne!(kept(&r), (0, 0, 0), "{name}");
+        // what is first now, the word itself where it is pinned, and a word more
+        assert_ne!(r.tap(7, KeySyms::SPACE).commit, "", "{name}");
+        r.typed(7, "ni");
+        assert_ne!(r.tap(7, KeySyms::SPACE).commit, "", "{name}");
+        let other = r.typed(7, "hao").candidates[0].text.clone();
+        let card = held(&mut r, 0, &other);
+        let undo = card.rows.last().unwrap();
+        assert_eq!((undo.text.as_str(), &undo.comment), ("撤销", &done), "{name}");
+        assert_eq!(r.choose(undo.id.unwrap()).tip, "", "{name}");
+        assert_eq!(kept(&r), (0, 0, 0), "{name}");
+        r.tap(7, KeySyms::ESCAPE);
+        assert!(r.typed(7, "shi").candidates.iter().any(|c| c.text == word), "{name}");
+    }
+}
+
+#[test]
+fn a_word_deleted_from_its_card_comes_back_after_more_was_typed() {
+    let mut r = Room::new("card-undo-deleted");
+    r.shown(1, told(7, false, false));
+    let word = "诗狮";
+    r.desk.typist.put_word(word, "shi shi", false).unwrap();
+    let at = |r: &mut Room| {
+        r.tap(7, KeySyms::ESCAPE);
+        r.typed(7, "shishi").candidates.iter().position(|c| c.text == word)
+    };
+    let index = at(&mut r).unwrap() as u32;
+    let card = held(&mut r, index, word);
+    r.choose(row(&card, "删除"));
+    assert_eq!(at(&mut r), None);
+    assert_ne!(r.tap(7, KeySyms::SPACE).commit, "");
+    let first = r.typed(7, "ni").candidates[0].text.clone();
+    let card = held(&mut r, 0, &first);
+    assert_eq!(r.choose(row(&card, "撤销")).tip, "");
+    assert!(at(&mut r).is_some());
+}
+
+#[test]
+fn what_can_no_longer_be_taken_back_is_not_offered() {
+    use youmo_typist::typist::ItemList;
+    let mut r = Room::new("card-undo-gone");
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "shi").candidates[1].text.clone();
+    let card = held(&mut r, 1, &word);
+    r.choose(row(&card, "固定首位"));
+    let pins = r.desk.typist.list_items(ItemList::Pins).unwrap();
+    assert_eq!(r.desk.typist.remove_items(ItemList::Pins, &pins).unwrap(), 1);
+    r.tap(7, KeySyms::ESCAPE);
+    let first = r.typed(7, "ni").candidates[0].text.clone();
+    assert!(held(&mut r, 0, &first).rows.iter().all(|r| r.text != "撤销"), "unpinned in the settings since");
+}
+
+#[test]
 fn the_report_of_a_candidate_is_copied_where_there_is_a_clipboard() {
     static PUT: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     let mut r = Room::new("card-copy");
@@ -2679,4 +2767,130 @@ fn the_report_of_a_candidate_is_copied_where_there_is_a_clipboard() {
     r.desk.set_clipboard(Some(|_| false));
     let copy = copies(&mut r).unwrap();
     assert_eq!(r.choose(copy).tip, "没复制成，再试一次");
+}
+
+impl Room {
+    // a key told to be the engine's, at which it then fails
+    fn fails_at(&mut self, sym: i32) -> Shown {
+        self.desk.typist.host_types_with("engine-cangjie");
+        self.time += 20;
+        let key = Key { sym, time_ms: self.time, ..Key::default() };
+        let failures = self.desk.typist.failed_calls();
+        let shown = self.shown(1, Request::Key { context: 1, key });
+        assert_ne!(self.desk.typist.failed_calls(), failures);
+        self.desk.typist.host_types_with("engine-pinyin");
+        shown
+    }
+}
+
+#[test]
+fn a_key_the_engine_fails_at_leaves_the_letters_and_itself_once_and_the_next_word_is_right() {
+    for (key, left) in [('h', "nihaoh"), (' ', "nihao "), (',', "nihao，")] {
+        let mut r = Room::new(&format!("lacking-{}", key as i32));
+        assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+        let shown = r.fails_at(key as i32);
+        // taken: a program that types what is not would put the key in a second time
+        assert_eq!((shown.commit.as_str(), shown.taken, shown.preedit.as_str()), (left, true, ""), "{key:?}");
+        assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+        assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
+    }
+}
+
+#[test]
+fn a_key_that_types_nothing_does_not_reach_the_program_with_the_letters_it_was_meant_for() {
+    for sym in [KeySyms::RETURN, KeySyms::BACKSPACE, KeySyms::ESCAPE, KeySyms::LEFT] {
+        let mut r = Room::new(&format!("lacking-{sym}"));
+        r.typed(1, "nihao");
+        let shown = r.fails_at(sym);
+        assert_eq!((shown.commit.as_str(), shown.taken), ("nihao", true), "{sym:#x}");
+    }
+    // with nothing typed it is the program's
+    let shown = Room::new("lacking-nothing").fails_at(KeySyms::RETURN);
+    assert_eq!((shown.commit.as_str(), shown.taken), ("", false));
+}
+
+#[test]
+fn what_went_in_before_the_failure_wins_over_the_letters() {
+    let key = |sym, up| Request::Key { context: 1, key: Key { sym, up, ..Key::default() } };
+    let ctrl = Request::Key { context: 1, key: Key { sym: 's' as i32, states: KeyStates::CTRL, ..Key::default() } };
+    let went = |commit: &str, done| Went { commit: commit.into(), done, ..Went::default() };
+    let next = |preedit: &str| Went { preedit: preedit.into(), ..went("工", true) };
+    let comma = ',' as i32;
+    for (went, request, commit, taken) in [
+        // the mark is in it, and after a word picked before it, not yet
+        (went("你好，", true), key(comma, false), "你好，", true),
+        (went("你好", false), key(comma, false), "你好,", true),
+        (went("", false), key(comma, false), "nihao,", true),
+        // a mark with no Chinese one, left to be typed after the word
+        (went("你好", false), key('@' as i32, false), "你好@", true),
+        // turned by its release, which stays the program's
+        (went("nihao", false), key(SHIFTS[0], true), "nihao", false),
+        // the mark or the digit alone went in
+        (went("，", true), key(comma, false), "nihao，", true),
+        (went("1", true), key('1' as i32, false), "nihao1", true),
+        (Went { preedit: "ni hao".into(), ..went("，", true) }, key(comma, false), "nihao，", true),
+        // a table's code that ended the one before
+        (next("a"), key('a' as i32, false), "工a", true),
+        // these stay the program's
+        (went("", false), key(comma, true), "nihao", false),
+        (went("", false), key(SHIFTS[0], false), "nihao", false),
+        (went("", false), ctrl, "nihao", false),
+        (went("你好", true), Request::Pick { context: 1, page: 1, index: 0 }, "你好", false),
+        (went("😀", true), Request::Pick { context: 1, page: 1, index: 0 }, "😀", false),
+    ] {
+        let shown = left("ni hao", went, &request);
+        assert_eq!((shown.commit.as_str(), shown.taken), (commit, taken), "{request:?}");
+    }
+    // a mark's candidates open, a letter ends them
+    let shown = left("", went("，", false), &key('n' as i32, false));
+    assert_eq!((shown.commit.as_str(), shown.taken), ("，n", true));
+}
+
+#[test]
+fn a_session_that_fails_itself_leaves_the_letters_types_on_and_its_error_has_none_of_them() {
+    crate::errors::listen();
+    let last = Key { sym: 'k' as i32, time_ms: 1_000, ..Key::default() };
+    // another test's engine in this process may take the lines first
+    let told = (0..20).any(|n| {
+        let mut r = Room::new(&format!("fails-{n}"));
+        r.typed(1, "u");
+        crate::errors::take();
+        // the characters by their parts are read at the second letter
+        r.desk.typist.fails_opening(true);
+        let shown = r.shown(1, Request::Key { context: 1, key: last });
+        assert_eq!((shown.commit.as_str(), shown.taken, shown.preedit.as_str()), ("uk", true, ""));
+        let lines = crate::errors::take();
+        assert!(!lines.iter().any(|l| l.contains("uk")), "{lines:?}");
+        r.desk.typist.fails_opening(false);
+        assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+        assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
+        lines.iter().any(|l| l.starts_with("Error: a request failed: Panic, onEvent engine-pinyin"))
+    });
+    assert!(told);
+}
+
+#[test]
+fn a_pick_or_a_turned_mode_that_fails_leaves_the_letters_and_a_reset_none() {
+    let of = |what: &str| {
+        let mut r = Room::new(&format!("lost-{what}"));
+        r.typed(1, "nihao");
+        r.desk.typist.loses_the_engine();
+        r
+    };
+    let mut r = of("pick");
+    let page = r.page;
+    assert_eq!(r.shown(1, Request::Pick { context: 1, page, index: 0 }).commit, "nihao");
+    let mode = Request::Mode { context: Some(1), chinese: false };
+    assert_eq!(of("mode").shown(1, mode).commit, "nihao");
+    assert_eq!(of("reset").shown(1, Request::Reset { context: 1 }).commit, "");
+}
+
+#[test]
+fn a_failure_with_no_key_costs_the_next_key_nothing() {
+    let mut r = Room::new("lacking-between");
+    // in the field already, the word before being over
+    r.typed(1, "ni ");
+    r.desk.typist.fails_between_keys("engine-cangjie");
+    assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
+    assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
 }

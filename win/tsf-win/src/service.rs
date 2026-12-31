@@ -10,22 +10,25 @@ use crate::list::List;
 use crate::menu;
 use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
-use crate::open::Open;
-use crate::scope::{self, Read};
+use crate::open::{self, Open};
+use crate::scope::{self, Read, Told};
+use crate::secure;
 use crate::text::Text;
 use crate::touch::{self, Pane};
-use crate::window::{Did, Window};
+use crate::window::{Did, Window, tells_alone};
 use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
-use std::time::Instant;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET,
-    VK_RMENU, VK_RWIN, VK_SHIFT,
+    GetFocus, GetKeyState, GetKeyboardLayout, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT,
+    KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, ToUnicodeEx, VIRTUAL_KEY, VK_CAPITAL, VK_CONTROL,
+    VK_LBUTTON, VK_LWIN, VK_MENU, VK_PACKET, VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
     GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
@@ -35,24 +38,111 @@ use windows::Win32::UI::TextServices::{
     ITfTextInputProcessor_Impl, ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl, ITfTextLayoutSink,
     ITfTextLayoutSink_Impl, ITfThreadFocusSink, ITfThreadFocusSink_Impl, ITfThreadMgr, ITfThreadMgrEventSink,
     ITfThreadMgrEventSink_Impl, TF_E_NOLAYOUT, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC,
-    TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
+    TF_PRESERVEDKEY, TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetGUIThreadInfo, IsChild,
+    GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetCursorPos, GetForegroundWindow, GetGUIThreadInfo, IsChild,
+    WindowFromPoint,
 };
 use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
+use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
+#[cfg(not(test))]
+use youmo_win_common::held_keys;
+use youmo_win_common::held_keys::HeldKey;
 use youmo_win_common::now_ms;
+use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};
-use youmo_wire::message::{self, Answer, Key, Reply, Request, Shown};
+use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown};
 
 // a key message, and whether of its release
 type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
+
+// a held key's next message comes sooner, the longest first wait Windows can be set to being a second
+const REPEATS_WITHIN: Duration = Duration::from_millis(1_200);
+
+fn kept_id(key: HeldKey) -> GUID {
+    const FIRST: GUID = GUID::from_u128(0x6f0c0000_52b1_4f0e_9d0a_6c1b7e2f9a41);
+    GUID { data2: key.held as u16, data3: key.vk, ..FIRST }
+}
+
+// a key no keyboard has
+const NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xe8);
+
+// The program saw Alt pressed and nothing since, and would open its menu as Alt is let go.
+fn types_nothing() {
+    let input = |flags| {
+        let ki = KEYBDINPUT { wVk: NOTHING, dwFlags: flags, ..KEYBDINPUT::default() };
+        INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki } }
+    };
+    #[cfg(test)]
+    tests::NOTHINGS.fetch_add(1, Ordering::Relaxed);
+    if cfg!(not(test)) {
+        // SAFETY: whole inputs, with their size.
+        unsafe { SendInput(&[input(KEYBD_EVENT_FLAGS(0)), input(KEYEVENTF_KEYUP)], size_of::<INPUT>() as i32) };
+    }
+}
+
+// the shortcuts pressed with Alt, as the engine wrote them last
+fn held_keys_now() -> Option<Vec<HeldKey>> {
+    #[cfg(test)]
+    return tests::held_keys();
+    #[cfg(not(test))]
+    held_keys::read()
+}
+
+fn preserved(ask: impl FnOnce() -> Result<()>) -> bool {
+    // TSF keeps keys for a text service it activated itself, which a test's is not
+    #[cfg(test)]
+    return ask().is_ok() || !tests::REFUSED.get();
+    #[cfg(not(test))]
+    ask().inspect_err(|e| youmo_win_common::diag::note(|| format!("a shortcut not kept: {e}"))).is_ok()
+}
+
+// Turns over at each press of the key, and not at its repeats.
+fn toggled(vk: u16) -> bool {
+    #[cfg(test)]
+    return tests::TOGGLED.with_borrow(|on| on.contains(&vk));
+    // SAFETY: a plain call.
+    #[cfg(not(test))]
+    return unsafe { GetKeyState(vk.into()) } & 1 != 0;
+}
+
+// Turns over at each press of the mouse's left button, which may move the cursor.
+fn clicks() -> i16 {
+    // SAFETY: a plain call.
+    unsafe { GetKeyState(VK_LBUTTON.0.into()) & 1 }
+}
+
+// Whether the mouse is over the window typed in: not over a keyboard on the screen, nor another program.
+fn over_program() -> bool {
+    #[cfg(test)]
+    if let Some(over) = tests::over() {
+        return over;
+    }
+    let mut at = POINT::default();
+    // SAFETY: plain questions, and an out parameter.
+    unsafe {
+        let typed_in = Some(GetFocus()).filter(|w| !w.is_invalid()).unwrap_or_else(|| GetForegroundWindow());
+        let root = |w| GetAncestor(w, GA_ROOT);
+        GetCursorPos(&mut at).is_ok() && root(WindowFromPoint(at)) == root(typed_in)
+    }
+}
+
+// a program that took longer to tell the text before the cursor is not asked again for so long
+// (a test's machine may be slow itself)
+const SLOW: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10 });
+const SLOW_RESTS_MS: i64 = 60_000;
+// nor for an hour once it took this long, as nothing ends a read before the program does
+const HOLDS: Duration = Duration::from_millis(if cfg!(test) { 2_000 } else { 100 });
+const HELD_RESTS_MS: i64 = 3_600_000;
+// until when, in the whole program
+static HELD: AtomicI64 = AtomicI64::new(0);
 
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
@@ -81,6 +171,8 @@ pub struct State {
     link: RefCell<Option<Link<Dialer>>>,
     // the engine logs times, for measuring
     notes: Cell<bool>,
+    // the engine told the mode it has
+    greeted: Cell<bool>,
     field: RefCell<Option<Field>>,
     // goes up with each field entered, and is its name to the engine
     entered: Cell<u32>,
@@ -88,8 +180,16 @@ pub struct State {
     raised: Cell<bool>,
     // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
     unheard: Cell<bool>,
-    // the last key, and when
-    asked: Cell<Option<(Pressed, i64)>>,
+    // the last key, when it was pressed, and when it was last asked about
+    asked: Cell<Option<(Pressed, i64, i64)>>,
+    // whether the text before the cursor was read for the key being asked about, and until when it is not read
+    was_read: Cell<bool>,
+    rests: Cell<i64>,
+    // in a word whose letters go to the program, as in 英
+    passing: Cell<bool>,
+    clicks: Clicks,
+    // a terminal: what is before the cursor there is not read
+    terminal: Cell<bool>,
     shown: RefCell<Shown>,
     window: RefCell<Option<Rc<Window>>>,
     // the candidates as told to the program, while there are any
@@ -97,6 +197,11 @@ pub struct State {
     // where the window was put last, for a field not laid out yet
     at: Cell<RECT>,
     pane: Pane,
+    // the shortcuts TSF keeps for this, and the last of them pressed: with its toggle, and when
+    kept: RefCell<Vec<HeldKey>>,
+    kept_last: Cell<Option<((u16, bool), Instant)>>,
+    // Ctrl or Shift was pressed over the Alt held now: the beginning of a shortcut
+    alt_joined: Cell<bool>,
 }
 
 impl Deref for TextService {
@@ -155,16 +260,25 @@ impl TextService {
             on: RefCell::default(),
             link: RefCell::default(),
             notes: Cell::new(false),
+            greeted: Cell::default(),
             field: RefCell::default(),
             entered: Cell::new(0),
             raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
+            was_read: Cell::new(false),
+            rests: Cell::new(0),
+            passing: Cell::new(false),
+            clicks: Clicks::default(),
+            terminal: Cell::new(std::env::current_exe().is_ok_and(|e| is_terminal(&e))),
             shown: RefCell::default(),
             window: RefCell::default(),
             list: RefCell::default(),
             at: Cell::default(),
             pane: Pane::default(),
+            kept: RefCell::default(),
+            kept_last: Cell::default(),
+            alt_joined: Cell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
     }
@@ -181,6 +295,7 @@ impl State {
 
     // the mode by the clock, and the system's word for it
     fn mode(&self, chinese: bool) {
+        self.passing.set(false);
         let on = self.on.borrow().as_ref().map(|on| (on.mode.clone(), on.open.clone()));
         if let Some((mode, open)) = on {
             mode.set(chinese);
@@ -237,6 +352,7 @@ impl State {
         }
         if let Some(Welcome { chinese, notes, .. }) = welcome {
             self.notes.set(notes);
+            self.greeted.set(true);
             self.mode(chinese);
             self.note(|| format!("hello from {}", program()));
             // it may have greeted long ago, and the mode changed since in another program
@@ -278,9 +394,41 @@ impl State {
     // earlier message's; asked about and then given, it is one key.
     fn time_of(&self, key: Pressed) -> i64 {
         let now = now_ms() as i64;
-        let time = self.asked.get().filter(|(k, at)| *k == key && now - at < SAME_KEY_MS).map_or(now, |(_, at)| at);
-        self.asked.set(Some((key, time)));
+        let same = self.asked.get().filter(|(k, _, last)| *k == key && now - last < SAME_KEY_MS);
+        if same.is_none() {
+            self.was_read.set(false);
+        }
+        let time = same.map_or(now, |(_, at, _)| at);
+        self.asked.set(Some((key, time, now)));
         time
+    }
+
+    // the engine may have taken longer over the question than two presses of a key are apart
+    fn was_asked(&self) {
+        self.asked.set(self.asked.get().map(|(key, at, _)| (key, at, now_ms() as i64)));
+    }
+
+    // Whether the text before the cursor is to be read for `key`: once, as it may begin a word.
+    fn reads_before(&self, key: &Key, ours: bool) -> bool {
+        let now = now_ms() as i64;
+        let reads = (keys::is_letter(key) || ours && keys::may_be_shortcut(key))
+            && !self.terminal.get()
+            // what an administrator's program holds is not for the engine, an ordinary one
+            && !self.raised.get()
+            && now >= HELD.load(Ordering::Relaxed)
+            && !self.unheard.get()
+            && !self.passing.get()
+            && now >= self.rests.get()
+            && !self.was_read.get()
+            && self.link.borrow().as_ref().is_some_and(Link::is_up);
+        if reads {
+            self.was_read.set(true);
+        }
+        reads
+    }
+
+    fn passes(&self, letter: bool) {
+        self.passing.set(letter);
     }
 
     fn finish(&self) {
@@ -437,6 +585,9 @@ fn program() -> String {
 }
 
 fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
+    if w.0 == usize::from(NOTHING.0) {
+        return None;
+    }
     // SAFETY: the thread's own keyboard state, as of the message it is handling.
     let held = |key: u16| unsafe { GetKeyState(key.into()) } < 0;
     let (key, (shift, ctrl, alt)) = (w.0 as u16, (held(VK_SHIFT.0), held(VK_CONTROL.0), held(VK_MENU.0)));
@@ -489,6 +640,7 @@ impl TextService_Impl {
             }
         }
         self.unheard.set(false);
+        self.passing.set(false);
         let number = self.entered.get().wrapping_add(1);
         self.entered.set(number);
         let field = context.map(|context| {
@@ -515,8 +667,12 @@ impl TextService_Impl {
         if !entered && !again {
             return;
         }
+        // the user may have set another since
+        if let Some(keys) = held_keys_now().filter(|_| field.is_some()) {
+            self.keep_keys(keys);
+        }
         if let Some(field) = &field {
-            self.read_kind(field);
+            self.read_kind(field, None);
         }
         self.told_of(
             field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told()),
@@ -532,12 +688,12 @@ impl TextService_Impl {
     }
 
     // Reads what the field is, now or as soon as the program lets it be; whether that is another kind than before.
-    fn read_kind(&self, field: &Field) -> bool {
-        let before = field.kind.get();
-        match scope::read(&field.text.context, self.client()) {
+    fn read_kind(&self, field: &Field, before: Option<Told>) -> bool {
+        let was = field.kind.get();
+        match scope::read(&field.text.context, self.client(), before) {
             Read::Is(kind) => field.kind.set(Some(kind)),
             // what it was still holds; with nothing known it is typed in, and teaches nothing
-            Read::Failed => field.kind.set(before.or(Some(UNTOLD))),
+            Read::Failed => field.kind.set(was.or(Some(UNTOLD))),
             Read::Refused => {
                 if !field.reading.replace(true) {
                     let (service, of) = (self.to_object(), field.clone());
@@ -557,7 +713,7 @@ impl TextService_Impl {
                 return false;
             }
         }
-        field.kind.get() != before
+        field.kind.get() != was
     }
 
     // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
@@ -570,16 +726,27 @@ impl TextService_Impl {
     }
 
     // The field a key is for, the engine told of it first. None: one whose keys are the program's, and then nothing of
-    // ours stays over it.
-    fn typed_in(&self, context: &ITfContext, key: &Key) -> Option<Field> {
+    // ours stays over it. `ours`: the engine has said that it takes it.
+    fn typed_in(&self, context: &ITfContext, key: &Key, ours: bool) -> Option<Field> {
         let takes = takes_keys(context);
         if takes {
             self.focus(Some(context), false);
             // before each key that may start a code: a browser has one context for many fields, private windows' among them
-            if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing())
-                && self.read_kind(&field)
-            {
-                self.turned_into(&field);
+            if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing()) {
+                let clicked = self.clicks.moved(clicks(), over_program);
+                if clicked {
+                    self.passing.set(false);
+                }
+                let before = self.reads_before(key, ours).then(Told::default);
+                if self.read_kind(&field, before.clone()) {
+                    self.turned_into(&field);
+                }
+                if clicked && field.ours() {
+                    self.moved(&field);
+                }
+                if let Some((text, took)) = before.and_then(|b| b.take()) {
+                    self.stands_before(&field, text, took);
+                }
             }
         }
         let field = self.field().filter(|_| takes);
@@ -591,6 +758,29 @@ impl TextService_Impl {
             self.give_up();
         }
         ours
+    }
+
+    // The cursor may be elsewhere after a click, which nothing else tells of where the text is not read: what is typed next
+    // is another word.
+    fn moved(&self, field: &Field) {
+        if self.shown.borrow().candidates.is_empty() {
+            self.tell(Request::Seen { context: field.number, key: keys::NAMELESS });
+        } else {
+            self.give_up();
+        }
+    }
+
+    // not waited for
+    fn stands_before(&self, field: &Field, text: Option<Before>, took: Duration) {
+        if took > HOLDS {
+            HELD.store(now_ms() as i64 + HELD_RESTS_MS, Ordering::Relaxed);
+        } else if took > SLOW {
+            self.rests.set(now_ms() as i64 + SLOW_RESTS_MS);
+        }
+        self.note(|| format!("text before {} us", took.as_micros()));
+        if let Some(text) = text {
+            self.tell(Request::Before { context: field.number, text });
+        }
     }
 
     // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
@@ -747,6 +937,17 @@ impl TextService_Impl {
     }
 
     fn did(&self, did: Did) {
+        if matches!(did, Did::Pressed) {
+            return self.clicks.ours(clicks());
+        }
+        if matches!(did, Did::Told) {
+            // on its way as words came up
+            if !tells_alone(&self.shown.borrow()) {
+                return;
+            }
+            self.shown.take();
+            return self.hide();
+        }
         let Some(context) = self.field().map(|f| f.number) else { return };
         if matches!(did, Did::Picked { .. }) {
             engine::may_open();
@@ -764,6 +965,7 @@ impl TextService_Impl {
             }
             Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
             Did::Moved => return self.place_again(),
+            Did::Told | Did::Pressed => return,
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.apply(shown);
@@ -807,14 +1009,26 @@ impl TextService_Impl {
         self.turn(!chinese);
     }
 
-    // the system's switch was turned, here or by a program
+    // The system's switch was turned, here or by a program. Windows turns that of a new thread off by itself before anything
+    // there has the focus, as a file dialog's: so one says something of the user only in a field, with the mode shown the
+    // engine's. The field that comes next puts it right.
     fn turned(&self) {
         let Some((open, shown)) = self.on.borrow().as_ref().and_then(|on| Some((on.open.clone()?, on.mode.chinese())))
         else {
             return;
         };
-        if let Some(chinese) = open.is().filter(|c| *c != shown) {
-            self.turn(chinese);
+        if let Some(is) = open.turned() {
+            let theirs = self.greeted.get() && self.field().is_some();
+            // the engine's log has none of what is said before it greets
+            youmo_win_common::diag::note(|| {
+                format!("the system's switch turned: open {is}, in a field {theirs}, chinese {shown}")
+            });
+            if theirs {
+                let chinese = open.says(is, open::by_keys(), shown);
+                if chinese != shown {
+                    self.turn(chinese);
+                }
+            }
         }
     }
 
@@ -838,10 +1052,16 @@ impl TextService_Impl {
         }
     }
 
-    // Alt goes to the program's menu, which in Edge is told to nobody; of it Edge gives here only that it is let go.
+    // Alt goes to the program's menu as it is let go, which in Edge is told to nobody; of it Edge gives here only that.
     fn leaves_what_is_offered(&self, key: &Key, up: bool) -> bool {
         let follows = |shown: &Shown| !shown.candidates.is_empty() && shown.aux.is_empty() && predicts(shown);
-        (!up && keys::acts(key.sym)) || (keys::is_alt(key.sym) && follows(&self.shown.borrow()))
+        if !up {
+            self.alt_joined.set(keys::joins_alt(key, self.alt_joined.get()));
+            return keys::acts(key.sym);
+        }
+        // of this Alt alone, whatever is still held as it is let go
+        let joined = keys::is_alt(key.sym) && self.alt_joined.take();
+        keys::is_for_menu(key) && !joined && follows(&self.shown.borrow())
     }
 
     // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates
@@ -862,7 +1082,7 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
-            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key, false) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
                 _ => {
@@ -870,6 +1090,9 @@ impl TextService_Impl {
                     return Ok(false);
                 }
             };
+            if !up && keys::acts(key.sym) {
+                self.passes(!would && keys::is_letter(&key));
+            }
             if !would {
                 self.tell(Request::Seen { context, key });
                 if self.leaves_what_is_offered(&key, up) {
@@ -879,7 +1102,9 @@ impl TextService_Impl {
             Ok(would)
         };
         // a failure is a key not taken, which the program then has
-        Ok(guard(would).unwrap_or(false).into())
+        let would = guard(would).unwrap_or(false);
+        self.was_asked();
+        Ok(would.into())
     }
 
     fn key(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
@@ -889,14 +1114,21 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
-            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key, true) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);
             }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
+            if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
+                let leave = engine::may_open();
+                self.note(|| format!("the engine's leave to the front: {leave:?}"));
+            }
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
                 let taken = self.apply(shown) && taken;
+                if !up && keys::acts(key.sym) {
+                    self.passes(!taken && keys::is_letter(&key));
+                }
                 if !taken && self.leaves_what_is_offered(&key, up) {
                     self.give_up();
                 }
@@ -909,6 +1141,16 @@ impl TextService_Impl {
             Ok(typed.is_some_and(|c| self.type_in(c)))
         };
         Ok(guard(key).unwrap_or(false).into())
+    }
+
+    // A key pressed with no Alt: the kept one pressed after it is no repeat, whatever its toggle says. Our own comes between
+    // two repeats.
+    fn parted(&self, w: WPARAM) {
+        // SAFETY: a plain question.
+        let alt = unsafe { GetKeyState(VK_MENU.0.into()) } < 0;
+        if !alt && w.0 != usize::from(NOTHING.0) {
+            self.kept_last.take();
+        }
     }
 
     // The key is the program's, and the engine was not told: a letter begins a word that goes on there, and any other ends it.
@@ -976,8 +1218,8 @@ impl TextService_Impl {
             }
         }
         let _ = touch::advise(manager, client);
+        self.greeted.set(false);
         self.link.replace(Some(Link::new(Dialer::new())));
-        self.focus(self.focused_context().as_ref(), false);
         Ok(())
     }
 
@@ -986,6 +1228,30 @@ impl TextService_Impl {
         let keys: ITfKeyEventSink = self.to_interface();
         // SAFETY: let go in `turn_off`.
         unsafe { manager.cast::<ITfKeystrokeMgr>()?.AdviseKeyEventSink(client, &keys, true) }
+    }
+
+    // Asks TSF for the shortcuts pressed with Alt, and gives back those that are none now: Windows 11's Notepad and the
+    // browsers give a text service no other key of that kind. A key kept so never reaches the program, taken or not, so
+    // none is kept but what the user set.
+    fn keep_keys(&self, now: Vec<HeldKey>) {
+        let Some((keys, client)) =
+            self.on.borrow().as_ref().and_then(|on| Some((on.manager.cast::<ITfKeystrokeMgr>().ok()?, on.client)))
+        else {
+            return;
+        };
+        let was = self.kept.take();
+        let told = |k: &HeldKey| (kept_id(*k), TF_PRESERVEDKEY { uVKey: k.vk.into(), uModifiers: k.held });
+        for (id, key) in was.iter().filter(|k| !now.contains(k)).map(told) {
+            // SAFETY: as long as the call.
+            let _ = unsafe { keys.UnpreserveKey(&id, &key) };
+        }
+        // one refused is asked for again at the next field
+        let kept = now.into_iter().filter(|k| {
+            let (id, key) = told(k);
+            // SAFETY: as above.
+            was.contains(k) || preserved(|| unsafe { keys.PreserveKey(client, &id, &key, &[]) })
+        });
+        self.kept.replace(kept.collect());
     }
 
     // the field TSF has in focus on this thread
@@ -997,6 +1263,7 @@ impl TextService_Impl {
 
     fn turn_off(&self) {
         self.focus(None, false);
+        self.keep_keys(Vec::new());
         self.link.take();
         // outside the borrow: its end sends messages
         let window = self.window.take();
@@ -1032,6 +1299,10 @@ impl ITfTextInputProcessor_Impl for TextService_Impl {
 
     fn Deactivate(&self) -> Result<()> {
         guard(|| {
+            // it did nothing here ([secure])
+            if self.on.borrow().is_none() {
+                return Ok(());
+            }
             let began = Instant::now();
             self.turn_off();
             youmo_win_common::diag::note(|| format!("deactivated in {} us", began.elapsed().as_micros()));
@@ -1041,11 +1312,19 @@ impl ITfTextInputProcessor_Impl for TextService_Impl {
 }
 
 impl ITfTextInputProcessorEx_Impl for TextService_Impl {
-    fn ActivateEx(&self, manager: Ref<ITfThreadMgr>, client: u32, _: u32) -> Result<()> {
+    fn ActivateEx(&self, manager: Ref<ITfThreadMgr>, client: u32, flags: u32) -> Result<()> {
         guard(|| {
             let manager = manager.ok().map_err(|_| E_INVALIDARG)?;
+            // before anything else: active for TSF, and nothing of ours begun
+            if secure::passes(&secure::place(manager, flags)) {
+                return Ok(());
+            }
+            crate::log();
             let began = Instant::now();
             let on = self.turn_on(manager, client).and_then(|()| self.take_keys(manager, client));
+            if on.is_ok() {
+                self.focus(self.focused_context().as_ref(), false);
+            }
             youmo_win_common::diag::note(|| format!("activated in {} us: {on:?}", began.elapsed().as_micros()));
             on.inspect_err(|_| self.turn_off())
         })
@@ -1058,6 +1337,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     }
 
     fn OnTestKeyDown(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.parted(w);
         self.would_take(context, w, l, false)
     }
 
@@ -1066,6 +1346,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     }
 
     fn OnKeyDown(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.parted(w);
         self.key(context, w, l, false)
     }
 
@@ -1073,8 +1354,32 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         self.key(context, w, l, true)
     }
 
-    fn OnPreservedKey(&self, _: Ref<ITfContext>, _: *const GUID) -> Result<BOOL> {
-        Ok(false.into())
+    fn OnPreservedKey(&self, context: Ref<ITfContext>, id: *const GUID) -> Result<BOOL> {
+        guard(|| {
+            // SAFETY: TSF's own, for this call.
+            let id = unsafe { id.as_ref() };
+            let Some(vk) = id.and_then(|id| self.kept.borrow().iter().find(|k| kept_id(**k) == *id).map(|k| k.vk))
+            else {
+                return Ok(false.into());
+            };
+            // SAFETY: a plain question.
+            let scan = unsafe { MapVirtualKeyW(vk.into(), MAPVK_VK_TO_VSC) };
+            // TSF does not say whether the key is held; its toggle turns over with each press and not with its repeats
+            let (press, now) = ((vk, toggled(vk)), Instant::now());
+            let before = self.kept_last.replace(Some((press, now)));
+            let repeat = before.is_some_and(|(p, at)| p == press && now - at < REPEATS_WITHIN);
+            let (w, l) = (WPARAM(vk.into()), LPARAM((scan << 16 | u32::from(repeat) << 30 | 1) as isize));
+            let context = context.cloned();
+            // Taken or not, as the program has not seen it. Before the key: any press takes the leave to open the settings
+            // in front back.
+            if !repeat {
+                types_nothing();
+            }
+            let would = self.would_take(context.as_ref().into(), w, l, false)?.as_bool();
+            let taken = would && self.key(context.as_ref().into(), w, l, false)?.as_bool();
+            self.note(|| format!("a kept shortcut: repeat {repeat}, would {would}, taken {taken}"));
+            Ok(taken.into())
+        })
     }
 }
 

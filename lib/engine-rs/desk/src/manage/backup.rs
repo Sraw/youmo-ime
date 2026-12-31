@@ -171,9 +171,8 @@ fn lacking(l: &Lacks) -> Json {
 
 // `out` written whole or left as it was
 fn export(roots: &Roots, caps: &Caps, own: Own, out: &Path) -> Done {
-    let mut beside = out.as_os_str().to_owned();
-    beside.push(".new");
-    let beside = PathBuf::from(beside);
+    let folder = youmo_os_file::folder_beside(out)?;
+    let beside = folder.join("backup");
     let made = || {
         let summary = youmo_backup::export(roots, caps, own, &beside).map_err(not_written)?;
         // read through as a restore reads it
@@ -184,7 +183,10 @@ fn export(roots: &Roots, caps: &Caps, own: Own, out: &Path) -> Done {
         youmo_os_file::rename(&beside, out)?;
         Ok(summary)
     };
-    let summary = made().inspect_err(|_: &Fail| _ = fs::remove_file(&beside))?;
+    let made: Result<_, Fail> = made();
+    let _ = fs::remove_file(&beside);
+    let _ = fs::remove_dir(&folder);
+    let summary = made?;
     Ok(json!({"lacks": summary.lacks.iter().map(lacking).collect::<Vec<_>>()}))
 }
 

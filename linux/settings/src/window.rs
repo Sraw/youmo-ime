@@ -8,7 +8,7 @@ use serde_json::{Value as Json, json};
 use std::sync::mpsc::sync_channel;
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
-use youmo_settings::{first::First, kinds};
+use youmo_settings::{downloads, first::First, kinds};
 use youmo_settings_linux::engine::{self, Engine};
 use youmo_settings_linux::front::Front;
 use youmo_settings_linux::{checks, facts, fcitx5};
@@ -90,6 +90,24 @@ fn shift(ours: Option<bool>) -> Json {
     fcitx5::shift(ours)
 }
 
+/// Where a pack is downloaded, in the user's browser.
+#[tauri::command(async)]
+fn download(window: WebviewWindow, from: String) -> Json {
+    downloads::open(&from, |at| browse(&window, at))
+}
+
+// over the window, whose desktop lets the browser come to the front for it
+fn browse(window: &WebviewWindow, at: &str) -> Result<(), String> {
+    let (to, opened) = sync_channel(1);
+    let (over, at) = (window.clone(), at.to_owned());
+    let opens = move || {
+        let done = gtk::show_uri_on_window(over.gtk_window().ok().as_ref(), &at, gtk::current_event_time());
+        let _ = to.send(done.map_err(|e| e.to_string()));
+    };
+    window.run_on_main_thread(opens).map_err(|e| e.to_string())?;
+    opened.recv().unwrap_or_else(|e| Err(e.to_string()))
+}
+
 pub fn run(engine: Engine, page: &'static str, alone: Alone) {
     type_through_fcitx5();
     let built = tauri::Builder::default()
@@ -101,7 +119,7 @@ pub fn run(engine: Engine, page: &'static str, alone: Alone) {
                 window.state::<Front>().focused(*is);
             }
         })
-        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages, keyboard, shift])
+        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages, keyboard, shift, download])
         .setup(|app| {
             dark::follow(app.handle());
             open(app.handle())?;

@@ -3,12 +3,13 @@
 use crate::common_words::common_words_text;
 use crate::menu::{MenuLine, TABLES, WORDS};
 use crate::touch::{KeyBox, Tap};
-use crate::typist::{ItemList, Key, Reply, Typist, UserList, list_merged};
+use crate::typist::{ItemList, Key, Reply, Typist, UserList, Went, list_merged};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{AGAIN, event};
+use youmo_engine_ffi::EngineError;
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_pack::testing::{scratch, stored_zip};
 
@@ -563,4 +564,30 @@ fn the_cursor_at_the_front_of_a_text_is_no_field_sent() {
     }
     t.field("", Some(""), false, true, true).unwrap();
     assert_eq!(typed(&mut t, "nh").candidates[0], "乲义");
+}
+
+#[test]
+fn what_went_in_before_a_failure_is_known_after_it() {
+    let mut t = open("typist-went", None);
+    let word = typed(&mut t, "ni").candidates[0].clone();
+    assert!(!t.begins());
+    let sent = t.host.send_key(t.time(), KeySyms::SPACE, KeyStates::VIRTUAL, false, true, 0, None);
+    assert!(t.told([sent, Err(EngineError::Closed)]).is_err());
+    assert_eq!(t.went(), Went { commit: word.clone(), done: true, ..Went::default() });
+    t.begins();
+    assert_eq!(t.went(), Went::default());
+    // the word goes in, and the key after it is the program's
+    typed(&mut t, "ni");
+    t.begins();
+    let sent = t.host.send_key(t.time(), '@' as i32, 0, false, false, 0, None);
+    assert!(sent.as_ref().is_ok_and(|o| !o.answer));
+    assert!(t.told([sent, Err(EngineError::Closed)]).is_err());
+    assert!(t.went().commit.starts_with(&word) && !t.went().done, "{:?}", t.went());
+    // an answer before the failed one: what the failed one was asked is not done
+    typed(&mut t, "ni");
+    t.begins();
+    let sent = t.host.send_key(t.time(), KeySyms::SPACE, KeyStates::VIRTUAL, false, true, 0, None);
+    t.told([sent]).unwrap();
+    assert!(t.told([Err(EngineError::Closed)]).is_err());
+    assert_eq!(t.went(), Went { commit: word, ..Went::default() });
 }

@@ -1229,6 +1229,11 @@ impl RustEngine {
         self.call(Some(time), |e, _| e.remove_kept(&convert::user_words(words)).map(|r| r.text()))
     }
 
+    /// The core's `undo_holds`.
+    pub fn undo_holds(&self, time: &Time, token: i64) -> Result<bool, EngineError> {
+        self.call(Some(time), |e, _| e.undo_holds(token))
+    }
+
     /// The core's `forget_english_kept`, its undo as [remove_kept](Self::remove_kept)'s.
     pub fn forget_english_kept(&self, time: &Time, texts: Vec<Utf16>) -> Result<Option<String>, EngineError> {
         self.call(Some(time), |e, _| e.forget_english_kept(&text::units(texts)).map(|r| r.text()))

@@ -54,7 +54,7 @@ struct All {
 
 impl IEnumTfDisplayAttributeInfo_Impl for All_Impl {
     fn Clone(&self) -> Result<IEnumTfDisplayAttributeInfo> {
-        Ok(All { told: Here::new(Cell::new(self.told.get())), _alive: Alive::new() }.into())
+        guard(|| Ok(All { told: Here::new(Cell::new(self.told.get())), _alive: Alive::new() }.into()))
     }
 
     fn Next(&self, most: u32, to: *mut Option<ITfDisplayAttributeInfo>, length: *mut u32) -> Result<()> {
@@ -75,13 +75,17 @@ impl IEnumTfDisplayAttributeInfo_Impl for All_Impl {
     }
 
     fn Reset(&self) -> Result<()> {
-        self.told.set(false);
-        Ok(())
+        guard(|| {
+            self.told.set(false);
+            Ok(())
+        })
     }
 
     fn Skip(&self, count: u32) -> Result<()> {
-        let there = !self.told.replace(self.told.get() || count > 0);
-        if count == 0 || count == 1 && there { Ok(()) } else { Err(S_FALSE.into()) }
+        guard(|| {
+            let there = !self.told.replace(self.told.get() || count > 0);
+            if count == 0 || count == 1 && there { Ok(()) } else { Err(S_FALSE.into()) }
+        })
     }
 }
 

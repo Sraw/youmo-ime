@@ -4,7 +4,7 @@
 use crate::registry::{Key, View};
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::HANDLE;
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, HANDLE};
 use windows::Win32::System::Registry::{
     HKEY, HKEY_LOCAL_MACHINE, REG_NOTIFY_CHANGE_LAST_SET, REG_NOTIFY_CHANGE_NAME, RegNotifyChangeKeyValue,
 };
@@ -45,6 +45,16 @@ pub fn set_floor(numbers: [u32; 4], name: &str) -> Result<()> {
     key.set_text(FLOOR_NAME, name)
 }
 
+/// No build is the installed one from here on; the floor stays.
+pub fn leave() -> Result<()> {
+    match Key::open_to_change(HKEY_LOCAL_MACHINE, KEY, View::Bits64) {
+        Ok(key) => key.delete_value(FOLDER),
+        Err(e) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() => Ok(()),
+        Err(e) => Err(e),
+    }
+}
+
+/// The floor too.
 pub fn forget() -> Result<()> {
     Key::open_to_change(HKEY_LOCAL_MACHINE, SOFTWARE, View::Bits64)?.delete("Youmo")
 }
@@ -129,6 +139,11 @@ mod tests {
         assert_eq!(one.recv_timeout(soon), Ok(Some(true)));
         assert_eq!(watching("1").recv_timeout(soon), Ok(Some(true)), "replaced before it began");
         assert_eq!(watching(r"..\..\youmo\dev\1").recv_timeout(soon), Ok(Some(false)), "a dev build");
+        let two = watching("2");
+        assert_eq!(two.recv_timeout(soon), Err(RecvTimeoutError::Timeout));
+        key.delete_value(FOLDER).unwrap();
+        assert_eq!(two.recv_timeout(soon), Ok(Some(true)), "none is installed");
+        key.set_text(FOLDER, second).unwrap();
         let two = watching("2");
         assert_eq!(two.recv_timeout(soon), Err(RecvTimeoutError::Timeout));
         drop(key);

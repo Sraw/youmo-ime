@@ -96,6 +96,41 @@ pub fn rename_within(from: impl AsRef<Path>, to: impl AsRef<Path>, most: Duratio
     }
 }
 
+/// A new file at `path`, which is a name of the caller's own: what a run cut short left there goes, and a link is
+/// replaced, never written through.
+pub fn create_anew(path: &Path) -> io::Result<File> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
+    File::create_new(path)
+}
+
+/// A new file beside `to`, a path of the user's, to be renamed over it once whole: of a name nothing there has.
+pub fn create_beside(to: &Path) -> io::Result<(std::path::PathBuf, File)> {
+    beside(to, |new| File::create_new(new))
+}
+
+/// As [create_beside], a folder to write in.
+pub fn folder_beside(to: &Path) -> io::Result<std::path::PathBuf> {
+    beside(to, |new| std::fs::create_dir(new)).map(|made| made.0)
+}
+
+fn beside<T>(to: &Path, make: impl Fn(&Path) -> io::Result<T>) -> io::Result<(std::path::PathBuf, T)> {
+    const TRIES: u32 = 100;
+    let mut n = 0;
+    loop {
+        let mut new = to.as_os_str().to_owned();
+        new.push(if n == 0 { ".new".to_owned() } else { format!(".new{n}") });
+        let new = std::path::PathBuf::from(new);
+        match make(&new) {
+            // Windows denies a file the name of a folder
+            Err(e) if n < TRIES && (e.kind() == io::ErrorKind::AlreadyExists || new.is_dir()) => n += 1,
+            made => return made.map(|made| (new, made)),
+        }
+    }
+}
+
 /// [path], a file or a directory, opened so that `sync_all` may flush it. Windows flushes only a handle that may
 /// write, and opens a directory only with backup semantics (its flush then fails, as some Unix file systems' does).
 pub fn open_to_sync(path: &Path) -> io::Result<File> {
@@ -209,6 +244,42 @@ mod tests {
         });
         rename(&a, &b).unwrap();
         lets_go.join().unwrap();
+    }
+
+    #[test]
+    fn a_name_beside_is_one_nothing_has_and_ones_own_is_made_anew() {
+        let dir = tempfile::tempdir().unwrap();
+        let (to, theirs) = (dir.path().join("a.txt"), dir.path().join("a.txt.new"));
+        fs::write(&theirs, "the user's").unwrap();
+        fs::create_dir(dir.path().join("a.txt.new1")).unwrap();
+        let (new, _) = create_beside(&to).unwrap();
+        assert_eq!(new, dir.path().join("a.txt.new2"));
+        assert_eq!(folder_beside(&to).unwrap(), dir.path().join("a.txt.new3"));
+        assert_eq!(fs::read_to_string(&theirs).unwrap(), "the user's");
+        create_anew(&theirs).unwrap();
+        assert_eq!(fs::read_to_string(&theirs).unwrap(), "");
+        assert!(create_anew(&dir.path().join("a.txt.new1")).is_err(), "a folder is nobody's leavings");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn nothing_new_is_written_through_a_link() {
+        let dir = tempfile::tempdir().unwrap();
+        let (to, target) = (dir.path().join("a"), dir.path().join("elsewhere"));
+        for there in [true, false] {
+            if there {
+                fs::write(&target, "kept").unwrap();
+            } else {
+                fs::remove_file(&target).unwrap();
+            }
+            let link = dir.path().join("a.new");
+            let _ = fs::remove_file(&link);
+            std::os::unix::fs::symlink(&target, &link).unwrap();
+            assert_eq!(create_beside(&to).unwrap().0, dir.path().join(if there { "a.new1" } else { "a.new2" }));
+            create_anew(&link).unwrap();
+            assert!(!fs::symlink_metadata(&link).unwrap().is_symlink());
+            assert_eq!(fs::read_to_string(&target).ok().as_deref(), there.then_some("kept"));
+        }
     }
 
     #[test]

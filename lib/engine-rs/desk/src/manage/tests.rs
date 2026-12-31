@@ -1128,9 +1128,17 @@ fn a_backup_that_is_not_whole_or_not_one_changes_nothing() {
     }
     let ours = root.join("ours.zip");
     fs::write(&ours, b"an older one").unwrap();
-    fs::create_dir(root.join("ours.zip.new")).unwrap();
-    e.ask(json!({"do": "backup.export", "path": ours}));
-    assert_eq!(fs::read(&ours).unwrap(), b"an older one", "one not made leaves the last");
+    let beside = root.join("ours.zip.new");
+    fs::write(&beside, b"the user's").unwrap();
+    e.ok(json!({"do": "backup.export", "path": ours}));
+    assert_ne!(fs::read(&ours).unwrap(), b"an older one");
+    assert_eq!(fs::read(&beside).unwrap(), b"the user's");
+    assert!(!root.join("ours.zip.new1").exists());
+    // one that cannot be put there leaves nothing beside it
+    let taken = root.join("taken.zip");
+    fs::create_dir_all(taken.join("x")).unwrap();
+    e.ask(json!({"do": "backup.export", "path": taken}));
+    assert!(taken.join("x").exists() && !root.join("taken.zip.new").exists());
     e.close();
 }
 
@@ -1508,14 +1516,68 @@ fn a_list_that_cannot_be_written_stays_as_it_was() {
     fs::create_dir(&in_the_way).unwrap();
     e.error(json!({"do": "common.put", "new": new("木字旁")}));
     assert_eq!(e.ok(json!({"do": "common"})), before);
-    // an export that cannot be written leaves the last one
-    let out = root.join("out.txt");
-    fs::write(&out, "earlier").unwrap();
-    fs::create_dir(root.join("out.txt.new")).unwrap();
-    e.error(json!({"do": "common.export", "path": out}));
-    assert_eq!(fs::read_to_string(&out).unwrap(), "earlier");
     fs::remove_dir(&in_the_way).unwrap();
     e.ok(json!({"do": "common.put", "new": new("木字旁")}));
+    e.close();
+}
+
+#[test]
+fn an_export_touches_no_other_file_of_the_users() {
+    let root = scratch("manage-export-beside");
+    let mut e = Engine::open(&root);
+    let word = json!({"text": "米字旁", "pinyin": "mi zi pang", "replacements": "米"});
+    e.ok(json!({"do": "common.put", "new": word}));
+    let out = root.join("out.txt");
+    let theirs = [root.join("out.txt.new"), root.join("out.txt.tmp")];
+    for file in &theirs {
+        fs::write(file, "the user's").unwrap();
+    }
+    for ask in ["common.export", "words.export", "phrases.export", "quick.export"] {
+        fs::write(&out, "earlier").unwrap();
+        e.ok(json!({"do": ask, "path": out, "kind": "added"}));
+        assert_ne!(fs::read(&out).unwrap(), b"earlier");
+        assert!(theirs.iter().all(|f| fs::read_to_string(f).unwrap() == "the user's"), "{ask}");
+        assert!(!root.join("out.txt.new1").exists(), "{ask}");
+    }
+    fs::remove_file(&out).unwrap();
+    fs::create_dir_all(out.join("x")).unwrap();
+    e.error(json!({"do": "common.export", "path": out}));
+    assert!(out.join("x").exists() && !root.join("out.txt.new1").exists());
+    e.close();
+}
+
+#[test]
+fn rare_characters_that_cannot_be_written_or_taken_stay_as_they_were() {
+    let root = scratch("manage-rare-unwritten");
+    fs::create_dir_all(root.join("app")).unwrap();
+    let levels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/rare-levels.data");
+    fs::copy(levels, root.join("app/charlevels.data")).unwrap();
+    let file = root.join("new.youmopack");
+    fs::write(&file, rare_pack(TEXT_MIN_VERSION + 1)).unwrap();
+    let mut e = Engine::new(&root);
+    let read = e.ok(json!({"do": "pack.file", "path": file}));
+    e.ok(json!({"do": "pack.use", "token": read["token"]}));
+    e.ok(json!({"do": "rare.set", "on": true}));
+    let (before, path) = (e.ok(json!({"do": "rare"})), e.home.host_data().join(crate::home::RARE_CHARS));
+    let text = fs::read_to_string(&path).unwrap();
+    let in_the_way = PathBuf::from(format!("{}.new", path.display()));
+    fs::create_dir(&in_the_way).unwrap();
+    e.error(json!({"do": "rare.set", "on": false}));
+    assert_eq!((e.ok(json!({"do": "rare"})), fs::read_to_string(&path).unwrap()), (before, text));
+    fs::remove_dir(&in_the_way).unwrap();
+    e.close();
+}
+
+#[test]
+fn a_text_the_engine_does_not_take_is_put_back() {
+    let root = scratch("manage-not-taken");
+    let mut e = Engine::open(&root);
+    let new = |text: &str| json!({"text": text, "pinyin": "mi zi pang", "replacements": "米"});
+    e.ok(json!({"do": "common.put", "new": new("米字旁")}));
+    let before = e.home.text(COMMON_WORDS).unwrap();
+    e.desk.as_mut().unwrap().typist.close(1_000).unwrap();
+    e.error(json!({"do": "common.put", "new": new("木字旁")}));
+    assert_eq!(e.home.text(COMMON_WORDS).unwrap(), before);
     e.close();
 }
 

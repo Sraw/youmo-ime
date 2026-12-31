@@ -288,6 +288,13 @@ impl<'d> Engines<'d> {
         LearningResult::Done(NO_UNDO)
     }
 
+    /// Whether [LearningOp::Undo] of [token] can still take its act back: what was typed since does not matter, another
+    /// act of the user's does.
+    pub fn undo_holds(&mut self, token: i64) -> bool {
+        let removal = matches!(&self.undo, Some((t, Inverse::Removed(_))) if *t == token);
+        removal || self.with_control(|_, c| c.holds(token))
+    }
+
     // the removal, by far the most of an undo, is a copy of the words' whole history
     fn undo_gone(&mut self, token: i64) -> Option<Inverse> {
         self.with_control(|_, c| c.forget(token));

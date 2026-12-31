@@ -11,7 +11,7 @@ export const OWN = {
 
   home_lead: ['离线使用，不联网。设置改了马上生效，不用重启。', 'Works offline and never goes online. What you change here works at the next key.'],
   home_state: ['现在', 'Now'],
-  pack_text_use: ['拼音、英文和形码都要用它。没有它不能打中文。文件名像 youmo-text-v3.youmopack，在发布页和安装包放在一起。', 'Pinyin, English and the shape codes need it: without it no Chinese can be typed. Its name is like youmo-text-v3.youmopack, and it comes with each release beside the installer.'],
+  pack_text_use: ['拼音、英文和形码都要用它。没有它不能打中文。文件名像 youmo-text-v3.youmopack，在 GitHub 和 123 云盘都能下载。', 'Pinyin, English and the shape codes need it: without it no Chinese can be typed. Its name is like youmo-text-v3.youmopack, and both GitHub and 123pan have it.'],
   pack_ready_not_open: ['已导入 v%d，但打不开：重新导入一次', 'v%d is imported but does not open: import it again'],
   pack_confirm: ['换成文字包 v%d？', 'Use text pack v%d?'],
   pack_confirm_now: ['文件检查过了，是完整的文字包 v%1$d；现在用的是 v%2$d。学到的词和设置都留着。换的时候正在打的字会中断一下。', 'The file was checked and is a whole text pack, v%1$d; v%2$d is in use. What was learned and the settings stay. Anything being typed is cut short for a moment.'],
@@ -303,6 +303,7 @@ export const OWN = {
   e_no_room: ['没做成：磁盘空间不够', 'Not done: not enough space on the disk'],
   'e_settings.not_taken': ['设置存下了，但输入法的引擎没有收下，打字还和原来一样。注销后重新登录就会用上', 'The setting is saved, but the engine did not take it and typing is as before. It is used once you sign out and in again'],
   e_failed: ['没做成：%s', 'Not done: %s'],
+  e_browser: ['浏览器没有打开。把这个网址复制到浏览器里打开：\n%s', 'No browser opened. Copy this address into one:\n%s'],
   e_no_engine: ['先在首页导入文字包', 'Import the text pack on the first page first'],
   'e_settings.unread': ['没改成：设置文件读不出来，没有动它。在首页把它放在一边，再改', 'Not changed: the settings file cannot be read and was left alone. Put it aside on the first page first'],
   'e_settings.value': ['没改成：这个值不能用', 'Not changed: this value cannot be used'],

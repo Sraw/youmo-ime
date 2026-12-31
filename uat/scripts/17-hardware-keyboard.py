@@ -957,10 +957,13 @@ def hk70(d):
     return f"` {plain[:3]}；`jv {c[:3]}"
 
 # the Windows text service and the engine: in the test VM, by hand
-for _n in (*range(1, 13), *range(31, 101), *range(102, 124)):
+for _n in (*range(1, 13), *range(31, 101), *range(102, 127)):
     case(f"HK-W{_n:02}", needs="manual:Windows 虚拟机")(lambda d: None)
 # the test VM runs no Source 2 game
 case("HK-W101", needs="manual:用户的 Windows 电脑")(lambda d: None)
+# on the computers, by hand too
+for _id, _where in (("W127", "Windows"), ("W128", "Windows"), ("W150", "Windows"), ("M50", "macOS"), ("L60", "Linux")):
+    case(f"HK-{_id}", needs=f"manual:{_where} 虚拟机")(lambda d: None)
 
 # fcitx5's addon and the engine: linux/test, in a container
 for _n in range(1, 57):

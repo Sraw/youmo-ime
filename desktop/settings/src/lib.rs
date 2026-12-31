@@ -2,5 +2,7 @@
 
 #[cfg(unix)]
 pub mod door;
+pub mod downloads;
 pub mod first;
+pub mod front;
 pub mod kinds;

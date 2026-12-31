@@ -69,6 +69,31 @@ pub fn to_sink(level: Level, class: &str, message: &str) {
     }
 }
 
+/// What was put into the field since [Typist::begins], for one whose answer was lost to a failure.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Went {
+    pub commit: String,
+    pub cursor_back: i32,
+    /// The failed call put some of it in and took what asked for it: a key left to the program is still to be typed.
+    pub done: bool,
+    /// What was typed as that call failed: the same as before, or begun after what went in, as a table's next code.
+    pub preedit: String,
+}
+
+impl Went {
+    fn add(&mut self, reply: &Reply, failed: bool, took: bool) {
+        if reply.commit.is_empty() {
+            return;
+        }
+        self.commit.push_str(&reply.commit);
+        self.cursor_back = reply.cursor_back;
+        self.done = failed && took;
+        if failed {
+            self.preedit.clone_from(&reply.preedit);
+        }
+    }
+}
+
 /// The engine's files from a pack or a directory; the rest of what it asks answered as a keyboard with no settings
 /// pages would: its messages to the [Sink] and kept for a debug page.
 pub struct PackListener {
@@ -83,6 +108,8 @@ pub struct PackListener {
     pub(crate) unkept: AtomicBool,
     // what the device's fonts lack, none till told ([Fonts::lack](crate::fonts::Fonts::lack))
     pub(crate) lacking: RwLock<Lacking>,
+    #[cfg(feature = "testing")]
+    fails_opening: AtomicBool,
     // whose address book rides in the backups ([address_backups]); none on memory alone
     pub(crate) user_dir: Option<PathBuf>,
     lists: Mutex<OwnLists>,
@@ -162,6 +189,8 @@ impl PackListener {
 
 impl EngineListener for PackListener {
     fn open(&self, path: String) -> Opened {
+        #[cfg(feature = "testing")]
+        assert!(!self.fails_opening.load(Ordering::Relaxed), "uk typed, {path} asked for");
         match self.source.open_region(&path) {
             Ok((f, r)) => Opened::Region { fd: youmo_os_file::into_descriptor(f), offset: r.offset, length: r.length },
             Err(e) => Opened::Missing { message: e.to_string() },
@@ -544,6 +573,8 @@ pub struct Typist {
     files: Mutex<UserFiles>,
     // the engine's calls that failed inside a key, as last counted
     failures: AtomicU64,
+    // None where nobody asks, or it would grow with all that is typed
+    went: Mutex<Option<Went>>,
     // whether a page is shown or the whole list ([Typist::show_whole_list])
     paging: i32,
     // the capability flags last told
@@ -613,6 +644,8 @@ impl Typist {
             unkept: AtomicBool::new(false),
             lists: Mutex::default(),
             lacking: RwLock::default(),
+            #[cfg(feature = "testing")]
+            fails_opening: AtomicBool::new(false),
             user_dir: user_dir.map(Path::to_path_buf),
         });
         if let Some(d) = &waiting {
@@ -669,6 +702,7 @@ impl Typist {
             shown: Mutex::new(Reply::default()),
             files: Mutex::new(UserFiles::default()),
             failures: AtomicU64::new(0),
+            went: Mutex::default(),
             paging: PAGED,
             flags: 0,
             learning: true,
@@ -861,7 +895,7 @@ impl Typist {
         let mut shown = self.shown.lock().unwrap_or_else(|p| p.into_inner());
         let mut files = self.files.lock().unwrap_or_else(|p| p.into_inner());
         let mut reply = shown.still_shown();
-        let mut told = Ok(());
+        let (mut told, mut took) = (Ok(()), false);
         for out in outs {
             let list = |o: &RsHostOut| {
                 o.events.iter().any(|e| matches!(e, RsHostEvent::Candidates { .. } | RsHostEvent::Paged { .. }))
@@ -869,7 +903,9 @@ impl Typist {
             if out.as_ref().is_ok_and(list) {
                 self.lists.fetch_add(1, Ordering::Relaxed);
             }
+            let (answer, commit) = (out.as_ref().is_ok_and(|o| o.answer), reply.commit.len());
             told = told.and(out.and_then(|o| reply.told(o, &self.host, &mut files)));
+            took |= answer && reply.commit.len() > commit;
         }
         shown.clone_from(&reply);
         // the router resets a session that failed, and that answer is the one told: what the reply lacks is no typing
@@ -877,11 +913,61 @@ impl Typist {
         if self.failures.swap(failures, Ordering::Relaxed) < failures {
             told = told.and(Err(EngineError::Panic { reason: "a call failed inside a key".to_string() }));
         }
+        if let Some(went) = self.went.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
+            went.add(&reply, told.is_err(), took);
+        }
         told.map(|()| reply).map_err(|e| describe(&e))
     }
 
     fn failed(&self) -> u64 {
         self.host.failures().map_or(0, |f| f.values().sum())
+    }
+
+    /// The host types with `im` behind the typist's back: where the pack lacks its data each key fails until it is
+    /// another's again.
+    #[cfg(feature = "testing")]
+    pub fn host_types_with(&mut self, im: &str) {
+        self.host.set_current_input_method(self.time(), im.into()).unwrap();
+    }
+
+    /// What was put into the field since [Typist::begins].
+    pub fn went(&self) -> Went {
+        self.went.lock().unwrap_or_else(|p| p.into_inner()).clone().unwrap_or_default()
+    }
+
+    /// Whether a session panics where it first asks for a file of the pack.
+    #[cfg(feature = "testing")]
+    pub fn fails_opening(&self, fails: bool) {
+        self.listener.fails_opening.store(fails, Ordering::Relaxed);
+    }
+
+    /// Every session fails from here on, the one typed in with it.
+    #[cfg(feature = "testing")]
+    pub fn loses_the_engine(&mut self) {
+        self.engine.close_engine().unwrap();
+    }
+
+    /// A call of the engine's that fails with no key of the desk's.
+    #[cfg(feature = "testing")]
+    pub fn fails_between_keys(&mut self, lacking: &str) {
+        let im = in_host(&self.im).to_string();
+        self.host_types_with(lacking);
+        self.host.send_key(self.time(), 'g' as i32, KeyStates::VIRTUAL, false, true, 0, None).unwrap();
+        self.host_types_with(&im);
+    }
+
+    /// The engine's calls that failed so far, each with how often: which call, never what was typed.
+    pub fn failed_calls(&self) -> String {
+        let mut calls: Vec<_> = self.host.failures().into_iter().flatten().collect();
+        calls.sort_unstable();
+        calls.iter().map(|(call, times)| format!("{call}: {times}")).collect::<Vec<_>>().join(", ")
+    }
+
+    /// Before a request. Whether a call failed since the last answer: from here on it is not the next one's.
+    pub fn begins(&self) -> bool {
+        *self.went.lock().unwrap_or_else(|p| p.into_inner()) = Some(Went::default());
+        let failures = self.failed();
+        self.failures.swap(failures, Ordering::Relaxed) < failures
     }
 
     // as [told], the field's text noted

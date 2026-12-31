@@ -34,6 +34,7 @@ ios	ST-78	主题没有「动态取色」：系统不把壁纸的颜色告诉应�
 ios	VO-*	没有语音输入：键盘扩展用不了麦克风
 ios	ST-69 ST-119 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
 android,harmony,ios	HK-W*	电脑版（Windows）自己的用例
+android,harmony,ios	HK-M*	电脑版（macOS）自己的用例
 android,harmony,ios	HK-L*	电脑版（Linux）自己的用例
 ios	HK-* KB-131	没有实体键盘：键盘扩展收不到它的按键
 ios	AX-13 HW-* LC-35 ST-122 ST-123 ST-124 TB-67	没有手写

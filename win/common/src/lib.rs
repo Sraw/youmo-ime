@@ -3,10 +3,12 @@
 
 pub mod diag;
 pub mod engine;
+pub mod held_keys;
 pub mod installed;
 pub mod label;
 pub mod pipe;
 pub mod place;
+pub mod program;
 pub mod registry;
 pub mod task;
 pub mod tip;

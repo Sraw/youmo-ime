@@ -1,6 +1,6 @@
 // 首页: what is missing and one button for each, and where to try it.
 import { button, choice, confirm, dialog, h, row, section, toast, waiting } from '../dom.js';
-import { ask, askFile, diagnosis, enable, languages, licenses, quit, remove, system, why } from '../door.js';
+import { ask, askFile, diagnosis, download, enable, Failed, languages, licenses, quit, remove, system, why } from '../door.js';
 import { megabytes, t } from '../text.js';
 import { checks } from './fcitx5.js';
 
@@ -18,7 +18,21 @@ export async function importPack(app) {
   return t('pack_done', read.version);
 }
 
-function pack(app) {
+async function downloadFrom(from) {
+  try {
+    await download(from);
+  } catch (e) {
+    if (!(e instanceof Failed && e.said.error === 'browser')) throw e;
+    // to be copied, and a toast goes by itself
+    await dialog(t(`pack_download_${from}`), [t('e_browser', '').trim(), h('code', { class: 'command' }, e.said.at)], [[t('close'), true, 'first']]);
+  }
+}
+
+/** For a pack's row: where it is downloaded, had already or not, as there are new versions of it. */
+export const downloads = (app, pack) => h('div', { class: 'downloads' }, ['github', '123'].map((from) =>
+  button(t(`pack_download_${from}`), () => app.does(() => downloadFrom(from)), '', { title: t('pack_download_summary'), 'data-id': `${pack}-${from}` })));
+
+export function pack(app) {
   const { is, version, bytes } = app.state.pack;
   const ready = is === 'ready' && app.state.open;
   const said = {
@@ -29,7 +43,8 @@ function pack(app) {
     ready: () => (ready ? t('pack_status_ready_sized', version, megabytes(bytes)) : t('pack_ready_not_open', version)),
   }[is]();
   return row({ title: t('pack_text'), summary: ready ? said : `${said}\n${t('pack_text_use')}`, mark: ready ? 'ok' : 'err' },
-    button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }));
+    button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }),
+    downloads(app, 'pack'));
 }
 
 async function turnOn() {

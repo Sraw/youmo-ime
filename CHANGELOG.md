@@ -13,6 +13,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
+- **Windows 测试版打词时看光标前面的字**：最多 64 个，只用来排候选，不保存、不学；密码框、无痕窗口和终端里不看。接着旧文章写时候选更准。
+- **Windows 测试版在终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
+- **Windows 测试版在电脑忙时打的词不再容易变成字母**：引擎慢一下时多等一会儿。
+- 导出词库、常用词、备份时，不再碰同一个文件夹里你自己的 `.new`、`.tmp` 文件。
 - 电脑版「中」的菜单里能点 **不用我的输入习惯**：电脑借给别人时不学、也不用你的记录，再点一次恢复。
 - 电脑版的 **自定义短语** 和 **快速输入** 能导入、导出了，文件和手机的通用；快速输入的 `.mb` 文件和 fcitx5 也通用。
 - 电脑版右键点候选做的事（屏蔽、往后排、忘掉、固定首位）能反悔：再右键点任何一个候选，最下面是 **撤销**；「为什么排在这」里多了 **复制给开发者**。
@@ -23,6 +27,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
+- **The Windows test version reads the text before the cursor** as a word is begun: 64 characters at most, only to order the candidates, never kept or learned; not in password fields, private windows or terminals.
+- **The Windows test version keeps a terminal's punctuation setting**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
+- **Words no longer turn into letters so easily on a busy computer** in the Windows test version: an engine held up for a moment is waited for.
+- Exporting words, common words or a backup no longer touches `.new` and `.tmp` files of your own in the same folder.
 - On the desktop version the menu of 「中」 has **不用我的输入习惯**, for a computer lent: nothing is learned and nothing of yours is used until it is picked again.
 - On the desktop version **Custom phrases** and **Quick input** are imported and exported, in the phones' files; quick input's `.mb` is fcitx5's too.
 - On the desktop version what a right click on a candidate did (block, move down, forget, pin) can be taken back: right-click any candidate again, **撤销** is at the bottom; 「为什么排在这」 has **复制给开发者**, which copies the report.

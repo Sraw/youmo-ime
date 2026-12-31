@@ -71,17 +71,23 @@ impl Ports for Dialer {
         }
     }
 
+    // a test's engine, in a program just copied to a busy machine, may be held up for longer than a key waits
+    #[cfg(test)]
+    fn first_ms(&self) -> u64 {
+        5_000
+    }
+
     fn dialled(&mut self) -> Option<Outcome> {
         self.dialled.lock().unwrap_or_else(PoisonError::into_inner).take()
     }
 }
 
 /// Lets the engine bring the settings to the front, as only the program the user is in can.
-pub fn may_open() {
-    if let Some(place) = Place::read(Door::Typing) {
+pub fn may_open() -> Option<Result<()>> {
+    Place::read(Door::Typing).map(|place| {
         // SAFETY: a process's number.
-        let _ = unsafe { AllowSetForegroundWindow(place.process) };
-    }
+        unsafe { AllowSetForegroundWindow(place.process) }
+    })
 }
 
 // The engine's pipe, started if there is none.

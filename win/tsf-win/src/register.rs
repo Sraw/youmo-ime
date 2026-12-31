@@ -18,7 +18,8 @@ fn server(own: &Path) -> PathBuf {
 // regsvr32 has COM ready
 fn register() -> Result<()> {
     let own = module::path()?;
-    tip::register(&[(View::Own, &server(&own))], &own)
+    tip::register(&[(View::Own, &server(&own))], &own)?;
+    tip::let_in()
 }
 
 // Left alone where a newer build has registered: a build is put in before the last is taken out, so that the input method

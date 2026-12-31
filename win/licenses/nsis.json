@@ -1,0 +1,11 @@
+{
+    "uniqueId": "NSIS",
+    "artifactVersion": "3.13",
+    "description": "The installer's own code, with its LZMA compression module.",
+    "name": "Nullsoft Scriptable Install System",
+    "website": "https://nsis.sourceforge.io",
+    "licenses": [
+        "Zlib",
+        "CPL-1.0"
+    ]
+}

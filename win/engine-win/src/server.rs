@@ -1,6 +1,6 @@
 //! The engine's process on Windows: its pipes, told of in the registry, and what the engine asks of the system.
 
-use crate::{front, listen, manage};
+use crate::{clipboard, front, listen, manage};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,13 +11,16 @@ use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegG
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, w};
+use youmo_desk::bindings::Combo;
 use youmo_desk::run::{self, Heard};
 use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_host::key::KeyStates;
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_win_common::diag::{self, Log};
+use youmo_win_common::held_keys::{self, HeldKey};
 use youmo_win_common::place::{Door, Place};
-use youmo_win_common::{engine, installed, label, now_ms, who};
+use youmo_win_common::{engine, installed, label, now_ms, program, who};
 use youmo_wire::message::Program;
 
 // between looks at whether this is still the engine told of
@@ -85,7 +88,7 @@ impl System for Windows {
 
     fn program(&self, process: u32) -> Result<Program, String> {
         let file = who::process(process).and_then(|p| engine::file(&p)).map_err(|e| e.to_string())?;
-        Ok(kind(&file.to_string_lossy()))
+        Ok(if program::is_terminal(&file) { Program::Terminal } else { Program::Ordinary })
     }
 
     fn dark(&self) -> bool {
@@ -100,12 +103,26 @@ impl System for Windows {
         free
     }
 
+    fn clipboard(&self) -> Option<fn(&str) -> bool> {
+        Some(clipboard::put)
+    }
+
+    fn keys_with_alt(&self, keys: &[Combo]) {
+        let has = |k: &Combo, state: i32| k.held & state != 0;
+        let keys: Vec<HeldKey> =
+            keys.iter().map(|k| HeldKey::new(has(k, KeyStates::CTRL), has(k, KeyStates::SHIFT), k.vk)).collect();
+        if let Err(e) = held_keys::write(&keys) {
+            self.note(format!("the shortcuts with Alt are not told: {e}"));
+        }
+    }
+
     fn open_settings(&self, page: &str) -> Result<(), String> {
         let exe = manage::settings_exe().map_err(|e| e.to_string())?;
         let child = Command::new(exe).arg(page).spawn().map_err(|e| e.to_string())?;
         // may come to the front if this process may, as the text service said it could
         // SAFETY: a process's number.
-        let _ = unsafe { AllowSetForegroundWindow(child.id()) };
+        let leave = unsafe { AllowSetForegroundWindow(child.id()) };
+        self.note(format!("the settings started at {page}, their leave to the front: {leave:?}"));
         Ok(())
     }
 
@@ -152,30 +169,6 @@ fn offset_ms() -> i32 {
     -(zone.Bias + if daylight { zone.DaylightBias } else { zone.StandardBias }) * 60_000
 }
 
-// Terminals by their program's file name: a console program's window is its console host's.
-const TERMINALS: [&str; 14] = [
-    "windowsterminal.exe",
-    "openconsole.exe",
-    "conhost.exe",
-    "mintty.exe",
-    "alacritty.exe",
-    "wezterm-gui.exe",
-    "tabby.exe",
-    "putty.exe",
-    "kitty.exe",
-    "mobaxterm.exe",
-    "conemu.exe",
-    "conemu64.exe",
-    "hyper.exe",
-    "warp.exe",
-];
-
-// the kind of the program of `file`
-fn kind(file: &str) -> Program {
-    let name = file.rsplit(['\\', '/']).next().unwrap_or(file).to_ascii_lowercase();
-    if TERMINALS.contains(&name.as_str()) { Program::Terminal } else { Program::Ordinary }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -210,18 +203,6 @@ mod tests {
             json!({"pack": "text", "version": version, "format": format, "key": "test", "files": list}).to_string();
         let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
         stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
-    }
-
-    #[test]
-    fn a_terminal_is_told_by_its_file_whatever_its_folder_and_case() {
-        for (file, is) in [
-            ("conhost.exe", Program::Terminal),
-            (r"C:\x\OpenConsole.EXE", Program::Terminal),
-            (r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe", Program::Terminal),
-            (r"C:\x\notepad.exe", Program::Ordinary),
-        ] {
-            assert_eq!(kind(file), is, "{file}");
-        }
     }
 
     #[test]

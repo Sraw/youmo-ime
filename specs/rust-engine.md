@@ -799,7 +799,7 @@ function itself 7–300 ns.
   AltGr is told without Ctrl and Alt and with `Key::alt_gr`, so a shortcut set with AltGr is Ctrl+Alt still. The words that may follow have no numbers, as a digit types itself; English's digit picks only where the text
   service shows the list (`Key::unseen`), else the word goes in as typed and the digit after it. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
   candidates' place until a row ends it, Esc or any other key; what a row did can be taken back from the next card
-  (`Undo`, the last act's), and the row that copies goes by `System::clipboard`, left out where that is None. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
+  (`Undo`, the last act's), and the row that copies goes by `System::clipboard`, left out where that is None (Windows' `clipboard.rs` puts it there on a thread of its own and gives up after 60 ms, and then puts nothing there late, as another program may hold the clipboard). What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
   one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks,
   不用我的输入习惯 (the settings page's `learning.use_habits`, which the loop writes), 加词… and 设置…; a line of it counts
   only from the program the user is in. `look.rs` gives the candidate window's colours from the theme the settings name,
@@ -873,14 +873,33 @@ function itself 7–300 ns.
   `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
   it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
   killed process).
+- In the sign-in and lock screens and an administrator's prompt the text service does nothing (`win/tsf-win/src/secure.rs`):
+  it is let in there by `GUID_TFCAT_TIPCAP_SECUREMODE`, and activates with no key sink, pipe, log or button where TSF says
+  secure mode, the program is the system's, or the desktop is `Winlogon`. An older build
+  would work there, so the category is registered last of all, after the floor that keeps older installers out, and is out
+  (looked at, not taken from the call's answer) before an older build is put back or the floor goes. `win/setup/src/order.rs`
+  has that order, tested with every step cut off or failing. A build whose floor or category cannot be written is installed
+  without the category.
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
-  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). Where a program refuses to be read at once it is
+  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). In the same session, for the first letter of
+  a word, the text before the cursor or the selection (`Request::Before`): in 英 too once a word, and again after another key, a
+  click or a change of mode; nothing is asked for later or waited for, not in
+  a password's or private field nor in a terminal (`win/common`'s `program.rs`), and a program that took over 10 ms to tell
+  it is not asked for a minute, one that took over 100 ms not for an hour, one run as administrator not at all. A click since the last key, seen by the button's own state (`desk-ui`'s `clicks.rs`; a double click is not, nor a tap of a finger or a pen, which may turn no button), is
+  told as a key of no name (`Request::Seen`), with that key and not at the click, as what was typed before it is no part of the next word. One on our own window is none, nor one with the mouse over another window than the one typed in as the key comes, as a keyboard on the screen is worked by clicks.
+  The user's shortcuts with Alt, which Windows 11's Notepad and the browsers tell a text service nothing of, are asked of TSF
+  by name (`PreserveKey`; the engine writes them to `HKCU`, `held_keys.rs`): the program never gets one, taken or not, so a
+  key no keyboard has is sent, or it would open its menu at Alt's release. Those with the right Alt are left alone.
+  Before a key that may be a shortcut or pick quick input's ＋添加 (`keys::may_open`) the engine is let bring the settings to the front, as only the program the user is in can let it. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
   read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
   what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
   no window stays over one whose keys are the program's. The system's open and close switch, which
   Ctrl+Space turns, is 中 and 英, the icon by the clock the same, and each is set from the engine's answer (`open.rs`,
-  `mode.rs`). Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
+  `mode.rs`). Our own 英 takes only NATIVE out of the conversion mode and leaves the switch open, as gVim passes on no key,
+  Shift included, while it is closed. One a program closes is 英 and stays closed, and its opening goes back to what was
+  typed in before; Ctrl+Space, told by its keys held at the change, turns 中 and 英 over (`switch.rs`). Windows turns the switch of a new thread off by itself, as a file dialog's, before anything there has the focus: so it is
+  the user's only in a field, once the engine has greeted. Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
   The candidates are told to the program first, and the window is there only where it does not show them itself, as a game
   does (`list.rs`); it is under the code, or with none typed (the words that may follow, a notice) under the cursor. What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
   which has put them into the page before it says so.
@@ -914,7 +933,7 @@ function itself 7–300 ns.
   private until three seconds after the last, or till the last settings program is gone: Linux', whose program a desktop may give another name. What a restore, another
   pack or an input method put on leaves to compile is begun by the loop itself, and the engine is told once two seconds passed
   without a key, as it reads the file through then. While it goes on nothing else moves those files (`bases.busy`). With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
-  first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
+  first letters typed in each in front, which it puts in itself to say why beside them for eight seconds, once in each program, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
   written over; a button puts it aside. The phone's input methods a computer has not are kept
   beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their
   places (`youmo_backup::sent_home`); `hints_off` in it says 单词提示 was not turned on by that restore, as 0.8.0-test.3's did: without it, one on is taken out once, as the engine starts, before
@@ -929,9 +948,11 @@ function itself 7–300 ns.
   processes read it. A file is named only by the program's own side: the page can ask for none.
 - `desktop/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
-  (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
+  (`capabilities/window.json` is empty) and a CSP of its own files; it calls the commands of `window.rs`: `ask` (passed to the
   door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
-  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. Raised by an
+  `system`, `enable`, `languages`, `licenses`, `diagnosis`, and `download`, which opens one of two pages in the user's own
+  browser: the page says `github` or `123`, the addresses are the shared `downloads.rs`' (held to `Const.kt` by its test), and each system
+  gives it only what opens an address; where that fails the page shows the address. Navigation elsewhere is refused and WebView2's background networking is off. Raised by an
   administrator (a token with an ordinary one beside it: `common`'s `who::raised`), it and the engine say to be opened the
   ordinary way and end before anything is read, as WebView2's variables and folder are any program's of the user to set;
   with UAC off there is no other way and they run. Texts: `ui/android.js` is made from Android's `strings.xml` by
@@ -944,14 +965,15 @@ function itself 7–300 ns.
   (`win/tools/package.sh` builds it, from a commit) writes the files and has no plug-in, which would be a DLL unpacked where
   the user can write and loaded with an administrator's rights. `win/setup` (`youmo-setup.exe`, an administrator's) does the
   machine's part from that folder: the registration (`common`'s `tip.rs`, which `DllRegisterServer` shares), the system's
-  list of programs, every user's task pointed to the new engine (`task.rs`), and last `HKLM\SOFTWARE\Youmo`'s `Folder`.
+  list of programs, every user's task pointed to the new engine (`task.rs`), then `HKLM\SOFTWARE\Youmo`'s `Folder`, the
+  floor and the sign-in screen's category.
   The engine and the settings window watch that line (`installed.rs`) and end by themselves once it names another build or
   is gone, the engine after writing down what it learned; the next key or the task starts the new one. Nothing ends a
   process of another user. The user's part is the settings program's (`user.rs`), never the administrator's, who may be
   somebody else: at each ordinary start the engine's task, at the first the input method in the user's list. `youmo-setup`
   runs it as the desktop's user through a task (`task::run_once`). Uninstalling goes the other way round: the tasks, the
   line, then `youmo-settings leave [forget]` as that user, other users' registry where it is loaded, the registration, the
-  folders. Another user's words are never deleted. The version of the installer is `win/Cargo.toml`'s own line, not the
+  folders, the floor. Another user's words are never deleted. The version of the installer is `win/Cargo.toml`'s own line, not the
   engine's.
 - Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
   ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
@@ -968,7 +990,9 @@ function itself 7–300 ns.
   `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`). Windows' rules for
   files that are open: a file is renamed over one that is mapped, but no directory is moved while anything in it is
   open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through `os-file`'s, which
-  waits out a scanner. **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`'
+  waits out a scanner. A file is written beside its place and renamed: under a fixed name in youmo's own folder, where what
+  lies at that name is removed first and no link is written through (`create_anew`), under one nothing has where the
+  user's files are (`create_beside`). **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`'
   `device::Profile`: MIDR, i8mm, dotprod) or fix it (iOS: `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so
   Windows must not ask it. Windows starts at `HIGH` and times the models as it has opened (`desk`'s `pace`,
   `Typist::time_models`): on the engine's own thread after the warming, on a fixed text with the context read, five

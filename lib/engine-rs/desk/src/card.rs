@@ -114,6 +114,11 @@ impl Desk {
             uncopied(&mut menu);
         }
         if head.is_some() || !menu.is_empty() {
+            if let Some((_, token)) = self.undo
+                && !self.typist.undo_holds(token)?
+            {
+                self.undo = None;
+            }
             let undo = self.undo.clone().filter(|_| learns);
             let held = Held { card: Card::default(), acts: Vec::new(), index, text: text.into(), menu, undo, learns };
             self.card = Some(held.with(head.as_ref()));

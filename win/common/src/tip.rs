@@ -10,8 +10,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
     GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_COMLESS, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
-    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
-    ITfCategoryMgr, ITfInputProcessorProfileMgr,
+    GUID_TFCAT_TIPCAP_INPUTMODECOMPARTMENT, GUID_TFCAT_TIPCAP_SECUREMODE, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+    GUID_TFCAT_TIPCAP_UIELEMENTENABLED, ITfCategoryMgr, ITfInputProcessorProfileMgr,
 };
 use windows::core::{GUID, Result};
 
@@ -34,6 +34,10 @@ const CATEGORIES: [GUID; 7] = [
     GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
 ];
 
+// It may be activated in the sign-in screen, where it does nothing (tsf-win's secure.rs). Windows starts a session with the
+// input method the sign-in screen had: where this is the only Chinese one and is not let in there, that is a US keyboard.
+const SECURE: GUID = GUID_TFCAT_TIPCAP_SECUREMODE;
+
 /// As the user's list of input methods names it.
 pub fn name() -> String {
     format!("{CHINESE:04X}:{{{SERVICE:?}}}{{{PROFILE:?}}}")
@@ -47,6 +51,39 @@ fn class() -> String {
 pub fn registered(view: View) -> Option<PathBuf> {
     let key = Key::open(HKEY_LOCAL_MACHINE, &format!(r"{}\InprocServer32", class()), view).ok()?;
     key.text("").map(Into::into)
+}
+
+fn categories() -> Result<ITfCategoryMgr> {
+    // SAFETY: a plain COM call, on a thread that has COM.
+    unsafe { CoCreateInstance(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER) }
+}
+
+/// Into the sign-in screen: only once every kind of program loads a DLL that knows to do nothing there. COM is the
+/// thread's.
+pub fn let_in() -> Result<()> {
+    // SAFETY: as above.
+    unsafe { categories()?.RegisterCategory(&SERVICE, &SECURE, &SERVICE) }
+}
+
+/// Out of the sign-in screen again; an error where it is let in still, or nothing tells. COM is the thread's.
+pub fn keep_out() -> Result<()> {
+    // SAFETY: as above. What it answers where there is no such category is not documented.
+    let _ = unsafe { categories()?.UnregisterCategory(&SERVICE, &SECURE, &SERVICE) };
+    if is_let_in()? { Err(E_FAIL.into()) } else { Ok(()) }
+}
+
+/// COM is the thread's.
+pub fn is_let_in() -> Result<bool> {
+    // SAFETY: as above.
+    let all = unsafe { categories()?.EnumCategoriesInItem(&SERVICE)? };
+    loop {
+        let (mut one, mut length) = ([GUID::default()], 0);
+        // SAFETY: room for the one asked for.
+        unsafe { all.Next(&mut one, Some(&mut length)).ok()? };
+        if length == 0 || one[0] == SECURE {
+            return Ok(length > 0);
+        }
+    }
 }
 
 /// Each kind of program told its DLL; `icon`: the file whose first icon is the input method's. COM is the thread's.
@@ -64,7 +101,7 @@ pub fn register(servers: &[(View, &Path)], icon: &Path) -> Result<()> {
         let profiles: ITfInputProcessorProfileMgr =
             CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
         profiles.RegisterProfile(&SERVICE, CHINESE, &PROFILE, &name, &icon, 0, HKL::default(), 0, true, 0)?;
-        let categories: ITfCategoryMgr = CoCreateInstance(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)?;
+        let categories = categories()?;
         CATEGORIES.iter().try_for_each(|c| categories.RegisterCategory(&SERVICE, c, &SERVICE))
     }
 }
@@ -73,9 +110,8 @@ pub fn register(servers: &[(View, &Path)], icon: &Path) -> Result<()> {
 pub fn unregister(views: &[View]) -> Result<()> {
     // SAFETY: as in `register`.
     unsafe {
-        if let Ok(categories) = CoCreateInstance::<_, ITfCategoryMgr>(&CLSID_TF_CategoryMgr, None, CLSCTX_INPROC_SERVER)
-        {
-            for c in &CATEGORIES {
+        if let Ok(categories) = categories() {
+            for c in [&SECURE].into_iter().chain(&CATEGORIES) {
                 let _ = categories.UnregisterCategory(&SERVICE, c, &SERVICE);
             }
         }

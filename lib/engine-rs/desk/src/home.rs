@@ -24,7 +24,7 @@ use std::time::{Duration, Instant, SystemTime};
 use youmo_engine::runtime::assets::files;
 use youmo_kept::confs::Confs;
 use youmo_kept::phrases::{self, Files, Phrases};
-use youmo_os_file::rename;
+use youmo_os_file::{create_anew, create_beside, rename};
 use youmo_pack::shelf::{Checker, Status};
 use youmo_scene::built_in;
 use youmo_themes::{THEME_XML, THEME_XML_BYTES, valid_id};
@@ -516,12 +516,27 @@ pub(crate) fn put(path: &Path, text: &str) -> io::Result<()> {
     let mut new = path.as_os_str().to_owned();
     new.push(".new");
     let new = Path::new(&new);
-    write_new(new, text).and_then(|()| place(new, path)).inspect_err(|_| _ = fs::remove_file(new))
+    write_new(new, text)?;
+    place(new, path).inspect_err(|_| _ = fs::remove_file(new))
 }
 
-/// A file that is to be put in another's place whole, on the disk before that.
+/// As [put], to a path the user chose: nothing else of the user's beside it is touched.
+pub(crate) fn put_out(path: &Path, text: &str) -> io::Result<()> {
+    let (new, file) = create_beside(path)?;
+    fill(file, text).and_then(|()| place(&new, path)).inspect_err(|_| _ = fs::remove_file(&new))
+}
+
+/// A file that is to be put in another's place whole, on the disk before that; none is left where it did not all go in.
 pub(crate) fn write_new(new: &Path, text: &str) -> io::Result<()> {
-    let mut file = fs::File::create(new)?;
+    write_by(new, |file| fill(file, text))
+}
+
+fn write_by(new: &Path, write: impl FnOnce(fs::File) -> io::Result<()>) -> io::Result<()> {
+    write(create_anew(new)?).inspect_err(|_| _ = fs::remove_file(new))
+}
+
+// closed after it, as Windows takes away and renames none that is open
+fn fill(mut file: fs::File, text: &str) -> io::Result<()> {
     file.write_all(text.as_bytes())?;
     file.sync_all()
 }

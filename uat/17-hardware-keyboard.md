@@ -548,8 +548,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W38 [P1] Windows：Ctrl+Shift+\ 打开快速输入，Unicode 的两组键
 - **前提**：B0-Windows。
-- **操作**：按住 Ctrl+Shift+\ 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
-- **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
+- **操作**：按住 Ctrl+Shift+\ 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；再按 Ctrl+Alt+Shift+U，按 d e g r e e，按回车；再按 Ctrl+Alt+Shift+U，按 d e g r e e 空格 c（在 Edge 里也做一遍）。
+- **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，回车上屏它；第二次空格加进要找的字，列表里有「℃」。
 
 ### HK-W39 [P1] Windows：放进文字包，好的换上，坏的不换
 - **前提**：B0-Windows。
@@ -697,8 +697,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W60 [P1] Windows：设置窗口只有一个，菜单能打开到前面
 - **前提**：B0-Windows；没导入文字包时也来一遍。
-- **操作**：右键「中」点 **设置…**；窗口盖在别的程序后面时再点一次；快速输入（Ctrl+Shift+\）里什么都不打，鼠标点 **＋添加**。
-- **预期**：窗口开到最前；第二次还是那一个窗口；＋添加 前面没有数字（这时按数字是打数字），点了打开它的快速输入页。
+- **操作**：右键「中」点 **设置…**；窗口盖在别的程序后面时再点一次；快速输入（Ctrl+Shift+\）里什么都不打，鼠标点 **＋添加**；窗口盖在后面时，用 `Tab` 把高亮移到 **＋添加**，按空格。
+- **预期**：窗口开到最前；第二次还是那一个窗口；＋添加 前面没有数字（这时按数字是打数字），点了打开它的快速输入页；按空格也一样，窗口在最前。
 
 ### HK-W61 [P1] Windows：设置窗口深浅色、100% 到 200% 都看得清，不联网
 - **前提**：B0-Windows。
@@ -946,20 +946,20 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W104 [P1] Windows：快捷键能改，按的是键的位置
 - **前提**：B0-Windows，输入法页开着拼音、五笔。
-- **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。在 `youmo-field edit` 里打 `hao` 再按 `Ctrl+Alt+N`，再按 `Ctrl+Shift+'`（Windows 11 的记事本自己拿走 Ctrl+Alt 的组合键，到不了输入法）。把「中英文标点」设成「不用」，再给「换到下一个输入法」按 `Ctrl+.`，在记事本里按 `Ctrl+.`；把「中英文标点」点「恢复默认」。点「全部恢复默认」。再给「换到下一个输入法」点「改」，不按键，用鼠标点到「用户词库」→「手动添加的词」，在搜索框里打字、按 `Ctrl+V`。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
+- **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。回记事本点一下，打 `hao` 再按 `Ctrl+Alt+N`，再按 `Ctrl+Shift+'`；在 Edge 的网页输入框里再做一遍。把「中英文标点」设成「不用」，再给「换到下一个输入法」按 `Ctrl+.`，在记事本里按 `Ctrl+.`；把「中英文标点」点「恢复默认」。点「全部恢复默认」。再给「换到下一个输入法」点「改」，不按键，用鼠标点到「用户词库」→「手动添加的词」，在搜索框里打字、按 `Ctrl+V`。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
 - **预期**：`hao` 先上屏，`Ctrl+Alt+N` 换到五笔；`Ctrl+Shift+'` 不再换，给了程序。`Ctrl+.` 说「中英文标点」已经用了它，`Ctrl+空格` 说是 Windows 自己的，`N` 说要带 Ctrl 或 Alt，三次都没改；Esc 不改。`Ctrl+.` 换输入法；「中英文标点」恢复默认时说「换到下一个输入法」已经用了这个键，没改。恢复默认后 `Ctrl+Shift+'` 又能换。离开这一页就不再等按键：搜索框里照常打字、粘贴，快捷键没变。德文键盘上 `Ctrl+Shift+Ä`（美式键盘 `'` 的位置）换输入法。备份里有 `desk_shortcuts`，手机恢复时跳过它。
 - **Rust**：youmo-desk 的 `bindings::tests::a_shortcut_is_its_key_on_any_layout`、`bindings::tests::a_key_the_host_let_go_is_the_act_the_user_set_on_it`、`tests::the_shortcuts_are_where_the_user_set_them`；**JS**：`shortcuts.test.mjs`、`pages.test.mjs`。
 
 ### HK-W106 [P1] Windows：学到的词存不下时，打字时说一次
 - **前提**：B0-Windows；开发版。用管理员的 PowerShell 建一个几十 MB 的虚拟磁盘，把 `%LOCALAPPDATA%\Youmo\engine` 换成指到它上面的目录联接（先退出引擎），再用一个大文件把它填满。
 - **操作**：在记事本里打几个词，选不是第一个的候选；接着打下一个词；过 8 秒再打；删掉大文件，再打。再把 `engine` 换成一个写不进去的文件夹，重启引擎，打几个词。
-- **预期**：候选窗上方有一行「学到的词暂时无法保存……」，打着字也还在，约 8 秒后的下一个键起不再有，这次引擎运行里不再说；密码框里不出现。删掉大文件后学到的照常存下。文件夹一开始就写不进去、引擎只在内存里学的，不说。
+- **预期**：候选窗上方有一行「学到的词暂时无法保存……」，打着字也还在，停手约 8 秒后自己收起（打着字时从 8 秒后的下一个键起不再有），这次引擎运行里不再说；密码框里不出现。删掉大文件后学到的照常存下。文件夹一开始就写不进去、引擎只在内存里学的，不说。
 - **Rust**：youmo-desk 的 `tests::learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while`、`tests::an_engine_on_memory_alone_never_says_that_nothing_is_kept`。
 
 ### HK-W107 [P1] Windows：从手机 0.7.3 的备份恢复，没开调频的码表提示一次候选怎么排
 - **前提**：B0-Windows；安卓 0.7.3 做的备份：五笔用过、没开 **调频**。另备一份五笔开着 **调频** 的。
 - **操作**：恢复第一份，输入法页打开五笔。在 Edge 的 InPrivate 窗口里用五笔打一个字，在记事本里用拼音打一个词，再换到五笔打字；过 8 秒再打，退出 Edge、重新登录后再打。换一个干净的用户恢复第二份，再用五笔打字。
-- **预期**：只在记事本里第一次用五笔打字时，候选窗上方出一行「候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。」，约 8 秒后的下一个键起不再有，以后也不再说；InPrivate 和拼音里没有。右键点候选，菜单里有「固定首位」。开着调频的那份不说。
+- **预期**：只在记事本里第一次用五笔打字时，候选窗上方出一行「候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。」，停手约 8 秒后自己收起（打着字时从 8 秒后的下一个键起不再有），以后也不再说；InPrivate 和拼音里没有。右键点候选，菜单里有「固定首位」。开着调频的那份不说。
 - **Rust**：youmo-desk 的 `tests::whom_the_order_changed_for_is_told_once_where_a_table_is_typed`。
 
 ### HK-W108 [P1] Windows：快速输入按目录看
@@ -1053,10 +1053,11 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   1. 打两个词（不打标点），按 `Ctrl+Alt+Shift+A`；在框里改成想加的词，点 **添加**，回到记事本打它的拼音。
   2. 打一个词，右键「中」点 **加词…**；取消后不打字再点一次。
   3. 打一个词、按 `Backspace`、再打几个字母不选字，按 `Ctrl+Alt+Shift+A`。
-  4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键。
-  5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框。
-- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词。5 都回到最前面；对话框关掉后出「添加词」。
-- **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+  4. 打一个词加「，」，按快捷键；在密码框里按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键；打一个词，点到别处，不打字就按快捷键。在读不到前文的地方（以管理员身份运行的记事本）把点到别处的两样再做一遍。打开「联想下一个词」，打一个词，双击候选窗的空处，再在一个候选上按下、滑到窗外松开，再打一个数字；打开屏幕键盘（`osk.exe`），只用鼠标点它，打两个词，再点它的 `Ctrl+Alt+Shift+A`。把加词改成 `Shift+空格`、`Shift+Delete`，各按一次。
+  5. 设置窗口开着、最小化时各按一次；设置窗口里开着一个对话框（比如删除一个词的确认）时按一次，再关掉那个对话框；关掉设置窗口后马上按一次；按住 `Ctrl+Alt+Shift+A` 两秒再放开。
+  6. 打开「联想下一个词」，在资源管理器的地址栏或「运行」的框里打一个词，按快捷键。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里已经有刚打的几个字（最多 8 个），光标在它们后面，拼音不填也能加，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 没选的先上屏，框里没有删掉的那个字。4 标点后面是空的；密码框里没反应；换了位置的只带后一个词，点完没打字的是空的，管理员的记事本里也一样。双击候选窗、按下再滑开以后，联想的词还在；联想的词前面没有数字，按数字就是打数字。屏幕键盘上点的键和真键盘一样：词连着。加词改成 `Shift+空格` 或 `Shift+Delete` 也到最前面。5 都到最前面，记事本的菜单不打开；对话框关掉后出「添加词」。6 框里有刚打的字。
+- **Rust**：youmo-desk 的 `tests::the_characters_just_typed_are_kept_no_longer_than_a_word_can_be_made_of_them`、`tests::a_word_is_added_from_the_characters_just_typed`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`、`tests::a_click_told_of_as_a_key_of_no_name_parts_two_words`；youmo-tip 的 `service::tests::a_click_between_two_words_is_told_once_where_no_text_is_read_too`、`service::tests::a_click_in_the_middle_of_a_code_leaves_it_to_the_program`。
 
 ### HK-W120 [P1] Windows：分两段选出来的词，打过两次第三次直接出来
 - **前提**：B0-Windows；拼音，记事本；一个词库里没有的 2–4 字的词（比如一个人名）。
@@ -1070,8 +1071,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   1. 打 `ni`，右键点一个候选，屏蔽它（要点 **确定屏蔽**）；再右键点另一个候选，点最下面的 **撤销**。
   2. 用固定首位、往后排、`Shift+Delete` 忘掉各做一次，每次再右键点一个候选撤销。
   3. 右键点候选，点 **为什么排在这**，再点 **复制给开发者**，在记事本里粘贴。
-- **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。
-- **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`。
+  4. 让一个程序一直占着剪贴板（测试机上用 PowerShell 打开剪贴板不关），再点一次 **复制给开发者**，接着打字。
+- **预期**：1 屏蔽后它不见了，卡片最下面有「撤销」，旁边写着刚才做的（已屏蔽「…」）；点了以后它回来，再右键没有「撤销」了。没做过什么时也没有这一行。2 都能撤回，顺序跟原来一样。3 旁边说「已复制：这串键的候选和次数，不含你打的别的内容」，粘贴出来就是那份说明。4 说「没复制成，再试一次」，打字不卡。
+- **Rust**：youmo-desk 的 `tests::what_was_done_to_a_candidate_is_taken_back_from_the_next_card`、`tests::the_report_of_a_candidate_is_copied_where_there_is_a_clipboard`；youmo-engine-win 的 `clipboard::tests::a_text_is_copied_and_one_that_cannot_be_is_told_of_at_once`。
 
 ### HK-W122 [P1] Windows：自定义短语、快速输入的导入导出
 - **前提**：B0-Windows；手机上 **自定义短语** 和 **快速输入** 各导出一个文件，拷到电脑上；另有一张照片改名成 `photo.txt`。
@@ -1091,6 +1093,73 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   3. 再点一次这一项，重新打。
 - **预期**：1 自己的词和短语都不出现，选过的候选不往前挪。2 这一项前面打了勾，设置里 **用我的输入习惯** 是关的；重新登录后还是。3 勾没了，自己的词和短语回来，借出去时选的没有学进去。
 - **Rust**：youmo-desk 的 `run::tests::the_menus_line_puts_the_users_habits_aside_and_takes_them_up_again`、`tests::the_modes_menu_has_the_input_methods_and_the_toggles`。
+
+### HK-W124 [P1] Windows：打词时看光标前面的字
+- **前提**：B0-Windows；开发版；有文字包，没学过下面的词。
+- **操作**：
+  1. 在记事本里粘贴「他在这里」，光标放在最后，打 `shi`，记下候选；换行（或挪到一段空的地方）再打 `shi`，比一比次序。选中一段字，直接打字。
+  2. 在 Edge 的网页输入框、地址栏、InPrivate 窗口、密码框里各打几个词。
+  3. 在 Windows Terminal 和命令提示符的窗口里各打几个词。
+- **预期**：1 前面有字和没有字时按各自的前文排；选中的字被换掉，看的是选区前面的字。哪里打字都不变慢、不丢字。开发版的日志里，普通框每个词有一行 `text before … us`（只有用的时间，没有字），InPrivate、密码框和终端里没有。
+- **Rust**：youmo-tip 的 `service::tests::the_text_before_the_cursor_is_told_once_a_word_with_its_first_letter`、`…::what_is_selected_is_not_before_the_cursor`、`…::no_text_is_read_in_a_password_private_field_or_terminal`、`…::a_program_that_tells_no_text_has_none_told_and_types_all_the_same`、`…::a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while`。
+
+### HK-W125 [P0] Windows：没按切换，「中」不会自己变成「英」
+- **前提**：B0-Windows；拼音；记事本开着，右下角是「中」。
+- **操作**：
+  1. 设置 → 自定义短语：点导入，在文件窗口里点取消；点导出，存一个文件；再导入刚存的文件。每做完一样回记事本打 `ni` 按空格。做 5 遍。
+  2. 记事本里按 Ctrl+空格，再按一次。
+- **预期**：1 每次上屏的都是 `你`，右下角一直是「中」。2 变成「英」，再变回「中」。
+- **Rust**：youmo-tip 的 `service::tests::the_systems_switch_says_nothing_of_the_user_where_nothing_is_typed_in`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。
+
+### HK-W127 [P0] Windows：gVim 里 Shift 切到「英」以后还能切回来
+- **前提**：B0-Windows；拼音；装好 gVim。
+- **操作**：
+  1. gVim 里按 `i`，打 `ni` 空格；按 Shift，打 `ok`；再按 Shift，打 `hao` 空格。
+  2. 按 Esc，再按 `i`，打 `ni` 空格。
+  3. 按 Shift 到「英」，按 Esc，再按 `i`，打 `ok`。
+  4. 按 Ctrl+空格，打 `ni` 空格；再按 Ctrl+空格，打 `ok`；再按一次，打 `ni` 空格。
+  5. 在记事本里把第 1、4 步再做一遍。
+- **预期**：1 上屏 `你ok好`，右下角的「中」「英」跟着变。2 还是「中」，上屏 `你`；按 Esc 以后 `j`、`k` 这些命令键是 gVim 的。3 还是「英」，`ok` 直接进去。4 依次是「中」「英」「中」。5 一样。
+- **Rust**：youmo-tip 的 `switch::tests`、`service::tests::a_program_closes_the_switch_and_opens_it_again_as_it_was_and_ctrl_space_turns_it_over`、`…::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`。
+
+### HK-W128 [P0] Windows：中文下只有幽默时重启后还是幽默，登录界面按键原样进去
+- **前提**：B0-Windows（用安装包装的）；中文的输入法只留幽默；账户有密码，不自动登录；拼音。
+- **操作**：
+  1. 重启 Windows，在登录界面打密码登录。看右下角，打开记事本打 `ni` 空格。再重启一次，再做一遍。
+  2. 按 Win+L 锁屏，打密码回来；锁屏时看有没有「中」的图标和菜单、任务管理器里有没有多一个用 SYSTEM 跑的 `youmo-` 程序（用 `tasklist /v` 记到文件里看）。
+  3. 右键记事本点「以管理员身份运行」，在弹出的窗口里（标准用户账户）打管理员的密码。
+  4. 看 `C:\Windows\System32\config\systemprofile\AppData\Local` 里有没有 `Youmo`。
+  5. 装上一个版本再装新的，做第 1 步；再运行 `0.8.1-test.10` 的安装包；卸载，看 `HKLM\SOFTWARE\Microsoft\CTF\TIP` 里有没有幽默的 `{DECA756F-…}`、有没有 `HKLM\SOFTWARE\Youmo`。
+- **预期**：1 两次登录后右下角都是幽默，不是 ENG，上屏 `你`。2、3 密码按键盘上的字母原样进去，一次就对；没有候选窗，没有幽默的图标、菜单和程序。4 没有。5 升级后和第 1 步一样；旧安装包说不能装，不改动什么；卸载后两处都没有。安装程序的日志（`C:\Program Files\Youmo\logs`）里，装完是 `let into the sign-in screen: Ok(()), listed there: Ok(true)`，卸载时是 `kept out of the sign-in screen: Ok(())`。
+- **Rust**：youmo-tip 的 `secure::tests::any_sign_of_the_sign_in_screen_is_enough_and_an_ordinary_program_has_none`、`service::tests::in_the_sign_in_screen_nothing_of_the_text_service_begins_however_it_is_activated`；youmo-setup 的 `order::tests::wherever_it_is_cut_off_no_text_service_that_types_there_is_let_into_the_sign_in_screen`、`order::tests::an_older_build_is_put_back_only_once_it_is_kept_out`。
+
+### HK-W126 [P0] Windows：真的重启电脑，终端的中文标点还是上次切的
+- **前提**：B0-Windows（用安装包装的）；拼音；Windows Terminal。
+- **操作**：
+  1. 在终端里按 `Ctrl+.`，打 `ni` 空格 `,`；看 `%LOCALAPPDATA%\Youmo\host-config\conf\punctuation.conf`。
+  2. 重启 Windows（不是只结束引擎，也不是注销）。登录后右下角不是幽默的图标就按 `Win+空格`；在终端里打 `ni` 空格 `,`。
+  3. 用「中」的菜单点 **中文标点** 切回去，再重启一次，再打。把一个终端放进「启动」文件夹，让它比引擎先开，在它里面也打。
+- **预期**：每次切换后文件里 `EnabledInTerminal` 跟着变；重启后和重启前一样，先开的那个终端里也一样。
+- **Rust**：youmo-kept 的 `confs::tests::one_held_open_without_sharing_is_read_and_written_once_it_is_let_go`（只在 Windows 上）。
+
+### HK-W150 [P0] Windows：设置首页列出文字包的两个下载渠道
+- **前提**：B0-Windows；全新安装，没有文字包；有默认浏览器。
+- **操作**：
+  1. 在记事本里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  2. 点 **GitHub 下载**，再点 **123 云盘下载**。
+  3. 导入文字包，再看这一行，两个按钮再各点一次。
+  4. 在虚拟机快照里把能打开 https 的程序都去掉，再点一次 **123 云盘下载**，把窗口里的网址选中复制。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 Windows 自己问用什么程序打开，也算通过；没有问的话，弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
+- **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
+
+### HK-M50 [P0] macOS：设置首页列出文字包的两个下载渠道
+- **前提**：macOS 虚拟机，输入法已启用；全新安装，没有文字包；有默认浏览器。
+- **操作**：
+  1. 在「文本编辑」里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  2. 点 **GitHub 下载**，再点 **123 云盘下载**。
+  3. 导入文字包，再看这一行，两个按钮再各点一次。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。
+- **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
 
 ## Linux
 
@@ -1432,3 +1501,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：装 `youmo` 和 `fcitx5-youmo`，打开设置窗口导入文字包，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
 - **预期**：缺 WebKitGTK 时装不上，包里写明要它和 GTK 3；不缺库；设置窗口打得开，导入后 nihao 空格出「你好」；照说明装的，首页不说缺模块；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；旧引擎不替新的设置程序做事；卸载后系统里没有留下文件和文件夹，引擎退出，学到的词还在；再装上接着用。单装 `youmo` 不会带进 fcitx5。
 - **容器**：`packages.py` 全部，每个系统各一遍（`linux/packaging/packages.sh check`）；照说明装的三个系统（`packages.sh told`）。
+
+### HK-L60 [P0] Linux：设置首页列出文字包的两个下载渠道
+- **前提**：输入法已启用；全新安装，没有文字包；有默认浏览器。
+- **操作**：
+  1. 在文本编辑器里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  2. 点 **GitHub 下载**，再点 **123 云盘下载**。
+  3. 导入文字包，再看这一行，两个按钮再各点一次。
+  4. 把能打开 https 的程序都卸掉，再点一次 **123 云盘下载**，把窗口里的网址选中复制。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
+- **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。

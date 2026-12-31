@@ -130,6 +130,12 @@ impl System for Linux {
         *self.last.borrow_mut() = line;
     }
 
+    // a release has no log, and what is written here is kept by the system
+    fn failed(&self, line: String) {
+        eprintln!("youmo-engine: {line}");
+        self.note(line);
+    }
+
     fn ended(&self, code: i32, why: Ended) {
         self.log.flush();
         eprintln!("youmo-engine: ends with {code}, {why:?}: {}", self.last.borrow());

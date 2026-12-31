@@ -31,6 +31,10 @@ mod window;
 #[cfg(windows)]
 fn main() {
     youmo_win_common::report_no_heap();
+    // no program of the system's: its file windows and browser would be too
+    if youmo_win_common::who::service() {
+        std::process::exit(1);
+    }
     let words: Vec<String> = std::env::args().skip(1).collect();
     // any program of the user's can name by them what the browser loads, and open it to others
     let of_browser = std::env::vars_os().filter(|(name, _)| {

@@ -28,8 +28,10 @@ mod paint;
 mod register;
 #[cfg(windows)]
 mod scope;
+mod secure;
 #[cfg(windows)]
 mod service;
+mod switch;
 #[cfg(windows)]
 mod text;
 #[cfg(windows)]
@@ -60,7 +62,15 @@ fn tell_of_panics() {
                 windows::Win32::System::Diagnostics::Debug::OutputDebugStringW(windows::core::PCWSTR(text.as_ptr()))
             };
         }));
-        // a test build's log of this program's part of the input method, where the program may write one
+    });
+}
+
+/// A test build's log of this program's part of the input method, where the program may write one. Not before it is known
+/// that this is no sign-in screen ([secure]).
+#[cfg(windows)]
+fn log() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
         let exe = std::env::current_exe().ok();
         let name = exe.and_then(|e| Some(e.file_stem()?.to_string_lossy().into_owned())).unwrap_or_default();
         // not in a program run as administrator: the user's ordinary programs could point where it writes and renames

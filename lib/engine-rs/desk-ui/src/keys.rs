@@ -9,6 +9,9 @@ const SUPER: i32 = 1 << 6;
 
 // X11's VoidSymbol: a key that types nothing but still comes between a Shift and its release
 const OTHER: i32 = 0xff_ffff;
+/// What a shell tells of what comes between two words and is no key, as a click is.
+pub const NAMELESS: Key =
+    Key { sym: OTHER, states: 0, up: false, repeat: false, time_ms: 0, vk: 0, unseen: false, alt_gr: false };
 // a character with no key, sent by a program: the program's
 const PACKET: u16 = 0xe7;
 
@@ -44,12 +47,29 @@ pub fn is_letter(key: &Key) -> bool {
     types(key.sym, key.states).is_some_and(|c| c.is_ascii_alphabetic())
 }
 
+/// Whether the user may have set one of our shortcuts on it, by what is held with it: one that opens the settings needs
+/// the program's leave first.
+pub fn may_be_shortcut(key: &Key) -> bool {
+    let function = matches!(key.sym, 0xffbe..=0xffd5);
+    // Space and Delete are the two the settings take with a Shift alone
+    let shifted = key.states & SHIFT != 0 && matches!(key.sym, 0x20 | 0xffff);
+    let set = function || shifted || key.alt_gr || key.states & (CTRL | ALT) != 0;
+    !key.up && !key.repeat && acts(key.sym) && set
+}
+
+/// Whether the engine may open the settings by the key: a shortcut's, or one that picks where anything is `offered`, as
+/// quick input's ＋添加 is.
+pub fn may_open(key: &Key, offered: bool) -> bool {
+    let picks = || matches!(key.sym, 0xff0d | 0xff8d) || types(key.sym, key.states).is_some() && !is_letter(key);
+    may_be_shortcut(key) || offered && !key.up && picks()
+}
+
 /// Whether the key may do something to a program's text: not one that only goes with others, nor one of no name.
 pub fn acts(sym: i32) -> bool {
     !matches!(sym, 0xffe1..=0xffee | OTHER)
 }
 
-fn is_alt(sym: i32) -> bool {
+pub fn is_alt(sym: i32) -> bool {
     matches!(sym, 0xffe9 | 0xffea)
 }
 
@@ -185,6 +205,41 @@ mod tests {
         assert_eq!(read(0x10, false, true, NONE, None), Some((0xffe1, SHIFT)));
         assert_eq!(read(0x11, false, false, Held { ctrl: true, ..shift }, None), Some((0xffe3, SHIFT)));
         assert_eq!(read(0x43, false, false, Held { ctrl: true, ..NONE }, Some('c')), Some((b'c'.into(), CTRL)));
+    }
+
+    #[test]
+    fn a_key_that_may_be_a_shortcut_has_ctrl_or_alt_or_is_an_f_key() {
+        let key = |sym: i32, states: i32| Key { sym, states, ..NAMELESS };
+        let add = key('A' as i32, CTRL | ALT | SHIFT);
+        for (key, may) in [
+            (add, true),
+            (Key { up: true, ..add }, false),
+            (Key { repeat: true, ..add }, false),
+            (Key { alt_gr: true, ..key('a' as i32, 0) }, true),
+            (key(sym_of(0x70, None), 0), true),
+            (key(' ' as i32, SHIFT), true),
+            (key(0xffff, SHIFT), true),
+            (key(' ' as i32, 0), false),
+            (key(0xffff, 0), false),
+            (key('A' as i32, SHIFT), false),
+            (key(0xff08, 0), false),
+            (key(0xffe3, ALT), false),
+            (Key { states: CTRL, ..NAMELESS }, false),
+        ] {
+            assert_eq!(may_be_shortcut(&key), may, "{key:?}");
+        }
+    }
+
+    #[test]
+    fn a_key_that_picks_what_is_offered_may_open_the_settings_too() {
+        let key = |sym: i32, states: i32| Key { sym, states, ..NAMELESS };
+        for sym in [' ' as i32, '3' as i32, ';' as i32, '\'' as i32, 0xffb3, 0xff0d, 0xff8d] {
+            assert!(may_open(&key(sym, 0), true), "{sym:x}");
+            assert!(!may_open(&key(sym, 0), false), "{sym:x} with nothing offered");
+            assert!(!may_open(&Key { up: true, ..key(sym, 0) }, true), "{sym:x} let go");
+        }
+        assert!(!may_open(&key('a' as i32, 0), true) && !may_open(&key(0xff08, 0), true));
+        assert!(may_open(&key('A' as i32, CTRL | ALT | SHIFT), false));
     }
 
     #[test]

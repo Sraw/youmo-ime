@@ -1024,7 +1024,7 @@ e	engine-shuangpin	0	32	1
 =	亭丗习世		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
 c	乥
 !undo	engine-shuangpin
-L	Unavailable
+L	Done	0
 @uptime	73851
 e	engine-shuangpin	17	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -2906,7 +2906,7 @@ ys	xian	x	c	字母 X	字母 C
 ?counts
 Q	0	7	1
 !overview
-L	Overview	7	0	2	1	0	1	0
+L	Overview	7	0	1	1	0	1	0
 @uptime	180472
 e	engine-shuangpin	6	0	1
 =	亶丿		0	0	0	1	0	0	0	0		90	0	-1	0	0	-1	0	0
@@ -4607,7 +4607,7 @@ e	engine-shuangpin	0	101	1
 =		ba zi he	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	丒𠜎之	世𠜎之	专𠜎之	且𠜎之	世介之	世	专
 !overview
-L	Overview	11	0	4	1	0	1	0
+L	Overview	11	0	3	1	0	1	0
 @uptime	283187
 e	engine-shuangpin	6	0	1
 =	丒𠜎之		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6117,7 +6117,7 @@ c	业	丛	东	业义	业之
 ?counts
 Q	0	13	2
 !undo	engine-shuangpin
-L	Unavailable
+L	Done	0
 @uptime	348808
 e	engine-shuangpin	6	0	1
 =	业		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -6704,7 +6704,7 @@ c	丑业亣义	丑业亟义	丑业亟乇	丑业亠义	丑业亢义	丑	人
 ?counts
 Q	0	13	3
 !undo	engine-shuangpin
-L	Unavailable
+L	Done	0
 e	engine-shuangpin	6	0	1
 =	丑业亣义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	什
@@ -7099,7 +7099,7 @@ e	engine-shuangpin	0	108	1
 =		xm xl	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	亶亸	亵亹	亵亸	亵亷	亶亹	亶	亷乩
 !overview
-L	Overview	15	0	6	3	1	1	0
+L	Overview	15	0	4	3	0	1	0
 e	engine-shuangpin	6	0	1
 =	亶亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	18	0	1
@@ -7278,7 +7278,8 @@ Q	业义	chang hao	0	20433	0	16
 Q	丒𠜎之	ba zi he	0	20432	1	12
 @uptime	423720
 e	engine-shuangpin	6	0	1
-=	亶乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亶乀		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	亶
 e	engine-shuangpin	0	97	1
 =		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
 c	丑	万	😀	😁	一	丅	下
@@ -7355,8 +7356,7 @@ c	丑业亣义	丑业亟义	丑丛亟义	丑丛亣义	丑丛亠义	丑	人
 ?offers	engine-shuangpin	1
 Q	FORGET,PIN,BLOCK,DEMOTE
 !list	NO_PREDICT
-L	Listed	1
-I	-	-	亶乀	亶		0
+L	Listed	0
 @uptime	429144
 e	engine-shuangpin	6	0	1
 =	丑业亣义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -7659,7 +7659,7 @@ ys	ta	r	t	字母 R	字母 T
 e	engine-shuangpin	6	0	1
 =	亦丌亸乖		0	0	0	1	0	0	0	0		5	0	-1	0	0	-1	0	0
 !undo	engine-shuangpin
-L	Unavailable
+L	Done	0
 @uptime	448382
 e	engine-shuangpin	0	63703	1
 =		x	0	0	1	1	0	10	0	1		6	0	-1	0	0	-1	0	0
@@ -7683,7 +7683,8 @@ c	亶乀	亶丿	亵乀	亵丿	亶举	亷乩	亶
 y	xm	x	c	X	C
 ys	xian	x	c	字母 X	字母 C
 e	engine-shuangpin	6	0	1
-=	亶乀		0	0	0	1	0	0	0	0		8	0	-1	0	0	-1	0	0
+=	亶乀		0	0	0	1	1	1	0	1		8	0	-1	0	0	-1	0	0
+c	亶
 @at	1765450360000
 e	engine-shuangpin	0	63689	1
 =		j	0	0	1	1	0	14	0	1		9	0	-1	0	0	-1	0	0

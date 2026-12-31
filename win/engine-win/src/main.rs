@@ -14,6 +14,8 @@ fn main() {
 }
 
 #[cfg(windows)]
+mod clipboard;
+#[cfg(windows)]
 mod front;
 #[cfg(windows)]
 mod listen;
@@ -21,6 +23,8 @@ mod listen;
 mod manage;
 #[cfg(windows)]
 mod server;
+#[cfg(any(windows, test))]
+mod within;
 
 #[cfg(windows)]
 fn main() {

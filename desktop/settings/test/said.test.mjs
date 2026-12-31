@@ -35,6 +35,7 @@ const MORE = {
   'quick.wrong': ['key', 'content', 'note'].map((what) => ({ what })),
   'common.wrong': [{ what: 'no_text' }],
   'aux.refused': texts('core/src/stroke/aux_code.rs', 'key(&self)').map((what) => ({ what })),
+  browser: [{ at: 'https://x/y' }],
   'theme.refused': [{ said: '主题坏了', said_english: 'The theme is damaged' }],
 };
 
