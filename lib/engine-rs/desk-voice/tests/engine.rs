@@ -6,7 +6,7 @@ use youmo_desk::voice::{Limits, Listener, Process, Speech};
 use youmo_desk_voice::line::{Order, Said};
 
 fn real() -> Listener {
-    Listener { program: PathBuf::from(env!("CARGO_BIN_EXE_youmo-voice")), args: vec!["--fake".into()] }
+    Listener::new(PathBuf::from(env!("CARGO_BIN_EXE_youmo-voice")), vec!["--fake".into()])
 }
 
 // asked every 50 ms until it says what `is`
@@ -50,8 +50,7 @@ fn one_that_dies_in_a_talk_is_told_of_and_the_next_talk_has_another() {
         mark.display(),
         env!("CARGO_BIN_EXE_youmo-voice")
     );
-    let mut p =
-        Process::new(Listener { program: "/bin/sh".into(), args: vec!["-c".into(), script] }, Limits::default());
+    let mut p = Process::new(Listener::new("/bin/sh".into(), vec!["-c".into(), script]), Limits::default());
     p.order(Order::Begin(1), 0);
     let all = until(&mut p, |s| matches!(s, Said::Over(_)));
     assert_eq!(all, [(1, Said::Over(FAILED.into()))]);
@@ -71,7 +70,7 @@ impl Script {
         let _ = std::fs::remove_file(&mark);
         let script = format!("echo $$ > '{}'; {script}", mark.display());
         let args = vec!["-c".into(), script];
-        (Script(mark, String::new()), Process::new(Listener { program: "/bin/sh".into(), args }, limits))
+        (Script(mark, String::new()), Process::new(Listener::new("/bin/sh".into(), args), limits))
     }
 
     fn lives(&mut self) -> bool {
@@ -199,7 +198,7 @@ fn one_put_away_in_order_is_left_running() {
 
 #[test]
 fn no_such_program_is_told_of() {
-    let mut p = Process::new(Listener { program: "/nowhere/youmo-voice".into(), args: Vec::new() }, Limits::default());
+    let mut p = Process::new(Listener::new("/nowhere/youmo-voice".into(), Vec::new()), Limits::default());
     p.order(Order::Begin(9), 0);
     assert_eq!(until(&mut p, |s| matches!(s, Said::Over(_))), [(9, Said::Over(FAILED.into()))]);
 }

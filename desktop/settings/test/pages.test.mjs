@@ -415,5 +415,5 @@ test('the voice pack has a row where this program can listen, with what it is an
   for (const is of ['old', 'new', 'damaged']) assert.ok(told({ is, version: 2 }).includes('2'), is);
   assert.equal(why(new Failed({ error: 'pack.older', version: 2, voice: true })), t('e_pack.older_voice', 2));
   assert.equal(why(new Failed({ error: 'pack.older', version: 2, voice: false })), t('e_pack.older', 2));
-  assert.notEqual(why(new Failed({ error: 'pack.cpu' })), t('learning_try_again'));
+  for (const error of ['pack.cpu', 'pack.enhanced']) assert.notEqual(why(new Failed({ error })), t('learning_try_again'));
 });

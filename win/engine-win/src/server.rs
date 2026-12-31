@@ -1,6 +1,6 @@
 //! The engine's process on Windows: its pipes, told of in the registry, and what the engine asks of the system.
 
-use crate::{clipboard, front, listen, manage};
+use crate::{clipboard, front, job, listen, manage};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
@@ -156,8 +156,12 @@ impl System for Windows {
         let program = std::env::current_exe().ok()?.with_file_name(VOICE);
         let fake = cfg!(feature = "fake-voice");
         let how = if fake { "--fake".to_owned() } else { format!("--packs={}", self.packs.display()) };
+        let mut args = vec![how];
+        if cfg!(feature = "wav-voice") {
+            args.push(format!("--wav={}", self.packs.with_file_name("say.wav").display()));
+        }
         // there is none for ARM
-        program.is_file().then(|| Listener { program, args: vec![how] })
+        program.is_file().then_some(Listener { program, args, runs: job::ends_with_us })
     }
 
     fn holds(&self) -> Option<fn(i32) -> bool> {

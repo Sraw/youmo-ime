@@ -467,6 +467,14 @@ impl Voice {
 pub struct Listener {
     pub program: PathBuf,
     pub args: Vec<String>,
+    /// Told of it once it runs, for a system that has it end with the engine by itself.
+    pub runs: fn(&std::process::Child),
+}
+
+impl Listener {
+    pub fn new(program: PathBuf, args: Vec<String>) -> Listener {
+        Listener { program, args, runs: |_| {} }
+    }
 }
 
 #[cfg(test)]

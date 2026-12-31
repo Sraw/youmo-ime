@@ -18,6 +18,8 @@ test-key = ["youmo-pack/test-key"]
 voice = []
 # which says made-up words, to try where they go; never in a package given out
 fake-voice = ["voice"]
+# which hears say.wav in the user's folder, for a computer without a microphone; never in a package given out
+wav-voice = ["voice"]
 
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
@@ -43,6 +45,7 @@ windows = { version = "0.101", features = [
     "Win32_System_DataExchange",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_IO",
+    "Win32_System_JobObjects",
     "Win32_System_Memory",
     "Win32_System_Ole",
     "Win32_System_Pipes",

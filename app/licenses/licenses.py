@@ -19,8 +19,12 @@ APPS = {
     "android": ("aarch64-linux-android", {ENGINE: ["youmo-engine-ffi"]}, []),
     "ios": ("aarch64-apple-ios", {ENGINE: ["youmo-engine-ios"]}, []),
     "ohos": ("aarch64-unknown-linux-ohos", {ENGINE: ["youmo-engine-ohos"]}, ["harmony/ink/licenses", "harmony/voice/licenses"]),
-    "windows": ("x86_64-pc-windows-msvc", {"win": ["youmo-tip", "youmo-engine-win", "youmo-settings-win", "youmo-setup"]},
+    "windows": ("x86_64-pc-windows-msvc", {"win": ["youmo-tip", "youmo-engine-win", "youmo-settings-win", "youmo-setup", "youmo-start"]},
                 ["win/licenses"]),
+    # with the process that listens
+    "windows-voice": ("x86_64-pc-windows-msvc",
+                      {"win": ["youmo-tip", "youmo-engine-win", "youmo-settings-win", "youmo-setup", "youmo-start"], ENGINE: ["youmo-desk-voice"]},
+                      ["win/licenses", "harmony/ink/licenses", "harmony/voice/licenses"]),
     "macos": ("aarch64-apple-darwin", {"win": ["youmo-settings-win"], ENGINE: ["youmo-engine-mac", "youmo-desk-voice"]},
               ["harmony/ink/licenses", "harmony/voice/licenses"]),
 }

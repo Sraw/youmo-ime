@@ -18,6 +18,8 @@ mod clipboard;
 #[cfg(windows)]
 mod front;
 #[cfg(windows)]
+mod job;
+#[cfg(windows)]
 mod listen;
 #[cfg(windows)]
 mod manage;

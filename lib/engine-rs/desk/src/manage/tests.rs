@@ -30,7 +30,14 @@ impl Engine {
     fn beside(root: &Path, shared: Option<&Path>, free: fn(&Path) -> Option<u64>) -> Engine {
         let mut home = Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap();
         home.shared = shared.map(Path::to_owned);
-        let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, voice: false, free };
+        let about = About {
+            version: "0.8.0".into(),
+            notes: false,
+            which: Shortcuts::Shift,
+            voice: false,
+            enhanced: false,
+            free,
+        };
         let mut e = Engine { home, desk: None, manager: Manager::new(about) };
         let Engine { home, desk, manager } = &mut e;
         let _ = manager.start(&mut Here { home, desk, offset_ms: 0 });
@@ -2101,6 +2108,8 @@ fn a_voice_pack_is_put_in_beside_the_text_pack_and_asks_before_it_takes_the_plac
     assert_eq!(put(&mut e, &base(VOICE_MIN_VERSION + 2, b"two")).0, Json::Null);
     assert_eq!(read(&mut e, &base(VOICE_MIN_VERSION, b"old"))["now"]["version"], json!(VOICE_MIN_VERSION + 2));
     let fun = voice_pack(FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT, b"three");
+    assert_eq!(read(&mut e, &fun)["error"], json!("pack.enhanced"), "where it is not offered");
+    e.manager.about.enhanced = true;
     let (now, _) = put(&mut e, &fun);
     assert_eq!((&now["version"], &now["enhanced"]), (&json!(VOICE_MIN_VERSION + 2), &json!(false)));
     assert_eq!(is(&mut e), ready(VOICE_FUN_MIN_VERSION, 5, true));

@@ -815,7 +815,7 @@ impl System for Machine {
         let fake = cfg!(feature = "fake-voice");
         let how = if fake { "--fake".to_owned() } else { format!("--packs={}", self.packs.display()) };
         // the app may have been built again without it
-        program.is_file().then(|| Listener { program, args: vec![how] })
+        program.is_file().then(|| Listener::new(program, vec![how]))
     }
     fn failed(&self, line: String) {
         self.host.note(line);

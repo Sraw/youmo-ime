@@ -1,0 +1,27 @@
+--- a/cmake/onnxruntime_mlas.cmake
++++ b/cmake/onnxruntime_mlas.cmake
+@@ -457,6 +457,24 @@
+       ${MLAS_SRC_DIR}/i386/SgemmKernelSse2.asm
+       ${MLAS_SRC_DIR}/i386/SgemmKernelAvx.asm
+     )
++  endif()
++
++  # clang-cl, unlike cl, takes an intrinsic only in a file built for its instructions: the Linux build's switches, per file
++  if(onnxruntime_target_platform STREQUAL "x64" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
++    set_source_files_properties(${MLAS_SRC_DIR}/qgemm_kernel_sse41.cpp PROPERTIES COMPILE_FLAGS "-msse4.1")
++    set_source_files_properties(
++      ${MLAS_SRC_DIR}/rotary_embedding_kernel_avx2.cpp ${MLAS_SRC_DIR}/qkv_quant_kernel_avx2.cpp
++      ${MLAS_SRC_DIR}/sqnbitgemm_lut_kernel_avx2.cpp ${MLAS_SRC_DIR}/sqnbitgemm_kernel_avx2.cpp
++      PROPERTIES COMPILE_FLAGS "-mavx2 -mfma -mf16c")
++    set_source_files_properties(${MLAS_SRC_DIR}/sqnbitgemm_kernel_avx2vnni.cpp PROPERTIES COMPILE_FLAGS "-mavx2 -mfma -mf16c -mavxvnni")
++    set_source_files_properties(${MLAS_SRC_DIR}/sqnbitgemm_kernel_avx512.cpp
++      PROPERTIES COMPILE_FLAGS "-mfma -mf16c -mavx512f -mavx512bw -mavx512dq -mavx512vl")
++    set_source_files_properties(
++      ${MLAS_SRC_DIR}/sqnbitgemm_kernel_avx512vnni.cpp ${MLAS_SRC_DIR}/sqnbitgemm_kernel_avx512vnni_2bit.cpp
++      ${MLAS_SRC_DIR}/qkv_quant_kernel_avx512vnni.cpp ${MLAS_SRC_DIR}/q4gemm_avx512.cpp
++      PROPERTIES COMPILE_FLAGS "-mfma -mf16c -mavx512f -mavx512bw -mavx512dq -mavx512vl -mavx512vnni")
++    set_source_files_properties(${MLAS_SRC_DIR}/qgemm_kernel_amx.cpp
++      PROPERTIES COMPILE_FLAGS "-mavx2 -mavx512f -mavx512bw -mavx512dq -mavx512vl -mamx-tile -mamx-int8")
+   endif()
+ endfunction()
+ 

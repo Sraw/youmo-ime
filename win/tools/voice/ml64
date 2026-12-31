@@ -1,0 +1,24 @@
+#!/bin/bash
+# Stands in for Microsoft's ml64, which onnxruntime's assembly is written for: hands CMake's switches to UASM ($UASM, its
+# folder). An unknown one ends it, so that none is lost unseen.
+out='' src=() args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    [-/]c|[-/]nologo|[-/]quiet|[-/]Z[id]) ;;
+    [-/]Fo) shift; out=$1 ;;
+    [-/]Fo*) out=${1:3} ;;
+    [-/]I) shift; args+=("-I$1") ;;
+    [-/]I*) args+=("-I${1:2}") ;;
+    [-/]D) shift; args+=("-D$1") ;;
+    -D*|/D*=*) args+=("-D${1:2}") ;;
+    *.asm) src+=("$1") ;;
+    *) echo "ml64 (UASM): unknown switch $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+[ ${#src[@]} = 1 ] && [ -n "$out" ] || { echo "ml64 (UASM): one source and -Fo wanted" >&2; exit 2; }
+# a failed run must not leave the last one's object
+: >"$out"
+"$UASM/uasm" -q -win64 "-Fi=$UASM/evex.inc" "-I$UASM" "-I$XWIN/sdk/include/shared" "-I$(dirname "${src[0]}")" \
+  "${args[@]}" "-Fo=$out" "${src[0]}" || exit 1
+[ -s "$out" ]

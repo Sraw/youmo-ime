@@ -836,7 +836,7 @@ function itself 7–300 ns.
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
 - Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
-  program has it: macOS in an app built with `VOICE=fake` or `real`, Windows in a test package built with `VOICE=fake`). `desk`'s `voice` is the talk: the
+  program has it: macOS in an app built with `VOICE=fake` or `real`, Windows in a package built with `VOICE=fake`, `wav` or `real`). `desk`'s `voice` is the talk: the
   voice key (`desk_voice_key`, by `voice::key`: right Ctrl, on a Mac right Option, another, or none; the settings page has
   the line only where the engine can listen) held for 250 ms listens until it is let go and only then puts all of it in; a
   tap listens until the next and puts each sentence in as it is said. The key itself always reaches the program, and with
@@ -866,9 +866,14 @@ function itself 7–300 ns.
   and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
   said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds (five before the first) is gone: the
   talk ends with what was heard. On Windows there is no such process unless the engine holds its own folder, and the
-  program is the administrators'. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
-  is opened only once the pack is there and has room; Windows' microphone (`wasapi.rs`: shared mode, a stream the system brings to
-  16 kHz) is written, but nothing recognizes there yet, as its library is not built; `--fake` makes words up. The settings page puts the voice pack in
+  program is the administrators', and it is in a job that Windows ends with the engine (`job.rs`), beside its own watch on
+  its input. With `--packs=` it recognizes with the phones' driver and packs, and the microphone (`apple.rs`; `wasapi.rs`:
+  shared mode, a stream the system brings to 16 kHz) is opened only once the pack is there and has room; `--fake` makes
+  words up. The recognizers are linked into it, a static library made on a Mac for either system: `mac/tools/build-voice.sh`,
+  `win/tools/build-voice.sh` (x64 alone: clang-cl with cargo-xwin's Windows SDK, UASM for onnxruntime's assembly, and
+  `win/tools/voice/unix` for the Unix calls the recognizers read files by, a path being UTF-8 there too). Windows takes no enhanced pack
+  (`About::enhanced`). `VOICE=wav` is Windows' real one hearing `%LOCALAPPDATA%\Youmo\say.wav` (16 kHz, one channel, 16 bits), as the
+  test machine has no microphone. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
   replaced goes at the next talk, by `youmo-voice`, which alone has its files open.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate

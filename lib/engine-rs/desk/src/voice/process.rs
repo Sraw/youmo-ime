@@ -248,6 +248,7 @@ fn start(listener: &Listener, limits: Limits, shared: &Arc<Shared>) -> Option<(u
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000);
     let mut child = command.spawn().ok()?;
+    (listener.runs)(&child);
     let (to, from) = (child.stdin.take()?, child.stdout.take()?);
     let mut state = shared.state();
     state.child = Some(child);

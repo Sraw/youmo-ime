@@ -645,7 +645,7 @@ impl System for Listens {
         Ok(())
     }
     fn listener(&self) -> Option<Listener> {
-        Some(Listener { program: PathBuf::from("/nowhere"), args: Vec::new() })
+        Some(Listener::new(PathBuf::from("/nowhere"), Vec::new()))
     }
 }
 

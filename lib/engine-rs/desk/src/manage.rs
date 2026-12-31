@@ -27,6 +27,7 @@ use youmo_backup::{Pending, Roots, Token};
 use youmo_engine::runtime::im;
 use youmo_engine::stroke::aux_code::AuxImported;
 use youmo_engine::user::word_lists::NOT_TEXT;
+use youmo_pack::built::FUN;
 use youmo_pack::manifest::PackKind;
 use youmo_pack::shelf::{Checker, Refusal, Status};
 use youmo_settings::schema::{Kind, SettingDef, Value, backup_json};
@@ -67,6 +68,8 @@ pub struct About {
     pub which: Shortcuts,
     /// It can listen to a talk.
     pub voice: bool,
+    /// With the enhanced pack too.
+    pub enhanced: bool,
     /// The bytes left for `path`'s files; none where it cannot be told.
     pub free: fn(&Path) -> Option<u64>,
 }
@@ -630,13 +633,18 @@ impl Manager {
         };
         let (checker, dir, opens) = (at.home.checker().clone(), at.home.packs(), at.desk.is_some());
         let (free, voice, (now, _)) = (self.about.free, self.about.voice, at.home.status(opens));
+        let enhanced = self.about.enhanced;
         let shared = at.home.shared_opens().filter(|_| opens).map(|p| packs::status_of(&checker, p));
         self.stage(move || {
             is_file(&path)?;
             let checking = checker.begin(&path).map_err(|r| refused(&checker, r, voice))?;
             let new = checking.manifest().clone();
             if new.kind != PackKind::Text {
-                return if voice { voice_pack::read(&checker, &dir, &path, &new) } else { Err(fail("pack.voice")) };
+                return match new.engine == FUN && !enhanced {
+                    _ if !voice => Err(fail("pack.voice")),
+                    true => Err(fail("pack.enhanced")),
+                    false => voice_pack::read(&checker, &dir, &path, &new),
+                };
             }
             let now = now.manifest();
             let same = now.as_ref().is_some_and(|m| packs::file_name(m) == packs::file_name(&new));

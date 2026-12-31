@@ -72,10 +72,17 @@ class LicensesTest(unittest.TestCase):
         self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "webview2-com:", "microsoft/WebView2 loader:", "NSIS:", "Rust 标准库")
         self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "onnxruntime" in n])
         released = licenses.read(licenses.REPO / "win/tools/stage-release.sh")
-        self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", released)), set(licenses.APPS["windows"][1]["win"]))
+        self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", released)),
+                         {p for roots in licenses.APPS["windows-voice"][1].values() for p in roots})
+        self.assertEqual(licenses.APPS["windows"][1]["win"], licenses.APPS["windows-voice"][1]["win"])
         # the installer has all of the folder that script fills
-        self.assertRegex(released, r'licenses\.py" windows "\$dir/licenses\.txt"')
-        self.assertIn('File "${FILES}/*"', licenses.read(licenses.REPO / "win/setup/installer/youmo.nsi"))
+        self.assertRegex(released, r'licenses\.py" "windows[^\n]*" "\$dir/licenses\.txt"')
+        self.assertRegex(licenses.read(licenses.REPO / "win/setup/installer/youmo.nsi"), r'File /x youmo-setup\.exe [^\n]*"\${FILES}/\*"')
+
+    def test_windows_voice(self):
+        rows = self.rows("windows-voice")
+        self.assertNamed(rows, "tauri:", "microsoft/WebView2 loader:", "k2-fsa/sherpa-onnx:", "microsoft/onnxruntime:",
+                         "onnxruntime third-party notices:", "ggml-org/llama.cpp:", "snakers4/silero-vad:")
 
     def test_macos(self):
         rows = self.rows("macos")
