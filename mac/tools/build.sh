@@ -15,7 +15,7 @@
 # made-up words. For trying alone: package.sh takes neither but as --untried.
 # PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
 # Launch Services is not told of the app either, so xcodebuild is not used, which tells it; starting the app from its
-# bundle does too (lsregister -u <app> takes it out). TEST and the version: mac/tools/version.sh; the installer: package.sh.
+# bundle does too (lsregister -u <app> takes it out). TEST, BETA and the version: mac/tools/version.sh; the installer: package.sh.
 set -euo pipefail
 MAC=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$MAC/.." && pwd)

@@ -2,12 +2,12 @@
 # The macOS installer, from the tree checked out: mac/build/package/youmo-mac-<version>-arm64.pkg, checked
 # (check-package.py), its path and SHA-256 printed. It lays the two apps beside where they go, and mac/Installer/postinstall
 # puts them in use. Nothing is installed here: look inside with pkgutil --expand-full.
-#   mac/tools/package.sh --try <text pack> | --untried [--test <n>] [--sign] [--built]
+#   mac/tools/package.sh --try <text pack> | --untried [--test <n> | --beta <n>] [--sign] [--built]
 #   mac/tools/package.sh --notarise <package>
 # --try: the package made is tried in a virtual Mac with that pack (try-package.py, which has what it needs), and one that
 #   fails is not left. --untried: it is not, is for nobody else, and has that in its name.
-# --test: <version>-test.<n>, n under 1000, as Windows' (win/tools/package.sh); without it a release, whose number is above
-#   each of its tests'.
+# --test: <version>-test.<n>; --beta: <version>-beta.<n>, for users as a release is; neither: a release. n is under 500
+#   (version.sh).
 # --built: the two apps as mac/build has them already, which have to be of the same version.
 # --sign: with the user's Developer ID certificates, for giving away; without it ad hoc, which macOS refuses once downloaded
 #   by a browser. Which they are: --app-identity and --installer-identity, or YOUMO_APP_IDENTITY and
@@ -27,7 +27,7 @@ ID=io.github.sraw.youmo.pkg
 usage() { sed -n '5,6p' "$0" >&2; exit 2; }
 refuse() { echo "$1" >&2; exit 1; }
 
-export TEST=
+export TEST= BETA=
 given=("$@")
 sign='' notarise='' built='' pack='' untried=''
 app=${YOUMO_APP_IDENTITY:-} installer=${YOUMO_INSTALLER_IDENTITY:-}
@@ -40,7 +40,9 @@ while [ $# -gt 0 ]; do
   esac
   [ $# -ge 2 ] || usage
   case $1 in
-    --test) TEST=$2; [[ $TEST =~ ^[1-9][0-9]{0,2}$ ]] || refuse "--test takes a number from 1 to 999" ;;
+    --test | --beta)
+      [[ $2 =~ ^[1-9][0-9]{0,2}$ && $2 -lt 500 ]] || refuse "$1 takes a number from 1 to 499"
+      if [ "$1" = --test ]; then TEST=$2; else BETA=$2; fi ;;
     --try) pack=$2 ;;
     --app-identity) app=$2 ;;
     --installer-identity) installer=$2 ;;
@@ -133,6 +135,7 @@ fi
 [ -n "$untried" ] || [ ! -e "$MAC/build/幽默输入法.app/Contents/MacOS/youmo-voice" ] ||
   [ -e "$MAC/build/幽默输入法.app/Contents/Resources/silero_vad.ort" ] || refuse "built with VOICE=fake: --untried alone"
 . "$MAC/tools/version.sh"
+[ -z "$BETA" ] || [ -e "$MAC/build/幽默输入法.app/Contents/Resources/silero_vad.ort" ] || refuse "a beta is for users: VOICE=real"
 
 # all but the packages of other runs
 clean() { rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unchecked"; }
