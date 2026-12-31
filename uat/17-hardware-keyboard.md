@@ -1274,8 +1274,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   2. 再点一下开始，句子说到一半时按 `a`。
   3. 再点一下开始，句子说到一半时按 Enter；再来一次，按 Ctrl+C。
   4. 点一下开始，句子说到一半时按 Esc。
-  5. 真的语音（`VOICE=real` 或 `wav`）：说一句约 5 秒的话，最后一个字刚说完就点右 Ctrl，紧接着（0.5 秒以内）按 Enter；再来一次，不点右 Ctrl，直接按 Enter；再来一次，点右 Ctrl 后紧接着快速打 `nihao`；再来两次，紧接着按的分别是数字 `3` 和单按 `Shift`。在记事本、Edge 的网页文本框、Word 里各做一遍，开始菜单的搜索框里做打 `nihao` 的那次。再在有两个单行输入框和一个默认按钮的 Win32 窗口里，点右 Ctrl 后紧接着按 Tab、Shift+Tab、Alt+按钮的字母、Enter，各来一次；最后一句上屏后马上（0.1 秒以内）按 Tab 也来一次。
-- **预期**：1 说完一句上屏一句，下一句接着带下划线；第二次点以后最后几个字也上屏，然后停止。2、3 说话结束，听到的字先上屏，最多等 2 秒，按的键再照常起作用（`a` 按拼音打、换行、复制）。4 带下划线的字没有了，已经上屏的不动，Esc 没有给程序。5 整句连同标点先上屏，一个字不少、不重复，然后才换行或接着打 `nihao`，字母一个不丢、顺序不乱；`3` 在句子后面，单按 `Shift` 切换了中英文；Tab、Shift+Tab 换到另一个框，这句在原来的框里；Alt+字母和 Enter 按了按钮，按钮读到的是整句；程序没有显示「未响应」。
+  5. 真的语音（`VOICE=real` 或 `wav`）：说一句约 5 秒的话，最后一个字刚说完就点右 Ctrl，紧接着（0.5 秒以内）按 Enter；再来一次，不点右 Ctrl，直接按 Enter；再来一次，点右 Ctrl 后紧接着快速打 `nihao`；再来两次，紧接着按的分别是数字 `3` 和单按 `Shift`。在记事本、Edge 的网页文本框、Word 里各做一遍，开始菜单的搜索框里做打 `nihao` 的那次。再在有两个单行输入框和一个默认按钮的 WinForms 窗口里，点右 Ctrl 后紧接着按 Tab、Shift+Tab、Alt+按钮的字母、Enter，各来一次；最后一句上屏后马上（0.1 秒以内）按 Tab 也来一次。
+- **预期**：1 说完一句上屏一句，下一句接着带下划线；第二次点以后最后几个字也上屏，然后停止。2、3 说话结束，听到的字先上屏，最多等 2 秒，按的键再照常起作用（`a` 按拼音打、换行、复制）。4 带下划线的字没有了，已经上屏的不动，Esc 没有给程序。5 整句连同标点先上屏，一个字不少、不重复，然后才换行或接着打 `nihao`，字母一个不丢、顺序不乱；`3` 在句子后面，单按 `Shift` 切换了中英文；Tab、Shift+Tab 换到另一个框，这句在原来的框里；Alt+字母和 Enter 按了按钮，Alt+字母时按钮读到的是整句，Enter 时可能读到空框（已知限制，见 docs/windows.md），这句随后还是完整地进了框；程序没有显示「未响应」。
 - **Rust**：youmo-tip 的 `service::tests::voice::a_key_that_ends_a_talk_has_the_last_words_go_in_first`、`…::the_keys_after_one_that_waited_keep_their_order_and_do_not_wait`、`…::a_key_waits_no_longer_than_it_may`、`…::a_key_that_types_nothing_is_said_to_be_the_programs_after_the_words_went_in`、`…::a_key_just_after_the_last_sentence_has_the_engine_told_first_that_it_is_there`、youmo-desk 的 `voice::tests::tapped_sentences_go_in_as_they_are_said_and_the_second_tap_waits_for_the_last_words`、`…::esc_drops_what_is_underlined_and_nothing_else`。
 
 ### HK-W153 [P0] Windows：右 Ctrl 和别的键、鼠标一起用，不算语音
