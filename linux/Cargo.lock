@@ -4719,7 +4719,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-door"
-version = "0.8.1-test.1"
+version = "0.8.1-beta.1"
 dependencies = [
  "youmo-desk-socket",
  "youmo-desk-ui",
@@ -4756,7 +4756,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-engine-linux"
-version = "0.8.1-test.1"
+version = "0.8.1-beta.1"
 dependencies = [
  "arboard",
  "serde_json",
@@ -4780,7 +4780,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-ibus"
-version = "0.8.1-test.1"
+version = "0.8.1-beta.1"
 dependencies = [
  "youmo-desk-socket",
  "youmo-door",
@@ -4808,7 +4808,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-linux-common"
-version = "0.8.1-test.1"
+version = "0.8.1-beta.1"
 dependencies = [
  "libc",
  "zbus",
@@ -4843,7 +4843,7 @@ version = "0.1.0"
 
 [[package]]
 name = "youmo-settings-linux"
-version = "0.8.1-test.1"
+version = "0.8.1-beta.1"
 dependencies = [
  "gtk",
  "serde",

@@ -4,7 +4,7 @@
 # and settings program see that their file is another, and the user's words are the user's.
 set -euo pipefail
 laid=$1 file=$2 out=$3
-# a test version is before its release
+# a test version and a beta are before their release
 version=${file/-/\~}
 of=$(dpkg --print-architecture)
 trees=$(mktemp -d)
