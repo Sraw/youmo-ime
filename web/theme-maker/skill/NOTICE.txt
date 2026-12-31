@@ -4,7 +4,7 @@
 The text, the scripts and the engine are part of youmo-ime, LGPL-2.1-or-later: LICENSE.txt. Their source is in that repository.
 
 引擎 scripts/lib/engine.cjs
-  本项目自己的 Rust 库（crate）：youmo-engine-web、youmo-scene、youmo-skin-zip、youmo-zip，LGPL-2.1-or-later。
+  本项目自己的 Rust 库（crate）：youmo-engine-web、youmo-os-file、youmo-scene、youmo-skin-zip、youmo-zip，LGPL-2.1-or-later。
   第三方的两个（解压用）：miniz_oxide，Copyright 2013-2014 RAD Game Tools and Valve Software，Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC，Copyright (c) 2017 Frommi，Copyright (c) 2017-2024 oyvindln，MIT OR Zlib OR Apache-2.0；
     adler2，Copyright (C) Jonas Schievink，0BSD OR MIT OR Apache-2.0。都按 Apache License 2.0 用，licenses/Apache-2.0.txt。
   编进去的 Rust 标准库：Copyright (c) The Rust Project Contributors，MIT OR Apache-2.0，licenses/Rust.txt。

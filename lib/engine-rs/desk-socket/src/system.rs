@@ -63,6 +63,12 @@ pub fn left_out_of_backups(dir: &Path) -> std::io::Result<()> {
     if done == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
 }
 
+/// Elsewhere there is no mark to make: the Mac's binding is compiled and tested on CI's Linux too.
+#[cfg(not(target_os = "macos"))]
+pub fn left_out_of_backups(_: &Path) -> std::io::Result<()> {
+    Ok(())
+}
+
 pub(crate) fn user() -> u32 {
     // SAFETY: no arguments, and it never fails.
     unsafe { libc::geteuid() }

@@ -1153,7 +1153,7 @@ function itself 7–300 ns.
   and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
   for a change alone on iOS, nothing written over what did not read. The host's 简繁 and 标点 files (`confs`, the desk's
   too) are written with only what this host turned: a change refused stays owed and goes over the file once it reads, a
-  file that is no settings file is first copied beside itself (`.broken`), and `desk/home.rs` tries again by time
+  file that is no settings file is first copied beside itself (`.broken`), and `desk/src/home.rs` tries again by time
   (2 s, then slower to a minute) and as the engine ends. A restore leaves a backup's favourites beside the
   clips (`TO_MERGE`); the next read takes them in under the lock, the newest first while there is room (2 MB of text on
   iOS), and counts those left out for the app's page. A restore takes in those of the one before it first, its own going

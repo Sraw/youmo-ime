@@ -23,6 +23,7 @@ on:
       - "lib/engine-rs/ffi-web/**"
       - "lib/engine-rs/skin-zip/**"
       - "lib/engine-rs/zip/**"
+      - "lib/engine-rs/os-file/**"
       - "lib/engine-rs/Cargo.*"
       - "lib/engine-rs/rust-toolchain.toml"
       - ".github/actions/setup-build/**"
