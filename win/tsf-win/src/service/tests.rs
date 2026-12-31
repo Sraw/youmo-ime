@@ -381,6 +381,8 @@ struct Page {
     stands_in: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
+    // and as the next composition begins
+    on_start: RefCell<Option<Box<dyn FnOnce()>>>,
 }
 
 #[implement(ITextStoreACP, ITfContextOwnerCompositionSink, Agile = false)]
@@ -686,6 +688,9 @@ fn given(text: &PCWSTR, length: u32) -> Vec<u16> {
 
 impl ITfContextOwnerCompositionSink_Impl for Store_Impl {
     fn OnStartComposition(&self, _: Ref<ITfCompositionView>) -> Result<BOOL> {
+        if let Some(f) = self.0.on_start.take() {
+            f();
+        }
         Ok((!self.0.no_composition.get()).into())
     }
     fn OnUpdateComposition(&self, _: Ref<ITfCompositionView>, _: Ref<ITfRange>) -> Result<()> {
@@ -2138,6 +2143,12 @@ fn a_field_left_as_a_letter_goes_in_has_it_once() {
         assert!(p.field.on_text.borrow().is_none());
         assert_eq!((p.field.text(), p.service.composing()), (format!("{before}a"), false));
     }
+    let p = Program::new();
+    let service = p.service.clone();
+    *p.field.on_start.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
+    p.types("a");
+    assert!(p.field.on_start.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.service.composing()), ("a", false));
 }
 
 #[test]

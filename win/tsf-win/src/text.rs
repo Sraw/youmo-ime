@@ -466,15 +466,20 @@ impl Text {
                 None => {
                     let range = self.start(cookie, sink);
                     self.refuses.set(range.is_err());
-                    range?
+                    let range = range?;
+                    // left by the program as the composition began: it is in already
+                    if self.due.borrow().preedit != (preedit.clone(), cursor) {
+                        return self.composition.take().map_or(Ok(()), |c| c.EndComposition(cookie));
+                    }
+                    range
                 }
             };
-            if self.written.borrow().0 != preedit {
+            // The program may leave the field, or end the composition, as the text goes in. What is there has to be known
+            // by then, or it is taken for the program's own and goes in again.
+            let composition = self.composition();
+            let before = (self.written.replace((preedit.clone(), cursor)), self.spoken.replace(spoken));
+            if before.0.0 != preedit {
                 let text: Vec<u16> = preedit.encode_utf16().collect();
-                // the program may leave the field, or end the composition, as the text goes in: it has to be known by
-                // then for what is there, or it goes in a second time
-                let composition = self.composition();
-                let before = (self.written.replace((preedit.clone(), cursor)), self.spoken.replace(spoken));
                 let put = range.SetText(cookie, 0, &text);
                 if self.composition() != composition {
                     return put;
@@ -486,11 +491,8 @@ impl Text {
                 }
                 let _ = attribute::mark(&self.context, cookie, &range);
             }
-            put_cursor(&self.context, cookie, &range, cursor as i32)?;
+            put_cursor(&self.context, cookie, &range, cursor as i32)
         }
-        self.written.replace((preedit, cursor));
-        self.spoken.set(spoken);
-        Ok(())
     }
 
     /// # Safety

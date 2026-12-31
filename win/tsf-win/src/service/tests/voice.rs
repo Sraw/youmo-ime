@@ -668,6 +668,19 @@ impl Program {
         p
     }
 
+    // the program takes the user elsewhere from its handler of the next text put in, which ends the engine's talk
+    fn is_left_as_text_goes_in(&self) {
+        let (service, model) = (self.service.clone(), self.engine.0.clone());
+        *self.field.on_text.borrow_mut() = Some(Box::new(move || {
+            {
+                let mut model = model.lock().unwrap();
+                (model.talk, model.last) = (None, None);
+                model.tail.clear();
+            }
+            service.focus(None, false);
+        }));
+    }
+
     // the keys the engine was given going down, and the askings before each that said that it waits
     fn waited(&self) -> Vec<(i32, usize)> {
         let mut asks = 0;
@@ -778,21 +791,38 @@ fn a_field_that_turns_into_a_password_as_a_key_waits_gets_no_more_words() {
 #[test]
 fn a_field_left_as_a_key_waits_keeps_its_words_and_gets_no_more() {
     let p = Program::ending(&["a b c", "a b c d"]);
-    let (service, model) = (p.service.clone(), p.engine.0.clone());
-    *p.field.on_text.borrow_mut() = Some(Box::new(move || {
-        // the engine ends the talk of a field left
-        {
-            let mut model = model.lock().unwrap();
-            (model.talk, model.last) = (None, None);
-            model.tail.clear();
-        }
-        service.focus(None, false);
-    }));
+    p.is_left_as_text_goes_in();
     let since = Instant::now();
     assert!(!p.press(usize::from(VK_RETURN.0)));
     assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
     p.service.speak();
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b c", false));
+}
+
+#[test]
+fn a_field_left_as_the_last_sentence_goes_in_has_it_and_the_key_once() {
+    for (key, there) in [('3', "A B C.3"), (' ', "A B C. ")] {
+        let p = Program::ending(&[]);
+        p.engine.model().leaves = Some(key as i32);
+        p.is_left_as_text_goes_in();
+        let keys: ITfKeyEventSink = p.service.to_interface();
+        // SAFETY: on the service's thread.
+        unsafe {
+            assert!(keys.OnTestKeyDown(&p.context, WPARAM(key as usize), LPARAM(1)).unwrap().as_bool());
+            assert!(keys.OnKeyDown(&p.context, WPARAM(key as usize), LPARAM(1)).unwrap().as_bool());
+        }
+        assert!(p.field.on_text.borrow().is_none());
+        assert_eq!((p.field.text().as_str(), p.composing()), (there, false));
+    }
+}
+
+#[test]
+fn a_field_left_as_a_sentence_goes_in_has_it_once_and_nothing_after_it() {
+    let p = Program::talking("a b");
+    p.is_left_as_text_goes_in();
+    p.hears(Some((1, "A B.")), "c d");
+    assert!(p.field.on_text.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B.", false));
 }
 
 #[test]
