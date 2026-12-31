@@ -109,10 +109,14 @@ pub fn sweep(root: &Path, keeps: Option<&str>, stay: &[String]) -> bool {
     waits
 }
 
-/// Deleted as Windows starts next, with all in it: what is in a folder before it.
+/// Deleted with all in it, what is in a folder before it: now, or what a program holds as Windows starts next.
+/// Of a link the link alone, wherever it leads.
 pub fn later(path: &Path) {
-    if path.is_dir() {
+    if fs::symlink_metadata(path).is_ok_and(|m| m.is_dir()) {
         fs::read_dir(path).into_iter().flatten().flatten().for_each(|f| later(&f.path()));
+    }
+    if fs::remove_file(path).or_else(|_| fs::remove_dir(path)).is_ok() {
+        return;
     }
     // SAFETY: the path outlives the call.
     let _ = unsafe { MoveFileExW(&HSTRING::from(path), None, MOVEFILE_DELAY_UNTIL_REBOOT) };
@@ -121,6 +125,30 @@ pub fn later(path: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_no_program_holds_goes_at_once_and_only_the_rest_waits_for_a_restart() {
+        use std::{os::windows::fs::OpenOptionsExt, process::Command};
+        let root = std::env::temp_dir().join(format!("youmo-later-{}", std::process::id()));
+        fs::create_dir_all(root.join("build")).unwrap();
+        for name in ["a.exe", "b.dll", "c.exe"] {
+            fs::write(root.join("build").join(name), b"x").unwrap();
+        }
+        let others = std::env::temp_dir().join(format!("youmo-later-others-{}", std::process::id()));
+        fs::create_dir_all(&others).unwrap();
+        fs::write(others.join("photo"), b"x").unwrap();
+        let link = Command::new("cmd").args(["/c", "mklink", "/J"]).arg(root.join("link")).arg(&others).output();
+        assert!(link.unwrap().status.success());
+        let held = fs::OpenOptions::new().read(true).share_mode(1).open(root.join("build").join("b.dll")).unwrap();
+        later(&root);
+        let left: Vec<_> = fs::read_dir(root.join("build")).unwrap().flatten().map(|f| f.file_name()).collect();
+        assert_eq!(left, ["b.dll"]);
+        assert!(!root.join("link").exists() && others.join("photo").exists());
+        drop(held);
+        later(&root);
+        assert!(!root.exists());
+        fs::remove_dir_all(&others).unwrap();
+    }
 
     #[test]
     fn the_builds_before_go_and_a_later_one_and_what_is_no_build_stay() {
