@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+    <name>io.github.sraw.youmo.IBus</name>
+    <description>Youmo input method</description>
+    <exec>/usr/libexec/youmo/ibus-engine-youmo --ibus</exec>
+    <author>Sraw</author>
+    <license>LGPL-2.1-or-later</license>
+    <homepage>https://github.com/Sraw/youmo-ime</homepage>
+    <engines>
+        <engine>
+            <name>youmo</name>
+            <language>zh_CN</language>
+            <license>LGPL-2.1-or-later</license>
+            <author>Sraw</author>
+            <layout>default</layout>
+            <longname>幽默输入法</longname>
+            <description>Youmo input method</description>
+            <icon>youmo</icon>
+            <symbol>中</symbol>
+            <icon_prop_key>InputMode</icon_prop_key>
+            <setup>/usr/bin/youmo-settings</setup>
+            <rank>0</rank>
+        </engine>
+    </engines>
+</component>

@@ -1,6 +1,7 @@
 //! fcitx5 asked and told over the session's bus: never started by asking, as a desktop with another framework has its
 //! reasons. What is changed there is changed as the user presses a button.
 
+use crate::{facts, ibus};
 use serde_json::{Value as Json, json};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -158,6 +159,11 @@ fn with_shift(mut keys: Keys, (mut taken, added): Taken) -> Keys {
     })
 }
 
+/// The settings of the input methods the user types through, opened; false where no program for them is installed.
+pub fn languages() -> Json {
+    if facts::now().by_ibus() { ibus::configure() } else { configure() }
+}
+
 /// What the page asks of fcitx5 by itself, `ours` null where it only asks.
 pub fn shift(ours: Option<bool>) -> Json {
     asked(|fcitx5| {
@@ -174,8 +180,8 @@ pub fn asked(what: impl FnOnce(&Fcitx5) -> zbus::Result<Json>) -> Json {
         .unwrap_or_else(|e| json!({"error": "fcitx5", "why": e.to_string()}))
 }
 
-/// fcitx5's own settings, opened; false where no program for them is installed, which fcitx5 does not tell.
-pub fn configure() -> Json {
+// Which fcitx5 does not tell.
+fn configure() -> Json {
     let of_kde = |name: &str| {
         let list = program(name).and_then(|at| Command::new(at).arg("--list").output().ok());
         list.is_some_and(|said| String::from_utf8_lossy(&said.stdout).contains("kcm_fcitx5"))

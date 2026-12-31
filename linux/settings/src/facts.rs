@@ -1,16 +1,20 @@
 //! The system looked at for [checks](crate::checks).
 
-use crate::checks::{Facts, Fcitx5, Packages};
+use crate::checks::{Facts, Fcitx5, Ibus, Packages};
 use crate::fcitx5::{self, program, session};
+use crate::ibus;
 use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use youmo_linux_common::ibus::running;
 use zbus::blocking::{Connection, Proxy};
 use zbus::zvariant::OwnedValue;
 
 const FLATPAK: &str = "org.fcitx.Fcitx5";
 const ADDON: &str = "fcitx5/addon/youmo.conf";
+const COMPONENT: &str = "ibus/component/youmo.xml";
+const SHARED: &str = "/usr/local/share:/usr/share";
 const LIBRARIES: [&str; 4] = ["usr/lib", "usr/lib64", "usr/lib/x86_64-linux-gnu", "usr/lib/aarch64-linux-gnu"];
 // each toolkit by its library, and where fcitx5's module for it may be
 const TOOLKITS: [(&str, &str, &[&str]); 4] = [
@@ -40,7 +44,7 @@ pub fn now() -> Facts {
         what(&fcitx5).ok()
     };
     let known = asked(fcitx5::Fcitx5::knows_us);
-    Facts {
+    let mut facts = Facts {
         packages: std::fs::read_to_string("/etc/os-release").map_or(Packages::Other, |text| packages(&text)),
         kde,
         gnome,
@@ -53,7 +57,7 @@ pub fn now() -> Facts {
             None => Fcitx5::Absent,
         },
         version: version_of("fcitx5"),
-        addon: shared("XDG_DATA_DIRS", "/usr/local/share:/usr/share").any(|dir| dir.join(ADDON).is_file()),
+        addon: shared("XDG_DATA_DIRS", SHARED).any(|dir| dir.join(ADDON).is_file()),
         known,
         // one that gave no answer is not waited for twice
         on: known.and_then(|_| asked(fcitx5::Fcitx5::has_us)),
@@ -63,8 +67,17 @@ pub fn now() -> Facts {
         // on X11 nothing else brings what is typed to them
         lacks: if x11 { lacks(Path::new("/")) } else { Vec::new() },
         // the engine, by which this may be opened, has not what only ~/.xprofile sets
+        ibus: Ibus {
+            component: shared("XDG_DATA_DIRS", SHARED).any(|dir| dir.join(COMPONENT).is_file()),
+            runs: running().is_some(),
+            ..Ibus::default()
+        },
         unset: x11 && !var("XMODIFIERS").contains("fcitx") && !process.is_some_and(is_set_in),
+    };
+    if facts.by_ibus() && facts.ibus.component {
+        (facts.ibus.known, facts.ibus.on) = ibus::asked();
     }
+    facts
 }
 
 // in the session that process began with

@@ -92,7 +92,7 @@ export async function look(app) {
           (v) => app.set({ PageSize: Number(v) })))),
     h('h2', {}, t('theme')),
     h('p', { class: 'lead' }, t('theme_lead')),
-    app.system.platform === 'linux' && h('div', { class: 'card' }, await fcitx5sTheme(app)),
+    app.system.platform === 'linux' && !app.system.ibus && h('div', { class: 'card' }, await fcitx5sTheme(app)),
     h('div', { class: 'card' },
       row({ title: t('theme_follow'), summary: t('theme_follow_summary') },
         toggle(t('theme_follow'), follow, (on) => app.set({ follow_system_dark_mode: on })))),

@@ -1,7 +1,7 @@
 # Maintainer: Sraw <15711730+Sraw@users.noreply.github.com>
 # The packages of the release, put where Arch has them; what is between @ signs is filled in by packages.sh
 pkgbase=youmo-bin
-pkgname=(youmo-bin fcitx5-youmo-bin)
+pkgname=(youmo-bin fcitx5-youmo-bin ibus-youmo-bin)
 pkgver=@PKGVER@
 pkgrel=1
 _deb=@VERSION@
@@ -12,10 +12,12 @@ license=(LGPL-2.1-or-later)
 options=(!strip !debug)
 _from=$url/releases/download/v$_deb
 source=("youmo_${_deb}_${_of}.deb::$_from/youmo_${_deb}_${_of}.deb"
-        "fcitx5-youmo_${_deb}_${_of}.deb::$_from/fcitx5-youmo_${_deb}_${_of}.deb")
-noextract=("youmo_${_deb}_${_of}.deb" "fcitx5-youmo_${_deb}_${_of}.deb")
+        "fcitx5-youmo_${_deb}_${_of}.deb::$_from/fcitx5-youmo_${_deb}_${_of}.deb"
+        "ibus-youmo_${_deb}_${_of}.deb::$_from/ibus-youmo_${_deb}_${_of}.deb")
+noextract=("youmo_${_deb}_${_of}.deb" "fcitx5-youmo_${_deb}_${_of}.deb" "ibus-youmo_${_deb}_${_of}.deb")
 sha256sums=(@SUM_YOUMO@
-            @SUM_FCITX5@)
+            @SUM_FCITX5@
+            @SUM_IBUS@)
 
 _put() {
   bsdtar -xOf "$srcdir/$1_${_deb}_${_of}.deb" 'data.tar*' | bsdtar -xf - -C "$pkgdir"
@@ -40,4 +42,12 @@ package_fcitx5-youmo-bin() {
   _put fcitx5-youmo
   mv "$pkgdir/usr/lib/@ARCH@-linux-gnu/fcitx5" "$pkgdir/usr/lib/fcitx5"
   rmdir "$pkgdir/usr/lib/@ARCH@-linux-gnu"
+}
+
+package_ibus-youmo-bin() {
+  pkgdesc="Youmo input method for IBus"
+  depends=("youmo-bin=$pkgver-$pkgrel" "ibus>=1.5.27")
+  provides=("ibus-youmo=$pkgver")
+  conflicts=(ibus-youmo)
+  _put ibus-youmo
 }

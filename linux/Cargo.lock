@@ -4779,6 +4779,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-ibus"
+version = "0.8.1-test.1"
+dependencies = [
+ "youmo-desk-socket",
+ "youmo-door",
+ "youmo-linux-common",
+ "youmo-wire",
+ "zbus",
+]
+
+[[package]]
 name = "youmo-kept"
 version = "0.1.0"
 dependencies = [

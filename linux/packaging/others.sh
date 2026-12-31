@@ -31,7 +31,7 @@ for of in first again next; do
       deb=${deb##*_}
       sum() { sha256sum "$of/$1_${version}_$deb.deb" | cut -d' ' -f1; }
       sed -e "s/@PKGVER@/${version/-/}/; s/@VERSION@/$version/; s/@SUM_YOUMO@/$(sum youmo)/" \
-        -e "s/@OF@/$deb/; s/@ARCH@/$(uname -m)/" -e "s/@SUM_FCITX5@/$(sum fcitx5-youmo)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
+        -e "s/@OF@/$deb/; s/@ARCH@/$(uname -m)/" -e "s/@SUM_FCITX5@/$(sum fcitx5-youmo)/; s/@SUM_IBUS@/$(sum ibus-youmo)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
       dir=$(mktemp -d)
       cp "$to/PKGBUILD" $of/*.deb "$dir/"
       chown -R nobody "$dir"

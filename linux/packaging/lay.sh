@@ -20,7 +20,7 @@ for of in mdpi:48 hdpi:72 xhdpi:96 xxxhdpi:192; do
   size=${of#*:}x${of#*:}
   install -Dm644 "$top/app/src/main/res/mipmap-${of%:*}/ic_launcher.png" "$to/usr/share/icons/hicolor/$size/apps/youmo.png"
 done
-# Others' too, of both packages' programs, as the other is never without this one; and in the one file, as it is the only
+# Others' too, of all packages' programs, as another is never without this one; and in the one file, as it is the only
 # one of a package's documents that small installs of Ubuntu keep.
 python3 "$top/app/licenses/licenses.py" linux "$out/others.txt" "$(rustc -vV | sed -n 's/^host: //p')"
 mkdir -p "$to/usr/share/doc/youmo"
@@ -36,3 +36,8 @@ install -Dm644 "$linux/addon/data/addon.conf" "$to/usr/share/fcitx5/addon/youmo.
 install -Dm644 "$linux/addon/data/inputmethod.conf" "$to/usr/share/fcitx5/inputmethod/youmo.conf"
 install -Dm644 "$linux"/addon/data/icons/*.svg -t "$to/usr/share/icons/hicolor/scalable/apps"
 install -Dm644 "$top/LICENSE" "$to/usr/share/doc/fcitx5-youmo/copyright"
+
+to=$out/ibus-youmo
+install -Ds "$made/ibus-engine-youmo" -t "$to/usr/libexec/youmo"
+install -Dm644 "$linux/ibus/data/youmo.xml" -t "$to/usr/share/ibus/component"
+install -Dm644 "$top/LICENSE" "$to/usr/share/doc/ibus-youmo/copyright"

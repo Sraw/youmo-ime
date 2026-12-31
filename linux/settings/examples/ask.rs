@@ -11,7 +11,7 @@ fn main() {
         let ask: Json = serde_json::from_str(&line.expect("a line")).expect("a request");
         let answer = match ask["do"].as_str() {
             Some("system") => checks::told(&facts::now()),
-            Some("languages") => fcitx5::configure(),
+            Some("languages") => fcitx5::languages(),
             Some("enable") => fcitx5::asked(|f| f.add_us().map(Json::Bool)),
             Some("shift") => fcitx5::shift(ask["ours"].as_bool()),
             what => match (what.and_then(kinds::of), ask["file"].as_str()) {

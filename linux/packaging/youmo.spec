@@ -14,7 +14,7 @@ URL:            https://github.com/Sraw/youmo-ime
 
 %description
 幽默输入法的引擎和设置程序：拼音、双拼、五笔等码表和英文，完全离线。
-To type with it, install fcitx5-youmo as well.
+To type with it, install fcitx5-youmo or ibus-youmo as well.
 
 %package -n fcitx5-youmo
 Summary:        Youmo input method for fcitx5
@@ -24,8 +24,16 @@ Requires:       fcitx5%{?_isa} >= 5.0.21
 %description -n fcitx5-youmo
 幽默输入法接到 fcitx5 上的部分。
 
+%package -n ibus-youmo
+Summary:        Youmo input method for IBus
+Requires:       youmo%{?_isa} = %{version}-%{release}
+Requires:       ibus%{?_isa} >= 1.5.27
+
+%description -n ibus-youmo
+幽默输入法接到 IBus 上的部分。
+
 %install
-cp -a %{laid}/youmo/. %{laid}/fcitx5-youmo/. %{buildroot}
+cp -a %{laid}/youmo/. %{laid}/fcitx5-youmo/. %{laid}/ibus-youmo/. %{buildroot}
 mkdir -p %{buildroot}%{_libdir}/fcitx5
 mv %{buildroot}/addon/youmo.so %{buildroot}%{_libdir}/fcitx5/
 rmdir %{buildroot}/addon
@@ -37,7 +45,8 @@ chmod -R u=rwX,go=rX %{buildroot}
 
 %files
 %{_bindir}/youmo-settings
-%{_libexecdir}/youmo
+%dir %{_libexecdir}/youmo
+%{_libexecdir}/youmo/youmo-engine
 %{_datadir}/youmo
 %{_datadir}/applications/youmo-settings.desktop
 %{_datadir}/dbus-1/services/io.github.sraw.youmo.Engine.service
@@ -54,3 +63,9 @@ chmod -R u=rwX,go=rX %{buildroot}
 %{_datadir}/icons/hicolor/scalable/apps/youmo-*.svg
 %dir %{_licensedir}/fcitx5-youmo
 %license %{_licensedir}/fcitx5-youmo/copyright
+
+%files -n ibus-youmo
+%{_libexecdir}/youmo/ibus-engine-youmo
+%{_datadir}/ibus/component/youmo.xml
+%dir %{_licensedir}/ibus-youmo
+%license %{_licensedir}/ibus-youmo/copyright

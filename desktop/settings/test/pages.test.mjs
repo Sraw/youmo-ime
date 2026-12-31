@@ -70,9 +70,10 @@ test('the style sheet is whole, with a rule for each class the pages use', () =>
 test('Linux says each thing that is wrong with the way out of it, and nothing where all is well', () => {
   const texts = [];
   globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
+  let ibus = false;
   const told = (enabled, ...troubles) => {
     texts.length = 0;
-    checks({ state: { open: true }, system: { platform: 'linux', enabled, troubles } });
+    checks({ state: { open: true }, system: { platform: 'linux', enabled, troubles, ibus } });
     return texts.filter((text) => text !== t('service'));
   };
   assert.deepEqual(told(true), [t('service_settings'), t('service_on')]);
@@ -81,6 +82,11 @@ test('Linux says each thing that is wrong with the way out of it, and nothing wh
   assert.deepEqual(told(false, { is: 'keyboard' }, { is: 'off' }).length, 4);
   assert.ok(told(true, { is: 'plasma', args: ['5.1.7', '6.7'] }).some((text) => text.includes('5.1.7') && text.includes('6.7')));
   for (const is of ['silent', 'flatpak', 'addon', 'stopped', 'stopped_bare', 'relogin', 'restart', 'old', 'kimpanel', 'modules', 'variables', 'variables_bare']) assert.equal(told(false, { is, args: ['5'] }).length, 1, is);
+  ibus = true;
+  assert.deepEqual(told(true), [t('ibus_settings'), t('ibus_on')]);
+  assert.deepEqual(told(false, { is: 'off' }), [t('ibus_settings'), t('ibus_off')]);
+  assert.deepEqual(told(false, { is: 'restart', command: 'ibus restart' }), ['ibus restart', t('ibus_restart')]);
+  for (const is of ['addon', 'stopped', 'silent']) assert.deepEqual(told(false, { is }), [t(`ibus_${is}`)]);
 });
 
 test('the version is told whole, and the licences with their file, where there is one', () => {

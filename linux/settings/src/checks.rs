@@ -1,4 +1,4 @@
-//! What keeps fcitx5 from typing with the input method, and the way out of each. `is` is the page's name for it.
+//! What keeps fcitx5, or IBus in its place, from typing with the input method, and the way out of each. `is` is the page's name for it.
 
 use serde_json::{Value as Json, json};
 
@@ -18,6 +18,17 @@ pub enum Fcitx5 {
     Flatpak,
     Stopped,
     Runs,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Ibus {
+    /// Our file for it is there.
+    pub component: bool,
+    pub runs: bool,
+    /// The one that runs has read it; None: it did not answer.
+    pub known: Option<bool>,
+    /// The user has the input method on; None as before.
+    pub on: Option<bool>,
 }
 
 /// As the system is now.
@@ -44,6 +55,15 @@ pub struct Facts {
     pub lacks: Vec<&'static str>,
     /// The session has not the variables by which programs find it, where they need them.
     pub unset: bool,
+    pub ibus: Ibus,
+}
+
+impl Facts {
+    /// The user types through IBus: it runs and fcitx5 does not, or it is the only one we are installed for.
+    pub fn by_ibus(&self) -> bool {
+        self.fcitx5 != Fcitx5::Runs
+            && if self.addon { self.ibus.component && self.ibus.runs } else { self.ibus.component || self.ibus.runs }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -69,8 +89,22 @@ fn by(is: &'static str, command: Option<impl Into<String>>) -> Trouble {
     Trouble { command: command.map(Into::into), ..said(is) }
 }
 
+fn ibus(f: &Ibus) -> Option<Trouble> {
+    match f {
+        Ibus { component: false, .. } => Some(said("addon")),
+        Ibus { runs: false, .. } => Some(said("stopped")),
+        Ibus { known: Some(false), .. } => Some(by("restart", Some("ibus restart"))),
+        Ibus { known: None, .. } | Ibus { on: None, .. } => Some(said("silent")),
+        Ibus { on: Some(false), .. } => Some(said("off")),
+        _ => None,
+    }
+}
+
 /// The most hindering first; what cannot be known until it is gone is not told.
 pub fn troubles(f: &Facts) -> Vec<Trouble> {
+    if f.by_ibus() {
+        return ibus(&f.ibus).into_iter().collect();
+    }
     match f.fcitx5 {
         Fcitx5::Absent => return vec![by("none", install(f))],
         Fcitx5::Flatpak => return vec![by("flatpak", replace(f))],
@@ -127,7 +161,7 @@ pub fn told(f: &Facts) -> Json {
     let all = troubles(f);
     let each = |t: &Trouble| json!({"is": t.is, "args": t.args, "command": t.command});
     json!({
-        "enabled": all.iter().all(|t| NOTES.contains(&t.is)), "installed": f.addon,
+        "enabled": all.iter().all(|t| NOTES.contains(&t.is)), "installed": f.addon || f.ibus.component, "ibus": f.by_ibus(),
         "troubles": all.iter().map(each).collect::<Vec<_>>(),
     })
 }
@@ -199,6 +233,7 @@ mod tests {
         kimpanel: None,
         lacks: Vec::new(),
         unset: false,
+        ibus: Ibus { component: false, runs: false, known: None, on: None },
     };
 
     fn names(f: &Facts) -> Vec<&'static str> {
@@ -212,6 +247,37 @@ mod tests {
         for f in [WELL, kde, gnome, Facts { version: None, ..WELL }, Facts { gnome: true, ..WELL }] {
             assert_eq!(names(&f), [""; 0], "{f:?}");
             assert_eq!(told(&f)["enabled"], true);
+        }
+    }
+
+    #[test]
+    fn ibus_is_spoken_of_where_the_user_types_through_it() {
+        let well = Ibus { component: true, runs: true, known: Some(true), on: Some(true) };
+        let absent = Facts { fcitx5: Fcitx5::Absent, addon: false, ibus: well, ..WELL };
+        for (f, by, is) in [
+            (absent.clone(), true, None),
+            (Facts { ibus: Ibus { on: Some(false), ..well }, ..absent.clone() }, true, Some("off")),
+            (Facts { ibus: Ibus { on: None, ..well }, ..absent.clone() }, true, Some("silent")),
+            (Facts { ibus: Ibus { known: None, on: None, ..well }, ..absent.clone() }, true, Some("silent")),
+            (Facts { ibus: Ibus { known: Some(false), ..well }, ..absent.clone() }, true, Some("restart")),
+            (Facts { ibus: Ibus { runs: false, ..well }, ..absent.clone() }, true, Some("stopped")),
+            // the engine and the settings alone
+            (Facts { ibus: Ibus { component: false, ..well }, ..absent.clone() }, true, Some("addon")),
+            (Facts { ibus: Ibus::default(), ..absent.clone() }, false, Some("none")),
+            // both are there: the one that runs
+            (Facts { ibus: well, ..WELL }, false, None),
+            (Facts { ibus: well, fcitx5: Fcitx5::Stopped, ..WELL }, true, None),
+            (Facts { ibus: Ibus { runs: false, ..well }, fcitx5: Fcitx5::Stopped, ..WELL }, false, Some("stopped")),
+            // it runs in the desktop, and fcitx5 in its place has not us
+            (Facts { ibus: well, addon: false, ..WELL }, false, Some("addon")),
+            (
+                Facts { ibus: Ibus { component: false, ..well }, fcitx5: Fcitx5::Stopped, ..WELL },
+                false,
+                Some("stopped"),
+            ),
+        ] {
+            assert_eq!((f.by_ibus(), names(&f)), (by, is.into_iter().collect()), "{f:?}");
+            assert_eq!(told(&f)["enabled"], is.is_none());
         }
     }
 
