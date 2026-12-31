@@ -1050,7 +1050,7 @@ function itself 7–300 ns.
   files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) and the built-in themes'
   packs lie beside `youmo-engine.exe`. Programs' light or dark is read from the registry before what comes with nothing
   typed. The feature `test-key` takes packs signed with the repository's test key: dev builds alone, and
-  `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`). Windows' rules for
+  `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`), and one Windows would show by its file's name or with no icon (`named.py`). Windows' rules for
   files that are open: a file is renamed over one that is mapped, but no directory is moved while anything in it is
   open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through `os-file`'s, which
   waits out a scanner. A file is written beside its place and renamed: under a fixed name in youmo's own folder, where what
