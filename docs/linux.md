@@ -1,8 +1,10 @@
-# Linux 版（测试中）
+# Linux 版（公开测试版）
 
 [← 说明首页](README.md)
 
-Linux 版还在做，没有可以下载的版本；这一页写测试包装好以后的样子。Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支持，用系统现在的那个就行。打字用的是和手机同一个引擎，词、备份和主题通用。**完全离线**：引擎、输入法和设置窗口都不连网。
+Linux 版现在是公开测试版（beta），版本号是 `0.8.1-beta.1` 这样，和手机的 0.8.1 放在[同一个发布页](https://github.com/Sraw/youmo-ime/releases/tag/v0.8.1)。日常打字能用，但用的人还少，可能碰到我们没见过的问题：重要的词先在设置的「备份」页备份一份，出了问题请[告诉我们](#反馈问题)。在哪些系统上试过，见[试过的系统](#试过的系统)。**语音输入还没有**，以后的版本再加。
+
+Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支持，用系统现在的那个就行。打字用的是和手机同一个引擎，词、备份和主题通用。**完全离线**：引擎、输入法和设置窗口都不连网。
 
 ## 能用在哪
 
@@ -14,7 +16,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 | IBus | 系统自己的包，1.5.27 或更新，上面这些系统的都够 |
 | 不能用的 | 系统目录只读的系统（SteamOS、Fedora Silverblue、开着磐石的 deepin） |
 
-没有 Flatpak、Snap 和 AppImage 包：输入法要装进 fcitx5 或 IBus 的目录，它们做不到。
+没有 Flatpak、Snap 和 AppImage 包，也不在各个发行版的软件源里：输入法要装进 fcitx5 或 IBus 的目录，它们做不到。
 
 **装哪个**：
 
@@ -74,6 +76,22 @@ XMODIFIERS=@im=fcitx
 - **sway、Hyprland** 这类自己配置的：在配置里让 `fcitx5 -d` 和 `dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP` 随桌面启动，少了后一句，托盘菜单里的「设置…」打不开窗口。
 - 游戏和老程序要环境变量 `XMODIFIERS=@im=fcitx`。
 
+## 试过的系统
+
+「桌面」是在虚拟机里从头装好，注销、重启后在几种程序里打过字；「容器」是没有桌面，只试了安装、打字、升级和卸载；「没试」的可能能用，我们不知道。桌面都是在 ARM 处理器的虚拟机里试的，发布的 x86 包用同一份源码编译，只在容器里试过。
+
+| 系统 | fcitx5 | IBus |
+|---|---|---|
+| Ubuntu 26.04 | 桌面：GNOME、KDE | 没试 |
+| Ubuntu 24.04 | 桌面：GNOME | 没试 |
+| Debian 13 | 桌面：GNOME、Cinnamon、Xfce | 没试 |
+| Debian 12 | 容器 | 没试 |
+| Fedora 45 | 桌面：GNOME、KDE | 没试 |
+| Fedora 44 | 容器 | 没试 |
+| Arch | 桌面：KDE、sway、Hyprland | 没试 |
+| openSUSE Tumbleweed | 桌面：KDE | 没试 |
+| deepin 25 | 桌面：安装盘里的试用桌面，没装到硬盘上试 | 没试 |
+
 ## 升级
 
 删掉以前下载的，再像第一次那样装新的两个包，不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销），用 IBus 的运行 `ibus restart`。开着的设置窗口关掉再开一次。
@@ -96,7 +114,7 @@ XMODIFIERS=@im=fcitx
 | openSUSE | `sudo zypper remove fcitx5-youmo youmo` |
 | Arch | `sudo pacman -R fcitx5-youmo-bin youmo-bin` |
 
-学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹，用过测试版的还有 `~/.local/state/youmo`；同一台电脑上每个用户各有一份。
+学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹，用过内部测试版（版本号带 `test`）的还有 `~/.local/state/youmo`；同一台电脑上每个用户各有一份。
 
 ## 设置
 
@@ -132,9 +150,19 @@ XMODIFIERS=@im=fcitx
 
 别的程序里打不了字时，先换成别的中文输入法试一次（没有的话，装 `fcitx5-chinese-addons` 就有拼音）：也打不了，就是那个程序或桌面的问题。
 
+## 反馈问题
+
+到 [GitHub Issues](https://github.com/Sraw/youmo-ime/issues) 提交，或到 [QQ 交流群](https://qm.qq.com/q/4ZGwvCI8OA)（1072603549）、[Telegram 交流群](https://t.me/+ntPcjrpS1441NWEx)说。请写明：
+
+- 幽默的版本号（设置首页的「关于」里，点一下就全选，可以复制）；
+- 系统和它的版本，哪个桌面，用的是 Wayland 还是 X11（在终端里运行 `echo $XDG_CURRENT_DESKTOP $XDG_SESSION_TYPE`），用 fcitx5 还是 IBus 和它的版本（`fcitx5 --version` 或 `ibus version`）；
+- 在哪个程序里，按了什么、出来什么、本来该是什么；换成别的中文输入法有没有同样的问题。
+
+beta 版和正式版一样不记日志，所以这些要靠你写。不要贴密码和别的私人内容。
+
 ## 数据在哪
 
-都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。候选窗用幽默的主题时，另有画给 fcitx5 的主题，在 `~/.local/share/fcitx5/themes` 里名字以 `youmo` 开头的文件夹。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
+都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。候选窗用幽默的主题时，另有画给 fcitx5 的主题，在 `~/.local/share/fcitx5/themes` 里名字以 `youmo` 开头的文件夹。只有内部测试版会记日志，在 `~/.local/state/youmo/logs`：时间、长短和错误，没有打过的字、候选和词库；beta 版和正式版不记。
 
 幽默输入法的引擎和设置程序崩溃时，不留带内存内容的转储。fcitx5 是另一个程序，不归我们管：它自己崩溃时，系统留下的崩溃报告里可能有当时正在打的字，要不要发出去由你决定。
 
