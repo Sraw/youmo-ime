@@ -35,10 +35,11 @@ between() { echo $(($3 < $1 ? $1 : $3 > $2 ? $2 : $3)); }
 # Its disk grows as it is written to: it is shut down before the Mac has less than 20 GB, whoever else took them.
 guard() {
   local free trimmed=-600 away=0 list
-  # one that does not answer, or is only starting, is no reason to go
+  # one that is only starting is no reason to go, nor is a Tart that does not answer: the machine may run on
   while ((away < 8)); do
     sleep 15
-    if ! list=$(LIMIT=60 tart list) || ! awk -v me=$name '$2 == me {print $NF}' <<<"$list" | grep -q running; then
+    list=$(LIMIT=60 tart list) || continue
+    if ! awk -v me=$name '$2 == me {print $NF}' <<<"$list" | grep -q running; then
       away=$((away + 1))
       continue
     fi
@@ -164,8 +165,7 @@ END
     # one that is not put in yet
     also=()
     [ ! -f installer ] || also=(--disk "$(cat installer):ro")
-    # Its screen, under a password Tart makes anew, listens on every address, but the Mac's firewall lets nobody else have
-    # a byte of it.
+    # Its screen listens on every address, under a password Tart makes anew each time.
     if ! tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; then
       cores=$(($(sysctl -n hw.ncpu) - $(sysctl -n vm.loadavg | awk '{print int($3)}')))
       spare=$(vm_stat | awk '/page size/ {size = $8} /^Pages (free|inactive|speculative|purgeable)/ {n += $NF} END {print int(n * size / 1048576)}')
