@@ -677,6 +677,9 @@ def into_a_password(session, by="fcitx5"):
     if not perhaps("pgrep -x " + {"fcitx5": "fcitx5", "IBus": "ibus-daemon"}[by]):
         look(f"{session.kind}: {by} runs", False)
         return
+    # from 5.1.22 on fcitx5 has on GNOME Wayland a context for each program behind the shell's, which is what this has to hold in
+    version = [int(n) for n in re.findall(r"\d+", guest("fcitx5 --version"))[:3]] if by == "fcitx5" else [0]
+    own_context = session.kind == "gnome" and version >= [5, 1, 22]
     # what the click leaves of a word begun; under fcitx5 GTK 4 on Wayland drops it
     begun = {"fcitx5": ("", "nihao", "ni hao"), "IBus": ("ni hao",)}[by]
     for window in "gtk3", "gtk4", "qt6":
@@ -686,6 +689,10 @@ def into_a_password(session, by="fcitx5"):
             old = inside("learned")
             screen.type(before)
             time.sleep(1.5)
+            if own_context:
+                in_front = str(focused())
+                look(f"{session.kind}, {window}: fcitx5 has the program itself, not the shell", "frontend:ibus" in in_front and
+                     "program:gnome-shell" not in in_front, in_front)
             above = said(window).partition("|")[0]
             width, height = screen.size
             screen.click(width // 2, height * 3 // 4)
