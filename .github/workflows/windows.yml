@@ -82,6 +82,7 @@ jobs:
         with:
           workspaces: |
             lib/engine-rs
+          cache-on-failure: true
 
       # The crates a Windows engine is made of: the bindings for other platforms, the web build and the CLI are not
       - name: Run the Rust engine's tests
@@ -109,7 +110,7 @@ jobs:
   win:
     name: ${{ matrix.name }}, the text service
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -151,6 +152,7 @@ jobs:
         with:
           workspaces: |
             win
+          cache-on-failure: true
 
       - name: Build the text service, the engine and the probes
         id: build
