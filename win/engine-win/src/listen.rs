@@ -260,7 +260,7 @@ mod tests {
     use super::*;
     use std::sync::mpsc::Receiver;
     use std::time::{Duration, Instant};
-    use windows::Win32::Foundation::ERROR_ACCESS_DENIED;
+    use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND};
     use windows::Win32::Security::Authorization::ConvertStringSidToSidW;
     use windows::Win32::Security::{
         DuplicateTokenEx, GetLengthSid, SID_AND_ATTRIBUTES, SecurityImpersonation, SetTokenInformation,
@@ -393,9 +393,14 @@ mod tests {
         }
         let lowered = std::thread::spawn(move || {
             low();
-            (pipe::open(open).is_ok(), pipe::open(closed).err().map(|e| e.code()))
+            let refused = |name| pipe::open(name).err().map(|e| e.code());
+            // nobody has the first: refused there, a thread like this one is refused everywhere
+            (refused(r"\\.\pipe\youmo-test-nobody"), refused(open), refused(closed))
         });
-        assert_eq!(lowered.join().unwrap(), (true, Some(ERROR_ACCESS_DENIED.to_hresult())));
+        assert_eq!(
+            lowered.join().unwrap(),
+            (Some(ERROR_FILE_NOT_FOUND.to_hresult()), None, Some(ERROR_ACCESS_DENIED.to_hresult()))
+        );
     }
 
     #[test]
