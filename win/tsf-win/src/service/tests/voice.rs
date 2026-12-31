@@ -799,14 +799,31 @@ fn a_key_just_after_the_last_sentence_has_the_engine_told_first_that_it_is_there
 }
 
 #[test]
-fn the_keys_after_a_sentence_a_program_fails_to_take_do_not_wait_for_it_as_for_words() {
+fn a_sentence_a_program_fails_to_take_holds_no_key_up_as_words_still_to_come_do() {
+    let took = |p: &Program, key| {
+        let since = Instant::now();
+        assert!(!is_taken(p, key));
+        since.elapsed()
+    };
+    const SHORT: Duration = Duration::from_secs(1);
+    {
+        // the voice key is up again, and the last words take longer than a sentence there already may
+        let p = Program::ending(&["a b c"; 15]);
+        let took = took(&p, VK_TAB);
+        assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false), "{took:?}");
+    }
+    {
+        let p = Program::ending(&["a b c"]);
+        p.field.fails.set(u32::MAX);
+        let took = took(&p, VK_TAB);
+        assert!(took < SHORT, "it came as the key waited: {took:?}");
+    }
     let p = Program::talking("a b");
     p.field.fails.set(u32::MAX);
     p.hears(Some((1, "A B.")), "");
     for key in [VK_TAB, VK_RETURN] {
-        let since = Instant::now();
-        assert!(!is_taken(&p, key));
-        assert!(since.elapsed() < LAST_WORDS / 2, "{key:?} {:?}", since.elapsed());
+        let took = took(&p, key);
+        assert!(took < SHORT, "{key:?} {took:?}");
     }
 }
 
