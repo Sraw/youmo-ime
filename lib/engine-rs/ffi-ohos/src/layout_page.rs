@@ -158,6 +158,8 @@ pub struct LayoutOpened {
     pub id: String,
     pub title: String,
     pub said: String,
+    /// The file's, decoded: what the preview draws; empty where refused.
+    pub text: String,
 }
 
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
@@ -239,20 +241,21 @@ impl LayoutPage {
     /// A picked file's bytes; nothing is stored. [theme]: told of the keys it leaves blank. Every scene is built.
     pub fn open(&self, bytes: &[u8], theme: Option<&ThemeText>) -> LayoutOpened {
         match self.page.open_file(bytes, theme.and_then(wire::theme_of).as_ref()) {
-            Opened::Refused { title, said } => LayoutOpened { id: String::new(), title: title.into(), said },
-            Opened::Ok { id, title, said } => LayoutOpened { id, title, said },
+            Opened::Refused { title, said } => {
+                LayoutOpened { id: String::new(), title: title.into(), said, text: String::new() }
+            }
+            Opened::Ok { id, title, said, text } => LayoutOpened { id, title, said, text },
         }
     }
 
     /// What [open] took, as the user said yes to: judged again by what is there now, then written.
     pub fn save(&self, bytes: &[u8]) -> Result<LayoutChange, String> {
         let o = self.open(bytes, None);
-        let Ok(text) = std::str::from_utf8(bytes) else { return Err(o.said) };
         if o.id.is_empty() {
             return Err(o.said);
         }
-        store(&self.home).write(&o.id, text).map_err(|e| said(&e))?;
-        Ok(self.page.saved(&o.id, text).into())
+        store(&self.home).write(&o.id, &o.text).map_err(|e| said(&e))?;
+        Ok(self.page.saved(&o.id, &o.text).into())
     }
 
     /// Where to use [id]; [imported]: just now.
@@ -463,6 +466,12 @@ mod tests {
         assert!(p.open(&[0xff, 0xfe], None).id.is_empty());
         assert!(p.open(&vec![b' '; pack_layouts::MAX_BYTES + 1], None).id.is_empty());
         assert!(p.save(b"<keyboard").is_err());
+        // as Notepad's Unicode saves it
+        let text = example("azerty");
+        let wide: Vec<u8> = format!("\u{feff}{text}").encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert_eq!(p.open(&wide, None).text, text);
+        p.save(&wide).unwrap();
+        assert_eq!(fs::read_to_string(home.path().join("layouts/azerty.xml")).unwrap(), text);
         assert!(p.use_panel("nowhere", "").is_err());
     }
 

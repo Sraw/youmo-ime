@@ -15,7 +15,7 @@ export const ANDROID = {
   aux_code_import_failed: ["没有导入：存不下", "Not imported: it could not be saved"],
   aux_code_import_none: ["还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的", "None imported yet: a text file, a character and its code per line (字=码, or a tab or space between), replacing the last one"],
   aux_code_import_not_luan17: ["乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）", "Not on 乱序17: this table's letters do not stand for initials (those of 自然码, 鹤形 and 墨奇 do)"],
-  aux_code_import_not_text: ["没有导入：不是 UTF-8 文本文件", "Not imported: not a UTF-8 text file"],
+  aux_code_import_not_text: ["没有导入：这不是文本文件", "Not imported: this is not a text file"],
   aux_code_import_too_large: ["没有导入：文件太大", "Not imported: the file is too large"],
   aux_code_import_too_many: ["没有导入：编码太多", "Not imported: too many codes"],
   aux_code_imported: ["导入的码表", "Imported table"],

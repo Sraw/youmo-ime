@@ -658,8 +658,12 @@ asks for it (`Typing.setStore`) before it makes the panel, whose page comes only
 enforces it: on the emulator, in ten starts, four with the machine loaded, it was known 76 ms or more before the keys were drawn. So no
 key waits for it.
 
-A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
-where a NUL shows it is no text.
+A text file the user picks is read by `text::picked` of the engine's core, whatever imports it: UTF-8, UTF-16 (by its byte order mark, or
+without one where its first 4 KB plainly are: ASCII letters and line ends every other byte a zero, no control characters), else GB18030.
+Big5 cannot be told from GBK and is not guessed at. A NUL shows it is no text. Two readings: `picked_text` for lists read line by line
+(phrases, common words, spoken forms), where a broken byte costs its character; `whole_text` for what is taken whole or not at all (an
+auxiliary code table, a 双拼 scheme, a layout), which refuses a broken byte, and UTF-8 with a few of them, which GB18030 would read as
+other characters. What is stored is UTF-8; a layout's XML declaration naming another encoding is changed to say so (`layout_page::picked`).
 
 An import on iPhone runs in the app, never in the keyboard, whose memory is small. `typist::import_work::ImportWork` is what the
 page and the import share: the step and percent it draws (`ImportProgress`, Android's lines) and 取消, taken till the import

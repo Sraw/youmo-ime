@@ -100,10 +100,17 @@ fn the_other_programs_files_read() {
     assert_eq!((s.name.as_deref(), s.led_by_o.as_slice()), (Some("德沃夏克"), &["eng".to_string()][..]));
     assert_eq!(codes(&s.keys.scheme(), "eng"), ["og"]);
     assert_eq!(s.notes()[0], "eng 没写怎么打，按 o 加韵母打");
-    // as UTF-16 saves it
-    let wide: Vec<u8> =
-        [0xFF, 0xFE].into_iter().chain(sogou.encode_utf16().skip(1).flat_map(u16::to_le_bytes)).collect();
+    // as UTF-16 saves it, with its mark and without
+    let wide: Vec<u8> = sogou.encode_utf16().flat_map(u16::to_le_bytes).collect();
     assert_eq!(read(&wide).unwrap(), s);
+    assert_eq!(read(&wide[2..]).unwrap(), s);
+    // and as GBK does
+    let ascii = sogou.trim_start_matches('\u{FEFF}').replace("德沃夏克", "@");
+    let named = ascii.find('@').unwrap();
+    assert!(ascii.is_ascii());
+    let gbk =
+        [&ascii.as_bytes()[..named], b"\xB5\xC2\xCE\xD6\xCF\xC4\xBF\xCB", &ascii.as_bytes()[named + 1..]].concat();
+    assert_eq!(read(&gbk).unwrap(), s);
 }
 
 #[test]
@@ -162,7 +169,8 @@ fn what_cannot_be_typed_or_read_is_said() {
     assert!(said("schema:\n  schema_id: double\nspeller:\n  - xform/ian$/M/").starts_with("这是 Rime 的方案文件"));
     assert!(said("Windows Registry Editor Version 5.00\n").starts_with("这是微软拼音"));
     assert_eq!(read(&[b'a', 0, b'b']), Err(SchemeError::NotText));
-    assert_eq!(read(&[0xB7, 0xBD, 0xB0, 0xB8]), Err(SchemeError::NotUtf8), "GBK");
+    assert_eq!(read(&[0xB7, 0xBD, 0xB0, 0xB8]), Err(SchemeError::Empty), "GBK");
+    assert_eq!(read(&[0xB7, 0xBD, 0xB0]), Err(SchemeError::NotText), "GBK cut short");
     assert_eq!(read(&vec![b'#'; MOST_BYTES + 1]), Err(SchemeError::TooLarge));
     assert_eq!(read(&vec![b'\n'; MOST_LINES + 1]), Err(SchemeError::TooLarge));
     let all_on_one: String = finals_in_order().iter().filter(|f| **f != "er").map(|f| format!("{f}=k\n")).collect();

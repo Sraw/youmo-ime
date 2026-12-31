@@ -4,6 +4,7 @@
 //! `QuickPhraseStore.kt`: what each change makes of the user's quick phrases' files.
 
 use std::collections::HashMap;
+use youmo_engine::text::picked::whole_text;
 
 use crate::quickphrase_book::{QuickPhraseEntry, QuickPhraseMine, files};
 
@@ -112,7 +113,9 @@ impl QuickPhraseStore {
     }
 
     pub fn import(&mut self, bytes: &[u8]) -> Imported {
-        let file = files::parse(bytes);
+        // one that is no text throughout: the lines that are UTF-8, as fcitx reads a table
+        let text = whole_text(bytes);
+        let file = files::parse(text.as_deref().map_or(bytes, str::as_bytes));
         let size = self.mine.entries.len();
         let mut merged = files::merge(&self.mine.entries, &file.entries, &self.mine.folders, &file.folders);
         let all = merged.entries.len();

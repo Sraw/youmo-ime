@@ -38,12 +38,64 @@ fn azerty() -> Vec<Entry> {
     vec![entry("azerty", &example("azerty"))]
 }
 
+// [text] as `charset` saves it, each character not ASCII taken for 键 first
+fn saved_as(text: &str, encoded: impl Fn(char) -> Vec<u8>) -> Vec<u8> {
+    text.chars().map(|c| if c.is_ascii() { c } else { '键' }).flat_map(encoded).collect()
+}
+
+fn utf16(to: fn(u16) -> [u8; 2]) -> impl Fn(char) -> Vec<u8> {
+    move |c| to(u32::from(c) as u16).to_vec()
+}
+
+fn gbk(c: char) -> Vec<u8> {
+    if c == '键' { vec![0xBC, 0xFC] } else { vec![c as u8] }
+}
+
+// @Uat("ST-538")
+#[test]
+fn a_file_in_another_charset_is_the_same_layout_kept_as_utf8() {
+    let p = page(vec![], &Settings::new());
+    let said = example("azerty").replacen("encoding=\"UTF-8\"", "encoding='gbk'", 1);
+    assert!(said.contains("encoding='gbk'"));
+    let kept = String::from_utf8(saved_as(&said.replacen("gbk", "UTF-8", 1), |c| c.to_string().into())).unwrap();
+    let little = saved_as(&said, utf16(u16::to_le_bytes));
+    let big = saved_as(&said, utf16(u16::to_be_bytes));
+    for bytes in [
+        saved_as(&said, |c| c.to_string().into()),
+        [b"\xEF\xBB\xBF", kept.as_bytes()].concat(),
+        saved_as(&said, gbk),
+        [b"\xFF\xFE", &little[..]].concat(),
+        [b"\xFE\xFF", &big[..]].concat(),
+        little,
+        big,
+    ] {
+        let Opened::Ok { id, text, .. } = p.open_file(&bytes, None) else { panic!("refused: {:x?}", &bytes[..8]) };
+        assert_eq!((id.as_str(), text.as_str()), ("azerty", kept.as_str()));
+    }
+}
+
+#[test]
+fn a_file_that_is_no_text_or_too_large_once_utf8_is_refused() {
+    let p = page(vec![], &Settings::new());
+    let refused = |bytes: &[u8]| match p.open_file(bytes, None) {
+        Opened::Refused { said, .. } => said,
+        Opened::Ok { .. } => panic!("taken"),
+    };
+    let cut = [&saved_as(&example("azerty"), gbk)[..], b"\xBC"].concat();
+    for no_text in [&b"PK\x03\x04\x14\0\x06\0"[..], b"\xFF\xD8\xFF\xE0\0\x10JFIF", &cut] {
+        assert_eq!(refused(no_text), "这个文件不是布局（不是文本文件）");
+    }
+    let long = saved_as(&(example("azerty") + "<!--" + &"键".repeat(50_000) + "-->"), gbk);
+    assert!(long.len() < 128 << 10);
+    assert!(refused(&long).contains("128 KB"), "{}", refused(&long));
+}
+
 #[test]
 fn an_import_is_asked_about_then_used_where_ticked() {
     let mut set = Settings::new();
     let text = example("azerty");
     let before = page(vec![], &set);
-    let Opened::Ok { id, title, said } = before.open(&text, None) else { panic!("refused") };
+    let Opened::Ok { id, title, said, .. } = before.open(&text, None) else { panic!("refused") };
     assert_eq!(id, "azerty");
     assert!(title.starts_with("导入布局 ") && said.contains("能用在：拼音、双拼、英文"), "{title} {said}");
     let saved = before.saved("azerty", &text);

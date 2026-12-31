@@ -1252,7 +1252,7 @@
     <string name="aux_code_import_too_large">没有导入：文件太大</string>
     <string name="aux_code_import_too_many">没有导入：编码太多</string>
     <string name="aux_code_import_empty">没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）</string>
-    <string name="aux_code_import_not_text">没有导入：不是 UTF-8 文本文件</string>
+    <string name="aux_code_import_not_text">没有导入：这不是文本文件</string>
     <string name="import_not_text">没有导入：这不是文本文件</string>
     <string name="aux_code_import_failed">没有导入：存不下</string>
     <string name="aux_code_button">辅助码</string>
@@ -2262,7 +2262,7 @@
     <string name="layout_import_more">……还有 %1$d 条</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
     <string name="layout_import_too_big">文件超过 128 KB，布局不会这么大</string>
-    <string name="layout_import_not_text">这个文件不是布局（不是 UTF-8 文本）</string>
+    <string name="layout_import_not_text">这个文件不是布局（不是文本文件）</string>
     <string name="layout_import_too_many">已经有 %1$d 个自己的布局，先删掉一个再导入</string>
     <string name="layout_import_commits">这个布局里有 %1$d 个键会直接打出写好的文字：%2$s</string>
     <string name="layout_import_commits_more">%1$s，还有 %2$d 个</string>

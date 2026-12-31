@@ -88,7 +88,7 @@ test('the engine has no sentence in one language alone', () => {
 });
 
 test('a sentence the engine gives as an error has a name for the page', () => {
-  const told = ['typist/src/', 'core/src/user/', 'core/src/phrase/', 'pack/src/', 'backup/src/'].flatMap(under).join('\n');
+  const told = ['typist/src/', 'core/src/user/', 'core/src/phrase/', 'core/src/text/', 'pack/src/', 'backup/src/'].flatMap(under).join('\n');
   const errors = [...told.matchAll(/(?:Err\(|io::Error::other\()(?:format!\()?\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((s) => HAN.test(s));
   const named = [...told.matchAll(/pub const \w+: &str = "([^"]*)"/g)].map((m) => m[1]).filter((s) => HAN.test(s) && !s.includes('='));
   // bases.left, common.too_long; not_text

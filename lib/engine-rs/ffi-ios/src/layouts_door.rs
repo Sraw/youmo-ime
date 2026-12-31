@@ -172,6 +172,8 @@ pub struct LayoutOpened {
     pub id: String,
     pub title: String,
     pub said: String,
+    /// The file's, decoded: what the preview draws; empty where refused.
+    pub text: String,
 }
 
 #[derive(uniffi::Record, Debug, PartialEq)]
@@ -238,20 +240,21 @@ impl LayoutPage {
     /// A picked file's bytes; nothing is stored. [theme]: told of the keys it leaves blank.
     pub fn open(&self, bytes: Vec<u8>, theme: Option<Arc<SceneTheme>>) -> LayoutOpened {
         match self.page.open_file(&bytes, theme.and_then(|t| wire::theme_of(&t.0)).as_ref()) {
-            Opened::Refused { title, said } => LayoutOpened { id: String::new(), title: title.into(), said },
-            Opened::Ok { id, title, said } => LayoutOpened { id, title, said },
+            Opened::Refused { title, said } => {
+                LayoutOpened { id: String::new(), title: title.into(), said, text: String::new() }
+            }
+            Opened::Ok { id, title, said, text } => LayoutOpened { id, title, said, text },
         }
     }
 
     /// What [open] took, as the user said yes to: judged again by what is there now.
     pub fn save(&self, bytes: Vec<u8>) -> Result<LayoutChange, TypingError> {
-        let o = self.open(bytes.clone(), None);
-        let text = String::from_utf8(bytes).map_err(|_| failed(o.said.clone()))?;
+        let o = self.open(bytes, None);
         if o.id.is_empty() {
             return Err(failed(o.said));
         }
-        store(&self.home).write(&o.id, &text).map_err(io)?;
-        Ok(self.page.saved(&o.id, &text).into())
+        store(&self.home).write(&o.id, &o.text).map_err(io)?;
+        Ok(self.page.saved(&o.id, &o.text).into())
     }
 
     /// Where to use [id]; [imported]: just now.
@@ -975,10 +978,15 @@ mod tests {
         let mut stored = Stored::new();
         let page = |s: &Stored| LayoutPage::new(home(), s.clone()).unwrap();
         assert_eq!(page(&stored).open(example("azerty"), None).id, "azerty");
-        assert_eq!(page(&stored).open(vec![0xff; 9], None).said, "这个文件不是布局（不是 UTF-8 文本）");
+        assert_eq!(page(&stored).open(vec![0xff; 9], None).said, "这个文件不是布局（不是文本文件）");
         assert_eq!(page(&stored).open(vec![b' '; (128 << 10) + 1], None).said, "文件超过 128 KB，布局不会这么大");
         for (id, panel) in [("azerty", false), ("big-number", true)] {
-            let saved = page(&stored).save(example(id)).unwrap().puts;
+            // as Notepad's Unicode saves it
+            let text = String::from_utf8(example(id)).unwrap();
+            let wide: Vec<u8> = format!("\u{feff}{text}").encode_utf16().flat_map(u16::to_le_bytes).collect();
+            assert_eq!(page(&stored).open(wide.clone(), None).text, text);
+            let saved = page(&stored).save(wide).unwrap().puts;
+            assert_eq!(fs::read_to_string(d.path().join(format!("layouts/{id}.xml"))).unwrap(), text);
             put(&mut stored, saved);
             let p = page(&stored);
             let more = if panel {

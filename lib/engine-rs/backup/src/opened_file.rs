@@ -3,6 +3,7 @@
 //! and each kind's own import checks the rest and asks.
 
 use crate::{MANIFEST, THEME_XML};
+use youmo_engine::text::picked;
 use youmo_scene::layout::pack_layouts;
 
 /// The most of a file [of] looks at: what a layout may hold.
@@ -29,7 +30,7 @@ pub enum OpenedFile {
 /// What the file starting with [head] (its first [HEAD] bytes, or all of it) and called [name] is.
 pub fn of(head: &[u8], name: Option<&str>) -> OpenedFile {
     let head = &head[..head.len().min(HEAD)];
-    let read = if head.starts_with(b"PK") { by_first_entry(head) } else { by_root(&String::from_utf8_lossy(head)) };
+    let read = if head.starts_with(b"PK") { by_first_entry(head) } else { by_root(&picked::decode(head)) };
     read.or_else(|| name.and_then(named)).unwrap_or(OpenedFile::Other)
 }
 
@@ -168,6 +169,7 @@ mod tests {
         assert_eq!(of(&zip(&[b"key.png", b"theme.xml"]), None), OpenedFile::Other);
         // a scheme by its first section, or by its name
         assert_eq!(text("\u{feff}; 群友的\r\n[方案]\r\n方案名称=我的小鹤\r\n", None), OpenedFile::Scheme);
+        assert_eq!(of(b"; \xC8\xBA\xD3\xD1\r\n[\xB7\xBD\xB0\xB8]\r\n", None), OpenedFile::Scheme, "GBK");
         assert_eq!(text("iu=Q", Some("mine.YOUMOSP")), OpenedFile::Scheme);
         assert_eq!(text("你好\n[方案]\n", None), OpenedFile::Other);
         // a 3.0 theme's first entry says nothing: its name does, damaged ones too
@@ -184,6 +186,9 @@ mod tests {
             assert_eq!(text(t, None), OpenedFile::Layout, "{t}");
             assert_eq!(text(t, Some("a.txt")), OpenedFile::Layout, "{t}");
         }
+        // in UTF-16, with its mark and without
+        let wide: Vec<u8> = "\u{feff}<keyboard id=\"a\"/>".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert_eq!((of(&wide, None), of(&wide[2..], None)), (OpenedFile::Layout, OpenedFile::Layout));
         // other text is not one, unless its name says so
         for t in ["<keyboards>", "<keyboard", "<LinearLayout>", "<!-- <keyboard> ", "<?xml", "x<keyboard>", "<svg/>"] {
             assert_eq!(text(t, None), OpenedFile::Other, "{t}");

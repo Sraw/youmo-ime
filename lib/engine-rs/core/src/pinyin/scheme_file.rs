@@ -7,6 +7,7 @@
 use super::shuangpin::{BUILT_IN, finals_in_order};
 use super::spelling_index::{INITIALS, U_IS_V, split};
 use super::{ShuangpinScheme, syllables};
+use crate::text::picked::{NOT_TEXT, whole_text};
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -201,7 +202,6 @@ pub fn clean_name(name: &str) -> Option<String> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SchemeError {
     TooLarge,
-    NotUtf8,
     NotText,
     Rime,
     Registry,
@@ -220,8 +220,7 @@ impl fmt::Display for SchemeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             SchemeError::TooLarge => write!(f, "文件太大，不像双拼方案（最多 64 KB、2000 行）"),
-            SchemeError::NotUtf8 => write!(f, "文字的编码读不了，请另存为 UTF-8 再导入"),
-            SchemeError::NotText => write!(f, "这不是文字文件"),
+            SchemeError::NotText => f.write_str(NOT_TEXT),
             SchemeError::Rime => {
                 write!(f, "这是 Rime 的方案文件，写的是替换规则，不是键位表，读不了。{HOW}")
             }
@@ -313,20 +312,7 @@ fn decoded(bytes: &[u8]) -> Result<String, SchemeError> {
     if bytes.len() > MOST_BYTES {
         return Err(SchemeError::TooLarge);
     }
-    let wide = |of: fn([u8; 2]) -> u16| {
-        let units: Vec<u16> = bytes[2..].chunks_exact(2).map(|b| of([b[0], b[1]])).collect();
-        String::from_utf16(&units).map_err(|_| SchemeError::NotText)
-    };
-    let text = match bytes {
-        [0xFF, 0xFE, ..] => wide(u16::from_le_bytes)?,
-        [0xFE, 0xFF, ..] => wide(u16::from_be_bytes)?,
-        _ if bytes.contains(&0) => return Err(SchemeError::NotText),
-        _ => String::from_utf8(bytes.to_vec()).map_err(|_| SchemeError::NotUtf8)?,
-    };
-    if text.contains('\0') {
-        return Err(SchemeError::NotText);
-    }
-    Ok(text)
+    whole_text(bytes).ok_or(SchemeError::NotText)
 }
 
 /// The scheme in a file's [bytes].

@@ -13,6 +13,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
+- **导入的文件不用再存成 UTF-8**：辅助码码表、双拼方案和键盘布局现在也认 GBK 和 UTF-16，Windows 记事本存的直接能用；词库、短语这些导入也认没有 BOM 的 UTF-16。照片、表格这类不是文本的，提示「这不是文本文件」。
 - **Windows 测试版打词时看光标前面的字**：最多 64 个，只用来排候选，不保存、不学；密码框、无痕窗口和终端里不看。接着旧文章写时候选更准。
 - **Windows 测试版在终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
 - **Windows 测试版在电脑忙时打的词不再容易变成字母**：引擎慢一下时多等一会儿。
@@ -27,6 +28,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
+- **An imported file need not be UTF-8 any more**: auxiliary code tables, Shuangpin schemes and keyboard layouts are read in GBK and UTF-16 too, as Windows Notepad saves them; dictionaries, phrases and the other lists are also read in UTF-16 without a byte order mark. A picture or a spreadsheet is refused as no text file.
 - **The Windows test version reads the text before the cursor** as a word is begun: 64 characters at most, only to order the candidates, never kept or learned; not in password fields, private windows or terminals.
 - **The Windows test version keeps a terminal's punctuation setting**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
 - **Words no longer turn into letters so easily on a busy computer** in the Windows test version: an engine held up for a moment is waited for.
