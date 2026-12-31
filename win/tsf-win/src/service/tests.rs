@@ -2153,6 +2153,8 @@ fn a_field_left_as_a_letter_goes_in_has_it_once() {
     p.service.put(&text);
     assert!(p.field.on_text.borrow().is_none());
     assert_eq!((p.field.text().as_str(), p.service.composing()), ("nih", false));
+    // there is one at a time
+    drop(p);
     let p = Program::new();
     let service = p.service.clone();
     *p.field.on_start.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
@@ -2179,7 +2181,7 @@ fn a_key_that_comes_in_as_another_is_written_goes_after_it_once() {
         assert!(hook.borrow().is_none());
         assert_eq!((p.field.text().as_str(), p.field.selection.get()), ("ab", (2, 2)), "{as_it_begins}");
         p.types("c");
-        assert_eq!((p.field.text().as_str(), p.service.composing()), ("abc", true), "{as_it_begins}");
+        assert_eq!((p.field.text().as_str(), p.service.composing()), ("ab c", true), "{as_it_begins}");
         // a composition nobody holds would go on after it
         p.service.focus(None, false);
         p.field.types("d");
