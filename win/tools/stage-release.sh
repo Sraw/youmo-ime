@@ -69,7 +69,8 @@ fi
 if [ -n "$native" ]; then
     cp "$native/silero_vad.ort" "$dir/"
     # a processor without AVX2 is told so, if nothing before that needs it
-    python3 -I "$win/tools/voice/plain_x64.py" "$(dirname "$rc")/llvm-nm" "$win/target/voice/youmo-voice.map" "$native/youmo_voice.lib" >&2
+    python3 -I "$win/tools/voice/plain_x64.py" "$(dirname "$rc")/llvm-nm" "$win/target/voice/youmo-voice.map" "$native/youmo_voice.lib" "$dir/youmo-voice.exe" >&2
+    if grep -a -q -e /tmp/ -e /Users/ -e "$HOME" "$dir/youmo-voice.exe"; then echo "youmo-voice has a path of this machine in it" >&2; exit 1; fi
     # the promise in PRIVACY.md: what listens reaches no network
     if grep -a -i -o -E '(ws2_32|wsock32|mswsock|winhttp|wininet|urlmon|webio|dnsapi|iphlpapi|winrnr|tdh)\.dll|events\.data\.microsoft' "$dir/youmo-voice.exe" >&2; then
         echo "youmo-voice could reach the network" >&2

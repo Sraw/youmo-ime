@@ -1,7 +1,8 @@
 #!/bin/bash
 # What youmo-voice recognizes with on Windows x64, win/target/voice-native/youmo_voice.lib, linked into it, made on a Mac:
 # sherpa-onnx's C door, Fun-ASR's runtime and the polish tagger behind harmony/voice/door.h's one table, with the
-# onnxruntime that win/tools/build-ort.sh made. A second run builds what changed. The work stays in win/target/voice-native.
+# onnxruntime that win/tools/build-ort.sh made. A second run of the same
+# sources builds what is missing, one of others all of it. The work stays in win/target/voice-native.
 # ORT: the folder of that finished onnxruntime (onnxruntime.lib and include/), taken by its checksum (default: the main
 # checkout's dev/archive/win-voice/, which is kept and not in git). Lost, or of other sources than these: build-ort.sh makes
 # it anew, and prints the checksums to write here.
@@ -13,10 +14,16 @@ set -euo pipefail
 . "$(dirname "$0")/voice/tools.sh"
 silero=${SILERO:-$repo/harmony/.voice/silero_vad.ort}
 [ -f "$silero" ] || { echo "no $silero: set SILERO" >&2; exit 1; }
+echo "6a2a61b5ef69eb40179821f5f49818161266dfc3cf2593f93afa4a1299c09a81  $silero" | shasum -a 256 -c -s ||
+  { echo "$silero: not the pinned SHA-256" >&2; exit 1; }
 ORT=${ORT:-$(dirname "$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)")/dev/archive/win-voice/onnxruntime-1.32.0-x64}
 [ -f "$ORT/onnxruntime.lib" ] || { echo "no $ORT: set ORT, the folder build-ort.sh made" >&2; exit 1; }
 rm -f "$work/sources.txt"
 made=$(voice_sources)
+# llama.cpp's and simple-sentencepiece's sources are patched where they were unpacked, and a library no longer made would
+# still be taken
+[ "$(cat "$work/from.txt" 2>/dev/null)" = "$made" ] || rm -rf "${work:?}/sherpa" "${work:?}/funasr"
+echo "$made" >"$work/from.txt"
 [ "$(ort_sources)" = 869ffc6bfaf3040dce82627eb8c600cd8d7db0ba30ce0e32084b02df18aea10c ] ||
   { echo "onnxruntime's sources are not those the kept one was made of: win/tools/build-ort.sh" >&2; exit 1; }
 # only what is looked at: a stray file in include/ could stand in for one of the C++ library's
@@ -56,5 +63,6 @@ fi
 rm "${work:?}/symbols.txt"
 command ls -l "$work/youmo_voice.lib"
 cp "$silero" "$work/silero_vad.ort"
+[ "$(voice_sources)" = "$made" ] || { echo "the sources changed meanwhile" >&2; exit 1; }
 # what stage-release.sh looks at before it takes them
 { echo "$made"; (cd "$work" && shasum -a 256 youmo_voice.lib silero_vad.ort); } >"$work/sources.txt"
