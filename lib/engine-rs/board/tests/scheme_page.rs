@@ -110,8 +110,8 @@ fn what_it_would_replace_or_repeats_is_asked() {
 #[test]
 fn a_bad_file_changes_nothing() {
     let d = Dir::new("bad");
-    let l = page::look(d.path(), &[0xB7, 0xBD], "a.ini");
-    assert_eq!(l, Look { error: Some("文字的编码读不了，请另存为 UTF-8 再导入".into()), ..Look::default() });
+    let l = page::look(d.path(), &[0xB7, 0xBD, 0xB0], "a.ini");
+    assert_eq!(l, Look { error: Some("这不是文本文件".into()), ..Look::default() });
     assert!(page::keep(d.path(), b"ch=,", "x", "").unwrap_err().starts_with("第 1 行：ch=,"));
     assert_eq!(page::rows(d.path(), "Xiaohe").len(), 5);
 }

@@ -553,8 +553,25 @@ fn a_file_of_quick_input_is_counted_added_and_written_as_fcitx_reads_it() {
     e.ok(json!({"do": "quick.put", "new": mine}));
     let (file, out) = (root.join("QuickPhrase.mb"), root.join("out.mb"));
     fs::write(&file, "dh 12345\ndz 长安街 一号\n电话 67890\n").unwrap();
-    let told = e.ok(json!({"do": "quick.file", "path": file}));
     let counts = |j: &Json| ["added", "duplicates", "keyless", "bad_key", "over"].map(|n| j[n].as_i64().unwrap());
+    // read the same in UTF-16 with its mark, and in GBK; one broken line in UTF-8 costs itself alone
+    let wide: Vec<u8> =
+        "\u{feff}dh 12345\ndz 长安街 一号\n电话 67890\n".encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let gbk = b"dh 12345\ndz \xB3\xA4\xB0\xB2\xBD\xD6 \xD2\xBB\xBA\xC5\n\xB5\xE7\xBB\xB0 67890\n";
+    let broken = [&fs::read(&file).unwrap()[..], b"xx \xE4\xBD\n"].concat();
+    for bytes in [&wide[..], gbk, &broken] {
+        let other = root.join("other.mb");
+        fs::write(&other, bytes).unwrap();
+        assert_eq!(counts(&e.ok(json!({"do": "quick.file", "path": other}))), [2, 1, 1, 0, 0]);
+    }
+    let other = root.join("other.mb");
+    fs::write(&other, b"yh \xE4\xBD\xA0\xE5\xA5\xBD\ncf caf\xE9au lait\nab cd\n").unwrap();
+    assert_eq!(counts(&e.ok(json!({"do": "quick.file", "path": other}))), [2, 0, 0, 0, 0], "the broken line alone");
+    for no_text in [&b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR a b\n"[..], b"ab cd\0\n", b"\xE4\xBD\xA0\xE5\xA5\xBD \xE9\0\n"] {
+        fs::write(&other, no_text).unwrap();
+        assert_eq!(e.error(json!({"do": "quick.file", "path": other})), "not_text");
+    }
+    let told = e.ok(json!({"do": "quick.file", "path": file}));
     assert_eq!(counts(&told), [2, 1, 1, 0, 0]);
     assert_eq!(e.ok(json!({"do": "quick"}))["rows"], json!([mine]), "not yet");
     let made = e.ok(json!({"do": "quick.import", "token": told["token"]}));
@@ -1616,9 +1633,11 @@ fn an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with() {
         (all.contains(&first), all.contains(&second))
     };
     assert_eq!((only(&mut e, "a"), only(&mut e, "c")), ((true, false), (false, true)));
-    import(&mut e, table("cd", "ab").as_bytes());
+    // as Notepad's Unicode saves it
+    let wide: Vec<u8> = format!("\u{feff}{}", table("cd", "ab")).encode_utf16().flat_map(u16::to_le_bytes).collect();
+    assert_eq!(import(&mut e, &wide), json!({"chars": 2, "codes": 2, "skipped": 1}));
     assert_eq!((only(&mut e, "a"), only(&mut e, "c")), ((false, true), (true, false)), "at the next key");
-    for (bytes, what) in [(&b"nothing\n"[..], "empty"), (&[0xff, 0xfe, 0, 1][..], "not_text")] {
+    for (bytes, what) in [(&b"nothing\n"[..], "empty"), (&b"PK\x03\x04\x14\0\x06\0"[..], "not_text")] {
         let said = import(&mut e, bytes);
         assert_eq!((&said["error"], &said["what"]), (&json!("aux.refused"), &json!(what)));
     }

@@ -1252,7 +1252,7 @@
     <string name="aux_code_import_too_large">沒有匯入：檔案太大</string>
     <string name="aux_code_import_too_many">沒有匯入：編碼太多</string>
     <string name="aux_code_import_empty">沒有匯入：沒有一行是一個字和它的碼（「字=碼」或「字 碼」）</string>
-    <string name="aux_code_import_not_text">沒有匯入：不是 UTF-8 文字檔</string>
+    <string name="aux_code_import_not_text">沒有匯入：這不是文字檔</string>
     <string name="import_not_text">沒有匯入：這不是文字檔</string>
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
     <string name="aux_code_button">輔助碼</string>
@@ -1386,7 +1386,7 @@
     <string name="dict_turn_off">關閉</string>
     <string name="dict_delete_confirm">刪除詞庫「%s」？</string>
     <string name="dict_refused">格式不支援：%1$s</string>
-    <string name="dict_refused_encoding">檔案不是 UTF-8 或 GBK 文字</string>
+    <string name="dict_refused_encoding">這不是文字檔</string>
     <string name="dict_refused_binary">這不是文字檔</string>
     <string name="dict_refused_no_words">裡面沒有一行是詞和拼音</string>
     <string name="dict_refused_mixed">檔案裡混有不同格式的行</string>
@@ -2262,7 +2262,7 @@
     <string name="layout_import_more">……還有 %1$d 條</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
     <string name="layout_import_too_big">檔案超過 128 KB，佈局不會這麼大</string>
-    <string name="layout_import_not_text">這個檔案不是佈局（不是 UTF-8 文字）</string>
+    <string name="layout_import_not_text">這個檔案不是佈局（不是文字檔）</string>
     <string name="layout_import_too_many">已經有 %1$d 個自己的佈局，先刪掉一個再匯入</string>
     <string name="layout_import_commits">這個佈局裡有 %1$d 個鍵會直接打出寫好的文字：%2$s</string>
     <string name="layout_import_commits_more">%1$s，還有 %2$d 個</string>

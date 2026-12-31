@@ -3109,36 +3109,36 @@ D	1	ae41bef9
 d	"中国" zhong'guo
 q	"中国" zhong'guo	"中国"	zhong'guo	false	-	-	true
 C	random-45	524
-A	Refused	ENCODING
+A	Refused	UNREADABLE
 W	0	0
-P	
+P	0.5
 G	
-F	GB18030	false	false	false	false	false	false
+F	UTF-16LE	false	false	false	false	false	false
 B	0	0
-D	88	c4d325e9
-d	褳\u0010nB\\
-d	\u0000sY?Q
-d	\u0000A\u0000
-d	\u0000筫Hh
-d	\u00005u\u0011� \u00001\u00002\u0000.\u00005\u0000
-d	\u0000}Y
-d	\u0000齙eu
-d	\u0000
-q	褳\u0010nB\\	褳\u0010nB\\	-	false	-	-	true
-q	\u0000sY?Q	\u0000sY?Q	-	false	-	-	true
-q	\u0000A\u0000	\u0000A\u0000	-	false	-	-	true
-q	\u0000筫Hh	\u0000筫Hh	-	false	-	-	true
-q	\u0000�~	\u0000�~	-	false	-	-	false
-q	\u0000}^貫	\u0000}^貫	-	false	-	-	true
-q	\u0000蛻哵	\u0000蛻哵	-	false	-	-	true
-q	\u0000墘[	\u0000墘[	-	false	-	-	true
-q	\u0000eu	\u0000eu	-	false	-	-	true
-q	\u0000`O	\u0000`O	-	false	-	-	true
-q	\u0000筫Hh	\u0000筫Hh	-	false	-	-	true
-q	\u0000墘[	\u0000墘[	-	false	-	-	true
-q	\u00005u\u0011�	\u00005u\u0011�	-	false	-	-	true
-q	\u0000曃W	\u0000曃W	-	false	-	-	true
-q	\u00005u\u0011�	\u00005u\u0011�	-	false	-	-	true
+D	88	76113456
+d	黑渐层
+d	女儿
+d	A股
+d	方案
+d	电脑 12.5
+d	好
+d	忽略
+d	
+q	黑渐层	黑渐层	-	false	-	-	true
+q	女儿	女儿	-	false	-	-	true
+q	A股	A股	-	false	-	-	true
+q	方案	方案	-	false	-	-	true
+q	绿	绿	-	false	-	-	true
+q	幽默	幽默	-	false	-	-	true
+q	重庆	重庆	-	false	-	-	true
+q	西安	西安	-	false	-	-	true
+q	略	略	-	false	-	-	true
+q	你	你	-	false	-	-	true
+q	方案	方案	-	false	-	-	true
+q	西安	西安	-	false	-	-	true
+q	电脑	电脑	-	false	-	-	true
+q	长城	长城	-	false	-	-	true
+q	电脑	电脑	-	false	-	-	true
 C	random-46	995
 A	Refused	UNREADABLE
 W	0	0
@@ -3669,36 +3669,37 @@ q	银行 yinhang -3	银行	yinhang	false	银行 yin'hang	银行 yin'hang	true
 q	略 lve -7.47	略	lve	false	略 lve	略 lve	true
 q	绿 lv Infinity	绿	lv Infinity	false	-	-	true
 C	random-61	370
-A	Refused	ENCODING
+A	Refused	UNREADABLE
 W	0	0
-P	
+P	0.5
 G	
-F	GB18030	false	false	false	false	false	false
-B	0	0
-D	85	f0007bf7
-d	eu
-d	\u0000
-d	\u00005u\u0011�
-d	\u0000
-d	\u0000
-d	\u0000eu
-d	\u0000
-d	\u0000
-q	eu		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u00005u\u0011�	\u00005u\u0011�	-	false	-	-	true
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000搹eQ誰	\u0000搹eQ誰	-	false	-	-	true
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000筫Hh	\u0000筫Hh	-	false	-	-	true
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000筫Hh	\u0000筫Hh	-	false	-	-	true
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000蛻哵\u0009\u0000c\u0000h\u0000o\u0000n\u0000g\u0000 \u0000q\u0000i\u0000n\u0000g\u0000\u0009\u00000\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000}^貫 \u0000-\u00000\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000}Y	\u0000}Y	-	false	-	-	true
+F	UTF-16LE	false	false	false	false	false	false
+B	1	43e6e516
+b	重庆 chong'qing 0
+D	43	1a0c1c82
+d	略
+d	电脑
+d	输入法
+d	方案
+d	西安
+d	A股
+d	略
+d	
+q	略	略	-	false	-	-	true
+q	电脑	电脑	-	false	-	-	true
+q	输入法	输入法	-	false	-	-	true
+q	方案	方案	-	false	-	-	true
+q	方案	方案	-	false	-	-	true
+q	重庆\u0009chong qing\u00090	重庆	chong qing	false	重庆 chong'qing	重庆 chong'qing	true
+q	幽默 -0	幽默	-	false	-	-	true
+q	好	好	-	false	-	-	true
+q	西安	西安	-	false	-	-	true
+q	的	的	-	false	-	-	true
+q	幽默	幽默	-	false	-	-	true
+q	西安 xian	西安	xian	false	-	-	true
+q	银行	银行	-	false	-	-	true
+q	𠀀	𠀀	-	false	-	-	true
+q	方案	方案	-	false	-	-	true
 C	random-62	458
 A	Refused	MIXED_WEIGHTS
 W	0	0
@@ -4164,17 +4165,16 @@ d	你 300
 d	
 q	你 300	你	-	false	-	-	true
 C	random-77	16
-A	Refused	BINARY
+A	Detected	UTF-16LE	PLAIN	-	NONE	PROBABILITY	0	1	0	0	0	NO_PINYIN
 W	0	0
 P	
 G	
-F	GB18030	false	false	false	false	false	false
+F	UTF-16LE	false	false	false	false	false	false
 B	0	0
-D	2	88b39cb4
-d	筫Hh \u00000\u0000.\u00002\u00005\u0000
-d	\u0000
-q	筫Hh \u00000\u0000.\u00002\u00005\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
+D	2	385fcd8b
+d	方案 0.25
+d	
+q	方案 0.25	方案	-	false	-	-	true
 C	random-78	112
 A	Detected	UTF-8	RIME	TEXT_FIRST	APOSTROPHES	PROBABILITY	2	1	0	0	1	-
 W	2	656f35a4
@@ -6206,36 +6206,44 @@ q	"資訊" zi'xun -17.20	"資訊"	zi'xun	false	-	-	true
 q	"電腦" dian'nao -19.32	"電腦"	dian'nao	false	-	-	true
 q	"你好" ni'hao -11.91	"你好"	ni'hao	false	-	-	true
 C	random-138	9764
-A	Refused	ENCODING
+A	Refused	UNREADABLE
 W	0	0
 P	
 G	
-F	GB18030	false	false	false	false	false	false
-B	0	0
-D	85	25312017
-d	#\u0000 \u0000R\u0000i\u0000m\u0000e\u0000 \u0000d\u0000i\u0000c\u0000t\u0000i\u0000o\u0000n\u0000a\u0000r\u0000y\u0000
-d	\u0000-\u0000-\u0000-\u0000
-d	\u0000n\u0000a\u0000m\u0000e\u0000:\u0000 \u0000x\u0000
-d	\u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u0000"\u00001\u0000"\u0000
-d	\u0000鰯L� \u0000y\u0000i\u0000n\u0000h\u0000a\u0000n\u0000g\u0000
-d	\u00005u\u0011� \u0000d\u0000i\u0000a\u0000n\u0000n\u0000a\u0000o\u0000
-d	\u0000剉 \u0000d\u0000e\u0000
-d	\u0000齙eu \u0000h\u0000u\u0000l\u0000v\u0000e\u0000 \u00000\u0000.\u00000\u0000
-q	#\u0000 \u0000R\u0000i\u0000m\u0000e\u0000 \u0000d\u0000i\u0000c\u0000t\u0000i\u0000o\u0000n\u0000a\u0000r\u0000y\u0000	-	-	-	-
-q	\u0000-\u0000-\u0000-\u0000	\u0000-\u0000-\u0000-\u0000	-	false	-	-	false
-q	\u0000n\u0000a\u0000m\u0000e\u0000:\u0000 \u0000x\u0000		-	false	-	-	false
-q	\u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u0000"\u00001\u0000"\u0000		-	false	-	-	false
-q	\u0000.\u0000.\u0000.\u0000	\u0000.\u0000.\u0000.\u0000	-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000蛬揯 \u0000c\u0000i\u0000k\u0000u\u0000		-	false	-	-	false
-q	\u0000}^貫 \u0000y\u0000o\u0000u\u0000m\u0000o\u0000 \u0000-\u00000\u0000		-	false	-	-	false
-q	\u0000`O}Y \u0000n\u0000i\u0000h\u0000a\u0000o\u0000		-	false	-	-	false
-q	\u0000Km諎 \u0000c\u0000e\u0000s\u0000h\u0000i\u0000		-	false	-	-	false
-q	\u0000鰯L� \u0000y\u0000i\u0000n\u0000h\u0000a\u0000n\u0000g\u0000		-	false	-	-	false
-q	\u0000褳\u0010nB\\ \u0000h\u0000e\u0000i\u0000j\u0000i\u0000a\u0000n\u0000c\u0000e\u0000n\u0000g\u0000		-	false	-	-	false
-q	\u00005u\u0011� \u0000d\u0000i\u0000a\u0000n\u0000n\u0000a\u0000o\u0000		-	false	-	-	false
-q	\u0000搹eQ誰 \u0000s\u0000h\u0000u\u0000r\u0000u\u0000f\u0000a\u0000		-	false	-	-	false
-q	\u0000sY?Q \u0000n\u0000v\u0000e\u0000r\u0000		-	false	-	-	false
+F	UTF-16LE	false	false	false	false	false	false
+B	68	254edd24
+b	词库 ci'ku 0
+b	幽默 you'mo 0
+b	你好 ni'hao 0
+b	测试 ce'shi 0
+b	银行 yin'hang 0
+b	电脑 dian'nao 0
+b	的 de
+b	忽略 hu'lve 0
+D	85	b302757c
+d	# Rime dictionary
+d	---
+d	name: x
+d	version: "1"
+d	银行 yinhang
+d	电脑 diannao
+d	的 de
+d	忽略 hulve 0.0
+q	# Rime dictionary	-	-	-	-
+q	---	---	-	false	-	-	false
+q	name: x	name:	x	false	-	-	true
+q	version: "1"		-	false	-	-	false
+q	...	...	-	false	-	-	false
+q		-	-	-	-
+q	词库 ciku	词库	ciku	false	词库 ci'ku	词库 ci'ku	true
+q	幽默 youmo -0	幽默	youmo	false	幽默 you'mo	幽默 you'mo	true
+q	你好 nihao	你好	nihao	false	你好 ni'hao	你好 ni'hao	true
+q	测试 ceshi	测试	ceshi	false	测试 ce'shi	测试 ce'shi	true
+q	银行 yinhang	银行	yinhang	false	银行 yin'hang	银行 yin'hang	true
+q	黑渐层 heijianceng	黑渐层	heijianceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	电脑 diannao	电脑	diannao	false	电脑 dian'nao	电脑 dian'nao	true
+q	输入法 shurufa	输入法	shurufa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
+q	女儿 nver	女儿	nver	false	-	-	true
 C	random-139	1178
 A	Refused	MIXED
 W	0	0
@@ -7499,36 +7507,44 @@ q	'yi 一 -14.19	一	'yi	false	一 yi	一 yi	true
 q	'A'gu A股 -6.94	A股	'A'gu	false	A股 A'gu	A股 A'gu	true
 q	'ci'ku 词库 -11.59	词库	'ci'ku	false	词库 ci'ku	词库 ci'ku	true
 C	random-177	1140
-A	Refused	ENCODING
+A	Refused	UNREADABLE
 W	0	0
 P	
 G	
-F	GB18030	false	false	false	false	false	false
-B	0	0
-D	64	faa48331
-d	褳\u0010nB\\ \u0000h\u0000e\u0000i\u0000j\u0000i\u0000a\u0000n\u0000c\u0000e\u0000n\u0000g\u0000
-d	\u0000`O \u0000n\u0000i\u0000
-d	\u0000JU \u0000a\u0000 \u0000-\u00000\u0000
-d	\u0000`O}Y \u0000n\u0000i\u0000h\u0000a\u0000o\u0000
-d	\u0000蛬揯 \u0000c\u0000i\u0000k\u0000u\u0000
-d	\u0000@�\u0000� \u0000h\u0000a\u0000
-d	\u0000筫Hh \u0000f\u0000a\u0000n\u0000g\u0000a\u0000n\u0000 \u00000\u0000
-d	\u0000
-q	褳\u0010nB\\ \u0000h\u0000e\u0000i\u0000j\u0000i\u0000a\u0000n\u0000c\u0000e\u0000n\u0000g\u0000		-	false	-	-	false
-q	\u0000`O \u0000n\u0000i\u0000		-	false	-	-	false
-q	\u0000JU \u0000a\u0000 \u0000-\u00000\u0000		-	false	-	-	false
-q	\u0000`O}Y \u0000n\u0000i\u0000h\u0000a\u0000o\u0000		-	false	-	-	false
-q	\u0000曃W \u0000c\u0000h\u0000a\u0000n\u0000g\u0000c\u0000h\u0000e\u0000n\u0000g\u0000		-	false	-	-	false
-q	\u0000-N齎 \u0000z\u0000h\u0000o\u0000n\u0000g\u0000g\u0000u\u0000o\u0000		-	false	-	-	false
-q	\u0000A\u0000 \u0000A\u0000g\u0000u\u0000 \u00000\u0000		-	false	-	-	false
-q	\u0000eu \u0000l\u0000v\u0000e\u0000		-	false	-	-	false
-q	\u0000齙eu \u0000h\u0000u\u0000l\u0000v\u0000e\u0000 \u00001\u00002\u0000.\u00005\u0000		-	false	-	-	false
-q	\u0000}^貫 \u0000y\u0000o\u0000u\u0000m\u0000o\u0000		-	false	-	-	false
-q	\u0000@�\u0000� \u0000h\u0000a\u0000		-	false	-	-	false
-q	\u0000}^貫 \u0000y\u0000o\u0000u\u0000m\u0000o\u0000		-	false	-	-	false
-q	\u0000筫Hh \u0000f\u0000a\u0000n\u0000g\u0000a\u0000n\u0000		-	false	-	-	false
-q	\u0000褳\u0010nB\\ \u0000h\u0000e\u0000i\u0000j\u0000i\u0000a\u0000n\u0000c\u0000e\u0000n\u0000g\u0000		-	false	-	-	false
-q	\u0000\u0000N \u0000y\u0000i\u0000		-	false	-	-	false
+F	UTF-16LE	false	false	false	false	false	false
+B	55	312f5444
+b	黑渐层 hei'jian'ceng 0
+b	你 ni
+b	啊 a -0
+b	你好 ni'hao 0
+b	A股 a'gu 0
+b	的 de
+b	词库 ci'ku 0
+b	𠀀 ha
+D	64	6d51b9a1
+d	黑渐层 heijianceng
+d	你 ni
+d	啊 a -0
+d	你好 nihao
+d	词库 ciku
+d	𠀀 ha
+d	方案 fangan 0
+d	
+q	黑渐层 heijianceng	黑渐层	heijianceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	你 ni	你	ni	false	你 ni	你 ni	true
+q	啊 a -0	啊	a	false	啊 a	啊 a	true
+q	你好 nihao	你好	nihao	false	你好 ni'hao	你好 ni'hao	true
+q	长城 changcheng	长城	changcheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	中国 zhongguo	中国	zhongguo	false	中国 zhong'guo	中国 zhong'guo	true
+q	A股 Agu 0	A股	Agu	false	A股 a'gu	A股 a'gu	true
+q	略 lve	略	lve	false	略 lve	略 lve	true
+q	忽略 hulve 12.5	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
+q	幽默 youmo	幽默	youmo	false	幽默 you'mo	幽默 you'mo	true
+q	𠀀 ha	𠀀	ha	false	𠀀 ha	𠀀 ha	true
+q	幽默 youmo	幽默	youmo	false	幽默 you'mo	幽默 you'mo	true
+q	方案 fangan	方案	fangan	false	-	-	true
+q	黑渐层 heijianceng	黑渐层	heijianceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	一 yi	一	yi	false	一 yi	一 yi	true
 C	random-178	954
 A	Refused	UNREADABLE
 W	0	0
@@ -8942,36 +8958,34 @@ q	忽略 hulve 234	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
 q	略 lve 1132	略	lve	false	略 lve	略 lve	true
 q	𠀀 ha 830	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 C	random-222	236
-A	Refused	ENCODING
+A	Detected	UTF-16LE	PLAIN	-	NONE	LOG	0	13	0	0	0	NO_PINYIN
 W	0	0
 P	
 G	
-F	GB18030	false	false	false	false	false	false
+F	UTF-16LE	false	false	false	false	false	false
 B	0	0
-D	27	7f1901dc
-d	剉 \u0000-\u00000\u0000
-d	\u0000
-d	\u0000\u0000N \u0000-\u00001\u0000.\u00004\u00006\u0000
-d	\u0000
-d	\u0000
-d	\u0000`O \u0000-\u00003\u0000.\u00006\u00009\u0000
-d	\u0000
-d	\u0000
-q	剉 \u0000-\u00000\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000\u0000N \u0000-\u00001\u0000.\u00004\u00006\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000`O \u0000-\u00001\u0000.\u00006\u00004\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000@�\u0000� \u0000-\u00009\u0000.\u00006\u00007\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000齙eu \u0000-\u00002\u0000.\u00005\u00003\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000曃W \u0000-\u00006\u0000.\u00007\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000�~ \u0000-\u00001\u00005\u0000.\u00005\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000齙eu \u0000-\u00001\u00007\u0000.\u00005\u00008\u0000		-	false	-	-	false
+D	14	62e16617
+d	的 -0
+d	一 -1.46
+d	你 -1.64
+d	𠀀 -9.67
+d	好 -1.7
+d	长城 -3
+d	你 -3.69
+d	
+q	的 -0	的	-	false	-	-	true
+q	一 -1.46	一	-	false	-	-	true
+q	你 -1.64	你	-	false	-	-	true
+q	𠀀 -9.67	𠀀	-	false	-	-	true
+q	忽略 -2.53	忽略	-	false	-	-	true
+q	长城 -6.7	长城	-	false	-	-	true
+q	绿 -15.5	绿	-	false	-	-	true
+q	忽略 -17.58	忽略	-	false	-	-	true
+q	女儿 -15.1	女儿	-	false	-	-	true
+q	测试 -12.85	测试	-	false	-	-	true
+q	好 -1.7	好	-	false	-	-	true
+q	长城 -3	长城	-	false	-	-	true
+q	你 -3.69	你	-	false	-	-	true
 C	random-223	32
 A	Detected	UTF-8	PLAIN	TEXT_FIRST	APOSTROPHES	PROBABILITY	2	0	0	0	0	-
 W	2	224d9bd0
@@ -9036,36 +9050,44 @@ q	你好\u0009ni hao\u00091E-3	你好	ni hao	false	你好 ni'hao	你好 ni'hao	t
 q	一\u0009yi\u00093.398253139827843e-05	一	yi	false	一 yi	一 yi	true
 q	忽略\u0009hu lve\u00093.398253139827843e-05	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
 C	random-226	3402
-A	Refused	ENCODING
+A	Refused	UNREADABLE
 W	0	0
 P	
 G	
-F	GB18030	false	false	false	false	false	false
-B	0	0
-D	223	bcbaf407
-d	}Y\u0009\u0000h\u0000a\u0000o\u0000\u0009\u00002\u00002\u00001\u0000
-d	\u0000
-d	\u0000蛬揯\u0009\u0000c\u0000i\u0000 \u0000k\u0000u\u0000\u0009\u00001\u00008\u00004\u00003\u0000
-d	\u0000
-d	\u0000
-d	\u0000蛬揯\u0009\u0000c\u0000i\u0000 \u0000k\u0000u\u0000\u0009\u00001\u00009\u00006\u00005\u0000
-d	\u0000
-d	\u0000
-q	}Y\u0009\u0000h\u0000a\u0000o\u0000\u0009\u00002\u00002\u00001\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000蛬揯\u0009\u0000c\u0000i\u0000 \u0000k\u0000u\u0000\u0009\u00001\u00008\u00004\u00003\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000蛻哵\u0009\u0000c\u0000h\u0000o\u0000n\u0000g\u0000 \u0000q\u0000i\u0000n\u0000g\u0000\u0009\u00001\u00000\u00000\u00004\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000褳\u0010nB\\\u0009\u0000h\u0000e\u0000i\u0000 \u0000j\u0000i\u0000a\u0000n\u0000 \u0000c\u0000e\u0000n\u0000g\u0000\u0009\u00001\u00009\u00004\u00005\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000褳\u0010nB\\\u0009\u0000h\u0000e\u0000i\u0000 \u0000j\u0000i\u0000a\u0000n\u0000 \u0000c\u0000e\u0000n\u0000g\u0000\u0009\u00001\u00008\u00005\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u00005u\u0011�\u0009\u0000d\u0000i\u0000a\u0000n\u0000 \u0000n\u0000a\u0000o\u0000\u0009\u00001\u00007\u00001\u00003\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000褳\u0010nB\\\u0009\u0000h\u0000e\u0000i\u0000 \u0000j\u0000i\u0000a\u0000n\u0000 \u0000c\u0000e\u0000n\u0000g\u0000\u0009\u00001\u00000\u00006\u00000\u0000		-	false	-	-	false
-q	\u0000	\u0000	-	false	-	-	false
-q	\u0000蛬揯\u0009\u0000c\u0000i\u0000 \u0000k\u0000u\u0000\u0009\u00001\u00007\u00009\u00005\u0000		-	false	-	-	false
+F	UTF-16LE	false	false	false	false	false	false
+B	108	82fd779c
+b	好\u0009hao\u0009221
+b	词库 ci'ku 0
+b	重庆 chong'qing 0
+b	黑渐层 hei'jian'ceng 0
+b	A股 A'gu 0
+b	银行 yin'hang 0
+b	绿\u0009lv\u00091566
+b	词库 ci'ku 0
+D	112	4b4d9d77
+d	好\u0009hao\u0009221
+d	词库\u0009ci ku\u00091843
+d	重庆\u0009chong qing\u00091004
+d	黑渐层\u0009hei jian ceng\u00091945
+d	银行\u0009yin hang\u00091859
+d	绿\u0009lv\u00091566
+d	词库\u0009ci ku\u00091965
+d	
+q	好\u0009hao\u0009221	好	hao	false	好 hao	好 hao	true
+q	词库\u0009ci ku\u00091843	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
+q	重庆\u0009chong qing\u00091004	重庆	chong qing	false	重庆 chong'qing	重庆 chong'qing	true
+q	黑渐层\u0009hei jian ceng\u00091945	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	黑渐层\u0009hei jian ceng\u0009185	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	电脑\u0009dian nao\u00091713	电脑	dian nao	false	电脑 dian'nao	电脑 dian'nao	true
+q	黑渐层\u0009hei jian ceng\u00091060	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	词库\u0009ci ku\u00091795	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
+q	啊\u0009a\u0009963	啊	a	false	啊 a	啊 a	true
+q	拼音\u0009pin yin\u00091218	拼音	pin yin	false	拼音 pin'yin	拼音 pin'yin	true
+q	长城\u0009chang cheng\u00091333	长城	chang cheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	的\u0009de\u0009470	的	de	false	的 de	的 de	true
+q	女儿\u0009nv er\u00091730	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
+q	电脑\u0009dian nao\u00091010	电脑	dian nao	false	电脑 dian'nao	电脑 dian'nao	true
+q	𠀀\u0009ha\u0009223	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 C	random-227	498
 A	Refused	MIXED
 W	0	0

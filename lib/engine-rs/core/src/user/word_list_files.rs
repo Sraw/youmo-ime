@@ -5,10 +5,11 @@
 
 use super::imports::word_text;
 use super::source_text::{escape_value, trim};
-use super::word_lists::{self, bom_charset};
+use super::word_lists;
 use crate::phrase::kt_lines;
 use crate::text::charset::{Charset, StrictReader};
 use crate::text::java_encoded;
+use crate::text::picked::{LOOKED_AT, utf16};
 use std::io::{self, Read};
 
 /// `EXPORT_MARK`: the export's first line, never translated, so an export is recognised in any language.
@@ -40,11 +41,16 @@ fn trim_start(s: &str) -> &str {
     s.trim_start_matches(super::source_text::is_whitespace)
 }
 
+/// The first [LOOKED_AT] bytes of the file, or all of it.
+pub(super) fn start(open: &mut Open) -> io::Result<Vec<u8>> {
+    let mut head = Vec::new();
+    open()?.take(LOOKED_AT as u64).read_to_end(&mut head)?;
+    Ok(head)
+}
+
 /// `charset`: [open]'s word list's charset by [word_lists::decode]'s rules, read through rather than whole.
 pub fn charset(open: &mut Open) -> io::Result<Charset> {
-    let mut head = [0u8; 2];
-    let n = open()?.read(&mut head)?;
-    if let Some(c) = bom_charset(&head, n) {
+    if let Some((c, _)) = utf16(&start(open)?) {
         return Ok(c);
     }
     let mut input = open()?;
@@ -92,8 +98,11 @@ pub fn base_lines<'a, I: IntoIterator<Item = String> + 'a>(lines: I) -> impl Ite
 
 // the lines of [head] up to its last whole line: a cut character would read UTF-8 as GB18030; UTF-16 to a whole unit
 fn head_lines(head: &[u8]) -> Vec<String> {
-    let utf16 = bom_charset(head, head.len()).is_some();
-    let end = if utf16 { head.len() & !1 } else { head.iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1) };
+    let end = if utf16(head).is_some() {
+        head.len() & !1
+    } else {
+        head.iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1)
+    };
     let text = word_lists::decode(if end > 0 { &head[..end] } else { head });
     kt_lines(&text).into_iter().map(str::to_string).collect()
 }

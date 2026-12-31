@@ -1280,7 +1280,7 @@
     <string name="aux_code_import_too_large">Not imported: the file is too large</string>
     <string name="aux_code_import_too_many">Not imported: too many codes</string>
     <string name="aux_code_import_empty">Not imported: no line is a character and its code (字=码 or 字 码)</string>
-    <string name="aux_code_import_not_text">Not imported: not a UTF-8 text file</string>
+    <string name="aux_code_import_not_text">Not imported: this is not a text file</string>
     <string name="import_not_text">Not imported: this is not a text file</string>
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>
     <string name="aux_code_button">Auxiliary code</string>
@@ -1415,7 +1415,7 @@
     <string name="dict_turn_off">Turn off</string>
     <string name="dict_delete_confirm">Delete the dictionary “%s”?</string>
     <string name="dict_refused">Format not supported: %1$s</string>
-    <string name="dict_refused_encoding">the file is not UTF-8 or GBK text</string>
+    <string name="dict_refused_encoding">it is not a text file</string>
     <string name="dict_refused_binary">it is not a text file</string>
     <string name="dict_refused_no_words">no line in it is a word with its pinyin</string>
     <string name="dict_refused_mixed">the file mixes lines of different layouts</string>
@@ -2300,7 +2300,7 @@
     <string name="layout_import_more">… and %1$d more</string>
     <string name="layout_import_line">Line %1$d: %2$s</string>
     <string name="layout_import_too_big">The file is over 128 KB: no layout is that big</string>
-    <string name="layout_import_not_text">This file is no layout (not UTF-8 text)</string>
+    <string name="layout_import_not_text">This file is no layout (not a text file)</string>
     <string name="layout_import_too_many">You have %1$d layouts of your own already: delete one first</string>
     <string name="layout_import_commits">Keys of this layout typing text written into it (%1$d): %2$s</string>
     <string name="layout_import_commits_more">%1$s, and %2$d more</string>

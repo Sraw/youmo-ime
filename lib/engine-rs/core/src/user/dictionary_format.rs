@@ -9,9 +9,10 @@ use super::Entry;
 use super::dictionary_compiler::MAX_WORDS;
 use super::imports::word_text;
 use super::source_text::{escape_value, java_double, java_double_string, split_values, trim};
-use super::word_list_files::Open;
-use super::word_lists::{self, bom_charset, is_number, is_percent, is_pinyin_token, split_spaces};
+use super::word_list_files::{Open, start};
+use super::word_lists::{self, is_number, is_percent, is_pinyin_token, split_spaces};
 use crate::text::charset::{Charset, StrictLines, StrictReader};
+use crate::text::picked::utf16;
 use crate::text::{code_points, is_ideographic, java_encoded, u16s};
 use crate::util::{JavaRandom, LinkedMap};
 use std::collections::HashMap;
@@ -406,26 +407,17 @@ struct Scan {
     sample: Vec<String>,
 }
 
-// BOM first, else UTF-8 if all decodes, else GB18030; None for none
+// UTF-16 first, else UTF-8 if all decodes, else GB18030; None for none
 fn scanned(open: &mut Open, size: u64, progress: &mut Progress) -> Result<Option<Scan>, AnalyseError> {
-    let mut head = [0u8; 3];
-    let n = {
-        let mut input = open()?;
-        let mut n = 0;
-        while n < head.len() {
-            match input.read(&mut head[n..]) {
-                Ok(0) => break,
-                Ok(k) => n += k,
-                Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-                Err(e) => return Err(e.into()),
-            }
+    let head = start(open)?;
+    if let Some((c, mark)) = utf16(&head) {
+        let read = scan(open, c, size, progress)?;
+        // one only taken for UTF-16 is told on as before
+        if mark > 0 || read.is_some() {
+            return Ok(read);
         }
-        n
-    };
-    if let Some(c) = bom_charset(&head, n) {
-        return scan(open, c, size, progress);
     }
-    let utf8_bom = n == 3 && head == [0xEF, 0xBB, 0xBF];
+    let utf8_bom = head.starts_with(b"\xEF\xBB\xBF");
     if let Some(s) = scan(open, Charset::Utf8, size, progress)? {
         return Ok(Some(s));
     }

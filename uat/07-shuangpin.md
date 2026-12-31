@@ -679,7 +679,7 @@
 
 ### SP-117 [P1] 坏文件：说清楚哪里不对，什么都不留
 - **前提**：B0-双拼，加过一个方案。
-- **操作**：依次选空文件、图片、1 MB 的文字、GBK 编码的文件、Rime 的 `.schema.yaml`、微软拼音的 `.reg`、漏了 ing 的、写了 `ch=,` 的。
+- **操作**：依次选空文件、图片、1 MB 的文字、Rime 的 `.schema.yaml`、微软拼音的 `.reg`、漏了 ing 的、写了 `ch=,` 的。
 - **预期**：每个都不导入，写明原因（漏了的写哪个韵母、哪些音打不出，键不对的写第几行；Rime 和 `.reg` 说那里面不是键位表）；粘贴的文字写错时，框和里面的字都还在；原来的方案和正在用的都不变，App 不退出。
 - **JVM**：`ShuangpinSchemesFragmentTest` 的 whatIsNoSchemeSaysWhyAndNothingIsKept、aMistakeInWhatWasPastedKeepsIt；Rust `a_bad_file_changes_nothing`、`no_input_panics`、`what_cannot_be_typed_or_read_is_said`；设备上不跑。
 - **iOS**：SchemesTests 的 testAFileThatIsNoSchemeIsToldAndNothingKept、testWhatIsWrongWithTypedTextIsSaidOverItAndUnusedLinesAfterIt；界面 testSchemesPage。

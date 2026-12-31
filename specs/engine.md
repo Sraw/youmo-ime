@@ -608,8 +608,8 @@ short pieces a line, not every piece of it.
   base's and the merged ones go by score together. The numbers: `youmo-eval ksc` with
   `--user`, `--merged`, `--imports`.
 - **Imported dictionaries: analysed, then compiled** (D5, D6). A file for either dictionary is read
-  through by `DictionaryFormat.analyse` before a word is imported: charset (BOM, else strict UTF-8,
-  else strict GB18030), Rime's `---`…`...` header, and from a sample of ~2,000 lines spread over the
+  through by `DictionaryFormat.analyse` before a word is imported: charset (`text::picked`: UTF-16 by its BOM or
+  plainly without one, else strict UTF-8, else strict GB18030), Rime's `---`…`...` header, and from a sample of ~2,000 lines spread over the
   file which column is the text, how the pinyin is spelt and what the numbers are. Anything unsure is
   `Refused` with a reason (格式不支持), never imported half right: a second layout or kind of number
   over 2% (1% for numbers), initials only, more than 2% of all lines unread, the sample's characters
@@ -859,7 +859,7 @@ short pieces a line, not every piece of it.
   and what is typed next starts with every candidate. × (`FilterAct::Clear`) drops strokes and tones and leaves it on. The
   bar's keys are codes of their own (`FILTER_STROKES`, `FILTER_TONES`, `FILTER_SINGLES_ON`/`_OFF`, `FILTER_CLEAR`,
   `FILTER_AUX`, from U+F0120), apart from a drawn stroke's `STROKES`, as 笔画 types with those.
-- **An imported 辅助码 table** (`auxcode.txt`, `AuxTable::parse`) is UTF-8 text, a character and its codes a line
+- **An imported 辅助码 table** (`auxcode.txt`, `AuxTable::parse`) is text in any charset of `text::picked`'s, kept as UTF-8, a character and its codes a line
   (`字=码`, `字 码1 码2`): the fields up to the first that is not 1 to 4 letters, so a weight or the parts' names after them
   are no codes; of a code the first two letters are kept (`KEPT_LETTERS`), so a third typed filters nothing away. `#` lines,
   blank ones and a BOM are skipped; other lines that do not read are left out and counted. Refused whole: `TooLarge`,

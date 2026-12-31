@@ -1048,8 +1048,14 @@
 ### ST-149 [P1] 导入不合格的布局：列出问题，什么都不留
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-qwerty-bad.layout`，再放一个不是文字的文件，改名 `uat-not-text.layout`。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选 `uat-qwerty-bad.layout`；再选 `uat-not-text.layout`。
-- **预期**：第一个对话框说布局不能导入，列出「第 N 行：键「…」显示的字太长：最多 16 个字符」一条；第二个提示「这个文件不是布局（不是 UTF-8 文本）」。两次之后列表不变，手机上没有留下布局文件。
+- **预期**：第一个对话框说布局不能导入，列出「第 N 行：键「…」显示的字太长：最多 16 个字符」一条；第二个提示「这个文件不是布局（不是文本文件）」。两次之后列表不变，手机上没有留下布局文件。
 - **JVM**：`LayoutImportTest.theUatsLayoutsAreJudgedAsItSays`、`CustomLayoutsTest.aFileTooBigOrNotTextOrWrongIsRefusedAndNothingKept`（超过 128 KB、不是文字、读不了、DOCTYPE、id 带 `../` 都拒且不留文件）、`LayoutTextsTest`（每种问题都有说法）。
+
+### ST-742 [P2] 导入 GBK 和 UTF-16 的布局
+- **前提**：B0-设置，没导入过布局。在电脑上把 `uat/fixtures/layouts/uat-qwerty-1.0.layout` 另存成两份：`iconv -f UTF-8 -t GBK` 存成 `uat-gbk.layout`，`iconv -f UTF-8 -t UTF-16` 存成 `uat-utf16.layout`（第一行仍写着 `encoding="UTF-8"`），放进「下载」。
+- **操作**：**外观 → 布局 → + → 导入布局文件** 选 `uat-gbk.layout`，看确认框，点 **导入**；长按它导出；再选 `uat-utf16.layout`，看确认框，点 **导入**。
+- **预期**：两次的确认框都和 ST-148 的 1.0 一样，名字「UAT 26 键」、说明和键面的字都不乱；第二次写替换已有的。导入后打字正常，列表里只有一张。导出的文件是 UTF-8。
+- **JVM**：Rust `a_file_in_another_charset_is_the_same_layout_kept_as_utf8`（GBK，UTF-16 两种字节序、有没有 BOM，声明写着 GBK 的也改成 UTF-8）。
 
 ### ST-150 [P1] 导入的布局：信息、导出、删除
 - **前提**：B0-设置；导入了 `uat-qwerty-1.1.layout`（UAT 26 键 1.1）。

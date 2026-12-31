@@ -12,6 +12,7 @@ use crate::pinyin::syllables;
 use crate::platform::{UserFiles, write as write_file};
 use crate::store::{OnError, Unsaved, replace_file};
 use crate::text::charset::{Charset, java_lines};
+pub use crate::text::picked::{NOT_TEXT, decode, picked_text};
 use crate::text::{Text, is_han, java_encoded, u16s};
 use crate::util::LinkedMap;
 use std::collections::{HashMap, HashSet};
@@ -601,39 +602,6 @@ pub fn is_wordly(text: &str) -> bool {
     !text.contains(KEYCAP) && text.chars().any(|c| is_han(c as u32) || c.is_ascii_alphanumeric())
 }
 
-/// `decode`: a word list as others write theirs: UTF-8, UTF-16 by BOM (Sogou), else GB18030 (older Windows).
-pub fn decode(bytes: &[u8]) -> String {
-    match bom_charset(bytes, bytes.len()) {
-        Some(c) => c.string(&bytes[2..]),
-        None => match Charset::Utf8.decode_strict(bytes) {
-            Some(t) => String::from_utf16_lossy(&t),
-            None => Charset::Gb18030.string(bytes),
-        },
-    }
-}
-
-/// What a picked file that is no text is refused with.
-pub const NOT_TEXT: &str = "这不是文本文件";
-
-/// [decode], for a file the user picked: an error for one with a NUL, a picture or a pack picked by mistake.
-pub fn picked_text(bytes: &[u8]) -> Result<String, String> {
-    // UTF-8's mark, which an older Notepad writes, would be part of the first line
-    let text = decode(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes));
-    if text.contains('\0') { Err(NOT_TEXT.into()) } else { Ok(text) }
-}
-
-/// `bomCharset`: UTF-16 by its byte order mark in the first [size] bytes of [head].
-pub fn bom_charset(head: &[u8], size: usize) -> Option<Charset> {
-    let bom = |a: u8, b: u8| size >= 2 && head[0] == a && head[1] == b;
-    if bom(0xFF, 0xFE) {
-        Some(Charset::Utf16Le)
-    } else if bom(0xFE, 0xFF) {
-        Some(Charset::Utf16Be)
-    } else {
-        None
-    }
-}
-
 // as Kotlin's Char.isUpperCase: a UTF-16 unit, so never a supplementary letter
 fn upper(c: char) -> bool {
     (c as u32) <= 0xFFFF && c.is_uppercase()
@@ -751,23 +719,6 @@ mod tests {
     use std::os::unix::fs::symlink;
     use std::path::PathBuf;
     use std::sync::Mutex;
-
-    #[test]
-    fn a_picked_file_reads_in_each_charset_and_a_picture_is_refused() {
-        let utf16 = |to: fn(u16) -> [u8; 2]| "\u{feff}你好".encode_utf16().flat_map(to).collect::<Vec<u8>>();
-        for text in [
-            "你好".as_bytes(),
-            "\u{feff}你好".as_bytes(),
-            b"\xc4\xe3\xba\xc3",
-            &utf16(u16::to_le_bytes),
-            &utf16(u16::to_be_bytes),
-        ] {
-            assert_eq!(picked_text(text).as_deref(), Ok("你好"), "{text:x?}");
-        }
-        let jpeg = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01";
-        assert_eq!(picked_text(jpeg), Err(NOT_TEXT.into()));
-        assert_eq!(picked_text(b""), Ok(String::new()));
-    }
 
     struct Disk(PathBuf);
 

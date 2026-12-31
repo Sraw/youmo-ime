@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 
 use youmo_engine::runtime::im;
+use youmo_engine::text::picked::whole_text;
 use youmo_scene::layout::check::{self, Finding, Report};
 use youmo_scene::layout::model::{Layout, OnSplit};
 use youmo_scene::layout::pack_layouts::MAX_BYTES;
@@ -267,8 +268,17 @@ pub struct Slot {
 }
 
 pub enum Opened {
-    Refused { title: &'static str, said: String },
-    Ok { id: String, title: String, said: String },
+    Refused {
+        title: &'static str,
+        said: String,
+    },
+    /// `text`: the layout's, to be stored as it is.
+    Ok {
+        id: String,
+        title: String,
+        said: String,
+        text: String,
+    },
 }
 
 pub struct Page<'a> {
@@ -310,6 +320,27 @@ fn panel_name(panel: Panel) -> &'static str {
 pub fn short(name: &str) -> String {
     const MOST: usize = 24;
     if name.chars().count() <= MOST { name.into() } else { name.chars().take(MOST).collect::<String>() + "…" }
+}
+
+/// A picked file's text as it is kept, in UTF-8 and saying so; None for one that is no text.
+pub fn picked(bytes: &[u8]) -> Option<String> {
+    let mut text = whole_text(bytes)?;
+    if let Some(named) = declared(&text)
+        && !text[named.clone()].eq_ignore_ascii_case("utf-8")
+    {
+        text.replace_range(named, "UTF-8");
+    }
+    Some(text)
+}
+
+// where the XML declaration, if there is one, names an encoding
+fn declared(text: &str) -> Option<std::ops::Range<usize>> {
+    let of = text.starts_with("<?xml").then(|| text.split_once("?>"))??.0;
+    let at = of.find("encoding")? + "encoding".len();
+    let value = of[at..].trim_start().strip_prefix('=')?.trim_start();
+    let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+    let from = of.len() - value.len() + 1;
+    Some(from..from + of[from..].find(quote)?)
 }
 
 /// What a file name may not hold made `_`.
@@ -468,9 +499,10 @@ impl<'a> Page<'a> {
         if bytes.len() > MAX_BYTES {
             return refused("文件超过 128 KB，布局不会这么大");
         }
-        match std::str::from_utf8(bytes) {
-            Ok(text) => self.open(text, theme),
-            Err(_) => refused("这个文件不是布局（不是 UTF-8 文本）"),
+        match picked(bytes) {
+            // one that grows past the limit in UTF-8 is refused there
+            Some(text) => self.open(&text, theme),
+            None => refused("这个文件不是布局（不是文本文件）"),
         }
     }
 
@@ -495,7 +527,7 @@ impl<'a> Page<'a> {
         };
         let back = ok.replaces.as_ref().and_then(|_| self.goes_back(c));
         let said = texts::confirm(&ok, back, self.uses(&ok.layout, &ok.report, c), own);
-        Opened::Ok { title: format!("导入布局 {}？", c.name), id: e.id, said }
+        Opened::Ok { title: format!("导入布局 {}？", c.name), id: e.id, said, text: text.into() }
     }
 
     fn uses(&self, l: &Layout, report: &Report, c: &CustomChoice) -> Vec<String> {

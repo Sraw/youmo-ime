@@ -7,6 +7,7 @@
 //! several codes on one line or on as many.
 
 use crate::pinyin::NineKeyLetters;
+use crate::text::picked::whole_text;
 use std::rc::Rc;
 
 /// Which table the codes are read from: the setting `AuxCode`.
@@ -237,12 +238,12 @@ pub struct AuxTable {
 }
 
 impl AuxTable {
-    /// [bytes] read as the format says; a BOM, `\r`, blank lines and `#` lines are no lines.
+    /// [bytes] read as the format says, in any charset of [whole_text]'s; a BOM, `\r`, blank lines and `#` lines are no lines.
     pub fn parse(bytes: &[u8]) -> Result<AuxRead, AuxError> {
         if bytes.len() > MOST_BYTES {
             return Err(AuxError::TooLarge);
         }
-        let text = std::str::from_utf8(bytes).map_err(|_| AuxError::NotText)?;
+        let text = whole_text(bytes).ok_or(AuxError::NotText)?;
         let (mut entries, mut skipped, mut lines) = (Vec::new(), 0, 0);
         for line in text.lines() {
             // a BOM within, of files put together, is no character
@@ -580,9 +581,37 @@ mod tests {
     }
 
     #[test]
+    fn a_table_reads_the_same_in_each_charset_and_is_kept_as_utf8() {
+        let text = "镇=jv\r\n行 xd xi\r\n";
+        let units = |text: &str, to: fn(u16) -> [u8; 2]| text.encode_utf16().flat_map(to).collect::<Vec<u8>>();
+        let gbk = b"\xD5\xF2=jv\r\n\xD0\xD0 xd xi\r\n";
+        for bytes in [
+            text.as_bytes(),
+            format!("\u{feff}{text}").as_bytes(),
+            gbk,
+            &units(&format!("\u{feff}{text}"), u16::to_le_bytes),
+            &units(&format!("\u{feff}{text}"), u16::to_be_bytes),
+            &units(text, u16::to_le_bytes),
+            &units(text, u16::to_be_bytes),
+        ] {
+            let mut kept = String::new();
+            let done = import(bytes, |t| {
+                kept = t.into();
+                Ok(())
+            });
+            assert_eq!(done.map(|d| (d.chars, d.codes, d.skipped)), Ok((2, 3, 0)), "{bytes:x?}");
+            assert_eq!(kept, "行=xd\n行=xi\n镇=jv\n");
+        }
+        let cut = [&gbk[..], b"\xD5"].concat();
+        assert_eq!(AuxTable::parse(&cut), Err(AuxError::NotText));
+    }
+
+    #[test]
     fn nothing_readable_too_large_or_not_text_fails() {
         assert_eq!(AuxTable::parse(b"# only\nno line\n"), Err(AuxError::Empty));
-        assert_eq!(AuxTable::parse(&[0xFF, 0xFE, 0x00]), Err(AuxError::NotText));
+        for no_text in [&b"\xFF\xFE\0"[..], b"PK\x03\x04\x14\0\x06\0", b"\xFF\xD8\xFF\xE0", "镇=jv\n\0".as_bytes()] {
+            assert_eq!(AuxTable::parse(no_text), Err(AuxError::NotText), "{no_text:x?}");
+        }
         assert_eq!(AuxTable::parse(&vec![b'a'; MOST_BYTES + 1]), Err(AuxError::TooLarge));
         let many = "a=b\n".repeat(MOST_LINES + 1);
         assert_eq!(AuxTable::parse(many.as_bytes()), Err(AuxError::TooLarge));

@@ -987,9 +987,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-desk 的 `manage::tests::rare_characters_are_held_at_once_by_group_and_by_one_and_the_last_step_taken_back`、`manage::tests::without_the_levels_there_are_no_rare_characters_to_hold`；页面 `desktop/settings/test/pages.test.mjs`。
 
 ### HK-W112 [P1] Windows：导入辅助码码表
-- **前提**：B0-Windows；一个 UTF-8 文本文件，几行 `字=码`（有「你」「泥」，码不同），夹一行读不懂的；另备一张照片。
-- **操作**：设置 → 输入法 → 拼音 **›**，「辅助码」选「导入的码表」，点下面的「导入」选这个文件；在记事本里打 `ni`，按 `` ` `` 再打「你」的码。再导入照片。
-- **预期**：选了「导入的码表」才有那一行，先写着还没有导入；导入后说导入了几个字、跳过几行，那一行写已导入几个字。打码后只留对得上的字，不用重启。导入照片说不是 UTF-8 文本文件，原来的码表还在用。
+- **前提**：B0-Windows；一个文本文件，几行 `字=码`（有「你」「泥」，码不同），夹一行读不懂的；另备一张照片。
+- **操作**：设置 → 输入法 → 拼音 **›**，「辅助码」选「导入的码表」，点下面的「导入」选这个文件；在记事本里打 `ni`，按 `` ` `` 再打「你」的码。再导入照片。把那个文件用记事本另存为 ANSI、UTF-16 LE，各导入一次。
+- **预期**：选了「导入的码表」才有那一行，先写着还没有导入；导入后说导入了几个字、跳过几行，那一行写已导入几个字。打码后只留对得上的字，不用重启。导入照片说这不是文本文件，原来的码表还在用；另存的两份和原来的导入结果一样。
 - **Rust**：youmo-desk 的 `manage::tests::an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with`。
 
 ### HK-W113 [P1] Windows：终端里的中文标点单独记住

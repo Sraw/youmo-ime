@@ -137,6 +137,8 @@ impl From<io::Error> for Fail {
     fn from(e: io::Error) -> Fail {
         if youmo_backup::full(&e) {
             fail("no_room")
+        } else if e.to_string() == NOT_TEXT {
+            fail("not_text")
         } else {
             Fail::with("io", json!({"why": e.to_string(), "kind": format!("{:?}", e.kind())}))
         }

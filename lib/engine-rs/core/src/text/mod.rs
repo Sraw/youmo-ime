@@ -9,6 +9,7 @@ mod digits;
 mod gb18030;
 mod letters;
 pub mod marks;
+pub mod picked;
 
 /// A Kotlin `String`: `Vec<u16>`'s order is `String.compareTo`'s.
 pub type Text = Vec<u16>;
