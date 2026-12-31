@@ -475,6 +475,7 @@ impl Desk {
                 let hears = self.hears_voice();
                 let (began, put) = match &mut self.voice {
                     Some(voice) if hears && !self.focus.is_none_or(|f| f.0 != id) => {
+                        voice.set_front(self.front);
                         voice.asked((id, ask.context), ask, now_ms)
                     }
                     _ => (false, None),
@@ -724,6 +725,13 @@ impl Desk {
         }
     }
 
+    /// The system's word for whether a key is down, where it has one ([System::holds](system::System::holds)).
+    pub fn set_holds(&mut self, holds: Option<fn(i32) -> bool>) {
+        if let Some(voice) = &mut self.voice {
+            voice.set_holds(holds);
+        }
+    }
+
     // whether the text service in whose field the user is knows of talks, and may have one there
     fn hears_voice(&self) -> bool {
         let id = self.focus.map(|f| f.0);
@@ -733,7 +741,10 @@ impl Desk {
     fn voice_key(&mut self, key: &Key) -> voice::Went {
         let hears = self.hears_voice();
         match (&mut self.voice, self.focus) {
-            (Some(voice), Some(field)) if hears => voice.key(field, key, self.now_ms),
+            (Some(voice), Some(field)) if hears => {
+                voice.set_front(self.front);
+                voice.key(field, key, self.now_ms)
+            }
             _ => voice::Went::On,
         }
     }

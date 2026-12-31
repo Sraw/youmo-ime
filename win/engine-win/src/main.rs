@@ -52,14 +52,18 @@ fn main() {
     let Some(data) = data.or_else(|| Some(local?.join("Youmo"))) else { std::process::exit(2) };
     // It reads there after it has begun too. The starter holds the folder as well, but may be ended alone.
     use youmo_win_common::{held::Held, installed};
-    let _held = installed::own().filter(|own| installed::is_build(own)).map(|own| {
-        let held = [Held::folder(&own), Held::file(&own.join(youmo_win_common::engine::ENGINE))];
-        for (held, what) in held.iter().zip(["folder", "file"]) {
+    let held = installed::own().filter(|own| installed::is_build(own)).map(|own| {
+        let folder = [Held::folder(&own), Held::file(&own.join(youmo_win_common::engine::ENGINE))];
+        // what is to have the microphone
+        let voice = own.join(server::VOICE);
+        let voice = voice.is_file().then(|| Held::file(&voice).and_then(Held::administrators));
+        for (held, what) in folder.iter().chain(&voice).zip(["folder", "file", "listener"]) {
             if let Err(e) = held {
                 youmo_win_common::diag::note(|| format!("its own {what} is not held: {e}"));
             }
         }
-        held
+        (folder, voice)
     });
-    std::process::exit(server::run(&data, log.map(Into::into)));
+    let listens = held.as_ref().is_some_and(|(f, v)| f.iter().all(Result::is_ok) && matches!(v, Some(Ok(_))));
+    std::process::exit(server::run(&data, log.map(Into::into), listens));
 }

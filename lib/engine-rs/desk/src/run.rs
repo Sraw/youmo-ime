@@ -229,6 +229,7 @@ impl<'a> Work<'a> {
                     Box::new(Process::new(listener, Limits::default())),
                     self.system.now_ms(),
                 )));
+                desk.set_holds(self.system.holds());
             }
             desk.set_voice_key(voice::key(self.computer, &self.settings.voice_key));
             desk.set_taps(!self.system.reads_aloud());

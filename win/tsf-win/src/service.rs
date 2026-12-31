@@ -14,7 +14,7 @@ use crate::mouse::Mouse;
 use crate::open::{self, Open};
 use crate::scope::{self, Read, Told};
 use crate::secure;
-use crate::text::Text;
+use crate::text::{Later, Text};
 use crate::touch::{self, Pane};
 use crate::window::{Did, Window, tells_alone};
 use std::cell::{Cell, RefCell};
@@ -58,7 +58,7 @@ use youmo_win_common::now_ms;
 use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};
-use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown, Voice};
+use youmo_wire::message::{self, Answer, Before, Key, Piece, Reply, Request, Shown};
 
 // a key message, and whether of its release
 type Pressed = (WPARAM, LPARAM, bool);
@@ -187,6 +187,9 @@ const HELD_RESTS_MS: i64 = 3_600_000;
 // until when, in the whole program
 static HELD: AtomicI64 = AtomicI64::new(0);
 
+// a sentence the field does not let in is given up after this, as the engine forgets one nobody asks for
+const OWED_MS: u64 = 10_000;
+
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
     message::Field { secret: false, private: true, address: false, program: message::Program::Untold, of: 0 };
@@ -248,6 +251,10 @@ pub struct State {
     talk: RefCell<Talk>,
     // while the voice key is held
     mouse: RefCell<Option<Mouse>>,
+    // the sentence the engine gives that is not in the field yet, and since when
+    owed: Cell<Option<((u32, u32), u64)>>,
+    // a write session of ours is on
+    putting: Cell<bool>,
 }
 
 impl Deref for TextService {
@@ -327,6 +334,8 @@ impl TextService {
             alt_joined: Cell::default(),
             talk: RefCell::default(),
             mouse: RefCell::default(),
+            owed: Cell::default(),
+            putting: Cell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
     }
@@ -412,11 +421,8 @@ impl State {
 
     // The field has none of the talk's words underlined, or none any more: none is left there as text later.
     fn unsaid(&self) {
-        let mut talk = self.talk.borrow_mut();
-        let Some(again_ms) = talk.again_ms() else { return };
         untail(&mut self.shown.borrow_mut());
-        let voice = Voice { again_ms, key: talk.key(), ..Voice::default() };
-        talk.heard(&mut Shown { voice: Some(Box::new(voice)), ..Shown::default() });
+        self.talk.borrow_mut().unsaid();
     }
 
     // Words said for good that went into `text`, no more to be given; whether the ones after them are due there now.
@@ -449,14 +455,21 @@ impl State {
 
     // Asks the engine; None: it did not answer, and the key is the program's.
     fn ask(&self, request: Request) -> Option<Reply> {
+        self.meet(matches!(request, Request::Voice(_)), matches!(request, Request::Focus { .. }));
+        self.call(request)
+    }
+
+    // Greets an engine that is new, before a request is made of what is typed: what was typed or said to another stays in
+    // the field, and that counts. `asks_on`: the request is an asking how a talk goes; `focuses`: it tells of the field.
+    fn meet(&self, asks_on: bool, focuses: bool) {
         let (up, welcome) = {
             let mut link = self.link.borrow_mut();
-            let link = link.as_mut()?;
+            let Some(link) = link.as_mut() else { return };
             let welcome = link.settle();
             (link.is_up(), welcome)
         };
         // another engine, or none, knows nothing of what is typed here; for words said it is another asking that decides
-        let (asks_on, spoken) = (matches!(request, Request::Voice(_)), self.spoken());
+        let spoken = self.spoken();
         if (!up && !asks_on || welcome.is_some() && !spoken) && self.composing() {
             self.finish();
         }
@@ -466,13 +479,12 @@ impl State {
             self.mode(chinese);
             self.note(|| format!("hello from {}", program()));
             // it may have greeted long ago, and the mode changed since in another program
-            let field = self.field().filter(|_| !matches!(request, Request::Focus { .. }));
+            let field = self.field().filter(|_| !focuses);
             // the talk goes on over a new connection, but not in another engine
             if !field.is_some_and(|f| self.focused(&f)) && spoken {
                 self.finish();
             }
         }
-        self.call(request)
     }
 
     fn call(&self, request: Request) -> Option<Reply> {
@@ -603,16 +615,23 @@ impl State {
     fn put(&self, text: &Rc<Text>) -> bool {
         let Some(sink) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return false };
         let late = Rc::new(Cell::new(false));
-        let change = || {
+        let change = |later: Option<Later>| {
             let (sink, text, late) = (sink.clone(), text.clone(), late.clone());
             move |cookie| {
+                drop(later);
+                let _putting = Putting::new(&sink);
+                let here = || sink.field().is_some_and(|f| Rc::ptr_eq(&f.text, &text));
                 // SAFETY: in the edit session.
                 let mut put = unsafe { text.write(cookie, &sink.to_interface()) };
                 if sink.landed(&text) {
                     // SAFETY: as above.
                     put = put.and(unsafe { text.write(cookie, &sink.to_interface()) });
                 }
-                if put.is_err() && late.get() && text.refuses() && sink.spoken() {
+                if text.lost() && here() {
+                    sink.talk.borrow_mut().tail_left();
+                    sink.unsaid();
+                }
+                if put.is_err() && late.get() && text.refuses() && here() && sink.spoken() {
                     text.drop_due();
                     sink.unsaid();
                 } else if put.is_err() && late.get() && text.refuses() {
@@ -629,9 +648,12 @@ impl State {
                 Ok(())
             }
         };
-        let ask = |how| edit(&text.context, self.client(), TF_ES_READWRITE | how, change());
-        let edited = match ask(TF_ES_SYNC) {
-            Edited::Refused(why) if why != TS_E_READONLY => ask(TF_ES_ASYNCDONTCARE),
+        let ask = |how, later| edit(&text.context, self.client(), TF_ES_READWRITE | how, change(later));
+        let edited = match ask(TF_ES_SYNC, None) {
+            Edited::Refused(why) if why != TS_E_READONLY => match text.later() {
+                Some(later) => ask(TF_ES_ASYNCDONTCARE, Some(later)),
+                None => Edited::Later,
+            },
             edited => edited,
         };
         match edited {
@@ -646,6 +668,22 @@ impl State {
             }
             Edited::Refused(_) => false,
         }
+    }
+}
+
+// While a write session is on. A program may run its messages in one, and a tick there would have the engine give the
+// sentence again that is just going in.
+struct Putting(ComObject<TextService>, bool);
+
+impl Putting {
+    fn new(service: &ComObject<TextService>) -> Putting {
+        Putting(service.clone(), service.putting.replace(true))
+    }
+}
+
+impl Drop for Putting {
+    fn drop(&mut self) {
+        self.0.putting.set(self.1);
     }
 }
 
@@ -917,6 +955,7 @@ impl TextService_Impl {
         self.takes(shown) || {
             if let Some(field) = self.field() {
                 field.text.drop_due();
+                self.unsaid();
                 self.abandon(&field);
             }
             false
@@ -927,11 +966,23 @@ impl TextService_Impl {
     fn takes(&self, shown: Shown) -> bool {
         let mut shown = fit(shown, self.raised.get());
         let field = self.field();
-        if field.as_ref().is_some_and(|f| f.text.refuses()) {
-            untail(&mut shown);
+        if let Some(field) = &field {
+            if self.talk.borrow().again_ms().is_none() {
+                field.text.tries_again();
+            } else if field.text.refuses() {
+                untail(&mut shown);
+            }
         }
         let piece = self.talk.borrow_mut().heard(&mut shown);
         self.wait();
+        if let (Some(field), Some(piece)) = (&field, &piece) {
+            if self.is_owed(piece) {
+                self.gives_up(field, piece);
+                return true;
+            }
+        } else {
+            self.owed.take();
+        }
         // ten times a second for as long as a talk lasts
         if is_same(&self.shown.borrow(), &shown) && piece.is_none() && field.as_ref().is_some_and(|f| f.text.settled())
         {
@@ -959,12 +1010,41 @@ impl TextService_Impl {
         self.put(&field.text)
     }
 
+    // Whether the field has not let in `piece` for so long that it never will.
+    fn is_owed(&self, piece: &Piece) -> bool {
+        let (name, now) = ((piece.talk, piece.number), now_ms());
+        let since = self.owed.get().filter(|o| o.0 == name).map_or(now, |o| o.1);
+        self.owed.set(Some((name, since)));
+        now.saturating_sub(since) >= OWED_MS
+    }
+
+    // No more is asked of the talk, which closes the microphone and has the engine forget it. The words underlined for
+    // `piece` stay, so it is never to come again.
+    fn gives_up(&self, field: &Field, piece: &Piece) {
+        self.owed.take();
+        self.shown.take();
+        self.hide();
+        {
+            let mut talk = self.talk.borrow_mut();
+            talk.put(piece, &mut Shown::default());
+            talk.enter(field.number);
+        }
+        self.wait();
+        field.text.stop();
+        self.put(&field.text);
+    }
+
     // How the talk goes: asked again and again while there is one, and at once where the mouse did something.
     fn speak(&self) {
-        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
-        // not asked after, the microphone closes within a second, and what it heard till then is given later
-        if is_away() {
+        if self.putting.get() {
             return;
+        }
+        // before all else: let go from here on, its release is a message of its own that comes after this
+        let down = is_down(self.talk.borrow().key());
+        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
+        // not asked after, the microphone closes within a second
+        if is_away() {
+            return self.unanswered(&field);
         }
         // it may have become one that cannot be typed in, or a password's, since
         if !takes_keys(&field.text.context) {
@@ -974,14 +1054,10 @@ impl TextService_Impl {
             self.turned_into(&field);
         }
         let Some(kind) = field.kind.get().filter(|_| field.ours()) else { return self.wait() };
+        self.meet(true, false);
         self.moused();
-        let ask = {
-            let mut talk = self.talk.borrow_mut();
-            let down = is_down(talk.key());
-            talk.ask(kind, down)
-        };
-        let spoken = self.spoken();
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Voice(ask)) {
+        let ask = self.talk.borrow_mut().ask(kind, down);
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(Request::Voice(ask)) {
             // where it allows no composition, what is said for good goes in all the same
             if !self.takes(shown) && field.text.refuses() {
                 field.text.drop_due();
@@ -990,6 +1066,12 @@ impl TextService_Impl {
             }
             return;
         }
+        self.unanswered(&field);
+    }
+
+    // Nothing is known of the talk now: its words stay underlined for a while, and then as text.
+    fn unanswered(&self, field: &Field) {
+        let spoken = self.spoken();
         let stays = self.talk.borrow_mut().missed(now_ms());
         match (stays, spoken) {
             (true, _) => {}
@@ -1665,6 +1747,7 @@ impl ITfCompositionSink_Impl for TextService_Impl {
     // the program's doing: the letters stay
     fn OnCompositionTerminated(&self, cookie: u32, composition: Ref<ITfComposition>) -> Result<()> {
         guard(|| {
+            let _putting = Putting::new(&self.to_object());
             // another's is a field left, whose end was put off
             if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
                 let spoken = self.spoken();

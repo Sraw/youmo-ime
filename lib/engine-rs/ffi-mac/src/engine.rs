@@ -553,7 +553,8 @@ fn open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<
     let _ = COPIES.set(host.clone());
     let machine = Machine { host, run: data.join("run"), packs: data.join("packs"), dark: dark.clone() };
     let sockets = Sockets { run: data.join("run"), typing: false };
-    let setup = Setup { computer: Computer::Mac, data, app: PathBuf::from(app), checker: built::checker() };
+    let setup =
+        Setup { computer: Computer::Mac, data, app: PathBuf::from(app), shared: None, checker: built::checker() };
     let engine = std::thread::Builder::new().name("engine".to_owned());
     let serves = move || {
         waited_for();

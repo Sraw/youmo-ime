@@ -80,6 +80,7 @@ struct Room {
     kind: Kind,
     // the system's word of the voice key
     down: Option<bool>,
+    front: bool,
     // the text in each field, and what is underlined in the one typed in
     fields: Vec<String>,
     marked: String,
@@ -105,6 +106,7 @@ impl Room {
             context: 0,
             kind: Kind::default(),
             down: None,
+            front: true,
             fields: vec![String::new(); 2],
             marked: String::new(),
             refuses: false,
@@ -124,7 +126,7 @@ impl Room {
     fn say(&mut self, request: Request) -> Option<Answer> {
         self.seq += 1;
         let e = Envelope { seq: self.seq, expires_ms: self.now, request };
-        self.desk.hear(self.connection, false, &e, self.now, |_| true)
+        self.desk.hear(self.connection, false, &e, self.now, |_| self.front)
     }
 
     // the same shell over a new connection
@@ -774,4 +776,59 @@ fn with_another_key_set_that_one_begins_a_talk_and_with_none_nothing_does() {
     r.key(0xffea, false);
     r.pass(1_000);
     assert!(r.mic());
+}
+
+#[test]
+fn where_the_system_tells_of_keys_no_talk_begins_on_a_text_services_word() {
+    thread_local!(static DOWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+    let mut r = Room::new("voice-holds");
+    r.desk.set_holds(Some(|key| key == VOICE && DOWN.get()));
+    let mut tries = |down_first: bool, down_then: bool, front: bool| {
+        r.front = front;
+        let begun = r.listens.0.borrow().begun;
+        DOWN.set(down_first);
+        r.key(VOICE, false);
+        DOWN.set(down_then);
+        r.pass(1_000);
+        r.key(VOICE, true);
+        r.listens.0.borrow().begun > begun
+    };
+    assert!(!tries(false, false, true));
+    assert!(!tries(false, true, true));
+    assert!(!tries(true, false, true));
+    assert!(!tries(true, true, false));
+    assert!(tries(true, true, true));
+}
+
+#[test]
+fn the_microphone_closes_as_the_user_goes_to_another_program_that_says_nothing() {
+    let mut r = Room::new("voice-front");
+    r.desk.set_holds(Some(|_| true));
+    r.tap();
+    r.pass(500);
+    assert!(r.mic());
+    r.front = false;
+    r.pass(1_500);
+    assert!(!r.mic());
+}
+
+#[test]
+fn words_left_while_an_asking_is_out_are_not_underlined_by_its_answer() {
+    let shown = |preedit: &str| {
+        let voice = youmo_wire::message::Voice { again_ms: 100, spoken: true, ..Default::default() };
+        Shown { preedit: preedit.into(), voice: Some(Box::new(voice)), ..Shown::default() }
+    };
+    let mut talk = Talk::default();
+    talk.enter(1);
+    talk.heard(&mut shown("ab"));
+    talk.ask(Kind::default(), None);
+    talk.tail_left();
+    talk.unsaid();
+    let mut answer = shown("abc");
+    talk.heard(&mut answer);
+    assert_eq!((answer.preedit.as_str(), talk.spoken()), ("", false));
+    assert_eq!(talk.ask(Kind::default(), None).left, 2);
+    let mut answer = shown("c");
+    talk.heard(&mut answer);
+    assert_eq!((answer.preedit.as_str(), talk.spoken()), ("c", true));
 }

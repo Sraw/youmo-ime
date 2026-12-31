@@ -848,10 +848,15 @@ function itself 7–300 ns.
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
   On Windows (`tsf-win`'s `service.rs`) the asking is a timer of the hidden window that hears the taskbar (`mode.rs`'s
-  `Ear`), and what the field is is read anew at each; there is none while the screen is locked. A sentence is told of once the edit session that put it in has run,
+  `Ear`), and what the field is is read anew at each; while the screen is locked it is as with an engine that does not
+  answer. A field entered again has a new number there, so a sentence waits for the user's return only in the field that is
+  still the focused one. The engine takes neither the key nor the field on the text service's word: a talk begins only
+  where Windows too says the key is down (`System::holds`) and that the program is the one in front, and the microphone
+  is kept open only while it stays in front. A sentence is told of once the edit session that put it in has run,
   which may be later; one the program refuses stays due and is tried again,
   in the place of the words that were underlined, which are plain text by then (`text.rs`'s `Kept`); where those are not
-  found any more it is not tried again, as nothing said may be there twice. A program that allows no composition gets the
+  found any more it is not tried again, as nothing said may be there twice. So too where the program took the underlined
+  words away, or changed them, and left the composition on: they count as put in. After ten seconds the talk is given up. A program that allows no composition gets the
   sentences and none of the underlined words. While the key is held the thread's mouse messages are watched (`mouse.rs`),
   and a click or a turn of the wheel is told before the key's release.
 - `desk-voice` (`youmo-desk-voice`): the process that has the microphone, spoken to in lines (`line`). `guard` closes the
@@ -860,7 +865,8 @@ function itself 7–300 ns.
   that hangs keeps nothing open. The engine's side (`desk`'s `voice::process`) starts, reads and watches it in threads too,
   and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
   said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds (five before the first) is gone: the
-  talk ends with what was heard. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
+  talk ends with what was heard. On Windows there is no such process unless the engine holds its own folder, and the
+  program is the administrators'. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
   is opened only once the pack is there and has room; Windows' microphone (`wasapi.rs`: shared mode, a stream the system brings to
   16 kHz) is written, but nothing recognizes there yet, as its library is not built; `--fake` makes words up. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it

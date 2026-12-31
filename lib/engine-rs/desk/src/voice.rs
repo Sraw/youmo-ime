@@ -117,6 +117,11 @@ pub struct Voice {
     key: i32,
     // a tap begins a talk: not with a screen reader, whose users tap Ctrl to silence it
     taps: bool,
+    // The system's word for whether a key, a keysym, is down. With it neither the key nor the field is taken on the text
+    // service's word alone, which a program without leave to listen could give: the microphone is open only for the
+    // program the user is in.
+    holds: Option<fn(i32) -> bool>,
+    front: bool,
     speech: Box<dyn Speech>,
     pressed: Option<Pressed>,
     talk: Option<Talk>,
@@ -142,6 +147,8 @@ impl Voice {
         Voice {
             key,
             taps: true,
+            holds: None,
+            front: false,
             speech,
             pressed: None,
             talk: None,
@@ -160,6 +167,19 @@ impl Voice {
 
     pub fn set_taps(&mut self, taps: bool) {
         self.taps = taps;
+    }
+
+    pub fn set_holds(&mut self, holds: Option<fn(i32) -> bool>) {
+        self.holds = holds;
+    }
+
+    /// Whether the program that asks or has the key is the one the user is in.
+    pub(crate) fn set_front(&mut self, front: bool) {
+        self.front = front;
+    }
+
+    fn is_held(&self) -> bool {
+        self.holds.is_none_or(|holds| self.front && holds(self.key))
     }
 
     /// Whether it is listened to, or words are on their way into a field.
@@ -201,7 +221,8 @@ impl Voice {
         }
         if !key.up {
             // Ctrl+Shift, whichever is first, is the system's own switch or a program's
-            let alone = key.states & (KeyStates::SHIFT | KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER) == 0;
+            let alone = self.is_held()
+                && key.states & (KeyStates::SHIFT | KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER) == 0;
             let pressed = alone.then_some(Pressed { field, key_ms: key.time_ms, since: now_ms });
             match self.talk.as_mut().filter(|t| t.field == field && !t.over) {
                 Some(talk) if !talk.closed => {
@@ -274,8 +295,10 @@ impl Voice {
         }
         if self.pressed.as_ref().is_some_and(|p| p.field == field && now_ms.saturating_sub(p.since) >= HOLD_MS) {
             self.pressed = None;
-            self.begin(field, true, now_ms);
-            return (true, None);
+            if self.is_held() {
+                self.begin(field, true, now_ms);
+                return (true, None);
+            }
         }
         self.pieces.iter_mut().filter(|w| w.field == field).for_each(|w| w.asked = now_ms);
         let first = self.pieces.iter().position(|w| w.field == field);
@@ -287,7 +310,9 @@ impl Voice {
         let Some(talk) = self.talk.as_mut().filter(|t| t.field == field) else { return (false, put) };
         talk.asked = now_ms;
         if !talk.over {
-            self.speech.order(Order::Asked, now_ms);
+            if self.holds.is_none() || self.front {
+                self.speech.order(Order::Asked, now_ms);
+            }
             if ask.clicked && talk.held {
                 self.settle(now_ms);
             }

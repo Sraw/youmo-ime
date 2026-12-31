@@ -215,6 +215,7 @@ struct Hearing {
     // it was ended from outside
     gone: Cell<bool>,
     ticked: Box<dyn Fn()>,
+    every_ms: Cell<Option<u32>>,
 }
 
 const TICK: usize = 1;
@@ -229,16 +230,23 @@ impl Ear {
             let hwnd =
                 CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 0, 0, None, None, Some(module), None)?;
             let procedure = std::mem::transmute::<*const (), WNDPROC>(GetWindowLongPtrW(hwnd, GWLP_WNDPROC) as _);
-            let hearing = Rc::new(Hearing { mode, procedure, gone: Cell::new(false), ticked: Box::new(ticked) });
+            let hearing = Rc::new(Hearing {
+                mode,
+                procedure,
+                gone: Cell::new(false),
+                ticked: Box::new(ticked),
+                every_ms: Cell::default(),
+            });
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&hearing) as _);
             SetWindowLongPtrW(hwnd, GWLP_WNDPROC, hears as *const () as _);
             Ok(Ear { hwnd, hearing })
         }
     }
 
-    /// Ticks from now on, each `every_ms`; None: no more.
+    /// Ticks from now on, each `every_ms`; None: no more. Set anew it begins again, so the same is left as it is: a key
+    /// held repeats faster than it ticks.
     pub fn ticks(&self, every_ms: Option<u32>) {
-        if self.hearing.gone.get() {
+        if self.hearing.gone.get() || self.hearing.every_ms.replace(every_ms) == every_ms {
             return;
         }
         // SAFETY: our own window, whose timer ends with it.

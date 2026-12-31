@@ -124,6 +124,11 @@ pub trait System {
         None
     }
 
+    /// What tells whether the key of a keysym is down, where the text services' word is not to be taken for it.
+    fn holds(&self) -> Option<fn(i32) -> bool> {
+        None
+    }
+
     /// Whether a screen reader is on: its users tap Control to silence it.
     fn reads_aloud(&self) -> bool {
         false

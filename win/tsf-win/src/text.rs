@@ -6,6 +6,7 @@ use crate::edit::put_cursor;
 use std::cell::{Cell, RefCell};
 use std::mem::ManuallyDrop;
 use std::ops::Range;
+use std::rc::Rc;
 use windows::Win32::Foundation::E_FAIL;
 use windows::Win32::UI::TextServices::{
     INSERT_TEXT_AT_SELECTION_FLAGS, ITfComposition, ITfCompositionSink, ITfContext, ITfContextComposition,
@@ -29,6 +30,19 @@ pub struct Text {
     kept: RefCell<Option<Kept>>,
     // the program lets no composition start
     refuses: Cell<bool>,
+    // the program took the underlined words away, or changed them
+    lost: Cell<bool>,
+    // an edit session is still to come
+    later: Cell<bool>,
+}
+
+/// While an edit session is still to come.
+pub struct Later(Rc<Text>);
+
+impl Drop for Later {
+    fn drop(&mut self) {
+        self.0.later.set(false);
+    }
 }
 
 // The words underlined where the program refused the sentence that was to take their place: plain text now, which it
@@ -70,6 +84,8 @@ impl Text {
             landed: RefCell::default(),
             kept: RefCell::default(),
             refuses: Cell::new(false),
+            lost: Cell::new(false),
+            later: Cell::new(false),
         }
     }
 
@@ -89,6 +105,22 @@ impl Text {
 
     pub fn refuses(&self) -> bool {
         self.refuses.get()
+    }
+
+    /// A composition is tried again: one context may have many fields.
+    pub fn tries_again(&self) {
+        self.refuses.set(false);
+    }
+
+    /// Whether the words underlined were not found there any more, since this was last asked: they and those due in their
+    /// place count as put in.
+    pub fn lost(&self) -> bool {
+        self.lost.take()
+    }
+
+    /// None: an edit session is still to come, which puts in all there is.
+    pub fn later(self: &Rc<Text>) -> Option<Later> {
+        (!self.later.replace(true)).then(|| Later(self.clone()))
     }
 
     /// `spoken`: what is typed is a talk's.
@@ -149,6 +181,11 @@ impl Text {
     /// The talk is over: no sentence comes again.
     pub fn forget(&self) {
         self.kept.take();
+    }
+
+    /// Nothing more goes in, and what is there stays.
+    pub fn stop(&self) {
+        self.due.replace(Due { leave: self.composition.borrow().is_some(), ..Due::default() });
     }
 
     /// The program would have none of it.
@@ -261,11 +298,48 @@ impl Text {
                 let _ = composition.GetRange().and_then(|r| self.put_right(&r, cookie, &written, None));
                 composition.EndComposition(cookie)?;
             }
+            if self.takes_over(cookie, piece.is_some()) {
+                match piece.take() {
+                    Some((piece, at)) => {
+                        commit.replace_range(at..at + piece.text.len(), "");
+                        self.landed.replace(Some(piece));
+                    }
+                    None => {
+                        self.due.borrow_mut().preedit = Default::default();
+                        self.lost.set(true);
+                    }
+                }
+            }
             if !commit.is_empty() {
                 self.commit(cookie, &commit, back, piece.map(|(p, _)| p))?;
             }
             self.compose(cookie, sink)
         }
+    }
+
+    // Whether a sentence or other words are due in place of the ones said, and the program has not left those as they were
+    // written: put in all the same they may be there twice. The composition is over then.
+    //
+    // SAFETY: for the caller: in the write session `cookie` is of.
+    unsafe fn takes_over(&self, cookie: u32, sentence: bool) -> bool {
+        let Some(composition) = self.composition().filter(|_| self.spoken.get()) else { return false };
+        let (written, at) = self.written.borrow().clone();
+        let more = {
+            let due = &self.due.borrow().preedit.0;
+            !due.is_empty() && *due != written
+        };
+        // SAFETY: the caller's session.
+        unsafe {
+            let Ok(range) = composition.GetRange() else { return false };
+            if !sentence && !more || read(&range, cookie).map_or(true, |now| own(&written, at, &now).is_some()) {
+                return false;
+            }
+            let _ = attribute::unmark(&self.context, cookie, &range);
+            self.composition.take();
+            self.written.take();
+            let _ = composition.EndComposition(cookie);
+        }
+        true
     }
 
     /// # Safety

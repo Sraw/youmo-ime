@@ -8,6 +8,7 @@ use std::time::Duration;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_RCONTROL, VK_RMENU};
 use windows::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, SPI_GETSCREENREADER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
 };
@@ -25,11 +26,15 @@ use youmo_win_common::place::{Door, Place};
 use youmo_win_common::{engine, installed, label, now_ms, program, who};
 use youmo_wire::message::Program;
 
+/// Beside this program alone.
+pub const VOICE: &str = "youmo-voice.exe";
+
 // between looks at whether this is still the engine told of
 const SETTLE: Duration = Duration::from_secs(5);
 
 /// Serves until the engine fails, the process then ending with it; returns where there is nothing to serve.
-pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
+/// `listens`: no other can take the place of the program that listens.
+pub fn run(data: &Path, log: Option<PathBuf>, listens: bool) -> i32 {
     if Place::read(Door::Typing).is_some_and(|p| p.lives()) {
         return 0;
     }
@@ -41,7 +46,7 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
         return 1;
     }
     let (to_engine, heard) = channel();
-    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs") };
+    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs"), listens };
     let setup = setup(data);
     if let Ok(theirs) = manage::settings_exe() {
         let _ = managing.write(Door::Managing);
@@ -88,6 +93,7 @@ struct Windows {
     log: RefCell<Option<Log>>,
     // the user's
     packs: PathBuf,
+    listens: bool,
 }
 
 impl System for Windows {
@@ -144,15 +150,18 @@ impl System for Windows {
     }
 
     fn listener(&self) -> Option<Listener> {
-        if !cfg!(feature = "voice") {
+        if !cfg!(feature = "voice") || !self.listens {
             return None;
         }
-        // beside this program alone, whose folder [main] holds
-        let program = std::env::current_exe().ok()?.with_file_name("youmo-voice.exe");
+        let program = std::env::current_exe().ok()?.with_file_name(VOICE);
         let fake = cfg!(feature = "fake-voice");
         let how = if fake { "--fake".to_owned() } else { format!("--packs={}", self.packs.display()) };
         // there is none for ARM
         program.is_file().then(|| Listener { program, args: vec![how] })
+    }
+
+    fn holds(&self) -> Option<fn(i32) -> bool> {
+        Some(holds)
     }
 
     fn reads_aloud(&self) -> bool {
@@ -169,6 +178,17 @@ impl System for Windows {
             None => diag::note(|| line),
         }
     }
+}
+
+// Whether a voice key is down.
+fn holds(key: i32) -> bool {
+    let key = match key {
+        0xffe4 => VK_RCONTROL,
+        0xffea => VK_RMENU,
+        _ => return false,
+    };
+    // SAFETY: a plain question.
+    unsafe { GetAsyncKeyState(key.0.into()) < 0 }
 }
 
 // NVDA and JAWS set the flag, which Windows' own Narrator does not.

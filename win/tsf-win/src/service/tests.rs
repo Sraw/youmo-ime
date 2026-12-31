@@ -32,7 +32,7 @@ use youmo_board::candidate_window::Target;
 use youmo_win_common::descriptor;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{BEFORE_MOST, Candidate, Card, Envelope, Look, Row};
+use youmo_wire::message::{BEFORE_MOST, Candidate, Card, Envelope, Look, Row, Voice};
 
 mod voice;
 
@@ -547,6 +547,10 @@ impl ITextStoreACP_Impl for Store_Impl {
         let (start, end) = self.0.selection.get();
         let query = flags & TS_IAS_QUERYONLY != 0;
         let change = if query { None } else { Some(self.0.put(start, end, &given(text, length))) };
+        let runs = if query { None } else { self.0.on_text.take() };
+        if let Some(f) = runs {
+            f();
+        }
         // SAFETY: TSF's out parameters, null where it wants none.
         unsafe {
             if let (Some(a), Some(b)) = (to_start.as_mut(), to_end.as_mut()) {

@@ -23,7 +23,8 @@ pub struct Talk {
     left: HashMap<u32, (u32, u32)>,
     // since when there is no answer
     missed: Option<u64>,
-    asked: bool,
+    // what an ask with no answer yet told of the characters left
+    asked: Option<u32>,
     // the voice key went down and no ask was answered since
     fresh: bool,
     clicked: bool,
@@ -40,12 +41,12 @@ impl Talk {
             return None;
         };
         let (left, told) = self.left.entry(self.context).or_default();
-        let early = !self.asked && *told != *left;
-        if self.asked {
-            (*told, self.clicked) = (*left, false);
+        let asked = self.asked.take();
+        if let Some(asked) = asked {
+            (*told, self.clicked) = (asked, false);
         }
-        self.fresh = !self.asked && (self.fresh || self.again_ms.is_none());
-        self.asked = false;
+        let early = *told != *left;
+        self.fresh = asked.is_none() && (self.fresh || self.again_ms.is_none());
         (self.again_ms, self.key) = (Some(voice.again_ms), voice.key);
         if early {
             self.spoken = 0;
@@ -80,7 +81,7 @@ impl Talk {
     /// An answer to [Talk::ask] did not come: whether the composition stays as it is, to be asked after again. Else it is
     /// left in the field as text.
     pub fn missed(&mut self, now_ms: u64) -> bool {
-        self.asked = false;
+        self.asked = None;
         if self.again_ms.is_none() {
             return false;
         }
@@ -121,8 +122,16 @@ impl Talk {
 
     /// The composition was left in the field as text, by the program or by the shell.
     pub fn tail_left(&mut self) {
+        if self.spoken == 0 {
+            return;
+        }
         let left = &mut self.left.entry(self.context).or_default().0;
         *left = left.wrapping_add(std::mem::take(&mut self.spoken));
+    }
+
+    /// The field has none of the talk's words underlined, and none are to be: they were refused, or [Talk::tail_left].
+    pub fn unsaid(&mut self) {
+        (self.spoken, self.after) = (0, None);
     }
 
     /// The field `context` is typed in now, before its answer is [Talk::heard]. What was underlined
@@ -133,8 +142,8 @@ impl Talk {
 
     /// `down`: whether the voice key is, where the system says.
     pub fn ask(&mut self, field: Field, down: Option<bool>) -> VoiceAsk {
-        self.asked = true;
         let left = self.left.get(&self.context).map_or(0, |l| l.0);
+        self.asked = Some(left);
         VoiceAsk { context: self.context, field, put: self.put, down, clicked: self.clicked, left }
     }
 }

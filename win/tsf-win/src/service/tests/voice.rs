@@ -3,7 +3,7 @@
 use super::*;
 use crate::mouse::saw;
 use windows::Win32::UI::Input::KeyboardAndMouse::VK_RCONTROL;
-use youmo_wire::message::{Piece, VoiceAsk};
+use youmo_wire::message::VoiceAsk;
 
 const RIGHT_CTRL: i32 = 0xffe4;
 
@@ -313,4 +313,139 @@ fn a_talk_is_asked_after_by_itself_and_whether_the_key_is_held() {
     std::thread::sleep(Duration::from_millis(50));
     pump();
     assert_eq!(p.asks().len(), since);
+}
+
+#[test]
+fn a_key_that_repeats_as_it_is_held_does_not_put_off_the_asking() {
+    let p = Program::new();
+    p.engine.model().leaves = Some(RIGHT_CTRL);
+    p.engine.model().talk = talk(None).map(|t| Voice { again_ms: 50, ..t });
+    p.voice_key(true);
+    let since = p.asks().len();
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let began = Instant::now();
+    while began.elapsed() < Duration::from_millis(500) {
+        // SAFETY: on the service's thread.
+        let taken = unsafe { keys.OnKeyDown(&p.context, WPARAM(VK_CONTROL.0.into()), LPARAM(1 | 1 << 24 | 1 << 30)) };
+        assert!(!taken.unwrap().as_bool());
+        pump();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(p.asks().len() - since >= 3, "{}", p.asks().len() - since);
+}
+
+#[test]
+fn a_new_engine_is_told_at_once_of_the_words_left_there_from_the_one_before() {
+    let p = Program::talking("a b");
+    p.engine.model().ends_after = Some(0);
+    p.service.speak();
+    {
+        let mut model = p.engine.model();
+        (model.talk, model.tail) = (None, String::new());
+    }
+    let (asked, began) = (p.asks().len(), Instant::now());
+    while p.asks().len() == asked {
+        assert!(began.elapsed() < Duration::from_secs(4));
+        std::thread::sleep(Duration::from_millis(20));
+        p.service.speak();
+    }
+    assert_eq!((p.asks()[asked].left, p.field.text().as_str(), p.composing()), (3, "a b", false));
+}
+
+#[test]
+fn the_words_of_a_screen_locked_for_long_stay_as_text() {
+    let p = Program::talking("a b");
+    AWAY.set(true);
+    let began = Instant::now();
+    while p.composing() {
+        assert!(began.elapsed() < Duration::from_secs(20));
+        std::thread::sleep(Duration::from_millis(100));
+        p.service.speak();
+    }
+    AWAY.set(false);
+    assert!(began.elapsed() > Duration::from_secs(4));
+    assert_eq!(p.field.text(), "a b");
+}
+
+#[test]
+fn a_program_that_runs_its_messages_as_a_sentence_goes_in_gets_it_once() {
+    for tail in ["a b", ""] {
+        let p = Program::talking(tail);
+        let service = p.service.clone();
+        *p.field.on_text.borrow_mut() = Some(Box::new(move || service.speak()));
+        p.hears(Some((1, "A B.")), "");
+        assert!(p.field.on_text.borrow().is_none());
+        p.hears(None, "");
+        assert_eq!((p.field.text().as_str(), p.last_ask().put), ("A B.", Some((1, 1))));
+    }
+}
+
+#[test]
+fn words_a_program_took_away_and_did_not_end_are_not_put_in_again() {
+    let emptied = |text: &str| {
+        let p = Program::talking("a b");
+        p.field.selection.set((0, 3));
+        p.field.types(text);
+        assert!(p.composing());
+        p
+    };
+    for text in ["", "x"] {
+        let p = emptied(text);
+        p.hears(Some((1, "A B.")), "c");
+        assert_eq!((p.field.text(), p.composing()), (format!("{text}c"), true));
+        p.hears(None, "c");
+        assert_eq!((p.last_ask().put, p.last_ask().left), (Some((1, 1)), 0));
+
+        let p = emptied(text);
+        p.hears(None, "a b c");
+        assert_eq!((p.field.text().as_str(), p.composing()), (text, false));
+        p.hears(None, "");
+        assert_eq!(p.last_ask().left, 5);
+        p.hears(None, "d");
+        assert_eq!(p.field.text(), format!("{text}d"), "the talk goes on after them");
+    }
+}
+
+#[test]
+fn a_talk_tries_a_composition_again_though_the_last_one_was_refused() {
+    let p = Program::talking("");
+    p.field.no_composition.set(true);
+    p.hears(None, "a b");
+    p.ends();
+    p.field.no_composition.set(false);
+    p.engine.model().talk = talk(None);
+    p.voice_key(true);
+    p.voice_key(false);
+    p.hears(None, "c d");
+    assert_eq!((p.field.text().as_str(), p.composing()), ("c d", true));
+}
+
+#[test]
+fn a_sentence_a_program_never_lets_in_ends_the_talk() {
+    let p = Program::talking("a b");
+    p.field.refuses.set(true);
+    p.hears(Some((1, "A B.")), "");
+    let (name, _) = p.service.owed.get().unwrap();
+    p.service.owed.set(Some((name, 0)));
+    p.hears(Some((1, "A B.")), "");
+    let asked = p.asks().len();
+    p.service.speak();
+    assert_eq!(p.asks().len(), asked);
+    p.field.refuses.set(false);
+    p.types("n");
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false), "nor does it come with the next key");
+}
+
+#[test]
+fn edits_put_off_do_not_pile_up() {
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c");
+    let waiting = p.field.waiting.borrow().len();
+    for tail in ["c d", "c d e"] {
+        p.hears(Some((1, "A B.")), tail);
+    }
+    assert_eq!(p.field.waiting.borrow().len(), waiting);
+    p.field.lets_in();
+    assert_eq!(p.field.text(), "A B.c d e");
 }
