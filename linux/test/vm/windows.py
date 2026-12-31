@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """A window to type in, of the toolkit named: gtk3, gtk4, qt6, or web, a page for a browser on port 8123. What is in it is
 in /tmp/said-<name> at each change. `low`: the cursor is at the foot of a full window.
-`secret`: a full window whose lower half is a password's field; its text is said too, after a |."""
+`secret`: a full window whose lower half is a password's field; its text is said too, after a |.
+`private`, of qt6: the field asks for nothing to be kept of it."""
 import http.server
 import os
 import sys
 
 name, low, secret = sys.argv[1], sys.argv[2:] == ["low"], sys.argv[2:] == ["secret"]
+private = sys.argv[2:] == ["private"]
 BEFORE = "\n" * 80 if low else ""
 
 
@@ -56,9 +58,12 @@ def gtk(version):
 
 
 def qt():
+    from PyQt6.QtCore import Qt
     from PyQt6.QtGui import QTextCursor
     from PyQt6.QtWidgets import QApplication, QLineEdit, QPlainTextEdit, QSizePolicy, QVBoxLayout, QWidget
     app, view = QApplication([name]), QPlainTextEdit(BEFORE)
+    if private:
+        view.setInputMethodHints(Qt.InputMethodHint.ImhSensitiveData)
     if secret:
         window, lower = QWidget(), QLineEdit(echoMode=QLineEdit.EchoMode.Password)
         halves = QVBoxLayout(window)

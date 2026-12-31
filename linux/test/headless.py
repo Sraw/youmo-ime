@@ -690,12 +690,12 @@ def kinds_by_ibus(fc, t):
         same([c.split()[-1] for c in heard if c.startswith("focus") and "none" not in c][-1:], ["secret"])
         # what the shell told last is still the password's text
         t.kind()
-        same(t.type("ni"), "ni")
+        same(t.type("ni "), "ni ")
         t.holds("一")
         t.type("hao")
         heard = fc.calls()
         holds([c for c in heard if c.startswith("key")], "an ordinary one again")
-        same([c.split(" ", 2)[2] for c in heard if c.startswith("before")], ["一"])
+        same([c.split(" ", 2)[2] for c in heard if c.startswith("before")], [] if old() else ["一"])
         t.type(" ")
 
 

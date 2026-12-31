@@ -709,7 +709,23 @@ def into_a_password(session, by="fcitx5"):
             if stays == ("你好",):
                 look(f"{what}: the word before it was learned", was != old)
             look(f"{what}: not learned", was and inside("learned") == was, len(was))
+            screen.click(width // 2, height // 4)
+            time.sleep(1)
+            screen.press("End")
+            screen.type("nihao ")
+            time.sleep(1.5)
+            look(f"{what}: Chinese again in the field above", said(window) == f"{left}你好|shishi3", repr(said(window)))
             stop("window")
+    opened("qt6", "private")
+    on() if by == "fcitx5" else on_by_ibus()
+    time.sleep(4)
+    was = inside("learned")
+    screen.type("shishi3")
+    time.sleep(4)
+    got = said("qt6")
+    look(f"{session.kind}, {by}, qt6, a private field: Chinese and not learned", len(got) == 2 and not got.isascii() and
+         inside("learned") == was, repr(got))
+    stop("window")
 
 
 def by_ibus(session, when):
