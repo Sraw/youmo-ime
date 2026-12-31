@@ -44,6 +44,8 @@ class SettingsSchemaTest {
             rows(ThemePrefs(sp), "theme")
         val schema = Json.parseToJsonElement(File(SCHEMA).readText()).jsonObject.getValue("settings").jsonArray
             .map { it.jsonObject }
+            // a computer's own are none of the app's
+            .filter { s -> s.getValue("platforms").jsonArray.any { it.jsonPrimitive.content == "android" } }
             // an input method page's sections are InputMethodSettings', SettingConditionsTest's
             .filter { it.string("store") != "engine" && !(it.string("store") == "row" && it["page"]?.jsonPrimitive?.content.orEmpty().startsWith("im:")) }.associate { it.string("key") to row(it) }
         val problems = kotlin.mapNotNull { k ->
