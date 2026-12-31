@@ -231,7 +231,7 @@ mod win {
                     if above.iter().any(|a| a == folder) {
                         fs::create_dir(folder).map_err(|_| Refused::Other)?;
                     }
-                    held.push(Held::folder(folder).map_err(|_| Refused::Other)?);
+                    held.push(stays(folder).map_err(|_| Refused::Other)?);
                 }
                 // a link too, or a disk mounted here
                 if fs::symlink_metadata(path).is_ok() {
@@ -281,6 +281,14 @@ mod win {
                 gone(&above);
             }
         }
+    }
+
+    // Held against another in its place, as [Held::folder] does it, but a disk mounted there is no link to elsewhere.
+    fn stays(folder: &Path) -> Result<File> {
+        let mut open = File::options();
+        open.read(true).share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0);
+        let held = open.custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0).open(folder)?;
+        if true_path(&held)?.as_os_str().eq_ignore_ascii_case(folder.as_os_str()) { Ok(held) } else { Err(refused()) }
     }
 
     // The innermost first, up to one that stays; one that was not made yet is passed over.
@@ -344,6 +352,10 @@ mod win {
             assert!(made.unwrap().status.success());
             assert!(gone_if_empty(&link.join("b")).is_err() && real.join("b").is_dir(), "through a link");
             assert!(gone_if_empty(&link).is_err() && link.is_symlink(), "a link");
+            assert!(stays(&link).is_err() && stays(&link.join("b")).is_err());
+            let held = stays(&real.join("b")).unwrap();
+            assert!(fs::rename(real.join("b"), real.join("c")).is_err() && gone_if_empty(&real.join("b")).is_err());
+            drop(held);
             assert!(gone_if_empty(&real).is_err() && real.join("b").is_dir(), "not empty");
             fs::write(real.join("f"), "").unwrap();
             assert!(gone_if_empty(&real.join("f")).is_err() && real.join("f").is_file(), "a file");

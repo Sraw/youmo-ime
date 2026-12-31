@@ -58,9 +58,12 @@ fn what_the_page_writes_into_is_read_only_to_ask_for_the_place() {
     assert!(misused(&format!("{page}; $Chosen\nSetOutPath $ChosenBefore")).is_empty());
 }
 
-// what is above it may be a user's, and only youmo-setup looks where a path leads before it deletes
+// what is above it may be a user's, and only youmo-setup looks where a path leads
 #[test]
-fn nothing_in_the_chosen_place_is_deleted_by_the_script() {
-    let deletes = |l: &&str| ["Delete ", "RMDir ", "Rename "].iter().any(|d| l.starts_with(d)) && l.contains("$Place");
-    assert_eq!(SCRIPT.lines().map(str::trim).filter(deletes).collect::<Vec<_>>(), Vec::<&str>::new());
+fn nothing_in_the_chosen_place_is_deleted_or_made_to_be_open_by_the_script() {
+    let does = |l: &&str| {
+        let deletes = ["Delete ", "RMDir ", "Rename "].iter().any(|d| l.starts_with(d));
+        l.contains("$Place") && (deletes || l.starts_with("FileOpen ") && !l.ends_with(" r"))
+    };
+    assert_eq!(SCRIPT.lines().map(str::trim).filter(does).collect::<Vec<_>>(), Vec::<&str>::new());
 }

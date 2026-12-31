@@ -30,7 +30,7 @@ use youmo_win_common::{descriptor, diag, installed};
 const LIST: &str = "files.txt";
 // what the installer reads after a `place`, in this program's folder
 const SAID: &str = "said";
-// in the build's folder in the place: the installer's own, open from before [check] till it ends, the text pack as it came,
+// in the build's folder in the place: the one the installer has open from before [check] till all is there, the text pack as it came,
 // as it is mapped, and one of its name that was not whole
 const OPEN: &str = "installing";
 const CAME: &str = "text.came";
@@ -209,6 +209,8 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
             fs::copy(own.join(LIST), folder.join(LIST))?;
             flushed(&folder.join(LIST))?;
         }
+        // made while the place is held: the installer, which has its path alone, only opens it
+        File::options().write(true).create_new(true).open(folder.join(OPEN))?;
         flushed(&own.join(LIST))
     };
     let record = |top: String| {

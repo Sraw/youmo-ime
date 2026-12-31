@@ -363,9 +363,10 @@ Function prepare
   ${EndIf}
   ${If} $4 == "0"
     ReadRegStr $Place HKLM "SOFTWARE\Youmo\Builds\$3" "Place"
-    ; first open, then looked at once more: from here on it is not another's
+    ; first open, then looked at once more: from here on it is not another's. Only to read, which makes none where the path
+    ; may lead by now.
     ClearErrors
-    FileOpen $Open "$Place\installing" a
+    FileOpen $Open "$Place\installing" r
     ${IfNot} ${Errors}
       ExecWait '"$INSTDIR\youmo-setup.exe" check' $4
       ${If} ${Errors}
