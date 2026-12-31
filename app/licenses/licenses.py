@@ -19,7 +19,7 @@ APPS = {
     "android": ("aarch64-linux-android", {ENGINE: ["youmo-engine-ffi"]}, []),
     "ios": ("aarch64-apple-ios", {ENGINE: ["youmo-engine-ios"]}, []),
     "ohos": ("aarch64-unknown-linux-ohos", {ENGINE: ["youmo-engine-ohos"]}, ["harmony/ink/licenses", "harmony/voice/licenses"]),
-    "windows": ("x86_64-pc-windows-msvc", {"win": ["youmo-tip", "youmo-engine-win", "youmo-settings-win", "youmo-setup"]},
+    "windows": ("x86_64-pc-windows-msvc", {"win": ["youmo-tip", "youmo-engine-win", "youmo-settings-win", "youmo-setup", "youmo-start"]},
                 ["win/licenses"]),
 }
 # the rules the clipboards of Android and HarmonyOS have

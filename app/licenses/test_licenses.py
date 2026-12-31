@@ -75,7 +75,7 @@ class LicensesTest(unittest.TestCase):
         self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", released)), set(licenses.APPS["windows"][1]["win"]))
         # the installer has all of the folder that script fills
         self.assertRegex(released, r'licenses\.py" windows "\$dir/licenses\.txt"')
-        self.assertIn('File "${FILES}/*"', licenses.read(licenses.REPO / "win/setup/installer/youmo.nsi"))
+        self.assertRegex(licenses.read(licenses.REPO / "win/setup/installer/youmo.nsi"), r'File /x youmo-setup\.exe [^\n]*"\${FILES}/\*"')
 
     def test_a_crate_with_no_licence_text_is_no_page(self):
         with tempfile.TemporaryDirectory() as folder:
