@@ -28,6 +28,20 @@ pub fn leaves_no_core() {
     }
 }
 
+/// For a program that asks the portals: a limit of 1 is what the kernel gives its own collectors of dumps, and leaves
+/// none for systemd-coredump or apport either. What it starts has the limit too, and may raise it again.
+pub fn leaves_no_core_by_limit() {
+    #[cfg(target_os = "linux")]
+    // SAFETY: `limit` is this function's own and good for both calls
+    unsafe {
+        let mut limit = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        if libc::getrlimit(libc::RLIMIT_CORE, &raw mut limit) == 0 {
+            limit.rlim_cur = limit.rlim_max.min(1);
+            libc::setrlimit(libc::RLIMIT_CORE, &raw const limit);
+        }
+    }
+}
+
 /// The user's folder: `$XDG_DATA_HOME/youmo`. None: there is no home to have one in.
 pub fn data() -> Option<PathBuf> {
     below(std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"))
@@ -52,6 +66,20 @@ mod tests {
         assert_eq!(dumpable(), 1);
         leaves_no_core();
         assert_eq!(dumpable(), 0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_limit_is_lowered_and_may_be_raised_again() {
+        let mut limit = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        // SAFETY: as above
+        let mut now = || unsafe {
+            assert_eq!(libc::getrlimit(libc::RLIMIT_CORE, &raw mut limit), 0);
+            (limit.rlim_cur, limit.rlim_max)
+        };
+        let most = now().1;
+        leaves_no_core_by_limit();
+        assert_eq!(now(), (most.min(1), most));
     }
 
     #[test]

@@ -793,6 +793,23 @@ def nothing_is_kept_of_a_password(fc):
 
 
 @case()
+def the_engine_leaves_no_core_and_shows_its_memory_to_nobody(fc):
+    fc.field()
+    other = subprocess.Popen(["sleep", "60"])
+    try:
+        # a container's root has no right to look into others, only into what may be dumped
+        holds(os.readlink(f"/proc/{other.pid}/exe"), "nothing to compare with")
+    finally:
+        other.kill()
+        other.wait()
+    for pid in f.pids():
+        try:
+            holds(False, os.readlink(f"/proc/{pid}/exe"))
+        except PermissionError:
+            continue
+
+
+@case()
 def a_terminal_has_the_marks_of_a_shell(fc):
     t = fc.field(f.PREEDIT, "org.kde.konsole")
     t.type("ni ,")
