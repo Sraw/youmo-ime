@@ -274,7 +274,8 @@ def a_version_that_speaks_anew_says_so_and_types_once_fcitx5_alone_is_started_ag
     try:
         put("next")
         t = fc.field(SHOWS)
-        told = type_on(fc, t, 15)
+        # the engine of before leaves first, which takes seconds
+        told = type_on(fc, t, 25)
         holds(any("更新过" in s for s in told), told)
         fc.stop()
         fc.start()

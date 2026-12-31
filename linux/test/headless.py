@@ -922,10 +922,10 @@ def without_the_text_pack_why_is_said_once_in_each_program(fc):
     fc.ready = True
     for program in ("gedit", "kate"):
         t = fc.field(SHOWS, program)
-        # a word each: one begun before the engine is there goes on without it
-        holds(f.wait(lambda: t.type(" n") or t.above, 20), "never said")
+        # a word each: one begun before the engine is there goes on without it. fcitx5's own 中 may be there first.
+        holds(f.wait(lambda: t.type(" n") or "还没有文字包" in t.above, 20), "never said")
         t.type("i ")
-        holds("还没有文字包" in t.above, t.above)
+        holds("还没有文字包" in t.above, f"{program}: {t.above!r}")
         same(t.text.replace(" n", ""), "i ", "the letters are the program's")
         f.pump(6)
         holds("还没有文字包" in t.above, "gone too soon")
@@ -939,7 +939,7 @@ def without_the_text_pack_why_is_said_once_in_each_program(fc):
     # one field for all programs
     t = fc.field(SHOWS, "gnome-shell")
     t.type("n")
-    holds("还没有文字包" in t.above, t.above)
+    holds("还没有文字包" in t.above, f"in the shell's: {t.above!r}")
     f.pump(8.5)
     t.type("i")
     same(t.above, "")
