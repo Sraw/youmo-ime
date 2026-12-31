@@ -2344,6 +2344,8 @@ export interface LayoutOpened {
   id: string;
   title: string;
   said: string;
+  /** The file's, decoded; '' where refused. */
+  text: string;
 }
 
 export interface LayoutInfo {
