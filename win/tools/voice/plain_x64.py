@@ -1,5 +1,6 @@
 """Of a function that several objects define the linker keeps one. No such function of youmo-voice may be kept from an
-object built for AVX where one built for plain x64 has it too: it would end the process on a processor without.
+object built for AVX where one built for plain x64 has it too: it would end the process on a processor without. llama.cpp's own do not count: it runs only once the processor was looked at
+(voice_models.rs, fa_cpu_missing).
 
 plain_x64.py <llvm-nm> <the program's /MAP> <youmo_voice.lib>
 """
@@ -30,12 +31,18 @@ def main(nm, link_map, lib):
         if m:
             defined[m[1]].add(at)
         elif line.endswith(":"):
-            at = re.split(r"[/\\]", line[:-1])[-1]
+            at = line[:-1].replace("\\", "/")
     ranks = collections.Counter(rank(o) for o in set().union(*defined.values()))
     known = sum(1 for name in kept if name in defined)
     if not ranks[0] or not ranks[1] or known < 1000:
         sys.exit(f"nothing to compare: objects {dict(ranks)}, {known} of the program's functions known")
-    wrong = [(name, o) for name, o in kept.items() if any(rank(d) < rank(o) for d in defined.get(name, ()))]
+    wrong = []
+    for name, o in kept.items():
+        # the map has no folders, and ggml's for AVX are known by theirs alone
+        last = o.split(":")[-1]
+        most = max((rank(d) for d in defined.get(name, ()) if d.split("/")[-1] == last), default=0)
+        if any(rank(d) < most for d in defined.get(name, ()) if "llama_cpp-build/" not in d):
+            wrong.append((name, o))
     for name, o in wrong[:20]:
         print(f"{name[:100]} is kept from {o}")
     if wrong:
