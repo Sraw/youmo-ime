@@ -75,8 +75,12 @@ impl Blank {
         }
         let client = self.clients.get_mut(&connection)?;
         if let Request::Focus { context, .. } = e.request {
-            if let Some(left) = client.typed_in().filter(|(_, of)| *of != 0 && context != Some(*of)) {
-                client.told.remove(&left);
+            // a password's by now or not
+            if let Some(Request::Focus { context: Some(left), field }) = client.focus.as_ref().map(|e| &e.request)
+                && field.program != Program::Untold
+                && context != Some(*left)
+            {
+                client.told.remove(&(0, *left));
             }
             client.focus = Some(e.clone());
         }
@@ -199,6 +203,7 @@ mod tests {
             (1, Program::Unknown, 40_000, true),
             (2, Program::Unknown, 40_000, true),
             (2, Program::Untold, 40_000, false),
+            (0, Program::Untold, 40_000, false),
             (3, Program::Untold, 40_000, false),
             (1, Program::Unknown, 48_000, true),
             (1, Program::Unknown, 56_000, false),
@@ -211,6 +216,13 @@ mod tests {
             );
             assert_eq!(!typed(&mut b, 2, at(ms, b'a'), true).1.is_empty(), said, "{context} {program:?}");
         }
+
+        // one that turned into a password's before it was left is forgotten too
+        let one = |secret| Field { secret, program: Program::Unknown, ..Field::default() };
+        say(&mut b, 2, Request::Focus { context: Some(1), field: one(true) }, true);
+        say(&mut b, 2, Request::Focus { context: None, field: Field::default() }, true);
+        say(&mut b, 2, Request::Focus { context: Some(1), field: one(false) }, true);
+        assert_eq!(typed(&mut b, 2, at(57_000, b'a'), true).1, "why");
 
         let pick = || Request::MenuPick { context: Some(1), id: SETTINGS.into() };
         say(&mut b, 1, pick(), false);
