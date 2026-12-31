@@ -527,10 +527,23 @@ fn all_that_was_said_goes_in_ahead_of_the_key_that_ends_the_talk() {
     {
         let mut model = p.engine.model();
         model.leaves = Some('n' as i32);
-        (model.talk, model.then) = (talk(Some((1, "A B."))), talk(Some((2, "c"))));
+        (model.talk, model.then) = (talk(Some((1, "A B."))), talk(Some((2, "c"))).into_iter().collect());
     }
     p.types("n");
     assert_eq!(p.field.text(), "A B.cn");
+}
+
+#[test]
+fn a_key_asks_three_times_at_most_for_what_was_said() {
+    let p = Program::talking("");
+    {
+        let mut model = p.engine.model();
+        model.leaves = Some('n' as i32);
+        model.talk = talk(Some((1, "a")));
+        model.then = [(2, "b"), (3, "c"), (4, "d"), (5, "e")].into_iter().filter_map(|t| talk(Some(t))).collect();
+    }
+    p.types("n");
+    assert_eq!(p.field.text(), "abcdn");
 }
 
 #[test]

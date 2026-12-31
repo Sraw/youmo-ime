@@ -98,7 +98,7 @@ struct Model {
     // how a talk goes, and its words underlined
     talk: Option<Voice>,
     // once the sentence it has is known to be in the field
-    then: Option<Voice>,
+    then: VecDeque<Voice>,
     tail: String,
     // what is shown of it has no look
     bare: bool,
@@ -226,8 +226,8 @@ impl Model {
             Request::Menu => Answer::Menu(Vec::new()),
             Request::Voice(ask) => {
                 let piece = self.talk.as_ref().and_then(|t| t.piece.as_ref()).map(|p| (p.talk, p.number));
-                if piece.is_some() && ask.put == piece && self.then.is_some() {
-                    self.talk = self.then.take();
+                if piece.is_some() && ask.put == piece && !self.then.is_empty() {
+                    self.talk = self.then.pop_front();
                 }
                 Answer::Shown(self.shown())
             }

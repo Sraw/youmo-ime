@@ -25,7 +25,7 @@ use youmo_scene::engine::measure::{TextMeasurer, TextMetrics};
 use youmo_scene::scene::Scene;
 use youmo_scene::shape::Rect;
 use youmo_scene::wire::{FORMAT, scene_bytes};
-use youmo_wire::link::{Link, Ports};
+use youmo_wire::link::{Link, Ports, Wait};
 use youmo_wire::message::{Answer, Field, Key, MenuLine, Program, Request, Shown, TELLS_MS};
 
 /// What the engine asks of the app, on the engine's thread.
@@ -338,7 +338,9 @@ impl<P: Ports> Typing<P> {
             self.link.tell(Request::Before { context, text: before.into() });
         }
         let letter = (!key.up && keys::is_letter(&key)).then(|| self.typed_as(&key));
-        let Some(Answer::Shown(shown)) = self.link.call(Request::Key { context, key }).map(|r| r.answer) else {
+        let wait = self.link.wait_from_now();
+        let answer = self.link.call_in(Request::Key { context, key }, wait).map(|r| r.answer);
+        let Some(Answer::Shown(shown)) = answer else {
             let spoken = self.talk.spoken();
             let left = self.lost();
             self.cut(Some(&key), if spoken { "" } else { &left.put });
@@ -352,7 +354,7 @@ impl<P: Ports> Typing<P> {
         let mut done = self.apply(shown, key.states == 0 && !keys::may_be_shortcut(&key));
         // the voice key's own press writes nothing
         if !key.up && !taken && key.sym != self.talk.key() {
-            done = self.rest_of(last, done);
+            done = self.rest_of(last, done, wait);
         }
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
@@ -368,10 +370,12 @@ impl<P: Ports> Typing<P> {
         MacShown { put: done.put + &left, window: false, ..MacShown::default() }
     }
 
-    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well.
-    fn rest_of(&mut self, mut last: Option<(u32, u32)>, mut done: MacShown) -> MacShown {
+    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well, all in
+    // the key's own `wait`.
+    fn rest_of(&mut self, mut last: Option<(u32, u32)>, mut done: MacShown, wait: Wait) -> MacShown {
         for _ in 0..3 {
-            let Some(more) = last.and_then(|_| self.speak(None)) else { break };
+            let left = last.filter(|_| !self.link.is_over(wait));
+            let Some(more) = left.and_then(|_| self.speak_in(None, wait)) else { break };
             done = MacShown { taken: false, put: done.put + &more.put, same: false, ..more };
             let next = piece_of(&self.shown);
             last = next.filter(|_| next != last);
@@ -469,6 +473,10 @@ impl<P: Ports> Typing<P> {
 
     // How the talk goes; None: there is none.
     fn speak(&mut self, down: Option<bool>) -> Option<MacShown> {
+        self.speak_in(down, self.link.wait_from_now())
+    }
+
+    fn speak_in(&mut self, down: Option<bool>, wait: Wait) -> Option<MacShown> {
         self.talk.again_ms()?;
         self.context.filter(|_| !self.field.secret)?;
         self.settle();
@@ -477,7 +485,7 @@ impl<P: Ports> Typing<P> {
         let says = |s: &Shown| (s.aux.clone(), s.tip.clone(), page::on_show(s));
         let was = says(&self.shown);
         let spoken = self.talk.spoken();
-        let done = match self.link.call(Request::Voice(ask)).map(|r| r.answer) {
+        let done = match self.link.call_in(Request::Voice(ask), wait).map(|r| r.answer) {
             Some(Answer::Shown(shown)) => self.apply(shown, true),
             _ if self.talk.missed(self.link.ports.now_ms()) => MacShown {
                 preedit: self.shown.preedit.clone(),
@@ -864,10 +872,11 @@ fn said(why: Ended) -> &'static str {
 mod tests {
     use super::*;
     use std::cell::RefCell;
+    use std::collections::VecDeque;
     use std::rc::Rc;
     use youmo_desk::blank::Blank;
     use youmo_wire::PROTO;
-    use youmo_wire::link::{Pipe, Welcome, hello};
+    use youmo_wire::link::{FIRST_MS, Pipe, Welcome, hello};
     use youmo_wire::message::{self, Envelope, Look, Reply};
 
     /// An engine that composes letters with a space before each `h`, puts in 你好 at a space, and turns at a Shift.
@@ -882,8 +891,10 @@ mod tests {
         answer: Option<Vec<u8>>,
         // what the voice key and a talk's asking are answered
         talk: Option<Shown>,
-        // and from the next one on
-        then: Option<Shown>,
+        // and the ones after it, the last for good
+        then: VecDeque<Shown>,
+        // ms to each answer
+        takes: u64,
     }
 
     #[derive(Clone, Default)]
@@ -903,7 +914,7 @@ mod tests {
                 }
                 Request::Key { key: Key { sym: 0xffea | 0xff0d, .. }, .. } | Request::Voice(_) => {
                     let shown = m.talk.clone().unwrap_or_default();
-                    m.talk = m.then.take().or(m.talk.take());
+                    m.talk = m.then.pop_front().or(m.talk.take());
                     Answer::Shown(shown)
                 }
                 Request::Key { key, .. } => {
@@ -937,8 +948,11 @@ mod tests {
             m.answer = e.request.answered().then(|| Reply { seq: e.seq, engine_us: 0, answer }.frame()[4..].to_vec());
             Some(())
         }
-        fn receive(&mut self, _: u64) -> Option<Vec<u8>> {
-            self.0.borrow_mut().answer.take()
+        fn receive(&mut self, most: u64) -> Option<Vec<u8>> {
+            let mut m = self.0.borrow_mut();
+            let takes = m.takes;
+            m.now += takes.min(most);
+            m.answer.take().filter(|_| takes <= most)
         }
     }
 
@@ -1449,12 +1463,49 @@ mod tests {
         talks(&desk, &mut t, talk("", None));
         talks(&desk, &mut t, talk("c", Some((1, "A B."))));
         // not known to be in yet, so the key's answer has it once more
-        desk.0.borrow_mut().then = Some(talk("", Some((2, "c"))));
+        desk.0.borrow_mut().then = [talk("", Some((2, "c")))].into();
         desk.0.borrow_mut().talk = Some(talk("", Some((1, "A B."))));
         let shown = press(&mut t, 0xff0d);
         assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.taken), ("c", "", false));
         let told = |r: &Request| matches!(r, Request::Voice(ask) if ask.put == Some((1, 2)));
         assert!(desk.0.borrow().said.iter().any(told));
+    }
+
+    // the key that ends a talk, with `rest` said after the piece it is answered with
+    fn ended(rest: impl IntoIterator<Item = Shown>, takes: u64) -> (Desk, MacShown) {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        talks(&desk, &mut t, talk("", Some((1, "A"))));
+        {
+            let mut m = desk.0.borrow_mut();
+            (m.then, m.takes, m.now) = (rest.into_iter().collect(), takes, 0);
+            m.said.clear();
+        }
+        let shown = press(&mut t, 0xff0d);
+        (desk, shown)
+    }
+
+    fn asks(desk: &Desk) -> usize {
+        desk.0.borrow().said.iter().filter(|r| matches!(r, Request::Voice(_))).count()
+    }
+
+    #[test]
+    fn a_key_asks_three_times_at_most_for_what_was_said() {
+        let (desk, shown) = ended([(2, "b"), (3, "c"), (4, "d"), (5, "e")].map(|p| talk("", Some(p))), 0);
+        assert_eq!((shown.put.as_str(), asks(&desk)), ("bcd", 3));
+    }
+
+    #[test]
+    fn a_key_and_what_it_asks_after_wait_no_longer_than_a_key() {
+        let rest = || [(2, "b"), (3, "c"), (4, "d")].map(|p| talk("x y", Some(p)));
+        // no answer to the second asking: what there is goes in, the underlined words behind it
+        let (desk, shown) = ended(rest(), FIRST_MS * 2 / 5);
+        assert_eq!((shown.put.as_str(), shown.preedit.as_str(), asks(&desk)), ("bx y", "", 2));
+        assert_eq!(desk.0.borrow().now, FIRST_MS);
+        // nothing is asked where no time is left, which would cost the connection
+        let (desk, shown) = ended(rest(), FIRST_MS / 2);
+        assert_eq!((shown.put.as_str(), asks(&desk)), ("bx y", 1));
+        assert!(desk.0.borrow().said.iter().all(|r| !matches!(r, Request::Hello { .. })));
     }
 
     #[test]

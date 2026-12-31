@@ -174,6 +174,11 @@ impl<P: Ports> Link<P> {
         Wait { since: self.ports.now_ms(), most: self.waits() }
     }
 
+    /// Whether a call made in `wait` would have no time left, and cost the connection for nothing.
+    pub fn is_over(&self, wait: Wait) -> bool {
+        self.ports.now_ms() >= wait.since + wait.most
+    }
+
     /// As [Link::call], for one of several asked at once.
     pub fn call_in(&mut self, request: Request, Wait { since, most }: Wait) -> Option<Reply> {
         debug_assert!(request.answered());

@@ -58,7 +58,7 @@ use youmo_win_common::held_keys::HeldKey;
 use youmo_win_common::now_ms;
 use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
-use youmo_wire::link::{Link, Welcome};
+use youmo_wire::link::{Link, Wait, Welcome};
 use youmo_wire::message::{self, Answer, Before, Key, Look, Piece, Reply, Request, Shown};
 
 // a key message, and whether of its release
@@ -506,6 +506,15 @@ impl State {
     }
 
     fn call(&self, request: Request) -> Option<Reply> {
+        self.call_in(request, self.wait_from_now()?)
+    }
+
+    // None: there is no engine.
+    fn wait_from_now(&self) -> Option<Wait> {
+        self.link.borrow().as_ref().map(Link::wait_from_now)
+    }
+
+    fn call_in(&self, request: Request, wait: Wait) -> Option<Reply> {
         let what = match request {
             Request::WouldTake { .. } => "would_take",
             Request::Key { .. } => "key",
@@ -516,7 +525,7 @@ impl State {
         let reply = {
             let mut link = self.link.borrow_mut();
             let link = link.as_mut().filter(|l| l.is_up())?;
-            link.call(request)
+            link.call_in(request, wait)
         };
         let took = start.elapsed().as_micros();
         match &reply {
@@ -1066,13 +1075,14 @@ impl TextService_Impl {
         self.put(&field.text)
     }
 
-    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well.
-    fn rest_of(&self, mut piece: Option<(u32, u32)>) {
+    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well, all in
+    // the key's own `wait`.
+    fn rest_of(&self, mut piece: Option<(u32, u32)>, wait: Wait) {
         for _ in 0..3 {
-            if piece.is_none() {
+            if piece.is_none() || self.link.borrow().as_ref().is_none_or(|l| l.is_over(wait)) {
                 return;
             }
-            self.speak();
+            self.speak_in(is_down(self.talk.borrow().key()), Some(wait));
             let next = said(&self.shown.borrow());
             piece = next.filter(|_| next != piece);
         }
@@ -1122,6 +1132,11 @@ impl TextService_Impl {
 
     // `down`: whether the voice key is
     fn speak_with(&self, down: Option<bool>) {
+        self.speak_in(down, None);
+    }
+
+    // `wait`: what is left of a key's
+    fn speak_in(&self, down: Option<bool>, wait: Option<Wait>) {
         if self.putting.get() {
             return;
         }
@@ -1141,7 +1156,8 @@ impl TextService_Impl {
         self.meet(true, false);
         self.moused();
         let ask = self.talk.borrow_mut().ask(kind, down);
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(Request::Voice(ask)) {
+        let answer = wait.or_else(|| self.wait_from_now()).and_then(|w| self.call_in(Request::Voice(ask), w));
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = answer {
             // where it allows no composition, what is said for good goes in all the same
             if !self.takes(shown) && field.text.refuses() {
                 field.text.drop_due();
@@ -1491,12 +1507,15 @@ impl TextService_Impl {
                 let leave = engine::may_open();
                 self.note(|| format!("the engine's leave to the front: {leave:?}"));
             }
-            if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
+            self.meet(false, false);
+            let wait = self.wait_from_now();
+            let answer = wait.and_then(|w| self.call_in(Request::Key { context, key }, w));
+            if let (Some(Reply { answer: Answer::Shown(shown), .. }), Some(wait)) = (answer, wait) {
                 let (taken, piece) = (shown.taken, said(&shown));
                 let taken = self.apply(shown) && taken;
                 // the voice key writes nothing, and an asking may find it up before the engine has heard that it went up
                 if !up && !taken && key.sym != self.talk.borrow().key() {
-                    self.rest_of(piece);
+                    self.rest_of(piece, wait);
                 }
                 if !up && keys::acts(key.sym) {
                     self.passes(!taken && keys::is_letter(&key));

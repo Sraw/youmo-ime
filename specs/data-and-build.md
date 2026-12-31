@@ -252,7 +252,7 @@ they stay: a pack carries no code.
 - **Android's licences page** (`LicensesFragment`): its data's rows are its own list, held to `credits.json`'s rows with no `only` by
   `test_licenses.py`; the libraries' are AboutLibraries'; the Rust crates' come with their texts, as MIT and BSD ask, from
   `licenses.py android`, which `:app:rustLicenses` writes to `raw/rust_licenses.json` (python3 and cargo in every app build). A desktop's
-  package has the same as a file: `licenses.py <windows|linux> <file>.txt [<target>]` (each desktop a row of `APPS`: its crates, and the
+  package has the same as a file: `licenses.py <windows|windows-voice|macos|linux> <file>.txt [<target>]` (each desktop a row of `APPS`: its crates, and the
   folder of what else is linked in, as `win/licenses`); macOS's is in the settings app, `Contents/Resources/licenses.txt`. A crate without a licence text stops it, till its repository's is in
   `app/licenses/texts/`.
 - **Taking out a 辅助码 table** (鹤形 or 虎码首末, should an author ask): `AuxScheme` (`stroke/aux_code.rs`), `AUX_SCHEMES`
