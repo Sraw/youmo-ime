@@ -845,7 +845,7 @@ fn voice(b: &mut Bench) -> Result<()> {
         }
         println!("# {rec}: {} words of the user's", said(e.user_words(None)).len());
         for _ in 0..b.rounds.div_ceil(4) {
-            let words = b.sheet.of(format!("{rec}: all of voice_words"), || t.voice_words(&chars, true));
+            let words = b.sheet.of(format!("{rec}: all of voice_words"), || t.voice().words(&chars, true));
             let all: Vec<RsUserWord> =
                 b.sheet.of(format!("{rec}: 1 the user's words read"), || said(e.user_words(None)));
             b.sheet.of(format!("{rec}: 2 whether each is held, words"), || {

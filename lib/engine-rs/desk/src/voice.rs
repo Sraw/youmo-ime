@@ -5,14 +5,16 @@
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
-use youmo_desk_voice::line::{Order, Said};
+use youmo_desk_voice::line::{Manner, Order, Said};
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_wire::message::{Key, Piece, Shown, VoiceAsk};
 
 use crate::system::Computer;
 
+mod language;
 mod process;
-pub use process::{Limits, Process};
+pub use language::answers;
+pub use process::{Answers, Limits, Process};
 
 /// Held this long it is no tap, and only then is the microphone opened.
 const HOLD_MS: u64 = 250;
@@ -126,6 +128,7 @@ pub struct Voice {
     // program the user is in.
     holds: Option<fn(i32) -> bool>,
     front: bool,
+    manner: Manner,
     speech: Box<dyn Speech>,
     pressed: Option<Pressed>,
     talk: Option<Talk>,
@@ -160,6 +163,7 @@ impl Voice {
             taps: true,
             holds: None,
             front: false,
+            manner: Manner::default(),
             speech,
             pressed: None,
             talk: None,
@@ -184,9 +188,14 @@ impl Voice {
         self.holds = holds;
     }
 
-    /// Whether the program that asks or has the key is the one the user is in.
-    pub(crate) fn set_front(&mut self, front: bool) {
-        self.front = front;
+    pub fn set_manner(&mut self, manner: Manner) {
+        self.manner = Manner { line: self.manner.line, ..manner };
+    }
+
+    /// `front`: whether the program that asks or has the key is the one the user is in; `line`: whether its field is a
+    /// search's, an address's or a number's.
+    pub(crate) fn set_there(&mut self, front: bool, line: bool) {
+        (self.front, self.manner.line) = (front, line);
     }
 
     fn is_held(&self) -> bool {
@@ -274,7 +283,7 @@ impl Voice {
 
     fn begin(&mut self, field: Field, held: bool, now_ms: u64) {
         self.talks = self.talks.wrapping_add(1);
-        self.speech.order(Order::Begin(self.talks), now_ms);
+        self.speech.order(Order::Begin(self.talks, self.manner), now_ms);
         self.talk = Some(Talk {
             number: self.talks,
             field,

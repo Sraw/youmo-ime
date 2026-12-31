@@ -2,11 +2,16 @@
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use youmo_desk::voice::{Limits, Listener, Process, Speech};
-use youmo_desk_voice::line::{Order, Said};
+use youmo_desk::voice::{Answers, Limits, Listener, Process, Speech};
+use youmo_desk_voice::ask::Ask;
+use youmo_desk_voice::line::{Manner, Order, Said};
 
 fn real() -> Listener {
     Listener::new(PathBuf::from(env!("CARGO_BIN_EXE_youmo-voice")), vec!["--fake".into()])
+}
+
+fn no_answers() -> Box<Answers> {
+    Box::new(|_| serde_json::Value::Null)
 }
 
 // asked every 50 ms until it says what `is`
@@ -28,9 +33,9 @@ const FAILED: &str = "语音识别出错";
 
 #[test]
 fn words_come_and_a_talk_after_another_has_the_same_process() {
-    let mut p = Process::new(real(), Limits::default());
+    let mut p = Process::new(real(), Limits::default(), no_answers());
     for talk in [4, 5] {
-        p.order(Order::Begin(talk), 0);
+        p.order(Order::Begin(talk, Manner::default()), 0);
         until(&mut p, |s| matches!(s, Said::Tail(_)));
         p.order(Order::Lift, 0);
         let all = until(&mut p, |s| matches!(s, Said::Over(_)));
@@ -50,11 +55,12 @@ fn one_that_dies_in_a_talk_is_told_of_and_the_next_talk_has_another() {
         mark.display(),
         env!("CARGO_BIN_EXE_youmo-voice")
     );
-    let mut p = Process::new(Listener::new("/bin/sh".into(), vec!["-c".into(), script]), Limits::default());
-    p.order(Order::Begin(1), 0);
+    let mut p =
+        Process::new(Listener::new("/bin/sh".into(), vec!["-c".into(), script]), Limits::default(), no_answers());
+    p.order(Order::Begin(1, Manner::default()), 0);
     let all = until(&mut p, |s| matches!(s, Said::Over(_)));
     assert_eq!(all, [(1, Said::Over(FAILED.into()))]);
-    p.order(Order::Begin(2), 0);
+    p.order(Order::Begin(2, Manner::default()), 0);
     until(&mut p, |s| matches!(s, Said::Tail(_)));
     let _ = std::fs::remove_file(&mark);
 }
@@ -70,7 +76,7 @@ impl Script {
         let _ = std::fs::remove_file(&mark);
         let script = format!("echo $$ > '{}'; {script}", mark.display());
         let args = vec!["-c".into(), script];
-        (Script(mark, String::new()), Process::new(Listener::new("/bin/sh".into(), args), limits))
+        (Script(mark, String::new()), Process::new(Listener::new("/bin/sh".into(), args), limits, no_answers()))
     }
 
     fn lives(&mut self) -> bool {
@@ -114,7 +120,7 @@ fn near(took: Duration, want: Duration) {
 #[cfg(unix)]
 fn one_that_answers_nothing_is_ended_with_no_word_from_anybody_and_told_of() {
     let (mut it, mut p) = Script::new("hangs", &format!("{OPENS}; {HANGS}"), Limits::default());
-    p.order(Order::Begin(1), 0);
+    p.order(Order::Begin(1, Manner::default()), 0);
     assert!(it.lives());
     p.order(Order::Asked, 0);
     near(it.outlives(Duration::from_secs(8)), Duration::from_secs(3));
@@ -127,7 +133,7 @@ fn one_that_hangs_as_the_talk_is_put_away_or_asked_for_no_more_is_ended_too() {
     let limits = Limits { hangs: Duration::from_millis(500), ..Limits::default() };
     for (how, most) in [("stop", 500), ("unasked", 1_500)] {
         let (mut it, mut p) = Script::new(how, &format!("{OPENS}; {HANGS}"), limits);
-        p.order(Order::Begin(1), 0);
+        p.order(Order::Begin(1, Manner::default()), 0);
         assert!(it.lives());
         if how == "stop" {
             p.order(Order::Stop, 0);
@@ -144,7 +150,7 @@ fn last_words_that_never_come_are_waited_for_only_so_long() {
     let limits = Limits { finish: Duration::from_millis(1_500), ..Limits::default() };
     let shuts = r#"read l; echo '{"talk":1,"mic":false}'; while read l; do echo '{"talk":1,"here":true}'; done"#;
     let (mut it, mut p) = Script::new("finish", &format!("{OPENS}; {shuts}"), limits);
-    p.order(Order::Begin(1), 0);
+    p.order(Order::Begin(1, Manner::default()), 0);
     assert!(it.lives());
     let lifted = Instant::now();
     p.order(Order::Lift, 0);
@@ -161,7 +167,7 @@ fn one_asked_once_more_after_its_talk_is_over_is_left_running() {
     let limits = Limits { hangs: Duration::from_millis(300), ..Limits::default() };
     let ends = r#"echo '{"talk":1,"mic":false}'; echo '{"talk":1,"over":""}'; exec sleep 60"#;
     let (mut it, mut p) = Script::new("over", &format!("{OPENS}; {ends}"), limits);
-    p.order(Order::Begin(1), 0);
+    p.order(Order::Begin(1, Manner::default()), 0);
     assert!(it.lives());
     std::thread::sleep(Duration::from_millis(200));
     p.order(Order::Asked, 0);
@@ -175,7 +181,7 @@ fn one_asked_once_more_after_its_talk_is_over_is_left_running() {
 fn one_whose_line_never_ends_is_ended_and_told_of() {
     let endless = r#"printf '{"talk":1,"tail":"'; exec tr '\0' a < /dev/zero"#;
     let (mut it, mut p) = Script::new("endless", &format!("{OPENS}; {endless}"), Limits::default());
-    p.order(Order::Begin(1), 0);
+    p.order(Order::Begin(1, Manner::default()), 0);
     let began = Instant::now();
     let all = until(&mut p, |s| matches!(s, Said::Over(_)));
     assert_eq!(all.last(), Some(&(1, Said::Over(FAILED.into()))));
@@ -189,7 +195,7 @@ fn one_put_away_in_order_is_left_running() {
     let limits = Limits { hangs: Duration::from_millis(300), finish: Duration::from_millis(1_500) };
     let real = format!("exec '{}' --fake", env!("CARGO_BIN_EXE_youmo-voice"));
     let (mut it, mut p) = Script::new("kept", &real, limits);
-    p.order(Order::Begin(1), 0);
+    p.order(Order::Begin(1, Manner::default()), 0);
     until(&mut p, |s| matches!(s, Said::Tail(_)));
     p.order(Order::Stop, 0);
     std::thread::sleep(Duration::from_millis(2_000));
@@ -198,7 +204,26 @@ fn one_put_away_in_order_is_left_running() {
 
 #[test]
 fn no_such_program_is_told_of() {
-    let mut p = Process::new(Listener::new("/nowhere/youmo-voice".into(), Vec::new()), Limits::default());
-    p.order(Order::Begin(9), 0);
+    let mut p = Process::new(Listener::new("/nowhere/youmo-voice".into(), Vec::new()), Limits::default(), no_answers());
+    p.order(Order::Begin(9, Manner::default()), 0);
     assert_eq!(until(&mut p, |s| matches!(s, Said::Over(_))), [(9, Said::Over(FAILED.into()))]);
+}
+
+#[test]
+#[cfg(unix)]
+fn what_it_asks_is_answered_whoever_it_is_that_talks() {
+    let asking = r#"{"ask":7,"of":{"alike":"公式"}}"#;
+    // the answer it was given, as its last words
+    let script = format!(
+        r#"read a; echo '{asking}'; while read b; do case $b in answer*) break;; esac; done; echo "{{\"talk\":1,\"over\":\"${{b#answer }}\"}}"; sleep 9"#
+    );
+    let listener = Listener::new("/bin/sh".into(), vec!["-c".into(), script]);
+    let answers = Box::new(|ask: &Ask| match ask {
+        Ask::Alike(text) => (text.len() as u32).into(),
+        _ => serde_json::Value::Null,
+    });
+    let mut p = Process::new(listener, Limits::default(), answers);
+    p.order(Order::Begin(1, Manner::default()), 0);
+    let all = until(&mut p, |s| matches!(s, Said::Over(_)));
+    assert_eq!(all, [(1, Said::Over("7 2".into()))]);
 }

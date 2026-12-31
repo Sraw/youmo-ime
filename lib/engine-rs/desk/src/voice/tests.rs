@@ -38,7 +38,7 @@ impl Speech for Listens {
         let mut i = self.0.borrow_mut();
         i.asked = now_ms;
         match order {
-            Order::Begin(talk) => (i.talk, i.mic, i.begun) = (Some((talk, Fake::new(now_ms))), true, i.begun + 1),
+            Order::Begin(talk, _) => (i.talk, i.mic, i.begun) = (Some((talk, Fake::new(now_ms))), true, i.begun + 1),
             Order::Asked => {}
             Order::Lift => {
                 i.mic = false;

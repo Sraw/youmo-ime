@@ -224,7 +224,7 @@ fn a_talks_stretches_are_kept_only_where_it_asks() {
     {
         let mut t = open_with(&format!("voice-ask-stretches-{i}"), &[("找徐静", -3.0, "zhao xu jing")]);
         t.field("", None, false, true, true).unwrap();
-        t.voice_stretches(&[u("我找"), u("徐静")], now);
+        t.voice().stretches(&[u("我找"), u("徐静")], now);
         talked(&mut t, "我找徐静", false, NOW);
         let said = retyped(&mut t, "xujing", "徐婧")
             .and_then(|w| t.voice_asks(w, Some(&u("我找徐婧")), Some(&[]), false, NOW).unwrap());

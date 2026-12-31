@@ -107,8 +107,8 @@ def check_program(name, exe, least, signed):
     need(not any(k in exe.read_bytes() for k in test_keys()), f"{name}: trusts packs signed with the test key")
     said = subprocess.run(["codesign", "-dvv", exe], capture_output=True, text=True).stderr
     need(re.search(r"flags=\S*\bruntime\b", said), f"{name}: without the hardened runtime")
-    # those of an app are check_rights'
-    need("/Contents/MacOS/" in name or not rights(exe), f"{name}: may {sorted(rights(exe))}, which nothing needs")
+    # those of an app's own programs are check_rights', and an app within one has none
+    need("/Contents/MacOS/" in name and name.count(".app/") == 1 or not rights(exe), f"{name}: may {sorted(rights(exe))}, which nothing needs")
     if signed:
         need(re.search(r"^Authority=Developer ID Application: ", said, re.M), f"{name}: not signed with a Developer ID")
         need(re.search(r"^Timestamp=", said, re.M), f"{name}: signed without a timestamp")

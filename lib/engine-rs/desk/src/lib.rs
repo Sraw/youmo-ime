@@ -28,6 +28,7 @@ use std::time::{Duration, Instant};
 use voice::Voice;
 use youmo_board::hardware_keys::{HardwareKeys, Switching, TakenKey};
 use youmo_board::hardware_shortcuts::{self as shortcuts, Action, Press};
+use youmo_desk_voice::line::Manner;
 use youmo_engine::runtime::im;
 use youmo_host::full_width::FullWidth;
 use youmo_host::key::{KeyStates, KeySyms};
@@ -472,10 +473,10 @@ impl Desk {
                     self.leave();
                     self.take_focus((id, ask.context));
                 }
-                let hears = self.hears_voice();
+                let (hears, line) = (self.hears_voice(), self.kind().address);
                 let (began, put) = match &mut self.voice {
                     Some(voice) if hears && !self.focus.is_none_or(|f| f.0 != id) => {
-                        voice.set_front(self.front);
+                        voice.set_there(self.front, line);
                         voice.asked((id, ask.context), ask, now_ms)
                     }
                     _ => (false, None),
@@ -718,6 +719,13 @@ impl Desk {
         }
     }
 
+    /// How what is said is written, the field's part aside.
+    pub fn set_voice_manner(&mut self, manner: Manner) {
+        if let Some(voice) = &mut self.voice {
+            voice.set_manner(manner);
+        }
+    }
+
     /// Whether a tap of the voice key begins a talk; held, it always does.
     pub fn set_taps(&mut self, taps: bool) {
         if let Some(voice) = &mut self.voice {
@@ -739,10 +747,10 @@ impl Desk {
     }
 
     fn voice_key(&mut self, key: &Key) -> voice::Went {
-        let hears = self.hears_voice();
+        let (hears, line) = (self.hears_voice(), self.kind().address);
         match (&mut self.voice, self.focus) {
             (Some(voice), Some(field)) if hears => {
-                voice.set_front(self.front);
+                voice.set_there(self.front, line);
                 voice.key(field, key, self.now_ms)
             }
             _ => voice::Went::On,

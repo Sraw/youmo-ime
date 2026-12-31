@@ -4,6 +4,7 @@
 //! What listens on the computers, a process of its own beside the engine: orders in on its standard input, what it heard
 //! out on its standard output, a line each. The engine has the types from here.
 
+pub mod ask;
 pub mod fake;
 pub mod guard;
 pub mod line;

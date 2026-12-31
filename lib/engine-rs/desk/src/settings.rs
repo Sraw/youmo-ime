@@ -5,10 +5,13 @@
 use crate::bindings::{Bindings, DESK_SHORTCUTS};
 use crate::system::Computer;
 use serde_json::{Map, Value as Json};
+use youmo_desk_voice::line::Manner;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::SCHEMES;
 use youmo_settings::schema::{self, Check, Kind, SettingDef, Store, TextRule, Value};
 use youmo_themes::{BUILT_IN, Slots};
+use youmo_voice::end::Mode;
+use youmo_voice::quiet::Sensitivity;
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
 pub const METHODS: &str = "input_methods";
@@ -35,6 +38,10 @@ pub const AUTOCORRECT: &str = "desk_english_autocorrect";
 // a computer's own as well
 const PAGE_KEYS: &str = "desk_page_keys";
 const VOICE_KEY: &str = "desk_voice_key";
+const END_MARK: &str = "voice_end_mark";
+const MARKS_AS_SPACES: &str = "voice_marks_as_spaces";
+const UNITS: &str = "voice_unit_symbols";
+const SENSITIVITY: &str = "voice_sensitivity";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
@@ -61,6 +68,8 @@ pub struct Settings {
     pub page_keys: Option<(char, char)>,
     /// The key to speak by, as the setting has it ([crate::voice::key]).
     pub voice_key: String,
+    /// How what is said is written; [Settings::use_habits] is not in it.
+    pub voice: Manner,
     /// What was left out, and why.
     pub wrong: Vec<String>,
     /// Nobody's: settings.json is not read yet, or does not read.
@@ -101,6 +110,7 @@ impl Default for Settings {
             shortcuts: Bindings::default(),
             page_keys: None,
             voice_key: String::new(),
+            voice: Manner::default(),
             wrong: Vec::new(),
             stand_in: true,
         }
@@ -170,6 +180,10 @@ impl Settings {
                     }
                 }
                 (_, Value::Text(t), VOICE_KEY) => out.voice_key.clone_from(t),
+                (_, Value::Text(t), END_MARK) => out.voice.end = Mode::by_name(t),
+                (_, Value::Text(t), SENSITIVITY) => out.voice.sensitivity = Sensitivity::by_name(t),
+                (_, Value::Bool(on), MARKS_AS_SPACES) => out.voice.marks_as_spaces = *on,
+                (_, Value::Bool(on), UNITS) => out.voice.units = *on,
                 (_, Value::Text(t), DESK_SHORTCUTS) => {
                     let (set, wrong) = Bindings::read(t);
                     out.shortcuts = set;

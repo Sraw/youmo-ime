@@ -1444,6 +1444,7 @@ dependencies = [
  "youmo-settings",
  "youmo-themes",
  "youmo-typist",
+ "youmo-voice",
  "youmo-wire",
  "youmo-zip",
 ]

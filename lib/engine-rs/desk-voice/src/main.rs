@@ -11,7 +11,8 @@
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
 use std::sync::mpsc::{self, RecvTimeoutError};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
+use youmo_desk_voice::ask::{Ask, read_answer};
 use youmo_desk_voice::guard::{Close, Limits};
 use youmo_desk_voice::line::{Order, Said};
 
@@ -133,6 +134,8 @@ mod driver {
 }
 
 const LOOK: Duration = Duration::from_millis(20);
+// less than the talk waits for the language itself
+const ANSWERS: Duration = Duration::from_millis(900);
 /// The models are given up this long after the last talk, and the process with them, as only that gives all the memory
 /// back.
 const KEEP: Duration = Duration::from_secs(120);
@@ -166,6 +169,7 @@ fn main() -> ExitCode {
         return if done.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
     }
     let (to, heard) = mpsc::channel();
+    let (answers, answered) = mpsc::channel();
     let (talker, device): (Box<dyn Talker>, Box<dyn Device>) = if is("--fake") {
         #[cfg(unix)]
         if is("--stuck") {
@@ -190,7 +194,7 @@ fn main() -> ExitCode {
                 let read = |place: &str| std::fs::read(std::env::current_exe().ok()?.with_file_name(place)).ok();
                 // without it the quiet between two sentences is told by the words alone
                 let silero = read("../Resources/silero_vad.ort").or_else(|| read("silero_vad.ort")).unwrap_or_default();
-                (Box::new(real::Real::new(packs.into(), silero, to.clone())), device)
+                (Box::new(real::Real::new(packs.into(), silero, to.clone(), Engine::new(answered))), device)
             }
             _ => {
                 eprintln!("youmo-voice: --fake, or --packs=<dir> where there is a microphone it knows");
@@ -204,12 +208,16 @@ fn main() -> ExitCode {
     std::thread::spawn(move || opens.run(&*device));
     std::thread::spawn(move || {
         for line in std::io::stdin().lock().lines() {
-            let Some(order) = line.ok().map(|l| Order::read(&l)) else { break };
-            let Some(order) = order else { continue };
+            let Ok(line) = line else { break };
+            if let Some(answer) = read_answer(&line) {
+                let _ = answers.send(answer);
+                continue;
+            }
+            let Some(order) = Order::read(&line) else { continue };
             match order {
                 Order::Asked => reads.asked(),
                 Order::Lift => reads.lifted(),
-                Order::Begin(_) | Order::Stop => reads.close(None),
+                Order::Begin(..) | Order::Stop => reads.close(None),
             }
             let _ = to.send(Heard::Order(order));
         }
@@ -257,6 +265,32 @@ fn now_ms() -> u64 {
     SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
+/// The engine, asked.
+struct Engine {
+    next: u64,
+    answers: mpsc::Receiver<(u64, serde_json::Value)>,
+}
+
+impl Engine {
+    fn new(answers: mpsc::Receiver<(u64, serde_json::Value)>) -> Engine {
+        Engine { next: 0, answers }
+    }
+
+    /// None: it did not answer in time.
+    fn ask(&mut self, ask: &Ask) -> Option<serde_json::Value> {
+        self.next += 1;
+        write(&ask.line(self.next));
+        let until = Instant::now() + ANSWERS;
+        loop {
+            let (id, said) = self.answers.recv_timeout(until.saturating_duration_since(Instant::now())).ok()?;
+            // a late one is of a question given up on
+            if id == self.next {
+                return Some(said);
+            }
+        }
+    }
+}
+
 struct Talk {
     number: u32,
     // told at its end, for what it says itself
@@ -275,9 +309,9 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
             Err(_) => return,
         };
         let now = now_ms();
-        if let Some(Heard::Order(Order::Begin(number))) = next {
+        if let Some(Heard::Order(Order::Begin(number, manner))) = next {
             talker.stop();
-            let over = talker.begin(now).err();
+            let over = talker.begin(manner, now).err();
             // here and not where orders are read, so that it opens for nobody who hangs, nor where nothing can recognize
             if over.is_none() {
                 mic.open(number);
@@ -348,8 +382,12 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
 }
 
 fn tell(talk: u32, said: &Said) {
+    write(&said.line(talk));
+}
+
+fn write(line: &str) {
     let mut out = std::io::stdout().lock();
-    if writeln!(out, "{}", said.line(talk)).and_then(|()| out.flush()).is_err() {
+    if writeln!(out, "{line}").and_then(|()| out.flush()).is_err() {
         // the engine reads no more
         leave();
     }

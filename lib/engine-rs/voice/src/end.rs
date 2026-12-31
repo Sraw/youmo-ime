@@ -28,6 +28,23 @@ pub enum Mode {
     Drop,
 }
 
+impl Mode {
+    const ALL: [Mode; 3] = [Mode::Auto, Mode::Keep, Mode::Drop];
+
+    /// The setting's stored value; Auto for any other.
+    pub fn by_name(name: &str) -> Self {
+        Self::ALL.into_iter().find(|m| m.name() == name).unwrap_or(Mode::Auto)
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Mode::Auto => "Auto",
+            Mode::Keep => "Keep",
+            Mode::Drop => "Drop",
+        }
+    }
+}
+
 /// What of a field's traits the end reads.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FieldTraits {

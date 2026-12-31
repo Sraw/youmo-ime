@@ -12,7 +12,8 @@ use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnVa
 use napi_ohos::{Env, Result, Task};
 use youmo_board::voice_ask::Now;
 use youmo_engine_ffi::RsVoiceSet;
-use youmo_typist::typist::{Level, Typist};
+use youmo_typist::typist::Level;
+use youmo_typist::voice::Language;
 use youmo_voice::end::{self, FieldTraits};
 use youmo_voice::jtext::Text;
 use youmo_voice::quiet::Sensitivity;
@@ -754,7 +755,7 @@ impl Voice {
         let at = std::time::Instant::now();
         let chars = self.chars(&pack);
         let words = match engine {
-            Some(e) => e.typist.voice_words(&chars, talk.habits),
+            Some(e) => e.typist.voice().words(&chars, talk.habits),
             None => youmo_typist::voice::VoiceWords::none(),
         };
         // on the keyboard's thread, before the microphone opens: watched for how long it holds both up
@@ -774,7 +775,7 @@ impl Voice {
             // `VoiceHoldSession`: what is held is typed at the lift
             as_it_goes: composes && hold.is_none() && !pressed,
             composes,
-            end_mark: voice::end_mark(&talk.end_mark),
+            end_mark: end::Mode::by_name(&talk.end_mark),
             field: end::field(&traits, package),
             polish_hinted: Vec::new(),
             enhanced: matches!(pack.engine, VoiceEngine::Fun),
@@ -973,29 +974,29 @@ impl Voice {
 
 impl Voice {
     fn turns(&mut self, engine: Option<&Engine>, now: Now) -> Vec<VoiceTurn> {
-        let typist = engine.map(|e| &e.typist);
+        let language = engine.map(|e| e.typist.voice());
         let set = &mut self.set;
-        let turns = self.inner.turn(&mut |ask| answer(typist, set, ask, now));
+        let turns = self.inner.turn(&mut |ask| answer(language.as_ref(), set, ask, now));
         turns.into_iter().map(VoiceTurn::from).collect()
     }
 }
 
-fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, ask: &Ask, now: Now) -> Answer {
-    let Some(t) = typist else { return Answer::None };
+fn answer(language: Option<&Language>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, ask: &Ask, now: Now) -> Answer {
+    let Some(l) = language else { return Answer::None };
     match ask {
-        Ask::Boundaries(texts) => Answer::Boundaries(t.voice_boundaries(texts)),
-        Ask::LogProbs(texts) => Answer::LogProbs(t.voice_log_probs(texts)),
+        Ask::Boundaries(texts) => Answer::Boundaries(l.boundaries(texts)),
+        Ask::LogProbs(texts) => Answer::LogProbs(l.log_probs(texts)),
         Ask::Pick(homophones, text, before, blocked) => {
             let at = Arc::as_ptr(homophones) as usize;
             if set.as_ref().is_none_or(|(was, _)| *was != at) {
-                *set = t.voice_set(homophones).map(|s| (at, s));
+                *set = l.set(homophones).map(|s| (at, s));
             }
             let Some((_, s)) = set.as_ref() else { return Answer::Pick(None) };
-            Answer::Pick(t.voice_pick(s.clone(), text, before, blocked))
+            Answer::Pick(l.pick(s.clone(), text, before, blocked))
         }
-        Ask::Alike(text) => Answer::Alike(t.voice_alike(text)),
+        Ask::Alike(text) => Answer::Alike(l.alike(text)),
         Ask::Stretches(texts) => {
-            t.voice_stretches(texts, now);
+            l.stretches(texts, now);
             Answer::None
         }
     }

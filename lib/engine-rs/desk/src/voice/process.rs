@@ -8,10 +8,16 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
+use youmo_desk_voice::ask::{Ask, answer};
 use youmo_desk_voice::guard::ASKED_MS;
 use youmo_desk_voice::line::{Order, Said};
 
 use super::{Listener, Speech};
+
+/// What the engine says to the process's askings, on the thread that reads them.
+pub type Answers = dyn Fn(&Ask) -> serde_json::Value + Send + Sync;
+// the orders and the answers are each a thread's
+type To = Arc<Mutex<ChildStdin>>;
 
 const LOOK: Duration = Duration::from_millis(50);
 const LINE_MOST: u64 = 1 << 18;
@@ -57,7 +63,7 @@ impl State {
         let now = Instant::now();
         let hangs = now + limits.hangs;
         match order {
-            Order::Begin(talk) => {
+            Order::Begin(talk, _) => {
                 (self.talk, self.last, self.begun) = (Some(talk), talk, false);
                 (self.answer_by, self.shut_by, self.finish_by) = (None, None, None);
             }
@@ -148,11 +154,12 @@ pub struct Process {
 }
 
 impl Process {
-    pub fn new(listener: Listener, limits: Limits) -> Process {
+    pub fn new(listener: Listener, limits: Limits, answers: Box<Answers>) -> Process {
         let shared = Arc::new(Shared::default());
         let (to, orders) = channel();
         let (writes, watches) = (shared.clone(), shared.clone());
-        std::thread::spawn(move || write(&listener, limits, &writes, &orders));
+        let answers = answers.into();
+        std::thread::spawn(move || write(&listener, limits, &writes, &orders, &answers));
         std::thread::spawn(move || watch(&watches));
         Process { shared, limits, to }
     }
@@ -193,12 +200,12 @@ fn watch(shared: &Shared) {
     }
 }
 
-fn write(listener: &Listener, limits: Limits, shared: &Arc<Shared>, orders: &Receiver<Order>) {
-    let mut to: Option<(u32, ChildStdin)> = None;
+fn write(listener: &Listener, limits: Limits, shared: &Arc<Shared>, orders: &Receiver<Order>, answers: &Arc<Answers>) {
+    let mut to: Option<(u32, To)> = None;
     for order in orders {
-        let Order::Begin(talk) = order else {
-            if let Some((_, to)) = &mut to {
-                let _ = send(to, order);
+        let Order::Begin(talk, _) = order else {
+            if let Some((_, to)) = &to {
+                let _ = send(to, &order.line());
             }
             continue;
         };
@@ -216,18 +223,18 @@ fn write(listener: &Listener, limits: Limits, shared: &Arc<Shared>, orders: &Rec
             shared.1.notify_all();
         };
         // it ends by itself some time after a talk
-        let written = to.as_mut().is_some_and(|(_, to)| {
+        let written = to.as_ref().is_some_and(|(_, to)| {
             begins(&mut shared.state());
-            send(to, order)
+            send(to, &order.line())
         });
         if written {
             shared.state().writes(talk);
             continue;
         }
-        to = start(listener, limits, shared);
-        let written = to.as_mut().is_some_and(|(_, to)| {
+        to = start(listener, limits, shared, answers);
+        let written = to.as_ref().is_some_and(|(_, to)| {
             begins(&mut shared.state());
-            send(to, order)
+            send(to, &order.line())
         });
         let mut state = shared.state();
         if written {
@@ -238,18 +245,19 @@ fn write(listener: &Listener, limits: Limits, shared: &Arc<Shared>, orders: &Rec
     }
 }
 
-fn send(to: &mut ChildStdin, order: Order) -> bool {
-    writeln!(to, "{}", order.line()).and_then(|()| to.flush()).is_ok()
+fn send(to: &To, line: &str) -> bool {
+    let mut to = to.lock().unwrap_or_else(PoisonError::into_inner);
+    writeln!(to, "{line}").and_then(|()| to.flush()).is_ok()
 }
 
-fn start(listener: &Listener, limits: Limits, shared: &Arc<Shared>) -> Option<(u32, ChildStdin)> {
+fn start(listener: &Listener, limits: Limits, shared: &Arc<Shared>, answers: &Arc<Answers>) -> Option<(u32, To)> {
     let mut command = Command::new(&listener.program);
     command.args(&listener.args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000);
     let mut child = command.spawn().ok()?;
     (listener.runs)(&child);
-    let (to, from) = (child.stdin.take()?, child.stdout.take()?);
+    let (to, from) = (Arc::new(Mutex::new(child.stdin.take()?)), child.stdout.take()?);
     let mut state = shared.state();
     state.child = Some(child);
     state.started += 1;
@@ -257,19 +265,24 @@ fn start(listener: &Listener, limits: Limits, shared: &Arc<Shared>) -> Option<(u
     if state.dropped {
         state.fail();
     }
-    let reads = shared.clone();
-    std::thread::spawn(move || read(from, of, limits, &reads));
+    let (reads, answers, back) = (shared.clone(), answers.clone(), to.clone());
+    std::thread::spawn(move || read(from, of, limits, &reads, &*answers, &back));
     Some((of, to))
 }
 
-fn read(from: ChildStdout, of: u32, limits: Limits, shared: &Shared) {
+fn read(from: ChildStdout, of: u32, limits: Limits, shared: &Shared, answers: &Answers, back: &To) {
     let mut from = BufReader::new(from);
     let mut line = Vec::new();
     loop {
         line.clear();
         let _ = from.by_ref().take(LINE_MOST).read_until(b'\n', &mut line);
         // cut short, it is no JSON
-        let Some((talk, said)) = str::from_utf8(&line).ok().and_then(Said::read) else { break };
+        let line = str::from_utf8(&line).unwrap_or_default();
+        if let Some((id, ask)) = Ask::read(line) {
+            send(back, &answer(id, &answers(&ask)));
+            continue;
+        }
+        let Some((talk, said)) = Said::read(line) else { break };
         let mut state = shared.state();
         if state.started != of {
             return;

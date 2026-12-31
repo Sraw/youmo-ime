@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
-use youmo_desk_voice::line::{Order, Said};
+use youmo_desk_voice::line::{Manner, Order, Said};
 
 struct Voice {
     child: Child,
@@ -79,7 +79,7 @@ impl Drop for Voice {
 #[test]
 fn nobody_asking_closes_the_microphone_in_about_a_second_and_what_was_said_is_still_told() {
     let mut v = Voice::start(60_000);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     // three seconds of asking: it stays open
     let piece = |s: &Said| matches!(s, Said::Piece(_));
     v.until(true, piece);
@@ -93,7 +93,7 @@ fn nobody_asking_closes_the_microphone_in_about_a_second_and_what_was_said_is_st
 #[test]
 fn the_engine_gone_ends_it_at_once_with_the_microphone_open() {
     let mut v = Voice::start(60_000);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     v.until(true, |s| *s == Said::Mic(true));
     v.to = None;
     assert!(v.ended_within(Duration::from_millis(900)), "it runs on with nobody there");
@@ -102,7 +102,7 @@ fn the_engine_gone_ends_it_at_once_with_the_microphone_open() {
 #[test]
 fn it_ends_itself_some_time_after_the_last_talk() {
     let mut v = Voice::start(300);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     v.until(true, |s| *s == Said::Mic(true));
     v.order(Order::Stop);
     v.until(false, |s| *s == Said::Mic(false));
@@ -115,7 +115,7 @@ fn is_words(said: &Said) -> bool {
 
 // how long the microphone was open, asked after all the while
 fn open_for(v: &mut Voice) -> Duration {
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     let opened = v.until(true, |s| *s == Said::Mic(true));
     v.until(true, |s| *s == Said::Mic(false)).duration_since(opened)
 }
@@ -139,7 +139,7 @@ fn the_longest_talk_ends_and_the_user_is_told() {
 #[cfg(unix)]
 fn stopped_for_a_while_as_by_the_computers_sleep_it_closes_on_waking() {
     let mut v = Voice::with(&[]);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     v.until(true, is_words);
     let signal = |name: &str| {
         assert!(Command::new("/bin/kill").args([name, &v.child.id().to_string()]).status().unwrap().success())
@@ -155,7 +155,7 @@ fn stopped_for_a_while_as_by_the_computers_sleep_it_closes_on_waking() {
 fn a_recognizer_that_hangs_keeps_no_microphone_open() {
     for how in ["unasked", "lift", "stop", "gone"] {
         let mut v = Voice::with(&["--stuck"]);
-        v.order(Order::Begin(1));
+        v.order(Order::Begin(1, Manner::default()));
         v.until(true, is_words);
         match how {
             "lift" => v.order(Order::Lift),
@@ -174,7 +174,7 @@ fn a_recognizer_that_hangs_keeps_no_microphone_open() {
 #[test]
 fn a_microphone_that_never_opens_holds_up_neither_the_orders_nor_the_end() {
     let mut v = Voice::with(&["--stuck-mic"]);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     v.until(true, is_words);
     v.order(Order::Lift);
     // wanted no more and not known to be closed: no answer, by which the engine ends the process
@@ -193,7 +193,7 @@ fn a_microphone_that_never_opens_holds_up_neither_the_orders_nor_the_end() {
 #[test]
 fn where_nothing_can_recognize_the_microphone_stays_closed_and_the_user_is_told_why() {
     let mut v = Voice::with(&["--refuses"]);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     let mut said = Vec::new();
     while !matches!(said.last(), Some(Said::Over(_))) {
         said.push(v.said.recv_timeout(Duration::from_secs(5)).expect("nothing is said").2);
@@ -204,7 +204,7 @@ fn where_nothing_can_recognize_the_microphone_stays_closed_and_the_user_is_told_
 #[test]
 fn a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told() {
     let mut v = Voice::with(&["--gone-mic"]);
-    v.order(Order::Begin(1));
+    v.order(Order::Begin(1, Manner::default()));
     let opened = v.until(true, |s| *s == Said::Mic(true));
     let mut said = Vec::new();
     let over = Said::Over("没有找到麦克风".into());
