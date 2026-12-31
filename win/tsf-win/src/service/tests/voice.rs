@@ -664,7 +664,6 @@ fn edits_put_off_do_not_pile_up() {
 }
 
 const RETURN: i32 = 0xff0d;
-const LAST: Duration = Duration::from_millis(youmo_desk_ui::voice::LAST_MS);
 
 impl Program {
     // A talk with "a b" underlined, which a key ends: `tails` is what is underlined then, one after another, before the
@@ -717,7 +716,7 @@ fn a_key_that_ends_a_talk_has_the_last_words_go_in_first() {
     let p = Program::ending(&["a b c", "a b c d"]);
     let since = Instant::now();
     assert!(!p.press(usize::from(VK_RETURN.0)), "it is the program's");
-    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
     assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
     assert_eq!(p.waited(), [(RETURN, 3)]);
     assert_eq!(p.last_ask().put, Some((1, 1)));
@@ -772,7 +771,7 @@ fn a_key_waits_no_longer_than_it_may() {
     let since = Instant::now();
     assert!(!p.press(usize::from(VK_RETURN.0)));
     let took = since.elapsed();
-    assert!(took >= LAST && took < LAST * 2, "{took:?}");
+    assert!(took >= LAST_WORDS && took < LAST_WORDS * 2, "{took:?}");
     assert_eq!(p.field.text(), "a b");
     assert!(matches!(p.waited()[..], [(RETURN, 2..)]), "and then the engine has it: {:?}", p.waited());
 }
@@ -784,7 +783,7 @@ fn a_letter_goes_in_after_the_words_where_the_engine_goes_as_it_waits() {
     p.engine.model().ends_after = Some(3);
     let since = Instant::now();
     p.types("n");
-    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b cn", false));
 }
 
@@ -795,7 +794,7 @@ fn a_field_that_turns_into_a_password_as_a_key_waits_gets_no_more_words() {
     *p.field.on_text.borrow_mut() = Some(Box::new(move || field.scopes.borrow_mut().push(IS_PASSWORD)));
     let since = Instant::now();
     assert!(!p.press(usize::from(VK_RETURN.0)));
-    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
     p.service.speak();
     let there = p.field.text();
     assert!(["a b", "a b c"].contains(&there.as_str()) && !p.composing(), "{there}");
@@ -808,7 +807,7 @@ fn a_field_left_as_a_key_waits_keeps_its_words_and_gets_no_more() {
     p.is_left_as_text_goes_in();
     let since = Instant::now();
     assert!(!p.press(usize::from(VK_RETURN.0)));
-    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
     p.service.speak();
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b c", false));
 }
@@ -845,7 +844,7 @@ fn a_key_does_not_wait_for_a_sentence_the_program_does_not_let_in() {
     p.field.read_only.set(true);
     let since = Instant::now();
     p.press(usize::from(VK_RETURN.0));
-    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
     assert!(matches!(p.waited()[..], [(RETURN, 1..)]), "{:?}", p.waited());
 }
 

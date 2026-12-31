@@ -50,7 +50,7 @@ use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
-use youmo_desk_ui::voice::{END_AGAIN_MS, LAST_MS, Talk};
+use youmo_desk_ui::voice::{END_AGAIN_MS, Talk};
 use youmo_win_common::diag;
 #[cfg(not(test))]
 use youmo_win_common::held_keys;
@@ -197,6 +197,10 @@ const HOLDS: Duration = Duration::from_millis(if cfg!(test) { 2_000 } else { 100
 const HELD_RESTS_MS: i64 = 3_600_000;
 // until when, in the whole program
 static HELD: AtomicI64 = AtomicI64::new(0);
+
+// A key waits this long for the last words, and not [youmo_desk_ui::voice::LAST_MS]: a fairly quick computer took 1.15 s,
+// and a program is said not to answer only after five.
+const LAST_WORDS: Duration = Duration::from_millis(2_000);
 
 // a sentence the field does not let in is given up after this, as the engine forgets one nobody asks for
 const OWED_MS: u64 = 10_000;
@@ -1194,7 +1198,7 @@ impl TextService_Impl {
         let Some(field) = self.field().filter(|f| f.text.context == *context) else { return false };
         self.talk.borrow_mut().end();
         let since = Instant::now();
-        while since.elapsed() < Duration::from_millis(LAST_MS) {
+        while since.elapsed() < LAST_WORDS {
             let down = is_down(self.talk.borrow().key());
             if !self.speak_in(down, None) {
                 break;
