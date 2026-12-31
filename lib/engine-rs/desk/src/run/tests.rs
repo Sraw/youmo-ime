@@ -3,6 +3,7 @@ use crate::bindings::Combo;
 use crate::home::tests::{checker, pack, voice_pack as voice_file};
 use crate::system::{Front, Setup};
 use crate::voice::Listener;
+use std::io::Write;
 use youmo_host::key::KeyStates;
 use youmo_os_file::testing::set_mode;
 use youmo_pack::built::{TEXT_MIN_VERSION, VOICE_FORMAT, VOICE_MIN_VERSION};
@@ -561,7 +562,13 @@ fn comes(what: impl Fn() -> bool) -> bool {
 
 // Asked once of each engine, as any question has it look itself; of another where the machine stalled.
 fn soon_after(asked: impl Fn(u32) -> bool) -> bool {
-    (0..3).any(asked)
+    (0..3).any(|n| asked(n) || once_more("not read after 3.5 s"))
+}
+
+// Said past what the harness keeps of a test that passes: how often a machine stalls.
+fn once_more(why: &str) -> bool {
+    let _ = writeln!(std::io::stderr(), "{why}: tried again");
+    false
 }
 
 // as another program holds it, or the folder's rights are not there yet, while the computer starts
@@ -870,7 +877,12 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         after
     };
     // nothing else comes, so its question alone woke the engine, which looks by itself after longer; a machine may stall
-    let mut talks = || assert!((0..4).any(|_| talk() < Duration::from_millis(900)));
+    let mut talks = || {
+        assert!((0..4).any(|_| {
+            let took = talk();
+            took < Duration::from_millis(900) || once_more(&format!("a talk was answered in {took:?}"))
+        }))
+    };
     talks();
     let file = data.join("b.youmopack");
     std::fs::write(&file, pack(TEXT_MIN_VERSION + 1, b"another")).unwrap();
