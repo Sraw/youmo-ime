@@ -348,7 +348,12 @@ impl<P: Ports> Typing<P> {
         if letter.is_some() {
             self.passed = letter.filter(|_| !taken);
         }
-        let done = self.apply(shown, key.states == 0 && !keys::may_be_shortcut(&key));
+        let last = piece_of(&shown);
+        let mut done = self.apply(shown, key.states == 0 && !keys::may_be_shortcut(&key));
+        // the voice key's own press writes nothing
+        if !key.up && !taken && key.sym != self.talk.key() {
+            done = self.rest_of(last, done);
+        }
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
         let follows = !self.shown.candidates.is_empty() && self.shown.aux.is_empty() && page::predicts(&self.shown);
@@ -361,6 +366,17 @@ impl<P: Ports> Typing<P> {
         }
         let left = self.leave();
         MacShown { put: done.put + &left, window: false, ..MacShown::default() }
+    }
+
+    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well.
+    fn rest_of(&mut self, mut last: Option<(u32, u32)>, mut done: MacShown) -> MacShown {
+        for _ in 0..3 {
+            let Some(more) = last.and_then(|_| self.speak(None)) else { break };
+            done = MacShown { taken: false, put: done.put + &more.put, same: false, ..more };
+            let next = piece_of(&self.shown);
+            last = next.filter(|_| next != last);
+        }
+        done
     }
 
     // `typed`: a key that no shortcut is on brought it, or a talk, which names no mode.
@@ -829,6 +845,10 @@ impl System for Machine {
     }
 }
 
+fn piece_of(shown: &Shown) -> Option<(u32, u32)> {
+    shown.voice.as_ref().and_then(|v| v.piece.as_ref()).map(|p| (p.talk, p.number))
+}
+
 fn said(why: Ended) -> &'static str {
     match why {
         Ended::NotOurs => "数据文件夹属于这台电脑的另一个用户，打不了中文。把它改成自己的，再点「重试」",
@@ -862,6 +882,8 @@ mod tests {
         answer: Option<Vec<u8>>,
         // what the voice key and a talk's asking are answered
         talk: Option<Shown>,
+        // and from the next one on
+        then: Option<Shown>,
     }
 
     #[derive(Clone, Default)]
@@ -879,8 +901,10 @@ mod tests {
                     m.composed.clear();
                     Answer::Welcome { proto: PROTO, version: "1".into(), chinese: true, notes: false }
                 }
-                Request::Key { key: Key { sym: 0xffea, .. }, .. } | Request::Voice(_) => {
-                    Answer::Shown(m.talk.clone().unwrap_or_default())
+                Request::Key { key: Key { sym: 0xffea | 0xff0d, .. }, .. } | Request::Voice(_) => {
+                    let shown = m.talk.clone().unwrap_or_default();
+                    m.talk = m.then.take().or(m.talk.take());
+                    Answer::Shown(shown)
                 }
                 Request::Key { key, .. } => {
                     let letter = keys::types(key.sym, key.states).filter(|c| c.is_ascii_lowercase() && !m.english);
@@ -1417,6 +1441,29 @@ mod tests {
         let shown = talks(&desk, &mut t, talk("hello w", Some((1, "今天，"))));
         assert_eq!((shown.put.as_str(), shown.same), ("", true));
         assert_eq!(told(&desk).put, Some((1, 1)));
+    }
+
+    #[test]
+    fn all_that_was_said_goes_in_ahead_of_the_key_that_ends_the_talk() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        talks(&desk, &mut t, talk("c", Some((1, "A B."))));
+        // not known to be in yet, so the key's answer has it once more
+        desk.0.borrow_mut().then = Some(talk("", Some((2, "c"))));
+        desk.0.borrow_mut().talk = Some(talk("", Some((1, "A B."))));
+        let shown = press(&mut t, 0xff0d);
+        assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.taken), ("c", "", false));
+        let told = |r: &Request| matches!(r, Request::Voice(ask) if ask.put == Some((1, 2)));
+        assert!(desk.0.borrow().said.iter().any(told));
+    }
+
+    #[test]
+    fn the_voice_keys_own_press_asks_for_no_more() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, talk("", None));
+        talks(&desk, &mut t, talk("", Some((1, "A B."))));
+        press(&mut t, 0xffea);
+        assert!(matches!(desk.0.borrow().said.last(), Some(Request::Key { .. })));
     }
 
     #[test]
