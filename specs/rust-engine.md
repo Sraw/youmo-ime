@@ -899,7 +899,7 @@ function itself 7–300 ns.
   the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
   that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds it all, with the engine's
   `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
-  it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
+  it still runs, as a sandboxed program may not start it (the task's own restart on failure does nothing for a
   killed process).
 - In the sign-in and lock screens and an administrator's prompt the text service does nothing (`win/tsf-win/src/secure.rs`):
   it is let in there by `GUID_TFCAT_TIPCAP_SECUREMODE`, and activates with no key sink, pipe, log or button where TSF says

@@ -409,7 +409,7 @@ fn unescaped(text: &str) -> String {
 }
 
 // `words`: for a program run once. The engine's has its triggers: each minute too, which does nothing while it runs. Where
-// it ended and only programs that may not start it are typed in, as a sandboxed one or one raised above it, nothing else would
+// it ended and only programs that may not start it are typed in, as a sandboxed one, nothing else would
 // bring it back. Not at a task's default priority, which is below the programs'.
 fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) -> String {
     // an engine that runs itself, as a build before the starter has it, takes no word

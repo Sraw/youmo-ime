@@ -57,7 +57,7 @@ impl Ports for Dialer {
             }
             let mut told = Told(dialled, None);
             let began = std::time::Instant::now();
-            let connected = connect();
+            let connected = connect(&|| Arc::strong_count(&told.0) > 1);
             if let Err(e) = &connected {
                 youmo_win_common::diag::note(|| format!("no engine: {e} after {} ms", began.elapsed().as_millis()));
             }
@@ -93,8 +93,8 @@ pub fn may_open() -> Option<Result<()>> {
     })
 }
 
-// The engine's pipe, started if there is none.
-fn connect() -> Result<End> {
+// The engine's pipe, started if there is none, while somebody `waits` for it.
+fn connect(waits: &dyn Fn() -> bool) -> Result<End> {
     #[cfg(test)]
     if let Some(name) = crate::service::tests::engine() {
         return pipe::open(&name);
@@ -107,7 +107,7 @@ fn connect() -> Result<End> {
     let service = who::service();
     // one raised above the engine too: the task runs it at its own level, whoever asks
     let may_start = ordinary && !service;
-    let until = now_ms() + if may_start { START_MS } else { AWAY_MS };
+    let until = now_ms() + if may_start || service { START_MS } else { AWAY_MS };
     let mut start_at = 0;
     loop {
         // read anew each time: another engine has another name
@@ -136,6 +136,9 @@ fn connect() -> Result<End> {
             }
             (Err(e), _) => return Err(e),
             (Ok(_), None) => return Err(refused()),
+        }
+        if !waits() {
+            return Err(ERROR_FILE_NOT_FOUND.into());
         }
         std::thread::sleep(Duration::from_millis(if may_start { 30 } else { 200 }));
     }
