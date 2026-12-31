@@ -14,7 +14,7 @@ arch=${1:-x64}
 [ -z "$(git -C "$win" status --porcelain)" ] || { echo "not all is committed" >&2; exit 1; }
 unset ENGINE_DATA
 (cd "$win/.." && ./gradlew -q :app:compile{EmojiData,ChaiziData,CharInfo,CharLevels,OpenccData,AuxCode}) >&2
-dir=$win/target/release-stage/$(git -C "$win" rev-parse --short HEAD)-$arch
+dir=$win/target/release-stage/$(git -C "$win" rev-parse --short HEAD)-$arch${VOICE:+-$VOICE-voice}
 programs=(-p youmo-engine-win -p youmo-settings-win -p youmo-setup -p youmo-start)
 # a test version's programs keep logs (common/src/diag.rs), with the line tables their crash reports are read by
 version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$win/Cargo.toml")
