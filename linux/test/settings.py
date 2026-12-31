@@ -168,6 +168,18 @@ def versions_that_do_not_go_together_are_told_of(fc):
 
 
 @case()
+def the_variables_are_missed_where_neither_the_program_nor_fcitx5_has_them(fc):
+    x11 = {**fc.where, "XDG_SESSION_TYPE": "x11", "WAYLAND_DISPLAY": "", "DISPLAY": ":9", "XMODIFIERS": ""}
+    missed = lambda env: any(name.startswith("variables") for name in names(told(env)))
+    same((missed(x11), missed({**x11, "XMODIFIERS": "@im=fcitx"})), (True, False))
+    fc.stop()
+    # as one started by ~/.xprofile
+    fc.where = {**fc.where, "XMODIFIERS": "@im=fcitx"}
+    fc.start()
+    same(missed(x11), False)
+
+
+@case()
 def its_own_settings_are_said_not_to_be_installed_where_they_are_not(fc):
     one = Program({**fc.where, "PATH": programs(f"{fc.home}/none")})
     same(one.ask(do="languages"), False)

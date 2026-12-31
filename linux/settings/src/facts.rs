@@ -62,8 +62,16 @@ pub fn now() -> Facts {
         kimpanel: bus.as_ref().filter(|_| gnome).and_then(kimpanel),
         // on X11 nothing else brings what is typed to them
         lacks: if x11 { lacks(Path::new("/")) } else { Vec::new() },
-        unset: x11 && !var("XMODIFIERS").contains("fcitx"),
+        // the engine, by which this may be opened, has not what only ~/.xprofile sets
+        unset: x11 && !var("XMODIFIERS").contains("fcitx") && !process.is_some_and(is_set_in),
     }
+}
+
+// in the session that process began with
+fn is_set_in(process: u32) -> bool {
+    std::fs::read(format!("/proc/{process}/environ")).is_ok_and(|all| {
+        all.split(|b| *b == 0).any(|v| v.starts_with(b"XMODIFIERS=") && v.windows(5).any(|w| w == b"fcitx"))
+    })
 }
 
 fn shared(var: &str, without: &str) -> std::vec::IntoIter<PathBuf> {
