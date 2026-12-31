@@ -1,5 +1,6 @@
-//! The typing pipes, one of them closed to what is in a sandbox or of low integrity. All the connections there can be are made at once and used again, none ever closed: a program that
-//! makes another of the same name would be given some of the callers.
+//! The typing pipes, one of them closed to what is in a sandbox or of low integrity. All the connections there can be are
+//! made at once and used again, none ever closed: a program that makes another of the same name would be given some of the
+//! callers.
 
 use crate::{front, manage};
 use std::cell::OnceCell;

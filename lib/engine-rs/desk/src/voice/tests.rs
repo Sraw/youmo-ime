@@ -475,6 +475,21 @@ fn a_key_before_the_shell_told_of_a_piece_does_not_bring_it_again() {
 }
 
 #[test]
+fn a_key_is_asked_for_while_words_of_a_talk_that_is_over_wait_to_go_in() {
+    let mut r = Room::new("voice-key-over");
+    r.tap();
+    r.pass(1_000);
+    let ctrl = Key { sym: KEY, states: 4, time_ms: r.now as i64, ..Key::default() };
+    assert!(!r.show(Request::Key { context: 0, key: ctrl }).unwrap().taken);
+    let enter = Key { sym: 0xff0d, time_ms: r.now as i64, ..Key::default() };
+    let would =
+        |r: &mut Room| matches!(r.say(Request::WouldTake { context: 0, key: enter }), Some(Answer::Would(true)));
+    assert!(would(&mut r));
+    r.pass(500);
+    assert!(!r.mic() && !would(&mut r), "they are in the field");
+}
+
+#[test]
 fn another_field_typed_in_closes_the_microphone_at_once() {
     let mut r = Room::new("voice-straight-over");
     r.hold(1_500);

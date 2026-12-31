@@ -457,6 +457,23 @@ fn all_that_was_said_goes_in_ahead_of_the_key_that_ends_the_talk() {
 }
 
 #[test]
+fn the_voice_keys_own_press_asks_nothing_before_its_release() {
+    let p = Program::talking("");
+    p.engine.model().talk = talk(Some((1, "A B.")));
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (w, l) = (WPARAM(VK_CONTROL.0.into()), LPARAM(1 | 1 << 24));
+    DOWN.replace(vec![VK_RCONTROL]);
+    // SAFETY: on the service's thread.
+    assert!(unsafe { keys.OnTestKeyDown(&p.context, w, l) }.unwrap().as_bool());
+    // a short tap: up already as it is dealt with
+    DOWN.take();
+    let since = p.asks().len();
+    // SAFETY: as above.
+    assert!(!unsafe { keys.OnKeyDown(&p.context, w, l) }.unwrap().as_bool());
+    assert_eq!((p.asks().len(), p.field.text().as_str()), (since, "A B."));
+}
+
+#[test]
 fn a_talk_given_up_with_none_of_its_words_in_the_field_says_so() {
     let p = Program::talking("");
     p.field.read_only.set(true);

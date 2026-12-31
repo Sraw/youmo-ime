@@ -235,7 +235,9 @@ impl Voice {
         self.key != 0 && key.sym == self.key
             || !key.up
                 && !key.repeat
-                && (self.pressed.is_some() || self.talk.as_ref().is_some_and(|t| t.field == field && !t.over))
+                && (self.pressed.is_some()
+                    || self.talk.as_ref().is_some_and(|t| t.field == field && !t.over)
+                    || self.pieces.iter().any(|w| w.field == field))
     }
 
     // `key` was pressed or let go in `field`, whoever has it

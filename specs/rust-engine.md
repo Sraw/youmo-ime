@@ -852,7 +852,7 @@ function itself 7–300 ns.
   answer. A field entered again has a new number there, so a sentence waits for the user's return only in the field that is
   still the focused one. The engine takes neither the key nor the field on the text service's word: a talk begins only
   where Windows too says the key is down (`System::holds`) and that the program is the one in front, and the microphone
-  is kept open only while it stays in front. A sentence is told of once the edit session that put it in has run,
+  is kept open only while it stays in front. Of who comes by the closed typing pipe (below) the key is believed. A sentence is told of once the edit session that put it in has run,
   which may be later; one the program refuses stays due and is tried again,
   in the place of the words that were underlined, which are plain text by then (`text.rs`'s `Kept`); where those are not
   found any more it is not tried again, as nothing said may be there twice. So too where the program took the underlined

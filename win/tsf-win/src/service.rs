@@ -1442,7 +1442,8 @@ impl TextService_Impl {
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let (taken, piece) = (shown.taken, said(&shown));
                 let taken = self.apply(shown) && taken;
-                if !up && !taken {
+                // the voice key writes nothing, and an asking may find it up before the engine has heard that it went up
+                if !up && !taken && key.sym != self.talk.borrow().key() {
                     self.rest_of(piece);
                 }
                 if !up && keys::acts(key.sym) {
