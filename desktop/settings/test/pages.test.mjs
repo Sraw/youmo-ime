@@ -58,6 +58,7 @@ test('the style sheet is whole, with a rule for each class the pages use', () =>
   const ui = new URL('../ui/', import.meta.url), read = (name) => readFileSync(new URL(name, ui), 'utf8');
   const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.equal(css.split('{').length, css.split('}').length);
+  for (const [, prefix, is] of css.matchAll(/(-webkit-user-select: \w+; )?(?<!-)user-select: (\w+)/g)) assert.equal(prefix, `-webkit-user-select: ${is}; `);
   const scripts = readdirSync(ui, { recursive: true }).filter((name) => name.endsWith('.js')).map(read).join('\n');
   const said = [...scripts.matchAll(/class: (['"`])(.*?)\1/g)].flatMap((m) => m[2].replace(/\$\{[^}]*\}/g, ' ').split(/\s+/));
   const classes = new Set(said.filter(Boolean));
