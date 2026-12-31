@@ -4230,7 +4230,7 @@ version = "0.1.0"
 
 [[package]]
 name = "youmo-settings-win"
-version = "0.8.1-test.55"
+version = "0.8.1-test.56"
 dependencies = [
  "ed25519-dalek",
  "libc",
@@ -4254,7 +4254,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-setup"
-version = "0.8.1-test.55"
+version = "0.8.1-test.56"
 dependencies = [
  "tauri-winres",
  "windows 0.101.0",
@@ -4275,7 +4275,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-start"
-version = "0.8.1-test.55"
+version = "0.8.1-test.56"
 dependencies = [
  "tauri-winres",
  "windows 0.101.0",
