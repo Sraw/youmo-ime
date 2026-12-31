@@ -129,6 +129,7 @@ ol.steps { margin: 0; padding: 12px 14px 12px 34px; line-height: 1.9; }
     linear-gradient(135deg, var(--muted) 50%, transparent 50%) right 9px center / 5px 5px no-repeat, var(--panel);
 }
 /* one click has it all, to copy */
+.copied { user-select: all; }
 .command { display: block; margin-top: 4px; user-select: all; overflow-wrap: anywhere; }
 .empty { padding: 28px 14px; text-align: center; color: var(--muted); }
 

@@ -82,7 +82,7 @@ Windows 版现在是公开测试版（beta），版本号是 `0.8.1-beta.1` 这�
 
 到 [GitHub Issues](https://github.com/Sraw/youmo-ime/issues) 提交，或到 [QQ 交流群](https://qm.qq.com/q/4ZGwvCI8OA)（1072603549）、[Telegram 交流群](https://t.me/+ntPcjrpS1441NWEx)说。请写明：
 
-- 幽默的版本号（安装程序和 Windows 的 **已安装的应用** 里都有）和 Windows 的版本（按 `Win+R` 运行 `winver`）；
+- 幽默的版本号（设置首页的「关于」里，点一下就全选，可以复制；Windows 的 **已安装的应用** 里也有）和 Windows 的版本（按 `Win+R` 运行 `winver`）；
 - 在哪个程序里，按了什么、出来什么、本来该是什么；换成微软拼音有没有同样的问题；
 - 哪个程序闪退了：**事件查看器 → Windows 日志 → 应用程序** 里那一条「错误」，里面有程序名、模块名和一个偏移量。
 

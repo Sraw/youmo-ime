@@ -68,5 +68,5 @@ test('macOS and Linux are told of nothing that only Windows has', () => {
   }
   setComputer('windows');
   setLanguage('zh', '');
-  assert.match(t('version_line', 1, 2), /^Windows/);
+  assert.equal(t('version_line', '0.8.1-beta.1'), 'Windows 版 0.8.1-beta.1');
 });
