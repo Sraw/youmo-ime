@@ -165,7 +165,8 @@ END
     # one that is not put in yet
     also=()
     [ ! -f installer ] || also=(--disk "$(cat installer):ro")
-    # Its screen listens on every address, under a password Tart makes anew each time.
+    # Its screen listens on every address, under a password Tart makes anew each time. From another machine the port took
+    # the connection and gave no byte, where from this one it greets at once; to be tried again once Tart or macOS changed.
     if ! tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; then
       cores=$(($(sysctl -n hw.ncpu) - $(sysctl -n vm.loadavg | awk '{print int($3)}')))
       spare=$(vm_stat | awk '/page size/ {size = $8} /^Pages (free|inactive|speculative|purgeable)/ {n += $NF} END {print int(n * size / 1048576)}')
