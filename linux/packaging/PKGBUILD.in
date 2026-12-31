@@ -10,7 +10,8 @@ arch=(@ARCH@)
 url=https://github.com/Sraw/youmo-ime
 license=(LGPL-2.1-or-later)
 options=(!strip !debug)
-_from=$url/releases/download/v$_deb
+# a beta is among the files of the release it is before
+_from=$url/releases/download/v${_deb%%-*}
 source=("youmo_${_deb}_${_of}.deb::$_from/youmo_${_deb}_${_of}.deb"
         "fcitx5-youmo_${_deb}_${_of}.deb::$_from/fcitx5-youmo_${_deb}_${_of}.deb"
         "ibus-youmo_${_deb}_${_of}.deb::$_from/ibus-youmo_${_deb}_${_of}.deb")
