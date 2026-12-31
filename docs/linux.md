@@ -16,7 +16,7 @@ Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支�
 | IBus | 系统自己的包，1.5.27 或更新，上面这些系统的都够 |
 | 不能用的 | 系统目录只读的系统（SteamOS、Fedora Silverblue、开着磐石的 deepin） |
 
-没有 Flatpak、Snap 和 AppImage 包，也不在各个发行版的软件源里：输入法要装进 fcitx5 或 IBus 的目录，它们做不到。
+没有 Flatpak、Snap 和 AppImage 包：输入法要装进 fcitx5 或 IBus 的目录，它们做不到。各个发行版的软件源里也还没有，只能从发布页下载。
 
 **装哪个**：
 
