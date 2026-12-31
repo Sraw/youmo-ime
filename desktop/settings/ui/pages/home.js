@@ -4,8 +4,9 @@ import { ask, askFile, diagnosis, download, enable, Failed, languages, licenses,
 import { megabytes, t } from '../text.js';
 import { checks } from './fcitx5.js';
 
-export async function importPack(app) {
-  const read = await askFile('pack.file', t('pack_import_text'), t('pack_checking'));
+// either pack is taken by either button: `title` is the file window's
+export async function importPack(app, title) {
+  const read = await askFile('pack.file', title, t('pack_checking'));
   if (!read) return;
   if (read.voice) return importVoicePack(read);
   if (read.now !== null && read.now !== undefined && app.state.open) {
@@ -44,10 +45,10 @@ export function voicePack(app) {
     old: () => t('e_pack.older_voice', it.version),
     new: () => t('pack_status_needs_app', it.version),
     damaged: () => t('pack_status_damaged', it.version),
-    ready: () => `${voiceName(it)}，${t('pack_status_ready_sized', it.version, megabytes(it.bytes))}`,
+    ready: () => t('voice_pack_ready', voiceName(it), it.version, megabytes(it.bytes)),
   }[it.is]();
   return row({ title: t('pack_voice'), summary: said, mark: { ready: 'ok', missing: undefined, old: 'err', new: 'err', damaged: 'err' }[it.is] },
-    button(t('voice_pack_import'), () => app.does(() => importPack(app)), '', { 'data-id': 'voice_pack' }),
+    button(t('voice_pack_import'), () => app.does(() => importPack(app, t('voice_pack_import'))), '', { 'data-id': 'voice_pack' }),
     downloads(app, 'voice'));
 }
 
@@ -76,7 +77,7 @@ export function pack(app) {
     ready: () => (ready ? t('pack_status_ready_sized', version, megabytes(bytes)) : t('pack_ready_not_open', version)),
   }[is]();
   return row({ title: t('pack_text'), summary: ready ? said : `${said}\n${t('pack_text_use')}`, mark: ready ? 'ok' : 'err' },
-    button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }),
+    button(t('pack_import_text'), () => app.does(() => importPack(app, t('pack_import_text'))), ready ? '' : 'first', { 'data-id': 'pack' }),
     downloads(app, 'pack'));
 }
 

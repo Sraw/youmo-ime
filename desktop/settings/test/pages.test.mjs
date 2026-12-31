@@ -404,8 +404,8 @@ test('the voice pack has a row where this program can listen, with what it is an
   assert.equal(told(null), null);
   assert.ok(told({ is: 'missing' }).includes('CC BY-NC-SA'));
   assert.ok(texts.includes(t('pack_download_github')));
-  assert.ok(told({ is: 'ready', version: 4, bytes: 177_000_000, enhanced: false }).startsWith(t('pack_voice_basic_long')));
-  assert.ok(told({ is: 'ready', version: 1, bytes: 561_000_000, enhanced: true }).startsWith(t('pack_voice_fun_long')));
+  assert.ok(told({ is: 'ready', version: 4, bytes: 177_000_000, enhanced: false }).includes(t('pack_voice_basic_long')));
+  assert.ok(told({ is: 'ready', version: 1, bytes: 561_000_000, enhanced: true }).includes(t('pack_voice_fun_long')));
   for (const is of ['old', 'new', 'damaged']) assert.ok(told({ is, version: 2 }).includes('2'), is);
   assert.equal(why(new Failed({ error: 'pack.older', version: 2, voice: true })), t('e_pack.older_voice', 2));
   assert.equal(why(new Failed({ error: 'pack.older', version: 2, voice: false })), t('e_pack.older', 2));

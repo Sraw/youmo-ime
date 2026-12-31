@@ -752,13 +752,11 @@ fn an_engine_with_a_talk_is_not_at_rest() {
 fn the_voice_key_is_the_one_set_or_none() {
     use Computer::{Linux, Mac, Windows};
     const ALT_R: i32 = 0xffea;
-    const SUPER_R: i32 = 0xffec;
     let of = |set| [Windows, Linux, Mac].map(|computer| key(computer, set));
     assert_eq!(of("Default"), [VOICE, VOICE, ALT_R]);
     assert_eq!(of(""), of("Default"), "settings.json not read yet");
     assert_eq!(of("RightCtrl"), [VOICE; 3]);
     assert_eq!(of("RightAlt"), [ALT_R; 3]);
-    assert_eq!(of("RightCommand"), [VOICE, VOICE, SUPER_R]);
     assert_eq!(of("None"), [0; 3]);
 }
 

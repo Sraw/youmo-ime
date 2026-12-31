@@ -25,14 +25,11 @@ const FORGET_MS: u64 = 10_000;
 pub fn key(computer: Computer, set: &str) -> i32 {
     const CTRL_R: i32 = 0xffe4;
     const ALT_R: i32 = 0xffea;
-    const SUPER_R: i32 = 0xffec;
     let mac = computer == Computer::Mac;
     match set {
         "None" => 0,
         "RightCtrl" => CTRL_R,
         "RightAlt" => ALT_R,
-        // Windows' own key where it is no Mac's
-        "RightCommand" if mac => SUPER_R,
         // no Mac has a right Control; this is its right Option
         _ if mac => ALT_R,
         _ => CTRL_R,

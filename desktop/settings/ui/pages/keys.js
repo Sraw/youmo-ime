@@ -19,9 +19,10 @@ const SETTING = 'desk_shortcuts';
 
 /** The pairs that may turn the page beside - and =, by `desk_page_keys`. */
 export const PAIRS = { None: [], Brackets: ['[', ']'], CommaPeriod: [',', '.'] };
-/** The keys to speak by, as `desk_voice_key` has them, that a computer's keyboard has. */
+/** The keys to speak by, as `desk_voice_key` has them, that a computer's keyboard has. No right ⌘: held a moment before
+    the V of ⌘V, it opened the microphone. */
 export const voiceKeys = (platform) => (platform === 'macos'
-  ? [['Default', '右 Option', 'Right Option'], ['RightCommand', '右 ⌘', 'Right ⌘'], ['RightCtrl', '右 Control', 'Right Control']]
+  ? [['Default', '右 Option', 'Right Option'], ['RightCtrl', '右 Control', 'Right Control']]
   : [['Default', '右 Ctrl', 'Right Ctrl'], ['RightAlt', '右 Alt', 'Right Alt']]);
 
 // the act whose new key is being pressed, and the listener waiting for it

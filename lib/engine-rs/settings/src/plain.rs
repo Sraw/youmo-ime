@@ -153,7 +153,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain(
             "desk_voice_key",
             Store::App,
-            Kind::Choice(vec!["Default", "RightCtrl", "RightAlt", "RightCommand", "None"]),
+            Kind::Choice(vec!["Default", "RightCtrl", "RightAlt", "None"]),
             text("Default"),
             COMPUTERS,
         ),
