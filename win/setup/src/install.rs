@@ -3,6 +3,8 @@
 use crate::order::{self, Build, FLOOR};
 use crate::{files, folders, installed_name, version};
 use std::path::Path;
+use std::sync::mpsc;
+use std::time::Duration;
 use windows::Win32::Foundation::{ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL};
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
 use windows::core::{Error, Result};
@@ -16,6 +18,9 @@ pub const PROGRAMS: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall
 pub const PROGRAM: &str = "Youmo";
 
 const PROFILES: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList";
+
+// A scheduler that is stopped says so at once; one that hangs says nothing, and the installer would stand still for good.
+const ANSWERS: Duration = Duration::from_secs(60);
 
 const ICON: &[u8] = include_bytes!("../../tsf-win/icon.ico");
 
@@ -50,7 +55,8 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
         return Err(Failed::BelowFloor);
     }
     // before anything is changed: without it no engine would start
-    task::make_folder().map_err(|e| if e.code() == task::TAKEN { Failed::Taken } else { Failed::NoScheduler })?;
+    let made = in_time(ANSWERS, task::make_folder).ok_or(Failed::NoScheduler)?;
+    made.map_err(|e| if e.code() == task::TAKEN { Failed::Taken } else { Failed::NoScheduler })?;
     // one place for all builds: until the user signs out the task bar takes it from where it was as they signed in
     let icon = folders::icon(&root);
     folders::put_icon(&icon, ICON)?;
@@ -69,6 +75,13 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     let kept = done.is_ok().then(installed::flush);
     diag::note(|| format!("{} installed: {done:?}, on the disk: {kept:?}, before {before:?}", own.display()));
     Ok(done?)
+}
+
+// None: `work` is not done yet, and goes on until this program ends.
+fn in_time<T: Send + 'static>(longest: Duration, work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+    let (tell, told) = mpsc::channel();
+    std::thread::spawn(move || tell.send(work()));
+    told.recv_timeout(longest).ok()
 }
 
 /// This machine.
@@ -193,4 +206,18 @@ fn list(own: &Path, icon: &Path, version: &str) -> Result<()> {
     key.set_number("EstimatedSize", (files::size(own) >> 10) as u32)?;
     key.set_number("NoModify", 1)?;
     key.set_number("NoRepair", 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::in_time;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn what_never_answers_is_waited_for_no_longer_than_it_may_be() {
+        assert_eq!(in_time(Duration::from_secs(20), || 7), Some(7));
+        let since = Instant::now();
+        assert_eq!(in_time(Duration::from_millis(50), || std::thread::sleep(Duration::from_secs(20))), None);
+        assert!(since.elapsed() < Duration::from_secs(10));
+    }
 }
