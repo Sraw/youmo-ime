@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The program IBus starts in a real IBus without a screen, the engine and the text pack behind it. In a container: see
 README.md. A field here is as a program's by IBus's own D-Bus interface."""
+import contextlib
 import glob
 import os
 import re
@@ -298,6 +299,18 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_ibus_between(ib):
 # ---- a field left in the middle of a word
 
 
+@contextlib.contextmanager
+def stopped(pids):
+    assert pids
+    for pid in pids:
+        os.kill(pid, signal.SIGSTOP)
+    try:
+        yield
+    finally:
+        for pid in pids:
+            os.kill(pid, signal.SIGCONT)
+
+
 def both(ib, first, second):
     """Two fields, the first of them in focus. IBus passes over the FocusIn of one that never said FocusOut, and what
     came late would then go into neither."""
@@ -316,10 +329,8 @@ def leaving_the_field_leaves_what_was_on_show_once(ib):
         t.type("nihao")
         # ours is held till IBus has gone on to the next, where what it says of the one before would go: sooner, IBus drops
         # it. A second commit is dropped by `outrun` here, so only a build with neither guard is red
-        ours, = programs()
-        os.kill(ours, signal.SIGSTOP)
-        t.leave(other)
-        os.kill(ours, signal.SIGCONT)
+        with stopped(programs()):
+            t.leave(other)
         f.pump(0.3)
         same((t.text, t.preedit, other.text), ("ni hao", "", ""), f"commits={commits}")
         other.type("ni ")
@@ -526,17 +537,13 @@ def a_field_said_to_be_ordinary_as_it_is_left_keeps_the_letters_and_the_next_is_
 def what_a_slow_engine_answers_does_not_go_into_the_next_field(ib):
     t, other = both(ib, {}, dict(kind=(PASSWORD, 0), program="gtk3-im:kate"))
     t.type("nihao")
-    engines = f.pids()
-    for pid in engines:
-        os.kill(pid, signal.SIGSTOP)
-    # asked for and not waited for, as a program does
-    ib.ibus.call("org.freedesktop.IBus", t.path, "org.freedesktop.IBus.InputContext", "ProcessKeyEvent",
-                 GLib.Variant("(uuu)", (ord(" "), 57, 0)), None, 0, 20000, None, None)
-    f.pump(0.05)
-    t.call("FocusOut")
-    other.call("FocusIn")
-    for pid in engines:
-        os.kill(pid, signal.SIGCONT)
+    with stopped(f.pids()):
+        # asked for and not waited for, as a program does
+        ib.ibus.call("org.freedesktop.IBus", t.path, "org.freedesktop.IBus.InputContext", "ProcessKeyEvent",
+                     GLib.Variant("(uuu)", (ord(" "), 57, 0)), None, 0, 20000, None, None)
+        f.pump(0.05)
+        t.call("FocusOut")
+        other.call("FocusIn")
     f.pump(1)
     same((t.text, other.text, other.preedit, other.candidates), ("ni hao", "", "", []))
 
