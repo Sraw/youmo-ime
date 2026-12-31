@@ -64,10 +64,11 @@
 
 ### Windows（测试版）
 
-程序不联网。安装时要管理员权限，平常打字和设置不用。没有语音输入，也不读剪贴板。
+程序不联网。安装时要管理员权限，平常打字和设置不用。不读剪贴板。
 
-- 设置、学到的词、文字包都在 `%LOCALAPPDATA%\Youmo` 里，同一台电脑上每个用户各有一份。
-- 测试版（版本号带 `test`）会在电脑上记日志：时间、长短、错误代码和出错的位置，没有打过的字、候选和词；安装日志里有电脑上各个用户的编号（SID）。日志不会自动发给任何人。你点「导出诊断信息」时，日志和这台电脑上输入法的设置情况（Windows 版本、处理器、装了哪些输入法等）存成桌面上的一个 zip，发不发由你。
+- **麦克风**：导入了语音包、按语音键（默认是右 Ctrl）说话时才用。Windows 对桌面程序不逐个询问，「设置 → 隐私和安全性 → 麦克风」里能一起关掉。只在说话时录音：按住语音键到松开；或短按一下，到再按一下、打字、换到别的输入框为止。松开或再按一下以后，最多再录 1 秒，把最后一个字听完。60 秒没听到说话、说满 10 分钟，也会停。密码框里不录。语音在这台电脑上识别，录音只在内存里用，不保存、不发送。
+- 设置、学到的词、文字包和语音包都在 `%LOCALAPPDATA%\Youmo` 里，同一台电脑上每个用户各有一份。
+- 测试版（版本号带 `test`）会在电脑上记日志：时间、长短、错误代码和出错的位置，没有打过的字、候选和词，也没有说过的话；安装日志里有电脑上各个用户的编号（SID）。日志不会自动发给任何人。你点「导出诊断信息」时，日志和这台电脑上输入法的设置情况（Windows 版本、处理器、装了哪些输入法等）存成桌面上的一个 zip，发不发由你。
 - 设置窗口用系统里微软的 Edge WebView2 显示，它的后台联网已经关掉。电脑上没有它时，设置会在你点「确定」后用浏览器打开微软的下载页。
 
 ### Mac（测试版）
@@ -177,10 +178,11 @@ Also: iCloud and computer backups of the iPhone take the app's data along by the
 
 ### Windows (in testing)
 
-The program does not go online. Installing it needs an administrator; typing and the settings do not. It has no voice input and does not read the clipboard.
+The program does not go online. Installing it needs an administrator; typing and the settings do not. It does not read the clipboard.
 
-- The settings, learned words and text pack are in `%LOCALAPPDATA%\Youmo`, apart for each user of the computer.
-- Test versions (with `test` in the version) keep a log on the computer: times, lengths, error codes and where an error happened, never what was typed, candidates or words; the installer's log has the ids (SIDs) of the computer's users. The logs are sent to no one by themselves. When you tap 「导出诊断信息」 (export diagnostics), they and how input methods are set up on this computer (the Windows version, the processor, the input methods installed and so on) are saved to a zip on your desktop; sending it is up to you.
+- **Microphone**: used only once a voice pack is imported and you speak with the voice key (right Ctrl by default). Windows does not ask for each desktop program; Settings → Privacy & security → Microphone turns it off for all of them. It records only while you speak: from holding the voice key to letting go, or from tapping it to tapping it again, typing or moving to another field. After letting go or the second tap it records for up to one more second, to hear the last word out. It also stops after 60 seconds in which no speech is heard, and after 10 minutes. It never records in a password field. Voice is recognised on this computer; the recording is only in memory, never saved or sent.
+- The settings, learned words, text pack and voice pack are in `%LOCALAPPDATA%\Youmo`, apart for each user of the computer.
+- Test versions (with `test` in the version) keep a log on the computer: times, lengths, error codes and where an error happened, never what was typed or said, candidates or words; the installer's log has the ids (SIDs) of the computer's users. The logs are sent to no one by themselves. When you tap 「导出诊断信息」 (export diagnostics), they and how input methods are set up on this computer (the Windows version, the processor, the input methods installed and so on) are saved to a zip on your desktop; sending it is up to you.
 - The settings window is shown by the system's Microsoft Edge WebView2, with its background networking off. If the computer lacks it, the settings open Microsoft's download page in your browser once you click OK.
 
 ### Mac (in testing)
