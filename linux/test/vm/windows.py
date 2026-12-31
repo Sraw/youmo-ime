@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """A window to type in, of the toolkit named: gtk3, gtk4, qt6, or web, a page for a browser on port 8123. What is in it is
-in /tmp/said-<name> at each change. `low`: the cursor is at the foot of a full window."""
+in /tmp/said-<name> at each change. `low`: the cursor is at the foot of a full window.
+`secret`: a full window whose lower half is a password's field; its text is said too, after a |."""
 import http.server
 import os
 import sys
 
-name, low = sys.argv[1], sys.argv[2:] == ["low"]
+name, low, secret = sys.argv[1], sys.argv[2:] == ["low"], sys.argv[2:] == ["secret"]
 BEFORE = "\n" * 80 if low else ""
 
 
@@ -25,10 +26,22 @@ def gtk(version):
         scrolled = Gtk.ScrolledWindow()
         buffer = view.get_buffer()
         buffer.set_text(BEFORE)
-        buffer.connect("changed", lambda b: said(b.get_text(*b.get_bounds(), False)))
+        lower = Gtk.Entry(visibility=False, input_purpose=Gtk.InputPurpose.PASSWORD)
+
+        def both(*_):
+            said(buffer.get_text(*buffer.get_bounds(), False) + (f"|{lower.get_text()}" if secret else ""))
+        buffer.connect("changed", both)
+        lower.connect("changed", both)
         window.set_default_size(700, 400)
-        for outer, inner in (window, scrolled), (scrolled, view):
+        halves = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, homogeneous=True)
+        for half in [scrolled] + [lower] * secret:
+            half.set_vexpand(True)
+            half.set_hexpand(True)
+            halves.add(half) if version == "3.0" else halves.append(half)
+        for outer, inner in (window, halves), (scrolled, view):
             outer.add(inner) if version == "3.0" else outer.set_child(inner)
+        if secret:
+            window.maximize()
         if low:
             window.maximize()
             buffer.connect("changed", lambda b: view.scroll_mark_onscreen(b.get_insert()))
@@ -44,8 +57,19 @@ def gtk(version):
 
 def qt():
     from PyQt6.QtGui import QTextCursor
-    from PyQt6.QtWidgets import QApplication, QPlainTextEdit
+    from PyQt6.QtWidgets import QApplication, QLineEdit, QPlainTextEdit, QSizePolicy, QVBoxLayout, QWidget
     app, view = QApplication([name]), QPlainTextEdit(BEFORE)
+    if secret:
+        window, lower = QWidget(), QLineEdit(echoMode=QLineEdit.EchoMode.Password)
+        halves = QVBoxLayout(window)
+        for half in view, lower:
+            half.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            halves.addWidget(half, 1)
+            half.textChanged.connect(lambda *_: said(f"{view.toPlainText()}|{lower.text()}"))
+        window.showMaximized()
+        view.setFocus()
+        app.exec()
+        return
     view.textChanged.connect(lambda: said(view.toPlainText()))
     view.moveCursor(QTextCursor.MoveOperation.End)
     view.resize(700, 400)

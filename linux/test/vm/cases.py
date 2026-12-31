@@ -664,14 +664,45 @@ def first(session):
     stop("window")
 
 
+def on_by_ibus():
+    for _ in range(2):
+        if desk("ibus engine || true") != "youmo":
+            screen.press("Super+space")
+            time.sleep(2)
+
+
+def into_a_password(session):
+    """From a field into a password's, in the middle of a word and after one was taken: what was typed there alone goes in,
+    and nothing of it is kept."""
+    by_fcitx5 = guest("pgrep -x fcitx5 || true")
+    for window in "gtk3", "gtk4", "qt6":
+        for before in "nihao", "nihao ":
+            opened(window, "secret")
+            on() if by_fcitx5 else on_by_ibus()
+            screen.type(before)
+            time.sleep(1.5)
+            above = said(window).partition("|")[0]
+            width, height = screen.size
+            screen.click(width // 2, height * 3 // 4)
+            # what the word itself still has to write
+            time.sleep(4)
+            left, _, first = said(window).partition("|")
+            was = inside("learned")
+            screen.type("shishi3")
+            time.sleep(4)
+            what = f"{session.kind}, {'fcitx5' if by_fcitx5 else 'IBus'}, {window}, a password after {before!r}"
+            screen.shot(f"{session.kind}-{'fcitx5' if by_fcitx5 else 'ibus'}-{window}-password-{len(before)}")
+            look(f"{what}: it alone is in", said(window) == f"{left}|shishi3" and not first and (before == "nihao" or left == above == "你好"),
+                 repr(above), repr(said(window)))
+            look(f"{what}: not learned", inside("learned") == was)
+            stop("window")
+
+
 def by_ibus(session, when):
     """A word in three toolkits, by the system's own way to the next input method."""
     for window in "gtk3", "gtk4", "qt6":
         opened(window)
-        for _ in range(2):
-            if desk("ibus engine || true") != "youmo":
-                screen.press("Super+space")
-                time.sleep(2)
+        on_by_ibus()
         screen.type("nihao ")
         time.sleep(1.5)
         screen.shot(f"ibus-{when}-{window}")
@@ -708,6 +739,7 @@ def ibus(session):
         screen.shot("ibus-settings")
         guest("pkill -x youmo-settings; true")
         by_ibus(session, "first")
+        into_a_password(session)
         session.restarted()
         by_ibus(session, "restarted")
         version = "dpkg-query -W -f '${Version}' ibus-youmo 2>/dev/null || rpm -q ibus-youmo 2>/dev/null || pacman -Q ibus-youmo-bin"
@@ -870,7 +902,7 @@ def main(names):
     if "ibus" in names and not (is_first and kinds[0].startswith("gnome")):
         sys.exit("ibus comes before first, on GNOME")
     for kind in kinds:
-        cases = [switched, copied, given, menu_alone, ours, killed, upgraded, typed, out_and_in]
+        cases = [switched, copied, into_a_password, given, menu_alone, ours, killed, upgraded, typed, out_and_in]
         # by name: these alone
         named = [case for case in cases if case.__name__ in names]
         cases = named or ([] if "removed" in names else cases)
