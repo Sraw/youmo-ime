@@ -231,8 +231,10 @@ fn a_microphone_whose_driver_says_it_is_gone_closes_at_once_with_the_reason() {
     let mut v = Voice::with(&["--lost-mic"]);
     v.order(Order::Begin(1, Manner::default()));
     let opened = v.until(true, |s| *s == Said::Mic(true));
+    let took = v.until(true, |s| *s == Said::Mic(false)).duration_since(opened);
+    // the driver says so after 0.5 s; one that says nothing is waited for longer
+    assert!(took < Duration::from_millis(1_900), "{took:?}");
     v.until(true, |s| *s == Said::Over("麦克风没有了".into()));
-    assert!(opened.elapsed() < Duration::from_millis(1_900), "{:?}", opened.elapsed());
 }
 
 #[test]

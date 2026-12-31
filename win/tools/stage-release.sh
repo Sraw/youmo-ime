@@ -62,7 +62,10 @@ build_x86 -p youmo-tip "${diag[@]}"
 cp "$own/"{youmo-engine,youmo-settings,youmo-setup,youmo-start}.exe "$dir/"
 cp "$x86/youmo_tip.dll" "$dir/youmo_tip_x86.dll"
 if [ -n "${VOICE:-}" ]; then
-    build --target x86_64-pc-windows-msvc --manifest-path "$win/../lib/engine-rs/Cargo.toml" \
+    mkdir -p "$win/target/voice"
+    numbers=${version%%-*}
+    (cd "$win" && "$rc" /nologo /C 65001 /D "NUMBERS=${numbers//./,},0" /D "VERSION=\"$version\"" /FO target/voice/voice.res voice.rc) >&2
+    YOUMO_VOICE_RESOURCE=$win/target/voice/voice.res build --target x86_64-pc-windows-msvc --manifest-path "$win/../lib/engine-rs/Cargo.toml" \
         --target-dir "$win/target/voice" -p youmo-desk-voice "${listens[@]}" \
         --config "target.'cfg(all(windows, target_env = \"msvc\"))'.rustflags=['-Clink-arg=/MAP:$win/target/voice/youmo-voice.map']"
     cp "$win/target/voice/x86_64-pc-windows-msvc/release/youmo-voice.exe" "$dir/"
@@ -85,6 +88,7 @@ if [ ${#diag[@]} -eq 0 ]; then
         exit 1
     fi
 fi
+python3 -I "$win/tools/named.py" "$version" "$dir/"*.exe >&2
 python3 -I "$win/tools/release_keys.py" "$dir/youmo-engine.exe" "$dir/"*.{exe,dll}
 lend "$dir"
 # what the package holds of others', and under which licences

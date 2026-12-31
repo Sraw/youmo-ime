@@ -899,7 +899,7 @@ function itself 7–300 ns.
   the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
   that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds it all, with the engine's
   `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
-  it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
+  it still runs, as a sandboxed program may not start it (the task's own restart on failure does nothing for a
   killed process).
 - In the sign-in and lock screens and an administrator's prompt the text service does nothing (`win/tsf-win/src/secure.rs`):
   it is let in there by `GUID_TFCAT_TIPCAP_SECUREMODE`, and activates with no key sink, pipe, log or button where TSF says
@@ -1050,7 +1050,7 @@ function itself 7–300 ns.
   files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) and the built-in themes'
   packs lie beside `youmo-engine.exe`. Programs' light or dark is read from the registry before what comes with nothing
   typed. The feature `test-key` takes packs signed with the repository's test key: dev builds alone, and
-  `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`). Windows' rules for
+  `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`), and one Windows would show by its file's name, with no icon or as another version (`named.py`). Windows' rules for
   files that are open: a file is renamed over one that is mapped, but no directory is moved while anything in it is
   open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through `os-file`'s, which
   waits out a scanner. A file is written beside its place and renamed: under a fixed name in youmo's own folder, where what

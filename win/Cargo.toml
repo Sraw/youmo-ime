@@ -6,7 +6,7 @@ members = ["common", "devtip", "engine-win", "probe", "../desktop/settings", "se
 
 [workspace.package]
 # the installer's own line of versions: raised for every package handed to anybody
-version = "0.8.1-test.57"
+version = "0.8.1-test.58"
 
 # panic stays "unwind": the text service runs inside other programs and stops a panic at each of its COM methods
 [profile.release]

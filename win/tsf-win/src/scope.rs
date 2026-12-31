@@ -130,6 +130,15 @@ unsafe fn stands_before(context: &ITfContext, cookie: u32) -> Option<Before> {
     }
 }
 
+/// Whether it says now that it is a password's.
+///
+/// # Safety
+/// In the session `cookie` is of.
+pub unsafe fn is_secret(context: &ITfContext, cookie: u32) -> bool {
+    // SAFETY: the caller's session.
+    unsafe { scopes(context, cookie) }.is_ok_and(|scopes| scopes.iter().any(|s| SECRET.contains(s)))
+}
+
 /// None at all of a field that says nothing, which is an ordinary one.
 ///
 /// # Safety

@@ -1,7 +1,8 @@
 //! The builds' folders, one beside another under Program Files.
 
 use crate::order::Build;
-use std::fs;
+use std::fs::{self, File};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::E_ACCESSDENIED;
@@ -45,6 +46,21 @@ pub fn own() -> Result<PathBuf> {
 /// The input method's, as the task bar shows it.
 pub fn icon(root: &Path) -> PathBuf {
     root.join("icon.ico")
+}
+
+/// Written beside it first: on a full disk the build in use keeps the one it has.
+pub fn put_icon(icon: &Path, what: &[u8]) -> Result<()> {
+    if fs::read(icon).is_ok_and(|there| there == what) {
+        return Ok(());
+    }
+    let new = icon.with_extension("new");
+    // on the disk before it has the name, or a power cut could leave an empty one there
+    let written = File::create(&new).and_then(|mut f| f.write_all(what).and_then(|()| f.sync_all()));
+    let put = written.and_then(|()| youmo_os_file::rename(&new, icon));
+    if put.is_err() {
+        let _ = fs::remove_file(&new);
+    }
+    Ok(put?)
 }
 
 /// Deleted, or out of the way under a name of its own where a program holds it, then deleted as Windows starts next: an
@@ -126,6 +142,21 @@ pub fn later(path: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_icon_that_cannot_be_written_leaves_the_one_there() {
+        let root = std::env::temp_dir().join(format!("youmo-icon-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let (icon, new) = (icon(&root), root.join("icon.new"));
+        put_icon(&icon, b"old").unwrap();
+        fs::create_dir(&new).unwrap();
+        put_icon(&icon, b"new").unwrap_err();
+        assert_eq!(fs::read(&icon).unwrap(), b"old");
+        fs::remove_dir(&new).unwrap();
+        put_icon(&icon, b"new").unwrap();
+        assert_eq!((fs::read(&icon).unwrap().as_slice(), new.exists()), (&b"new"[..], false));
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn what_no_program_holds_goes_at_once_and_only_the_rest_waits_for_a_restart() {

@@ -1,0 +1,21 @@
+// youmo-voice's icon, name and version, as Windows' own page about the microphone shows them; stage-release.sh gives the
+// version (NUMBERS, VERSION) and links it, as the crate is also built where there is no resource compiler.
+1 ICON "tsf-win/icon.ico"
+1 VERSIONINFO
+FILEVERSION NUMBERS
+PRODUCTVERSION NUMBERS
+FILEOS 0x40004
+FILETYPE 0x1
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "000004b0"
+        {
+            VALUE "FileDescription", "幽默输入法 语音"
+            VALUE "ProductName", "幽默输入法"
+            VALUE "FileVersion", VERSION
+            VALUE "ProductVersion", VERSION
+        }
+    }
+    BLOCK "VarFileInfo" { VALUE "Translation", 0x0, 0x04b0 }
+}

@@ -1290,10 +1290,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-tip 的 `service::tests::voice::a_field_left_keeps_the_underlined_words_with_their_spaces`、`…::the_underlined_words_a_program_ends_stay_with_their_spaces_and_are_told_of`。
 
 ### HK-W155 [P0] Windows：密码框、锁屏、管理员确认窗口里不听
-- **前提**：同 HK-W151；一个网页，点按钮后文本框变成密码框。
-- **操作**：在密码框里点一下、按住右 Ctrl。在文本框里开始说，切到密码框；再开始说，点按钮把它变成密码框。开始说，按 Win+L 锁屏，5 秒后登录回来。开始说，弹出管理员确认窗口，5 秒后点否。
-- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，之后没有字进去。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
-- **Rust**：youmo-tip 的 `service::tests::voice::a_field_that_turned_into_a_password_is_asked_for_no_more`、`…::a_talk_is_not_asked_after_while_the_screen_is_locked`、youmo-desk 的 `voice::tests::a_password_field_opens_no_microphone_even_for_a_moment`。
+- **前提**：同 HK-W151；两个网页：一个点按钮后文本框变成密码框，一个在出了第一个字以后 1 到 3 秒自己变（`p.type='password'`），焦点不动。
+- **操作**：在密码框里点一下、按住右 Ctrl。在文本框里开始说，切到密码框；再开始说，点按钮把它变成密码框；在自己变的网页里开始说，什么也不碰，做十次，再打 `nihao` 不上屏，等它变，再换成微软拼音打一样的。再开一个网页，文本框旁边是密码框：在文本框里说到一半、字还带下划线时按 Tab 到密码框；打 `nihao` 不上屏，用鼠标点过去；Edge 和 Chrome 里各做三次，都在控制台看密码框的 `value.length`。开始说，按 Win+L 锁屏，5 秒后登录回来。开始说，弹出管理员确认窗口，5 秒后点否。
+- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，麦克风关掉，之后没有字进去。Edge 里带下划线的字有时会多出一遍或几个，微软拼音也会多出一遍，不算失败（docs/windows.md）；别的程序里不多。切到旁边密码框的，密码框是空的，文本框里的字正好一遍。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_field_that_turned_into_a_password_is_asked_for_no_more`、`…::words_on_their_way_go_into_no_field_that_turned_into_a_password`、`…::a_talk_is_not_asked_after_while_the_screen_is_locked`、youmo-desk 的 `voice::tests::a_password_field_opens_no_microphone_even_for_a_moment`。
 
 ### HK-W156 [P0] Windows：说到一半引擎或听写的进程没了，字不丢也不重复，键盘照用
 - **前提**：同 HK-W151；任务管理器打开。
@@ -1309,8 +1309,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W158 [P1] Windows：不让画下划线、写得慢、用管理员身份运行的程序里也能说
 - **前提**：同 HK-W151。
-- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里各说两句；在管理员身份运行的记事本里点一下说一句、按住说一句，再把引擎结束掉、等它回来后再说一句；在记事本和 Word 里点一下说一句、再点一下结束，最后几个字还没上屏就马上再点一下，接着说；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
-- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次；马上再点的那一下也开始听。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
+- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里各说两句；在管理员身份运行的记事本里点一下说一句、按住说一句，再把引擎结束掉，马上在里面打 `women` 加空格，每 2 秒一次，出中文后再说一句；在开始菜单的搜索框里也结束一次引擎、照样打；在记事本和 Word 里点一下说一句、再点一下结束，最后几个字还没上屏就马上再点一下，接着说；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
+- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次；马上再点的那一下也开始听。引擎结束后，管理员的记事本里几秒内又打得出中文，开始菜单里最多等一分钟多一点。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
 - **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`、`…::a_talk_given_up_does_not_say_nothing_went_in_where_a_refused_sentence_left_its_words`。
 
 ### HK-W159 [P1] Windows：读屏开着时，点一下不听，按住才听
@@ -1333,7 +1333,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W162 [P0] Windows：没有麦克风、麦克风被关掉、说到一半拔掉，都说一声
 - **前提**：`VOICE=real` 编的包，基础语音包已导入；一个能拔的麦克风。
 - **操作**：① 系统设置 → 隐私和安全性 → 麦克风，关掉「让桌面应用访问你的麦克风」，按住语音键说话。② 打开它，拔掉（或在声音设置里停用）所有麦克风，再说。③ 插回去，说到一半拔掉。④ 说到一半换默认麦克风。⑤ 每一步之后插好、打开，再说一句。
-- **预期**：① 光标旁写「麦克风被系统关着：设置 → 隐私和安全性 → 麦克风」。② 写「没有找到麦克风」。③ 已经听到的字上屏，写「没有找到麦克风」。④ 接着听原来那个，或者像 ③ 那样结束。哪一步都不卡住、不丢已经显示的字，键盘照用；⑤ 都能说。任务栏的麦克风图标只在说话时有。
+- **预期**：① 光标旁写「麦克风被系统关着：设置 → 隐私和安全性 → 麦克风」。② 写「没有找到麦克风」。③ 已经听到的字上屏，写「没有找到麦克风」。④ 接着听原来那个，或者像 ③ 那样结束。哪一步都不卡住、不丢已经显示的字，键盘照用；⑤ 都能说。任务栏的麦克风图标只在说话时有。用过以后，麦克风那一页列的是「幽默输入法 语音」，带图标；任务管理器里幽默的每个程序也有名字和图标，不是文件名。
 - **Rust**：youmo-desk-voice 的 `process::a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told`、`…::a_microphone_whose_driver_says_it_is_gone_closes_at_once_with_the_reason`（假的麦克风）。
 
 ### HK-W163 [P0] Windows：导入基础语音包后能听写；增强语音包说清用不了
@@ -1350,8 +1350,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W165 [P0] Windows：装到一半磁盘写满，退回原来的样子
 - **前提**：已装着旧的一个版本、能打字；一个小的 NTFS 盘，或用大文件把盘占到刚过安装程序要的空位；带文字包的安装包。
-- **操作**：选这个盘，点「安装」；位置页过了以后马上再写一个大文件把盘占满。清出空间，再装一次。
-- **预期**：说没有装好，关掉以后旧版本照常打字，词和设置都在；新位置没有留下这一版的文件夹，`HKLM\SOFTWARE\Youmo\Builds` 里没有它的记录。清出空间后能装上。
+- **操作**：选这个盘，点「安装」；位置页过了以后马上再写一个大文件把盘占满。清出空间，再装一次。再试 C 盘：把 `C:\Program Files\Youmo\icon.ico` 换成另一个图标，选别的盘装，界面写「正在放文字包…」时把 C 盘占满。
+- **预期**：说磁盘满了、没有装好、至少要多少 MB 空位，不是只有错误代码；关掉以后旧版本照常打字，词和设置都在；新位置没有留下这一版的文件夹，`HKLM\SOFTWARE\Youmo\Builds` 里没有它的记录。清出空间后能装上。C 盘满的那次也说磁盘满了，`icon.ico` 还是换上去的那个，不是空的，旁边没有 `icon.new`。
 
 ### HK-W166 [P1] Windows：语音照设置写标点和单位，认得自己加的词
 - **前提**：同 HK-W163，基础语音包已导入；`VOICE=wav` 时换用说着那个词的录音。

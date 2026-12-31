@@ -264,6 +264,46 @@ fn a_field_that_turned_into_a_password_is_asked_for_no_more() {
 }
 
 #[test]
+fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
+    // refused till then
+    let p = Program::talking("a b");
+    p.field.read_only.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.read_only.set(false);
+    p.service.speak();
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    // put off till then
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.lets_in();
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    // left before that was seen, and let in at once by then
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.puts_off.set(false);
+    p.service.focus(None, false);
+    p.field.lets_in();
+    assert_eq!(p.field.text(), "a b");
+    // the program ends the underlined words meanwhile
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.puts_off.set(false);
+    p.ends_the_code();
+    p.field.lets_in();
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+}
+
+#[test]
 fn a_talk_is_not_asked_after_while_the_screen_is_locked() {
     let p = Program::talking("a b");
     let asked = p.asks().len();

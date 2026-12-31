@@ -169,6 +169,14 @@ impl Text {
             && self.composition.borrow().is_some() != due.preedit.0.is_empty()
     }
 
+    /// For the log, with no text in it.
+    pub fn state(&self) -> String {
+        let (due, long) = (self.due.borrow(), |text: &str| text.chars().count());
+        let there = long(&self.written.borrow().0);
+        let (commit, preedit) = (long(&due.commit), long(&due.preedit.0));
+        format!("composing {}, {there} there, {commit} and {preedit} due, leave {}", self.composing(), due.leave)
+    }
+
     /// What is typed stays in the field as its letters, and what was said as it is.
     pub fn leave(&self) {
         let in_field = self.settled();

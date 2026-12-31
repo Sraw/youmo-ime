@@ -129,9 +129,11 @@ LangString Where ${EN} "Where to install"
 !ifdef PACK
 ; as youmo-setup counts it: the text pack is there twice for a while
 !define /math ROOMMB ${FILESMB} + ${PACKMB}
+!define NEEDSMB ${ROOMMB}
 LangString WhereText ${ZH} "输入法和文字包放在这个文件夹里的 Youmo 中，占 ${MEGABYTES} MB，装的时候要有 ${ROOMMB} MB 空位。另有几 MB 固定放在 C:\Program Files\Youmo：每个程序都要加载它，不能放别处。"
 LangString WhereText ${EN} "The input method and its text pack go into Youmo in this folder: ${MEGABYTES} MB, with ${ROOMMB} MB free while installing. A few MB always go to C:\Program Files\Youmo, as every program loads them from there."
 !else
+!define NEEDSMB ${FILESMB}
 LangString WhereText ${ZH} "输入法和文字包放在这个文件夹里的 Youmo 中，需要 ${MEGABYTES} MB。另有几 MB 固定放在 C:\Program Files\Youmo：每个程序都要加载它，不能放别处。"
 LangString WhereText ${EN} "The input method and its text pack go into Youmo in this folder (${MEGABYTES} MB). A few MB always go to C:\Program Files\Youmo, as every program loads them from there."
 !endif
@@ -173,6 +175,8 @@ LangString Twice ${ZH} "另一个安装程序还开着，或者装不进 Program
 LangString Twice ${EN} "Another installer is still open, or Program Files cannot be written. Nothing was changed."
 LangString Failed ${ZH} "没有装好，原来的样子没有变。请再运行一次安装程序；还不行就重启电脑后再试。$\n$\n（错误代码 0x$1）"
 LangString Failed ${EN} "It was not installed, and what was there before is as it was. Run the installer again; if that does not help, restart the computer first.$\n$\n(Error 0x$1)"
+LangString Full ${ZH} "磁盘满了，没有装好，原来的样子没有变。放输入法的盘至少要有 ${NEEDSMB} MB 空位，C 盘也要留几 MB。腾出地方后，再运行一次安装程序。"
+LangString Full ${EN} "The disk is full. It was not installed, and what was there before is as it was. The drive for the input method needs at least ${NEEDSMB} MB free, and drive C a few MB. Make room, then run the installer again."
 LangString Astray ${ZH} "没有装：安装程序刚建好的文件夹不见了，或者被换掉了。请再运行一次安装程序。原来的样子没有变。"
 LangString Astray ${EN} "Not installed: the folder the installer had just made is gone or was replaced. Run the installer again. What was there before is as it was."
 LangString NoScheduler ${ZH} "没有装：Windows 的「任务计划程序」没有在运行，输入法要靠它启动。打开「服务」，把 Task Scheduler 设成自动并启动（或者重启电脑），再运行一次安装程序。没有改动任何东西。"
@@ -514,6 +518,8 @@ Section
         MessageBox MB_OK|MB_ICONSTOP "$(Below)" /SD IDOK
       ${Case} "5"
         MessageBox MB_OK|MB_ICONSTOP "$(Taken)" /SD IDOK
+      ${Case} "7"
+        MessageBox MB_OK|MB_ICONSTOP "$(Full)" /SD IDOK
       ${CaseElse}
         IntFmt $1 "%08X" $4
         MessageBox MB_OK|MB_ICONSTOP "$(Failed)" /SD IDOK
