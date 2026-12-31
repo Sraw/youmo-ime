@@ -20,6 +20,8 @@ const HOLD_MS: u64 = 250;
 const AGAIN_MS: u32 = 100;
 /// Words not yet in the field wait this long for a text service that asks no more.
 const FORGET_MS: u64 = 10_000;
+/// Characters of one talk; the ten minutes it may last have fewer than half as many.
+const MOST: usize = 20_000;
 
 /// The voice key by `desk_voice_key`, a keysym; 0: none. The defaults are written here alone.
 pub fn key(computer: Computer, set: &str) -> i32 {
@@ -78,6 +80,8 @@ struct Talk {
     tail: String,
     // characters of the sentence being said that are in the field already
     skip: usize,
+    // characters it may still bring for good
+    room: usize,
     status: String,
     numbered: u32,
     asked: u64,
@@ -130,6 +134,13 @@ pub struct Voice {
 }
 
 // The first `n` characters of `text` are gone, and that many fewer are still to go.
+// What a model wrote is not to act on the field: a line's end is Enter in a terminal, and a mark that turns the text
+// shows it as another. One for one, as the characters in the field are counted.
+fn plain(text: &str, most: usize) -> String {
+    let acts = |c: char| c.is_control() || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}');
+    text.chars().take(most).map(|c| if acts(c) { ' ' } else { c }).collect()
+}
+
 fn cut(text: &mut String, n: &mut usize) {
     let gone = text.chars().count().min(*n);
     *text = text.chars().skip(gone).collect();
@@ -249,6 +260,7 @@ impl Voice {
             kept: String::new(),
             tail: String::new(),
             skip: 0,
+            room: MOST,
             status: String::new(),
             numbered: 0,
             asked: now_ms,
@@ -330,9 +342,15 @@ impl Voice {
                 Said::Here | Said::Mic(true) => {}
                 Said::Mic(false) => talk.closed = true,
                 Said::Status(status) => talk.status = status,
-                Said::Tail(tail) => talk.tail = tail.chars().skip(talk.skip).collect(),
+                Said::Tail(tail) => {
+                    talk.tail = plain(&tail, talk.room);
+                    let mut there = talk.skip;
+                    cut(&mut talk.tail, &mut there);
+                }
                 Said::Piece(text) => {
-                    let text: String = text.chars().skip(std::mem::take(&mut talk.skip)).collect();
+                    let mut text = plain(&text, talk.room);
+                    talk.room -= text.chars().count();
+                    cut(&mut text, &mut std::mem::take(&mut talk.skip));
                     talk.tail.clear();
                     if talk.held {
                         talk.kept += &text;

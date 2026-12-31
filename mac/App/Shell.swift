@@ -56,7 +56,7 @@ final class Shell {
 
     func key(_ press: Press, _ client: Client) -> Bool {
         entered(client)
-        guard let engine, let key = macKey(press: press) else { return false }
+        guard let engine, let key = macKey(press: press, held: press.modifier ? around.flags() : 0) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
         moved(client)

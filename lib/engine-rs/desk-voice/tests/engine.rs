@@ -173,6 +173,19 @@ fn one_asked_once_more_after_its_talk_is_over_is_left_running() {
 
 #[test]
 #[cfg(unix)]
+fn one_whose_line_never_ends_is_ended_and_told_of() {
+    let endless = r#"printf '{"talk":1,"tail":"'; exec tr '\0' a < /dev/zero"#;
+    let (mut it, mut p) = Script::new("endless", &format!("{OPENS}; {endless}"), Limits::default());
+    p.order(Order::Begin(1), 0);
+    let began = Instant::now();
+    let all = until(&mut p, |s| matches!(s, Said::Over(_)));
+    assert_eq!(all.last(), Some(&(1, Said::Over(FAILED.into()))));
+    assert!(began.elapsed() < Duration::from_secs(2), "long before it is late");
+    it.outlives(Duration::from_secs(1));
+}
+
+#[test]
+#[cfg(unix)]
 fn one_put_away_in_order_is_left_running() {
     let limits = Limits { hangs: Duration::from_millis(300), finish: Duration::from_millis(1_500) };
     let real = format!("exec '{}' --fake", env!("CARGO_BIN_EXE_youmo-voice"));

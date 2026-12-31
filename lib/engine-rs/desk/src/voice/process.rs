@@ -2,7 +2,7 @@
 //! and watch it, so neither a key waits for it nor does its end wait for a key: one that hangs may have the microphone
 //! open.
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -14,6 +14,9 @@ use youmo_desk_voice::line::{Order, Said};
 use super::{Listener, Speech};
 
 const LOOK: Duration = Duration::from_millis(50);
+const LINE_MOST: u64 = 1 << 18;
+// a talk's words are in it whatever they are: JSON has a character in 6 bytes at most
+const _: () = assert!(LINE_MOST > 7 * super::MOST as u64);
 const FAILED: &str = "语音识别出错";
 
 /// How long the process may take before it is ended.
@@ -259,8 +262,13 @@ fn start(listener: &Listener, limits: Limits, shared: &Arc<Shared>) -> Option<(u
 }
 
 fn read(from: ChildStdout, of: u32, limits: Limits, shared: &Shared) {
-    for line in BufReader::new(from).lines() {
-        let Some((talk, said)) = line.ok().and_then(|l| Said::read(&l)) else { break };
+    let mut from = BufReader::new(from);
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        let _ = from.by_ref().take(LINE_MOST).read_until(b'\n', &mut line);
+        // cut short, it is no JSON
+        let Some((talk, said)) = str::from_utf8(&line).ok().and_then(Said::read) else { break };
         let mut state = shared.state();
         if state.started != of {
             return;
