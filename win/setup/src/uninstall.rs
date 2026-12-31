@@ -2,10 +2,13 @@
 
 use crate::install::{Here, PROGRAM};
 use crate::{files, folders, order, user};
+use std::fs::File;
+use std::os::windows::fs::OpenOptionsExt;
 use std::path::PathBuf;
 use std::time::Duration;
 use windows::Win32::Foundation::{ERROR_BUSY, ERROR_CANCELLED};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
+use windows::Win32::Storage::FileSystem::{FILE_SHARE_READ, FILE_SHARE_WRITE};
 use windows::Win32::System::Registry::HKEY_USERS;
 use windows::Win32::UI::Controls::{
     TASKDIALOG_BUTTON, TASKDIALOGCONFIG, TD_INFORMATION_ICON, TDCBF_CANCEL_BUTTON, TDCBF_CLOSE_BUTTON,
@@ -60,6 +63,10 @@ pub fn uninstall(quiet: bool) -> Result<()> {
         // this program's own folder is always among them
         places = files::sweep(true).map(|(left, _)| left).unwrap_or_default();
         diag::note(|| format!("something is left in {places:?}"));
+        // a test build's own log, for what still fails after this: what is held so waits for the restart
+        let log = root.join(folders::LOGS).join("setup.log");
+        let _log =
+            diag::ON.then(|| File::options().read(true).share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0).open(log));
         folders::later(&root);
     };
     order::remove(&mut Here { icon: &folders::icon(&root) }, users, files)?;
