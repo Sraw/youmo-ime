@@ -82,7 +82,7 @@ fn text(text: &BSTR) -> String {
 fn theirs(task: &IRegisteredTask, user: &str) -> bool {
     // SAFETY: a plain COM call.
     let sddl = unsafe { task.GetSecurityDescriptor(OWNER_SECURITY_INFORMATION.0 as i32) };
-    let owner = sddl.ok().and_then(|s| who::spelled(&owner_of(&text(&s))));
+    let owner = sddl.ok().and_then(|s| who::owner_of(&text(&s)));
     owner.is_some_and(|o| admins(&o) || o == user)
 }
 
@@ -334,7 +334,8 @@ fn make_folder_in(folder: &str, me: Option<&str>) -> Result<()> {
             match there(service.GetFolder(&BSTR::from(format!(r"\{folder}"))))? {
                 Some(f) => {
                     let sddl = f.GetSecurityDescriptor(OWNER_SECURITY_INFORMATION.0 as i32)?;
-                    Ok(Some(owner_of(&String::from_utf16_lossy(&sddl))))
+                    // one that cannot be read is nobody's here
+                    Ok(Some(who::owner_of(&text(&sddl)).unwrap_or_default()))
                 }
                 None => Ok(None),
             }
@@ -358,14 +359,7 @@ fn make_folder_in(folder: &str, me: Option<&str>) -> Result<()> {
 pub const TAKEN: HRESULT = ERROR_DIR_NOT_EMPTY.to_hresult();
 
 fn admins(owner: &str) -> bool {
-    matches!(owner, "BA" | "SY" | "S-1-5-32-544" | "S-1-5-18")
-}
-
-// "O:BAD:(...)" is BA
-fn owner_of(sddl: &str) -> String {
-    let rest = sddl.strip_prefix("O:").unwrap_or_default();
-    let end = ["G:", "D:", "S:"].iter().filter_map(|m| rest.find(m)).min().unwrap_or(rest.len());
-    rest[..end].to_owned()
+    matches!(owner, "S-1-5-32-544" | "S-1-5-18")
 }
 
 /// Every task in the folder, whoever put it there, then the folder: what will not go is left, and the rest goes still.
@@ -609,9 +603,6 @@ mod tests {
 
     #[test]
     fn a_folder_a_user_made_first_is_made_anew() {
-        assert_eq!(owner_of("O:BAD:AI(A;;FA;;;BA)"), "BA");
-        assert_eq!(owner_of("O:S-1-5-21-1-2-3-1002D:AI(A;;FA;;;BA)"), "S-1-5-21-1-2-3-1002");
-        assert_eq!(owner_of("O:SYG:SYD:P"), "SY");
         if !installs() {
             return;
         }
@@ -622,7 +613,7 @@ mod tests {
         let theirs = format!("O:{user}D:AI(A;;FA;;;{user})(A;CI;FA;;;BA)(A;CI;FA;;;SY)");
         // SAFETY: plain COM calls.
         with(|s| unsafe {
-            s.GetFolder(&BSTR::from(format!(r"\{folder}")))?.SetSecurityDescriptor(&BSTR::from(theirs), 0)
+            s.GetFolder(&BSTR::from(format!(r"\{folder}")))?.SetSecurityDescriptor(&BSTR::from(theirs.as_str()), 0)
         })
         .unwrap();
         put(
@@ -641,8 +632,16 @@ mod tests {
         .unwrap();
         let cmd = described(&user, Path::new(r"C:\Windows\System32\cmd.exe"), None, false);
         put(&format!(r"\{folder}\in\t"), &cmd, None).unwrap();
-        // the one installing's own
+        // the one installing's own, and the built-in Administrator's, whom the scheduler calls LA
         make_folder_in(&folder, Some(&user)).unwrap();
+        assert_eq!(all_in(&folder).unwrap(), ["Engine-x"]);
+        let short = theirs.replacen(&user, "LA", 1);
+        // SAFETY: plain COM calls.
+        with(|s| unsafe {
+            s.GetFolder(&BSTR::from(format!(r"\{folder}")))?.SetSecurityDescriptor(&BSTR::from(short), 0)
+        })
+        .unwrap();
+        make_folder_in(&folder, who::owner_of("O:LA").as_deref()).unwrap();
         assert_eq!(all_in(&folder).unwrap(), ["Engine-x"]);
         make_folder_in(&folder, None).unwrap();
         assert_eq!(all_in(&folder).unwrap(), Vec::<String>::new());
@@ -652,7 +651,7 @@ mod tests {
             let folder = s.GetFolder(&BSTR::from(format!(r"\{folder}")))?;
             Ok(String::from_utf16_lossy(&folder.GetSecurityDescriptor(OWNER_SECURITY_INFORMATION.0 as i32)?))
         });
-        assert!(admins(&owner_of(&owner.unwrap())));
+        assert!(admins(&who::owner_of(&owner.unwrap()).unwrap()));
         remove_in(&folder).unwrap();
     }
 

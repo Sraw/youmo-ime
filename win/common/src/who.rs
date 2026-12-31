@@ -4,9 +4,9 @@ use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use windows::Win32::Foundation::{FILETIME, HANDLE, HLOCAL, LocalFree, STILL_ACTIVE};
 use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStringSidToSidW};
 use windows::Win32::Security::{
-    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, LookupAccountSidW, PSID, SID_NAME_USE,
-    SidTypeUser, TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER,
-    TokenElevationType, TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer, TokenUser,
+    GetSecurityDescriptorOwner, GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, LookupAccountSidW,
+    PSID, SID_NAME_USE, SidTypeUser, TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY,
+    TOKEN_USER, TokenElevationType, TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer, TokenUser,
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
@@ -15,7 +15,7 @@ use windows::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentProcessId, GetExitCodeProcess, GetProcessTimes, OpenProcess, OpenProcessToken,
     PROCESS_QUERY_LIMITED_INFORMATION,
 };
-use windows::core::{HSTRING, PWSTR, Result, w};
+use windows::core::{BOOL, HSTRING, PWSTR, Result, w};
 
 pub const MEDIUM: u32 = SECURITY_MANDATORY_MEDIUM_RID as u32;
 
@@ -136,15 +136,16 @@ pub fn say(text: &str) {
     }
 }
 
-/// `sid` as `S-1-…`, where it may be one of the two-letter names a descriptor's text has for some.
-pub fn spelled(sid: &str) -> Option<String> {
-    let mut psid = PSID::default();
-    // SAFETY: a NUL-terminated string and an out parameter; the SID is the system's to free once read.
+/// Whose a descriptor's text says it is, as `S-1-…`: the text shortens some, the machine's own Administrator to `LA`.
+pub fn owner_of(sddl: &str) -> Option<String> {
+    let there = crate::descriptor(sddl).ok()?;
+    let mut owner = PSID::default();
+    // SAFETY: a descriptor of the system's, freed once its owner, which points into it, is read.
     unsafe {
-        ConvertStringSidToSidW(&HSTRING::from(sid), &mut psid).ok()?;
-        let text = sid_text(psid);
-        LocalFree(Some(HLOCAL(psid.0)));
-        text.ok()
+        let read = GetSecurityDescriptorOwner(there, &mut owner, &mut BOOL::default());
+        let text = if owner.is_invalid() { None } else { sid_text(owner).ok() };
+        LocalFree(Some(HLOCAL(there.0)));
+        read.ok().and(text)
     }
 }
 
@@ -223,4 +224,35 @@ pub fn created(process: &OwnedHandle) -> Result<u64> {
 /// The scheduled task that starts this user's engine, made when the port is installed.
 pub fn engine_task(user: &str) -> String {
     format!(r"\Youmo\Engine-{user}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::Security::Authorization::{
+        ConvertSecurityDescriptorToStringSecurityDescriptorW, SDDL_REVISION_1,
+    };
+    use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
+
+    #[test]
+    fn an_owner_is_known_by_the_whole_sid_however_the_text_shortens_it() {
+        let owner = |sddl: &str| owner_of(sddl).unwrap_or_default();
+        assert_eq!(owner("O:BAD:AI(A;;FA;;;BA)"), "S-1-5-32-544");
+        assert_eq!(owner("O:SYG:SYD:P"), "S-1-5-18");
+        assert_eq!(owner("O:S-1-5-21-1-2-3-1002D:AI(A;;FA;;;BA)"), "S-1-5-21-1-2-3-1002");
+        assert_eq!((owner_of("D:P"), owner_of("O:?")), (None, None));
+        // the machine's own Administrator, whom Windows itself writes short
+        let whole = owner("O:LA");
+        assert!(whole.starts_with("S-1-5-21-") && whole.ends_with("-500"), "{whole}");
+        let mut text = PWSTR::null();
+        // SAFETY: a descriptor and a text, both leaked.
+        let text = unsafe {
+            let there = crate::descriptor(&format!("O:{whole}")).unwrap();
+            let what = OWNER_SECURITY_INFORMATION;
+            ConvertSecurityDescriptorToStringSecurityDescriptorW(there, SDDL_REVISION_1, what, &mut text, None)
+                .unwrap();
+            text.to_string().unwrap()
+        };
+        assert_eq!((text.as_str(), owner(&text)), ("O:LA", whole));
+    }
 }
