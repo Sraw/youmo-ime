@@ -112,10 +112,10 @@ jobs:
           # of several programs PowerShell tells the last one's failure alone
           cargo build --locked --release
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          cargo test --locked --release --workspace --exclude youmo-tip
+          cargo test --locked --release --no-fail-fast --workspace --exclude youmo-tip
           $failed = $LASTEXITCODE
           # the text service's tests share the foreground window and the keyboard's state: one at a time
-          cargo test --locked --release -p youmo-tip -- --test-threads=1
+          cargo test --locked --release --no-fail-fast -p youmo-tip -- --test-threads=1
           if ($failed -ne 0) { exit 1 }
 
       # 32-bit programs load a DLL of their own kind; the engine stays one
