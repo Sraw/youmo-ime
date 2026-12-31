@@ -274,6 +274,7 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
     p.service.speak();
     p.service.speak();
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    drop(p);
     // put off till then
     let p = Program::talking("a b");
     p.field.puts_off.set(true);
@@ -282,6 +283,7 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
     p.field.lets_in();
     p.service.speak();
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    drop(p);
     // left before that was seen, and let in at once by then
     let p = Program::talking("a b");
     p.field.puts_off.set(true);
@@ -291,6 +293,7 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
     p.service.focus(None, false);
     p.field.lets_in();
     assert_eq!(p.field.text(), "a b");
+    drop(p);
     // the program ends the underlined words meanwhile
     let p = Program::talking("a b");
     p.field.puts_off.set(true);
@@ -301,6 +304,16 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
     p.field.lets_in();
     p.service.speak();
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    drop(p);
+    // a letter typed after them goes in without them
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.service.field().unwrap().text.add_typed('n');
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.lets_in();
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a bn", false));
 }
 
 #[test]

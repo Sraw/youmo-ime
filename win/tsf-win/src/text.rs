@@ -65,6 +65,8 @@ struct Due {
     spoken: bool,
     // `commit` has it, from this byte on
     piece: Option<(Piece, usize)>,
+    // the bytes of `commit` that were said and not typed
+    said: Vec<Range<usize>>,
 }
 
 impl Due {
@@ -143,8 +145,10 @@ impl Text {
     pub fn add_piece(&self, piece: &Piece) {
         let mut due = self.due.borrow_mut();
         if !due.piece.as_ref().is_some_and(|(p, _)| name(p) == name(piece)) {
-            due.piece = Some((piece.clone(), due.commit.len()));
+            let at = due.commit.len();
+            due.piece = Some((piece.clone(), at));
             due.commit.push_str(&piece.text);
+            due.said.push(at..at + piece.text.len());
             due.back = 0;
         }
     }
@@ -186,8 +190,12 @@ impl Text {
         if in_field {
             due.leave = !preedit.is_empty();
         } else if !preedit.is_empty() {
+            let at = due.commit.len();
             due.commit.push_str(&plain);
             due.back = 0;
+            if due.spoken {
+                due.said.push(at..at + plain.len());
+            }
         }
     }
 
@@ -199,6 +207,19 @@ impl Text {
     /// Nothing more goes in, and what is there stays.
     pub fn stop(&self) {
         self.due.replace(Due { leave: self.composition.borrow().is_some(), ..Due::default() });
+    }
+
+    /// No word said goes in any more, and what is there stays; what was typed is to go in still.
+    pub fn drop_said(&self) {
+        let mut due = self.due.borrow_mut();
+        due.piece = None;
+        for said in std::mem::take(&mut due.said).into_iter().rev() {
+            due.commit.replace_range(said, "");
+        }
+        if due.spoken {
+            due.preedit = Default::default();
+        }
+        due.leave |= (due.spoken || self.spoken.get()) && self.composition.borrow().is_some();
     }
 
     /// The program would have none of it.
@@ -294,6 +315,7 @@ impl Text {
     pub unsafe fn write(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
         let (leave, mut commit, back, mut piece) = {
             let mut due = self.due.borrow_mut();
+            due.said.clear();
             (std::mem::take(&mut due.leave), std::mem::take(&mut due.commit), due.back, due.piece.take())
         };
         // SAFETY: the caller's session.

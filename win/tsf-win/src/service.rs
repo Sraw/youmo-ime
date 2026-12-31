@@ -658,7 +658,8 @@ impl State {
                 // SAFETY: in the edit session.
                 let secret = unsafe { scope::is_secret(&text.context, cookie) };
                 if secret {
-                    text.stop();
+                    text.drop_said();
+                    text.leave();
                 }
                 let due = diag::ON.then(|| text.state());
                 // SAFETY: as above.
@@ -936,11 +937,11 @@ impl TextService_Impl {
     }
 
     // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
-    // What was still to go in goes into no password.
+    // No word said that was still to go in goes into a password.
     fn turned_into(&self, field: &Field) {
         diag::note(|| format!("another kind of field: {}", field.text.state()));
         if field.secret() {
-            field.text.stop();
+            field.text.drop_said();
         }
         self.finish();
         if field.secret() {
@@ -1862,12 +1863,12 @@ impl ITfCompositionSink_Impl for TextService_Impl {
         guard(|| {
             let _putting = Putting::new(&self.to_object());
             diag::note(|| format!("words ended by the program: {:?}", self.field().map(|f| f.text.state())));
-            // what was due would take their place
+            // words said that were due would take their place
             if let Some(field) = self.field().filter(|f| !f.text.settled())
                 // SAFETY: in the session the cookie is of.
                 && unsafe { scope::is_secret(&field.text.context, cookie) }
             {
-                field.text.stop();
+                field.text.drop_said();
             }
             // another's is a field left, whose end was put off
             if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
