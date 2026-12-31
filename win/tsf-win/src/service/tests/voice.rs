@@ -317,6 +317,20 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
 }
 
 #[test]
+fn words_said_go_into_no_field_that_turns_into_a_password_as_they_are_underlined() {
+    let p = Program::talking("");
+    let service = p.service.clone();
+    *p.field.on_start.borrow_mut() = Some(Box::new(move || {
+        let field = service.field().unwrap();
+        field.kind.set(Some(message::Field { secret: true, ..message::Field::default() }));
+        service.turned_into(&field);
+    }));
+    p.hears(None, "a b");
+    assert!(p.field.on_start.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("", false));
+}
+
+#[test]
 fn a_talk_is_not_asked_after_while_the_screen_is_locked() {
     let p = Program::talking("a b");
     let asked = p.asks().len();

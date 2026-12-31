@@ -499,8 +499,10 @@ impl Text {
                     let range = self.start(cookie, sink);
                     self.refuses.set(range.is_err());
                     let range = range?;
-                    // something else may be due by now, or nothing
-                    if self.again.get() {
+                    // something else may be due by now, or nothing, as where it turned into a password's
+                    let same = self.due.borrow().preedit == (preedit.clone(), cursor);
+                    if self.again.get() || !same {
+                        self.again.set(true);
                         return Ok(());
                     }
                     range
