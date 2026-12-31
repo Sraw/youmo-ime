@@ -873,7 +873,7 @@ function itself 7–300 ns.
   `win/tools/build-voice.sh` (x64 alone: clang-cl with cargo-xwin's Windows SDK, a finished onnxruntime taken by its checksum,
   and `win/tools/voice/unix` for the Unix calls the recognizers read files by, a path being UTF-8 there too;
   `win/tools/build-ort.sh` is how that onnxruntime is made, with UASM for its assembly and no event tracing). Windows takes no enhanced pack
-  (`About::enhanced`). `VOICE=wav` is Windows' real one hearing `%LOCALAPPDATA%\Youmo\say.wav` (16 kHz, one channel, 16 bits), as the
+  (`youmo_pack::built::FUN_REFUSED`, the one place that says so). `VOICE=wav` is Windows' real one hearing `%LOCALAPPDATA%\Youmo\say.wav` (16 kHz, one channel, 16 bits), as the
   test machine has no microphone. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
   replaced goes at the next talk, by `youmo-voice`, which alone has its files open. How a talk is written (`line::Manner`:
@@ -959,7 +959,7 @@ function itself 7–300 ns.
   private until three seconds after the last, or till the last settings program is gone: Linux', whose program a desktop may give another name. What a restore, another
   pack or an input method put on leaves to compile is begun by the loop itself, and the engine is told once two seconds passed
   without a key, as it reads the file through then. While it goes on nothing else moves those files (`bases.busy`). With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
-  first letters typed in each in front, which it puts in itself to say why beside them for eight seconds, once in each program, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
+  first letters typed in each in front, which it puts in itself to say why beside them for eight seconds, once in each program (`Field::once`: each time a field is come to where the shell cannot tell the programs apart), and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
   written over; a button puts it aside. The phone's input methods a computer has not are kept
   beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their
   places (`youmo_backup::sent_home`); `hints_off` in it says 单词提示 was not turned on by that restore, as 0.8.0-test.3's did: without it, one on is taken out once, as the engine starts, before

@@ -5,6 +5,8 @@ repo=$(cd "$win/.." && pwd)
 # onnxruntime's official builds send usage records to Microsoft unless told not to
 export ORT_DISABLE_TELEMETRY=1
 work=$win/target/voice-native
+# shellcheck source=win/tools/voice/sources.sh
+. "$win/tools/voice/sources.sh"
 jobs=${JOBS:-6}
 cmake=${CMAKE:-$(command ls -d "$HOME"/Library/Android/sdk/cmake/*/bin/cmake 2>/dev/null | tail -1)}
 [ -x "$cmake" ] || { echo "no cmake: set CMAKE" >&2; exit 1; }

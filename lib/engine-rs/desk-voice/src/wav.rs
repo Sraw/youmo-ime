@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use crate::mic::{Device, Sink};
+use crate::mic::{Device, Lost, Sink};
 
 const BLOCK: usize = 320;
 
@@ -20,7 +20,7 @@ impl Drop for Playing {
 }
 
 impl Device for Recording {
-    fn open(&self, to: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, _: Lost, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         let bytes = std::fs::read(&self.0).map_err(|e| e.to_string())?;
         let sound = crate::voice::wav(&bytes)?;
         let on = Arc::new(AtomicBool::new(true));

@@ -37,6 +37,9 @@ case ${VOICE:-} in
         fi
         native=$win/target/voice-native
         [ -f "$native/youmo_voice.lib" ] || { echo "no recognizers: win/tools/build-voice.sh" >&2; exit 1; }
+        now=$(voice_sources) || exit 1
+        [ "$(head -n "$(wc -l <<<"$now")" "$native/sources.txt")" = "$now" ] && (cd "$native" && tail -n 2 sources.txt | shasum -a 256 -c -s) ||
+            { echo "the recognizers are of other sources: win/tools/build-voice.sh" >&2; exit 1; }
         export YOUMO_VOICE_NATIVE=$native
         programs+=(--features "youmo-engine-win/$feature") ;;
     *) echo "VOICE is real, wav, fake or not set" >&2; exit 2 ;;
@@ -59,11 +62,15 @@ cp "$own/"{youmo-engine,youmo-settings,youmo-setup,youmo-start}.exe "$dir/"
 cp "$x86/youmo_tip.dll" "$dir/youmo_tip_x86.dll"
 if [ -n "${VOICE:-}" ]; then
     build --target x86_64-pc-windows-msvc --manifest-path "$win/../lib/engine-rs/Cargo.toml" \
-        --target-dir "$win/target/voice" -p youmo-desk-voice "${listens[@]}"
+        --target-dir "$win/target/voice" -p youmo-desk-voice "${listens[@]}" \
+        --config "target.'cfg(all(windows, target_env = \"msvc\"))'.rustflags=['-Clink-arg=/MAP:$win/target/voice/youmo-voice.map']"
     cp "$win/target/voice/x86_64-pc-windows-msvc/release/youmo-voice.exe" "$dir/"
 fi
 if [ -n "$native" ]; then
     cp "$native/silero_vad.ort" "$dir/"
+    # a processor without AVX2 is told so, if nothing before that needs it
+    python3 -I "$win/tools/voice/plain_x64.py" "$(dirname "$rc")/llvm-nm" "$win/target/voice/youmo-voice.map" "$native/youmo_voice.lib" "$dir/youmo-voice.exe" >&2
+    if grep -a -q -e /tmp/ -e /Users/ -e "$HOME" "$dir/youmo-voice.exe"; then echo "youmo-voice has a path of this machine in it" >&2; exit 1; fi
     # the promise in PRIVACY.md: what listens reaches no network
     if grep -a -i -o -E '(ws2_32|wsock32|mswsock|winhttp|wininet|urlmon|webio|dnsapi|iphlpapi|winrnr|tdh)\.dll|events\.data\.microsoft' "$dir/youmo-voice.exe" >&2; then
         echo "youmo-voice could reach the network" >&2

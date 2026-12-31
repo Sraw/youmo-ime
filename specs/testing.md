@@ -361,7 +361,9 @@ there: the tests' assets are compressed, so `RustEngineFiles` takes its copy fal
 `src/test/assets`' emoji; the rest are missing). A test of the
 gate or the voice pack's notice takes one away (`TestShelves.use(text = false)`, `PacksUatTest`). The
 import's checks (signature, a file's hash, format, space, a killed import, the same pack again, voice
-before text) are `youmo-pack`'s own tests (RFC 8032's vectors among them), on real zips in a temporary directory. Engine-data
+before text) are `youmo-pack`'s own tests (RFC 8032's vectors among them), on real zips in a temporary directory. A Rust test that
+needs a folder asks `youmo_pack::testing::scratch`: those of a process lie in `youmo-tests` of the system's temporary
+folder, and the next process of tests takes them away; made by hand they stay, a hundred megabytes a run. Engine-data
 tests read the build's generated data (`TablesSettingsUatTest` through that text pack, `:lib:ime-eval:uatTest` directly):
 the packs are made from those same directories.
 

@@ -52,6 +52,13 @@ impl Program {
         self.service.speak();
     }
 
+    // ten seconds later, with the field as it is
+    fn gives_up(&self) {
+        let (name, _) = self.service.owed.get().unwrap();
+        self.service.owed.set(Some((name, 0)));
+        self.hears(Some((1, "A B.")), "");
+    }
+
     fn ends(&self) {
         {
             let mut model = self.engine.model();
@@ -440,12 +447,35 @@ fn a_sentence_a_program_never_lets_in_ends_the_talk() {
 #[test]
 fn a_talk_given_up_with_none_of_its_words_in_the_field_says_so() {
     let p = Program::talking("");
+    p.field.read_only.set(true);
+    p.hears(Some((1, "A B.")), "");
+    let look = Look { paper: 31, ..Look::default() };
+    p.service.dressed.replace(Some(Box::new(look)));
+    p.service.shown.borrow_mut().look = None;
+    p.gives_up();
+    assert_eq!((p.field.text().as_str(), p.service.shown.borrow().tip.as_str()), ("", NOTHING_IN));
+    assert_eq!(p.service.shown.borrow().look.as_ref().map(|l| l.paper), Some(31));
+    assert!(p.window().is_some());
+}
+
+#[test]
+fn a_talk_given_up_where_no_window_can_be_placed_keeps_no_notice() {
+    let p = Program::talking("");
     p.field.refuses.set(true);
     p.hears(Some((1, "A B.")), "");
-    let (name, _) = p.service.owed.get().unwrap();
-    p.service.owed.set(Some((name, 0)));
+    p.gives_up();
+    assert_eq!(p.service.shown.borrow().tip, "");
+    assert!(p.window().is_none());
+}
+
+#[test]
+fn a_talk_given_up_does_not_say_nothing_went_in_where_a_refused_sentence_left_its_words() {
+    let p = Program::talking("a b");
+    p.field.fails.set(2);
     p.hears(Some((1, "A B.")), "");
-    assert_eq!((p.field.text().as_str(), p.service.shown.borrow().tip.as_str()), ("", NOTHING_IN));
+    p.gives_up();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    assert_eq!(p.service.shown.borrow().tip, "");
 }
 
 #[test]

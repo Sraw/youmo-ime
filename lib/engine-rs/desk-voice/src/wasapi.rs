@@ -1,6 +1,6 @@
 //! Windows' microphone: the system's input device in shared mode, brought to the recognizers' format by the system.
 
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::channel;
 use std::thread::JoinHandle;
 
 use windows::Win32::Foundation::{CloseHandle, E_ACCESSDENIED, HANDLE, WAIT_OBJECT_0};
@@ -13,7 +13,7 @@ use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInst
 use windows::Win32::System::Threading::{CreateEventW, SetEvent, WaitForMultipleObjects};
 use windows::core::{Error, Result as Windows};
 
-use crate::mic::{Device, Sink};
+use crate::mic::{Device, Lost, Sink};
 
 const DENIED: &str = "麦克风被系统关着：设置 → 隐私和安全性 → 麦克风";
 const TAKEN: &str = "麦克风被别的程序占着";
@@ -63,17 +63,25 @@ impl Drop for Recording {
 }
 
 impl Device for Microphone {
-    fn open(&self, to: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, lost: Lost, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         let stop = std::sync::Arc::new(Event::new().map_err(|e| why(&e))?);
         let (opened, answer) = channel();
         let stops = stop.clone();
         let thread = std::thread::spawn(move || {
             // SAFETY: this thread's own, let go as it ends
             let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-            if let Err(e) = record(&to, &stops, &opened) {
+            let was = std::cell::Cell::new(false);
+            let opens = || {
+                was.set(true);
+                let _ = opened.send(Ok(()));
+            };
+            if let Err(e) = record(&to, &stops, opens) {
                 eprintln!("the microphone: {e}");
-                // nobody waits for it where it was open already
-                let _ = opened.send(Err(why(&e)));
+                if was.get() {
+                    lost(why(&e));
+                } else {
+                    let _ = opened.send(Err(why(&e)));
+                }
             }
             if com.is_ok() {
                 // SAFETY: what was made with it is gone
@@ -81,20 +89,19 @@ impl Device for Microphone {
             }
         });
         let recording = Recording { stop, thread: Some(thread) };
-        answer.recv().unwrap_or_else(|_| Err(NONE.into())).map(|()| Box::new(recording) as Box<dyn Send>)
+        answer.recv().unwrap_or(Err(NONE)).map(|()| Box::new(recording) as Box<dyn Send>).map_err(str::to_owned)
     }
 }
 
-fn why(e: &Error) -> String {
+fn why(e: &Error) -> &'static str {
     match e.code() {
         E_ACCESSDENIED => DENIED,
         AUDCLNT_E_DEVICE_IN_USE => TAKEN,
         _ => NONE,
     }
-    .into()
 }
 
-fn record(to: &Sink, stop: &Event, opened: &Sender<Result<(), String>>) -> Windows<()> {
+fn record(to: &Sink, stop: &Event, opened: impl FnOnce()) -> Windows<()> {
     let format = WAVEFORMATEX {
         wFormatTag: WAVE_FORMAT_PCM as u16,
         nChannels: 1,
@@ -116,7 +123,7 @@ fn record(to: &Sink, stop: &Event, opened: &Sender<Result<(), String>>) -> Windo
         client.SetEventHandle(sound.0)?;
         let captured: IAudioCaptureClient = client.GetService()?;
         client.Start()?;
-        let _ = opened.send(Ok(()));
+        opened();
         // it ends with an error where the device is gone, and the sound with it, which is what is watched for
         let ended = loop {
             if WaitForMultipleObjects(&[stop.0, sound.0], false, LOOK_MS) == WAIT_OBJECT_0 {

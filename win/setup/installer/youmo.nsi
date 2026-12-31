@@ -1,4 +1,4 @@
-; The installer: win/tools/package.sh gives FILES, MEGABYTES (all that stays on the disk), FILESMB, VERSION, NUMBERS, ARCH, OTHER, MINBUILD and OUT, DIAG for a test
+; The installer: win/tools/package.sh gives FILES, MEGABYTES (all that stays on the disk), FILESMB, VERSION, NUMBERS, ARCH and OUT, DIAG for a test
 ; build, and PACK, PACKNAME and PACKMB (as it came and as
 ; it is mapped, both) where the text pack comes with it.
 ; No plug-in anywhere in it: one is a DLL unpacked into the user's temporary folder and loaded with an administrator's
@@ -165,15 +165,10 @@ LangString RefusedOther ${ZH} "这个位置写不进去。请选别的位置。"
 LangString RefusedOther ${EN} "This place cannot be written. Choose another."
 LangString Shortcut ${ZH} "幽默输入法设置"
 LangString Shortcut ${EN} "幽默输入法设置"
-!if ${MINBUILD} >= 22000
-LangString TooOld ${ZH} "需要 Windows 11。没有改动任何东西。"
-LangString TooOld ${EN} "It needs Windows 11. Nothing was changed."
-!else
-LangString TooOld ${ZH} "需要 64 位的 Windows 10（21H2 或更新）或 Windows 11。没有改动任何东西。"
-LangString TooOld ${EN} "It needs 64-bit Windows 10 (21H2 or later) or Windows 11. Nothing was changed."
-!endif
-LangString Other ${ZH} "这是给另一种处理器的安装包，这台电脑请用文件名带 ${OTHER} 的那个。没有改动任何东西。"
-LangString Other ${EN} "This installer is for another kind of processor: use the one with ${OTHER} in its name. Nothing was changed."
+LangString TooOld ${ZH} "需要 64 位的 Windows 11。没有改动任何东西。"
+LangString TooOld ${EN} "It needs 64-bit Windows 11. Nothing was changed."
+LangString Other ${ZH} "这个安装包不支持这台电脑的处理器。没有改动任何东西。"
+LangString Other ${EN} "This installer does not support this computer's processor. Nothing was changed."
 LangString Twice ${ZH} "另一个安装程序还开着，或者装不进 Program Files。没有改动任何东西。"
 LangString Twice ${EN} "Another installer is still open, or Program Files cannot be written. Nothing was changed."
 LangString Failed ${ZH} "没有装好，原来的样子没有变。请再运行一次安装程序；还不行就重启电脑后再试。$\n$\n（错误代码 0x$1）"
@@ -196,7 +191,8 @@ Function .onInit
   ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "PROCESSOR_ARCHITECTURE"
   StrCmp $0 "x86" old
   ReadRegStr $1 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentBuildNumber"
-  IntCmp $1 ${MINBUILD} 0 old
+  ; Windows 11 has the name of 10 here
+  IntCmp $1 22000 0 old
   StrCmp $0 "${ARCH}" 0 other
   ; a newer build may have said how old a one may come after it
   ReadRegStr $1 HKLM "SOFTWARE\Youmo" "Floor"

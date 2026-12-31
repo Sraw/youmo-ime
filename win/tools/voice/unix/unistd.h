@@ -20,6 +20,8 @@
 #include <string>
 
 typedef intptr_t ssize_t;
+// the C library's has 32 bits: a pack's file may be larger
+#define off_t long long
 #define O_CLOEXEC (_O_NOINHERIT | _O_BINARY)
 // what an offset of a mapping is a multiple of
 #define _SC_PAGESIZE 1
@@ -49,5 +51,9 @@ static inline ssize_t pread(int fd, void *buf, size_t n, long long off) {
     at.OffsetHigh = (DWORD)(off >> 32);
     DWORD got = 0;
     if (n > (1u << 30)) n = 1u << 30;
-    return ReadFile((HANDLE)_get_osfhandle(fd), buf, (DWORD)n, &got, &at) ? (ssize_t)got : -1;
+    if (ReadFile((HANDLE)_get_osfhandle(fd), buf, (DWORD)n, &got, &at)) return (ssize_t)got;
+    if (GetLastError() == ERROR_HANDLE_EOF) return 0;
+    // one that reads on after EINTR would find an old one
+    errno = EIO;
+    return -1;
 }

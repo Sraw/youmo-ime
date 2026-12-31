@@ -147,6 +147,8 @@ pub enum Heard {
     /// The microphone is to be closed; by itself, for that.
     Closed(u32, Option<Close>),
     Failed(u32, String),
+    /// It was open and gives no more, for that; [Heard::Closed] is next.
+    Lost(u32, &'static str),
     /// It is closed.
     Shut,
     /// What recognizes has something.
@@ -186,7 +188,10 @@ fn main() -> ExitCode {
             // SAFETY: as a recognizer's teardown may
             unsafe { atexit(hangs) };
         }
-        (Box::new(MadeUp::new(is("--refuses"))), Box::new(Silence { stuck: is("--stuck-mic"), gone: is("--gone-mic") }))
+        (
+            Box::new(MadeUp::new(is("--refuses"))),
+            Box::new(Silence { stuck: is("--stuck-mic"), gone: is("--gone-mic"), lost: is("--lost-mic") }),
+        )
     } else {
         match (of("--packs="), device(of("--wav="))) {
             (Some(packs), Some(device)) => {
@@ -341,10 +346,11 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
                 talker.lift(now);
                 t.notice = match why {
                     Some(Close::Long) => Some("说了 10 分钟，先停下"),
-                    Some(Close::Gone) => Some("没有找到麦克风"),
+                    Some(Close::Gone) => t.notice.or(Some("没有找到麦克风")),
                     _ => t.notice,
                 };
             }
+            Some(Heard::Lost(number, why)) if number == t.number => t.notice = Some(why),
             Some(Heard::Failed(number, why)) if number == t.number => {
                 talker.stop();
                 t.over.get_or_insert(why);

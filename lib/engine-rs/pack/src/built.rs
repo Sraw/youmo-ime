@@ -8,6 +8,9 @@ include!(concat!(env!("OUT_DIR"), "/built.rs"));
 
 /// The voice slot's second engine (`EngineSupport.FUN`).
 pub const FUN: &str = "fun";
+/// Whether a computer takes it; where not, this is told. The one place that decides it.
+pub const FUN_REFUSED: Option<&str> =
+    if cfg!(windows) { Some("Windows 版用的是基础语音包，请导入基础语音包") } else { None };
 
 /// A 6 GB phone reports 5.5 to 5.8 GiB.
 pub const FUN_MEMORY: u64 = 5 << 30;

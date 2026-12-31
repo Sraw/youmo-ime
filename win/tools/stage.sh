@@ -34,3 +34,5 @@ lend() {
     cp "$win/../app/src/main/host-assets/pkgdata/unicode/charselectdata" \
         "$win/../app/src/main/res/raw/"builtin_theme_*.theme "$1/"
 }
+# shellcheck source=win/tools/voice/sources.sh
+. "$win/tools/voice/sources.sh"

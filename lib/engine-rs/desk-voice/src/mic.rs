@@ -14,10 +14,13 @@ const LOOK: Duration = Duration::from_millis(20);
 /// Takes 16-bit samples at 16 kHz, from whichever thread.
 pub type Sink = Box<dyn Fn(&[i16]) + Send>;
 
+/// Told, from whichever thread, that an open device gives no more, and what the user is told of it.
+pub type Lost = Box<dyn Fn(&'static str) + Send>;
+
 /// Where the sound is from.
 pub trait Device: Send {
     /// Open till what is returned is dropped; `on`: still wanted. What the user is told where it cannot be.
-    fn open(&self, to: Sink, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String>;
+    fn open(&self, to: Sink, lost: Lost, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String>;
 
     /// Silence is sound too, so that one with none for a while is gone.
     fn sounds(&self) -> bool {
@@ -25,14 +28,16 @@ pub trait Device: Send {
     }
 }
 
-/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged after its first sound.
+/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged after its first sound; `lost`:
+/// whose driver says so.
 pub struct Silence {
     pub stuck: bool,
     pub gone: bool,
+    pub lost: bool,
 }
 
 impl Device for Silence {
-    fn open(&self, to: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, lost: Lost, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         if self.stuck {
             loop {
                 std::thread::park();
@@ -40,6 +45,12 @@ impl Device for Silence {
         }
         if self.gone {
             to(&[0; 160]);
+        }
+        if self.lost {
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(500));
+                lost("麦克风没有了");
+            });
         }
         Ok(Box::new(()))
     }
@@ -85,7 +96,19 @@ impl Mic {
 
     /// `why`: by itself, for that.
     pub fn close(&self, why: Option<Close>) {
-        let Some(Open { talk, .. }) = self.state().open.take() else { return };
+        self.close_if(|_| Some(why));
+    }
+
+    // Where `why` says so of the talk it is open for, and for what: under one lock, or another talk's could be closed.
+    fn close_if(&self, why: impl FnOnce(&mut Open) -> Option<Option<Close>>) {
+        let (talk, why) = {
+            let mut state = self.state();
+            let Some(open) = state.open.as_mut() else { return };
+            let Some(why) = why(open) else { return };
+            let talk = open.talk;
+            state.open = None;
+            (talk, why)
+        };
         self.shared.1.notify_all();
         let _ = self.to.send(Heard::Closed(talk, why));
     }
@@ -125,10 +148,7 @@ impl Mic {
     pub fn watch(&self) {
         loop {
             std::thread::sleep(LOOK);
-            let why = self.state().open.as_mut().and_then(|o| o.guard.look(now_ms()));
-            if why.is_some() {
-                self.close(why);
-            }
+            self.close_if(|o| o.guard.look(now_ms()).map(Some));
         }
     }
 
@@ -162,7 +182,13 @@ impl Mic {
             mic.sound(talk);
             let _ = to.send(Heard::Sound(talk, samples.to_vec()));
         });
-        match device.open(sink, &|| self.wanted(talk)) {
+        let (to, mic) = (self.to.clone(), self.clone());
+        let lost = Box::new(move |why| {
+            // before the closing is told; of a talk that is over it is not looked at
+            let _ = to.send(Heard::Lost(talk, why));
+            mic.close_if(|o| (o.talk == talk).then_some(Some(Close::Gone)));
+        });
+        match device.open(sink, lost, &|| self.wanted(talk)) {
             Ok(open) => {
                 if device.sounds() {
                     self.state().open.iter_mut().filter(|o| o.talk == talk).for_each(|o| o.guard.open(now_ms()));
@@ -180,5 +206,21 @@ impl Mic {
                 let _ = self.to.send(Heard::Failed(talk, why));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_microphone_lost_in_a_talk_that_is_over_does_not_close_the_next_ones() {
+        let (to, heard) = std::sync::mpsc::channel();
+        let mic = Mic::new(Limits::default(), to);
+        mic.open(2);
+        mic.close_if(|o| (o.talk == 1).then_some(Some(Close::Gone)));
+        assert!(mic.wanted(2) && heard.try_recv().is_err());
+        mic.close_if(|o| (o.talk == 2).then_some(Some(Close::Gone)));
+        assert!(!mic.wanted(2) && matches!(heard.try_recv(), Ok(Heard::Closed(2, Some(Close::Gone)))));
     }
 }

@@ -98,6 +98,11 @@ impl Text {
         self.composition.borrow().is_some() || !self.due.borrow().preedit.0.is_empty()
     }
 
+    /// Words of a talk are there, or on their way: underlined, or left as plain text by a sentence refused halfway.
+    pub fn has_words(&self) -> bool {
+        self.composing() || self.kept.borrow().is_some()
+    }
+
     /// Words said for good are on their way there.
     pub fn owes(&self) -> bool {
         self.due.borrow().piece.is_some()

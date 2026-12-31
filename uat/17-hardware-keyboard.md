@@ -804,10 +804,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：在一个用户里装新版本；切到另一个用户打字。
 - **预期**：两个用户各自的旧引擎自己结束，各自用新版本接着打字，词都在；没有谁的进程被另一个用户结束。
 
-### HK-W80 [P1] Windows：Windows 10 21H2 上装好、打字
-- **前提**：干净的 Windows 10 21H2（x64）。
-- **操作**：照 HK-W65 装好、导入文字包、打字；没有 WebView2 时按 HK-W71。
-- **预期**：和 Windows 11 一样；arm64 的安装包在 Windows 10 上说要 Windows 11，什么都不改。
+### HK-W80 [P1] Windows：Windows 10 和 ARM 处理器的电脑上不装，说清为什么
+- **前提**：Windows 10（x64），或把注册表 `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` 的 `CurrentBuildNumber` 临时改成 `19045`；ARM 处理器的 Windows 11（没有就只看脚本的检查）。
+- **操作**：双击 x64 的安装包；再用 `/S` 装一次。
+- **预期**：Windows 10 上说「需要 64 位的 Windows 11。没有改动任何东西。」，ARM 上说「这个安装包不支持这台电脑的处理器。没有改动任何东西。」；`/S` 不出窗口，退出码不是 0。`Program Files` 里没有 `Youmo`，注册表里没有 `SOFTWARE\Youmo`。
 
 ### HK-W81 [P1] Windows：测试版导出诊断信息
 - **前提**：测试版（版本号带 `test`），打过一些字。
@@ -1258,7 +1258,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   2. 点 **GitHub 下载**，再点 **123 云盘下载**。
   3. 导入文字包，再看这一行，两个按钮再各点一次。
   4. 在虚拟机快照里把能打开 https 的程序都去掉，再点一次 **123 云盘下载**，把窗口里的网址选中复制。
-- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 Windows 自己问用什么程序打开，也算通过；没有问的话，弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 Windows 自己问用什么程序打开，也算通过；没有问的话，弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 或按 `Esc` 关掉。
 - **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
 
 ### HK-W151 [P0] Windows：按住右 Ctrl 说话，松开后上屏
@@ -1311,7 +1311,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：同 HK-W151。
 - **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里、管理员身份运行的记事本里各说两句；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
 - **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
-- **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`、`…::a_talk_given_up_does_not_say_nothing_went_in_where_a_refused_sentence_left_its_words`。
 
 ### HK-W159 [P1] Windows：读屏开着时，点一下不听，按住才听
 - **前提**：同 HK-W151；讲述人；有的话再加 NVDA。
@@ -1334,12 +1334,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：`VOICE=real` 编的包，基础语音包已导入；一个能拔的麦克风。
 - **操作**：① 系统设置 → 隐私和安全性 → 麦克风，关掉「让桌面应用访问你的麦克风」，按住语音键说话。② 打开它，拔掉（或在声音设置里停用）所有麦克风，再说。③ 插回去，说到一半拔掉。④ 说到一半换默认麦克风。⑤ 每一步之后插好、打开，再说一句。
 - **预期**：① 光标旁写「麦克风被系统关着：设置 → 隐私和安全性 → 麦克风」。② 写「没有找到麦克风」。③ 已经听到的字上屏，写「没有找到麦克风」。④ 接着听原来那个，或者像 ③ 那样结束。哪一步都不卡住、不丢已经显示的字，键盘照用；⑤ 都能说。任务栏的麦克风图标只在说话时有。
-- **Rust**：youmo-desk-voice 的 `process::a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told`（假的麦克风）。
+- **Rust**：youmo-desk-voice 的 `process::a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told`、`…::a_microphone_whose_driver_says_it_is_gone_closes_at_once_with_the_reason`（假的麦克风）。
 
 ### HK-W163 [P0] Windows：导入基础语音包后能听写；增强语音包说清用不了
 - **前提**：`VOICE=real` 或 `VOICE=wav` 编的包（后者听 `%LOCALAPPDATA%\Youmo\say.wav`，不用麦克风）；基础、增强两个语音包的文件；一个用户名是中文的 Windows 用户。
-- **操作**：没有语音包时按住语音键。在设置首页「语音包」一行导入基础包，再按住说一句。导入增强包。在中文用户名的用户里把基础包导入，再说一句。
-- **预期**：先写「还没有语音包：在设置的首页导入」；导入后不用重启就能说，字和标点对得上录音，松开后约 1 秒内上屏。增强包说「Windows 版暂时用不了增强语音包，请换用基础语音包。没有改动任何东西」，基础包还在用。中文用户名下一样能说。
+- **操作**：没有语音包时按住语音键。在设置首页「语音包」一行导入基础包，再按住说一句。导入增强包。装过更早的语音测试版、那时导入了增强包的，升级后直接说一句。在中文用户名的用户里把基础包导入，再说一句。
+- **预期**：先写「还没有语音包：在设置的首页导入」；导入后不用重启就能说，字和标点对得上录音，松开后约 1 秒内上屏。增强包说「Windows 版用的是基础语音包，这个是增强语音包。请导入基础语音包。没有改动任何东西」，基础包还在用。以前导入的增强包在，说话时写「Windows 版用的是基础语音包，请导入基础语音包」，导入基础包后就能说。中文用户名下一样能说。
 - **Rust**：youmo-desk 的 `manage::tests::a_voice_pack_is_put_in_beside_the_text_pack_and_asks_before_it_takes_the_place_of_another`。
 
 ### HK-W164 [P1] Windows：引擎被结束时，听写的进程也没了
@@ -1347,6 +1347,11 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：点一下开始说，说着时结束 `youmo-engine.exe`。
 - **预期**：`youmo-voice.exe` 随即也没了，任务栏的麦克风图标消失。
 - **Rust**：youmo-engine-win 的 `job::tests::a_child_ends_with_an_engine_that_was_killed`（在 Windows 上 `cargo test`）。
+
+### HK-W165 [P0] Windows：装到一半磁盘写满，退回原来的样子
+- **前提**：已装着旧的一个版本、能打字；一个小的 NTFS 盘，或用大文件把盘占到刚过安装程序要的空位；带文字包的安装包。
+- **操作**：选这个盘，点「安装」；位置页过了以后马上再写一个大文件把盘占满。清出空间，再装一次。
+- **预期**：说没有装好，关掉以后旧版本照常打字，词和设置都在；新位置没有留下这一版的文件夹，`HKLM\SOFTWARE\Youmo\Builds` 里没有它的记录。清出空间后能装上。
 
 ## macOS
 
@@ -1634,5 +1639,5 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   2. 点 **GitHub 下载**，再点 **123 云盘下载**。
   3. 导入文字包，再看这一行，两个按钮再各点一次。
   4. 把默认浏览器卸掉（或在没有 `xdg-open` 和 portal 的系统上），再点一次 **123 云盘下载**，把窗口里的网址选中复制。
-- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 或按 `Esc` 关掉。
 - **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。

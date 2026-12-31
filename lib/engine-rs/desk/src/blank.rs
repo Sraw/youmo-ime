@@ -11,8 +11,8 @@ struct Client {
     program: Option<Program>,
     // its field, for an engine that comes
     focus: Option<Envelope>,
-    // when each program was first told why, by its keys' clock and [youmo_wire::message::Field::of]
-    told: HashMap<u64, i64>,
+    // when each program was first told why, by its keys' clock and [youmo_wire::message::Field::once]
+    told: HashMap<(u64, u32), i64>,
 }
 
 /// What a [Desk](crate::Desk) that comes now is to hear of a connection first.
@@ -31,9 +31,9 @@ pub struct Blank {
 
 impl Client {
     // the program typed in, where what is typed is not a password
-    fn typed_in(&self) -> Option<u64> {
+    fn typed_in(&self) -> Option<(u64, u32)> {
         match self.focus.as_ref()?.request {
-            Request::Focus { context: Some(_), field } if !field.secret => Some(field.of),
+            Request::Focus { context: Some(context), field } if !field.secret => Some(field.once(context)),
             _ => None,
         }
     }
@@ -74,7 +74,14 @@ impl Blank {
             return Some(Answer::Welcome { proto: PROTO, version: version.to_owned(), chinese: true, notes: false });
         }
         let client = self.clients.get_mut(&connection)?;
-        if matches!(e.request, Request::Focus { .. }) {
+        if let Request::Focus { context, .. } = e.request {
+            // a password's by now or not
+            if let Some(Request::Focus { context: Some(left), field }) = client.focus.as_ref().map(|e| &e.request)
+                && field.program != Program::Untold
+                && context != Some(*left)
+            {
+                client.told.remove(&(0, *left));
+            }
             client.focus = Some(e.clone());
         }
         let nothing = Shown { chinese: true, ..Shown::default() };
@@ -191,6 +198,31 @@ mod tests {
             say(&mut b, 2, of(program), true);
             assert_eq!(!typed(&mut b, 2, at(20_000 + ms, b'a'), true).1.is_empty(), said, "{program} {ms}");
         }
+        // programs that cannot be told apart are told each time a field is come to, but not the only one of a connection
+        for (context, program, ms, said) in [
+            (1, Program::Unknown, 40_000, true),
+            (2, Program::Unknown, 40_000, true),
+            (2, Program::Untold, 40_000, false),
+            (0, Program::Untold, 40_000, false),
+            (3, Program::Untold, 40_000, false),
+            (1, Program::Unknown, 48_000, true),
+            (1, Program::Unknown, 56_000, false),
+        ] {
+            say(
+                &mut b,
+                2,
+                Request::Focus { context: Some(context), field: Field { program, ..Field::default() } },
+                true,
+            );
+            assert_eq!(!typed(&mut b, 2, at(ms, b'a'), true).1.is_empty(), said, "{context} {program:?}");
+        }
+
+        // one that turned into a password's before it was left is forgotten too
+        let one = |secret| Field { secret, program: Program::Unknown, ..Field::default() };
+        say(&mut b, 2, Request::Focus { context: Some(1), field: one(true) }, true);
+        say(&mut b, 2, Request::Focus { context: None, field: Field::default() }, true);
+        say(&mut b, 2, Request::Focus { context: Some(1), field: one(false) }, true);
+        assert_eq!(typed(&mut b, 2, at(57_000, b'a'), true).1, "why");
 
         let pick = || Request::MenuPick { context: Some(1), id: SETTINGS.into() };
         say(&mut b, 1, pick(), false);
