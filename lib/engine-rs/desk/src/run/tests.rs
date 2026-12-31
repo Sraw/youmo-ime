@@ -784,6 +784,12 @@ fn what_listens_may_hang_as_it_is_run_ahead_and_no_key_nor_an_import_waits() {
     let key = Key { sym: 'n' as i32, ..Key::default() };
     let Some(Answer::Shown(shown)) = say(Request::Key { context: 1, key }) else { panic!("no answer") };
     assert_eq!(shown.preedit, "n");
+    // a talk begins and says so, though its own process may have as long to wait
+    let tap = Key { sym: 0xffe4, ..Key::default() };
+    say(Request::Key { context: 1, key: tap });
+    let up = Key { up: true, ..tap };
+    let Some(Answer::Shown(shown)) = say(Request::Key { context: 1, key: up }) else { panic!("no answer") };
+    assert_eq!((shown.voice.map(|v| v.lasts), shown.aux.as_str()), (Some(true), "准备中…"));
     assert!(HANGS.load(Ordering::Relaxed), "all that while it hung");
     GO_ON.store(true, Ordering::Relaxed);
 }
