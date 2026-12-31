@@ -748,6 +748,19 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.suffix(2), ["last", "key 65293"])
     }
 
+    func testAKeyIsTimedAfterItsWaitForTheLastWordsAsItsReleaseIs() {
+        engine.spoken = [says("", "今天")]
+        voiceKey(down: true)
+        around.pass(100)
+        engine.last = says("今天。", more: false)
+        engine.meanwhile = { self.around.time += 700 }
+        _ = press(56, "", .shift, type: .flagsChanged)
+        XCTAssertEqual(engine.times.last, around.time)
+        // no wait, its own time
+        _ = press(36, "\r")
+        XCTAssertNotEqual(engine.times.last, around.time)
+    }
+
     func testWordsLeftInTheFieldWhileTheLastOnesAreWaitedForAreNotThereTwice() {
         engine.spoken = [says("", "今天")]
         voiceKey(down: true)

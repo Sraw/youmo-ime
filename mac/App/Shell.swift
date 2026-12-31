@@ -56,7 +56,7 @@ final class Shell {
 
     func key(_ press: Press, _ client: Client) -> Bool {
         entered(client)
-        guard let engine, let key = macKey(press: press, held: press.modifier ? around.flags() : 0) else { return false }
+        guard let engine, var key = macKey(press: press, held: press.modifier ? around.flags() : 0) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
         moved(client)
@@ -71,6 +71,8 @@ final class Shell {
             guard isCurrent(client), typing?.kind.secret == false else { return false }
             if typing?.kind == kind, typing?.marked == marked { show(last, client) }
             guard isCurrent(client) else { return false }
+            // macOS times the next event after the wait: a Shift tapped is a tap still
+            key.timeMs = around.now()
         }
         // Spotlight tells where the line is only while nothing is marked
         if typing?.looked == false, !key.up, !press.modifier {

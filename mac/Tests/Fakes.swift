@@ -207,6 +207,7 @@ final class FakeEngine: Engine {
             return shown(put: finish())
         }
         said.append("key \(key.sym)")
+        times.append(key.timeMs)
         if reads(key: key) { self.before.append(before) }
         if key.sym == 0xFFE1, key.up {
             chinese.toggle()
@@ -268,6 +269,7 @@ final class FakeEngine: Engine {
 
     /// What the next key has go in ahead of it, and what comes to pass in that time.
     var last: MacShown?
+    var times: [Int64] = []
     var meanwhile: () -> Void = {}
     func lastWords(key _: MacKey) -> MacShown? {
         guard let last else { return nil }

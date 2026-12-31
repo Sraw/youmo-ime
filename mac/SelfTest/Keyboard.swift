@@ -77,7 +77,8 @@ final class Hands {
     func tap(_ code: UInt16, _ flags: NSEvent.ModifierFlags = [], firstUp: Bool = false, meanwhile: () -> Void = {}) -> Bool {
         var held = NSEvent.ModifierFlags(), bits: UInt = 0
         func modifier(_ side: (NSEvent.ModifierFlags, UInt16, UInt), down: Bool) {
-            clock += 0.02
+            // as macOS times one that comes after a wait
+            clock = max(clock + 0.02, ProcessInfo.processInfo.systemUptime)
             if down { held.insert(side.0); bits |= side.2 } else { held.remove(side.0); bits &= ~side.2 }
             _ = send(Press(code: side.1, flags: UInt64(held.rawValue | bits), modifier: true, up: false, repeat: false, typed: "", plain: "",
                            timeMs: Int64(clock * 1000)))
