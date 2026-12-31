@@ -47,7 +47,7 @@ case $program in
 esac
 END
 chmod +x /tmp/as-root/sudo
-row=$(sed -n '/^## 安装/,/^## 升级/p' ../extra/packages/linux.md | grep "^| $name")
+row=$(sed -n '/^### 用 fcitx5/,/^## 升级/p' ../extra/packages/linux.md | grep "^| $name")
 # shellcheck disable=SC2016
 mapfile -t commands < <(grep -oE '`sudo [^`]+`' <<<"$row" | tr -d '`')
 [ ${#commands[@]} -gt 0 ] || { echo "no command for $name"; exit 1; }

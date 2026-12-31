@@ -77,7 +77,7 @@ fn enable() -> bool {
 
 #[tauri::command(async)]
 fn languages() -> Json {
-    fcitx5::configure()
+    fcitx5::languages()
 }
 
 #[tauri::command(async)]

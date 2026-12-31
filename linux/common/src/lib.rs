@@ -3,6 +3,7 @@
 pub mod ended;
 #[cfg(feature = "fcitx5")]
 pub mod fcitx5;
+pub mod ibus;
 
 use std::ffi::OsString;
 use std::path::PathBuf;

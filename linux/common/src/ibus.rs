@@ -1,20 +1,35 @@
-//! Where IBus listens: it has a bus of its own, and writes a file for each display.
+//! Where IBus listens: it has a bus of its own, and writes a file for each display. fcitx5 writes one too, in its place.
 
+use std::ffi::OsString;
 use std::os::unix::process::parent_id;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-pub fn ibus() -> Option<String> {
-    let var = |name| std::env::var_os(name).filter(|v| !v.is_empty());
+fn var(name: &str) -> Option<OsString> {
+    std::env::var_os(name).filter(|v| !v.is_empty())
+}
+
+fn folder() -> Option<PathBuf> {
+    let config = var("XDG_CONFIG_HOME").map(PathBuf::from);
+    Some(config.or_else(|| Some(PathBuf::from(var("HOME")?).join(".config")))?.join("ibus/bus"))
+}
+
+/// For a program that IBus itself started.
+pub fn address() -> Option<String> {
     if let Some(address) = var("IBUS_ADDRESS") {
         return address.into_string().ok();
     }
     if let Some(file) = var("IBUS_ADDRESS_FILE") {
         return read(Path::new(&file)).map(|said| said.0);
     }
-    let config =
-        var("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| Some(PathBuf::from(var("HOME")?).join(".config")))?;
-    find(&config.join("ibus/bus"), parent_id(), |pid| Path::new(&format!("/proc/{pid}")).exists())
+    find(&folder()?, parent_id(), |pid| Path::new(&format!("/proc/{pid}")).exists())
+}
+
+/// Of the IBus that runs, and no other program in its place.
+pub fn running() -> Option<String> {
+    find(&folder()?, 0, |pid| {
+        std::fs::read_to_string(format!("/proc/{pid}/comm")).is_ok_and(|name| name.trim() == "ibus-daemon")
+    })
 }
 
 // The one that started this program, or else the last that runs.

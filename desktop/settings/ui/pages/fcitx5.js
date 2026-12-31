@@ -1,4 +1,5 @@
-// fcitx5 on Linux: what keeps the input method from typing there, and what of its own it leaves to us where asked.
+// fcitx5 on Linux, and IBus in its place: what keeps the input method from typing there, and what of its own fcitx5
+// leaves to us where asked.
 import { button, h, row, toggle } from '../dom.js';
 import { ask, enable, keyboard, languages, shift } from '../door.js';
 import { t } from '../text.js';
@@ -11,21 +12,27 @@ async function turnOn() {
   return t(await languages() ? 'service_by_hand' : 'fcitx5_configtool');
 }
 
-const settings = async () => (await languages() ? null : t('fcitx5_configtool'));
+const settings = async (none) => (await languages() ? null : t(none));
+const sources = (app) => button(t('ibus_settings'), () => app.does(() => settings('ibus_no_settings')));
 
 const ends = (app) => ({
-  off: () => button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''),
+  off: () => (app.system.ibus ? sources(app) : button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : '')),
   keyboard: () => button(t('fcitx5_keyboard_open'), () => app.does(keyboard)),
 });
 
-/** One line for each thing that is wrong, and where none is that it is on. `troubles`: `{ is, args, command }`. */
+/** One line for each thing that is wrong, and where none is that it is on. `troubles`: `{ is, args, command }`, of fcitx5 or, with `ibus`, of IBus. */
 export function checks(app) {
-  const { enabled, troubles } = app.system;
+  const { enabled, troubles, ibus } = app.system;
+  const said = (is, args) => {
+    if (ibus) return t(`ibus_${is}`);
+    return is === 'off' ? t('service_off') : t(`fcitx5_${is}`, ...args);
+  };
   return [
-    enabled && row({ title: t('service'), summary: t('service_on'), mark: 'ok' }, button(t('service_settings'), () => app.does(settings))),
+    enabled && row({ title: t('service'), summary: t(ibus ? 'ibus_on' : 'service_on'), mark: 'ok' },
+      ibus ? sources(app) : button(t('service_settings'), () => app.does(() => settings('fcitx5_configtool')))),
     troubles.map(({ is, args = [], command }) => row({
       title: t('service'), mark: NOTES.includes(is) || is === 'off' ? 'warn' : 'err',
-      summary: [is === 'off' ? t('service_off') : t(`fcitx5_${is}`, ...args), command && h('code', { class: 'command' }, command)],
+      summary: [said(is, args), command && h('code', { class: 'command' }, command)],
     }, ends(app)[is]?.() ?? [])),
   ];
 }

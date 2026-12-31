@@ -50,6 +50,15 @@ export const OWN = {
   fcitx5_shift: ['单按 Shift 由幽默管', 'Shift alone is Youmo’s'],
   fcitx5_shift_summary: ['fcitx5 默认自己管左 Shift：切到键盘，再按回来总是中文。打开后左右 Shift 都由幽默切换中英文，换了框也记得；用别的输入法时左 Shift 也不再切换', 'By default fcitx5 has the left Shift: it turns to the plain keyboard, and back always to Chinese. On, either Shift turns Youmo between Chinese and English, kept from field to field; the left Shift no longer switches in other input methods either'],
   fcitx5_away: ['fcitx5 没有在运行，或者没有回答：先看首页', 'fcitx5 is not running, or gave no answer: see the first page'],
+  // Linux alone: the same of IBus
+  ibus_on: ['已启用。按 Super（Win）+空格 切换到幽默输入法', 'On. Super (Win)+Space switches to Youmo IME'],
+  ibus_off: ['还没启用。打开系统的键盘设置，在「输入源」里添加：先选「汉语（中国）」，再选「幽默输入法」；之后按 Super（Win）+空格 切换过来', 'Not on yet. In the system’s keyboard settings add an input source: Chinese (China), then Youmo IME (幽默输入法). Super (Win)+Space then switches to it'],
+  ibus_settings: ['打开输入源设置', 'Open input sources'],
+  ibus_no_settings: ['没有找到输入源的设置程序。在终端里运行 ibus-setup，或者在系统设置里找「输入源」', 'No settings of the input sources were found. Run ibus-setup in a terminal, or look for Input Sources in the system’s settings'],
+  ibus_addon: ['没有装 ibus-youmo 包，IBus 里还没有幽默输入法。装上它，然后注销再登录', 'The ibus-youmo package is not installed, so IBus does not have Youmo IME yet. Install it, then log out and in again'],
+  ibus_stopped: ['IBus 没有在运行。注销再登录；还是这样，就在系统设置里把输入法框架选成 IBus', 'IBus is not running. Log out and in again; if it still is not, pick IBus as the input method framework in the system’s settings'],
+  ibus_restart: ['IBus 还没有读到刚装好的幽默输入法：注销再登录，或者在终端里运行下面这一行', 'IBus has not read Youmo IME, just installed, yet: log out and in again, or run the line below in a terminal'],
+  ibus_silent: ['IBus 没有回答，不知道幽默输入法能不能用。等一会儿；一直这样，就注销再登录', 'IBus gave no answer, so whether Youmo IME can be used is not known. Wait a little; if it stays so, log out and in again'],
 
   uninstall_title: ['卸载幽默输入法', 'Uninstall Youmo IME'],
   uninstall_summary: ['输入法和这个设置程序一起删掉，学到的词可以留下', 'Removes the input method and this program; the words learned can stay'],

@@ -82,7 +82,7 @@ export async function keys(app) {
   return [
     h('h1', {}, t('shortcuts')),
     section(null, switchRow(app, 'hardware_switch_shortcuts', 'shortcuts_shift'),
-      app.system?.platform === 'linux' && await shiftRow(app),
+      app.system?.platform === 'linux' && !app.system.ibus && await shiftRow(app),
       row({ title: t('page_keys') },
         choice(t('page_keys'), Object.entries(PAIRS).map(([value, pair]) => [value, ['-', '=', ...pair].join(' ')]),
           app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v })))),

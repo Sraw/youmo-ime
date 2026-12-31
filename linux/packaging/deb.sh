@@ -40,9 +40,13 @@ packed youmo "Youmo input method: the engine and the settings" \
   "libc6 (>= 2.36), libgcc-s1, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0" <<'END'
  幽默输入法的引擎和设置程序：拼音、双拼、五笔等码表和英文，完全离线。
  .
- To type with it, install fcitx5-youmo as well.
+ To type with it, install fcitx5-youmo or ibus-youmo as well.
 END
 packed fcitx5-youmo "Youmo input method for fcitx5" \
   "youmo (= $version), fcitx5 (>= 5.0.21), libc6 (>= 2.36), libgcc-s1, libstdc++6" <<'END'
  幽默输入法接到 fcitx5 上的部分。
+END
+packed ibus-youmo "Youmo input method for IBus" \
+  "youmo (= $version), ibus (>= 1.5.27), libc6 (>= 2.36), libgcc-s1" <<'END'
+ 幽默输入法接到 IBus 上的部分。
 END

@@ -20,7 +20,8 @@ from settings import Program, told
 
 h.CASES.clear()
 HERE = "../extra/packages"
-OURS = ("youmo", "fcitx5-youmo")
+# IBus's where that is
+OURS = ("youmo", "fcitx5-youmo") + (("ibus-youmo",) if shutil.which("ibus-daemon") else ())
 WEBKIT, GTK = r"webkit2gtk-?4\.1", r"gtk-?3"
 # as many Tabs as there are pages at the left, and one
 TO_THE_PACK = 11
@@ -88,18 +89,18 @@ system = Fedora() if shutil.which("rpm") and not shutil.which("dpkg") else Arch(
 
 
 def files(of):
-    """Youmo's own, then fcitx5's part."""
-    all_ = sorted(glob.glob(f"{HERE}/{of}/*{system.ends}"), key=lambda at: os.path.basename(at).startswith("fcitx5"))
-    same(len(all_), 2, of)
+    """Youmo's own, then fcitx5's part and IBus's."""
+    all_ = sorted(glob.glob(f"{HERE}/{of}/*{system.ends}"), key=lambda at: ("fcitx5-" in at) + 2 * ("ibus-" in at))
+    same(len(all_), 3, of)
     return all_
 
 
 def put(of):
-    system.install(files(of))
+    system.install(files(of)[:len(OURS)])
 
 
 def ours():
-    """Every file of the two that are in."""
+    """Every file of those that are in."""
     return [at for name in system.names for at in system.files(name) if os.path.isfile(at)]
 
 
@@ -135,8 +136,8 @@ def nothing_is_missing_and_everything_is_in_its_place(_fc):
     for at in all_:
         kept = os.stat(at)
         holds(at.startswith("/usr/") and (kept.st_uid, kept.st_gid) == (0, 0) and not kept.st_mode & 0o022, (at, kept))
-    programs = [at for at in all_ if os.path.basename(at) in ("youmo-engine", "youmo-settings", "youmo.so")]
-    same(len(programs), 3, programs)
+    programs = [at for at in all_ if os.path.basename(at) in ("youmo-engine", "youmo-settings", "youmo.so", "ibus-engine-youmo")]
+    same(len(programs), len(OURS) + 1, programs)
     for at in programs:
         holds("not found" not in said("ldd", at), said("ldd", at))
     entry = configparser.ConfigParser(interpolation=None)
@@ -218,15 +219,16 @@ def nihao_typed_gives_chinese(fc):
 
 
 @case()
-def the_engine_and_the_settings_bring_no_fcitx5_with_them(_fc):
-    mine, fcitx5s = (system.needs(file) for file in files("first"))
-    holds("fcitx" not in mine, mine)
-    holds("fcitx5" in fcitx5s and "youmo" in fcitx5s, fcitx5s)
+def each_framework_is_needed_by_its_own_package_alone(_fc):
+    mine, fcitx5s, ibuss = (system.needs(file) for file in files("first"))
+    holds("fcitx" not in mine and "ibus" not in mine, mine)
+    holds("fcitx5" in fcitx5s and "youmo" in fcitx5s and "ibus" not in fcitx5s, fcitx5s)
+    holds("ibus" in ibuss and "youmo" in ibuss and "fcitx" not in ibuss, ibuss)
 
 
 @case()
 def the_settings_say_they_need_webkitgtk_and_gtk(_fc):
-    mine, fcitx5s = (system.needs(file) for file in files("first"))
+    mine, fcitx5s, _ = (system.needs(file) for file in files("first"))
     holds(re.search(WEBKIT, mine) and re.search(GTK, mine), mine)
     # rpm finds these by itself, in programs alone
     holds(not isinstance(system, Fedora) or "libstdc++" in fcitx5s, fcitx5s)

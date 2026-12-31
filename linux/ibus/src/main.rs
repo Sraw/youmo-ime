@@ -1,7 +1,6 @@
 //! The program IBus starts for the input method (`../data/youmo.xml`), and ends with it. It types nothing itself: the
 //! one engine of the user's does, as for fcitx5.
 
-mod address;
 mod ibus;
 mod shell;
 #[cfg(test)]
@@ -26,7 +25,7 @@ fn main() {
 }
 
 fn run() -> Result<(), String> {
-    let address = address::ibus().ok_or("no IBus runs; it starts this program by itself")?;
+    let address = youmo_linux_common::ibus::address().ok_or("no IBus runs; it starts this program by itself")?;
     let bus = Builder::address(&*address).and_then(Builder::build).map_err(|e| format!("IBus: {e}"))?;
     let shell = Shell::new(Doors::new(|starts| ports(start_engine, starts)), now_ms);
     ibus::serve(&bus, shell, || bus.request_name(NAME)).map_err(|e| format!("IBus: {e}"))

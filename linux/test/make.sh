@@ -20,7 +20,7 @@ made=$CARGO_TARGET_DIR/release
 # <the linux folder compiled> <where its packages' files go> [<cargo's further words>]
 programs() {
   cd "$1"
-  cargo build -q --locked --release -p youmo-door -p youmo-engine-linux "${@:3}"
+  cargo build -q --locked --release -p youmo-door -p youmo-engine-linux -p youmo-ibus "${@:3}"
   cargo build -q --locked --release -p youmo-settings-linux --bin youmo-settings --example ask
   cmake -S addon -B "/tmp/build$1" -DYOUMO_DOOR="$made/libyoumo_door.a" -DCMAKE_BUILD_TYPE=RelWithDebInfo >/tmp/cmake.log ||
     { cat /tmp/cmake.log; exit 1; }
@@ -37,9 +37,9 @@ cargo build -q --locked --release -p youmo-door --example direct
 cargo build -q --locked --release --manifest-path ../lib/engine-rs/Cargo.toml -p youmo-backup
 tree=/tmp/tree
 mkdir $tree
-cp -a /tmp/laid/youmo/. /tmp/laid/fcitx5-youmo/. $tree
+cp -a /tmp/laid/youmo/. /tmp/laid/fcitx5-youmo/. /tmp/laid/ibus-youmo/. $tree
 install -D "$made/examples/direct" "$made/examples/ask" "$made/youmo-backup" -t $tree/tests
-for f in $tree/usr/libexec/youmo/youmo-engine $tree/usr/bin/youmo-settings $tree/addon/youmo.so; do
+for f in $tree/usr/libexec/youmo/youmo-engine $tree/usr/libexec/youmo/ibus-engine-youmo $tree/usr/bin/youmo-settings $tree/addon/youmo.so; do
   needs=$(objdump -T $f | grep -oE '(GLIBC|GLIBCXX|CXXABI)_[0-9.]+' | sort -Vu |
     awk -F_ '{v[$1] = $2} END {for (n in v) printf "%s %s ", n, v[n]}')
   echo "$(basename $f): $(stat -c %s $f) bytes, needs $needs"
