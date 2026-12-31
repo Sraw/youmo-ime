@@ -20,7 +20,7 @@
 	<string>@VERSION@</string>
 	<key>CFBundleVersion</key>
 	<string>@BUILD@</string>
-	<!-- as the settings program says it: a test build's has -test.<n> -->
+	<!-- as the settings program says it: a test build's has -test.<n>, a beta's -beta.<n> -->
 	<key>YoumoVersion</key>
 	<string>@SHOWN@</string>
 	<key>LSMinimumSystemVersion</key>

@@ -13,7 +13,7 @@ use youmo_desk_voice::ask::{Ask, answer};
 use youmo_desk_voice::guard::ASKED_MS;
 use youmo_desk_voice::line::{Order, Said};
 
-use super::{Listener, Speech};
+use super::{Heard, Listener, Speech};
 
 /// For the thread that writes to the process, as one that does not read holds it up.
 enum Line {
@@ -293,12 +293,12 @@ fn start(listener: &Listener, limits: Limits, shared: &Arc<Shared>, asks: &Sende
     if state.dropped {
         state.fail();
     }
-    let (reads, asks) = (shared.clone(), asks.clone());
-    std::thread::spawn(move || read(from, of, limits, &reads, &asks));
+    let (reads, asks, wakes) = (shared.clone(), asks.clone(), listener.wakes.clone());
+    std::thread::spawn(move || read(from, of, limits, &reads, &asks, &wakes));
     Some((of, to))
 }
 
-fn read(from: ChildStdout, of: u32, limits: Limits, shared: &Shared, asks: &Sender<Asked>) {
+fn read(from: ChildStdout, of: u32, limits: Limits, shared: &Shared, asks: &Sender<Asked>, wakes: &Sender<Heard>) {
     let mut from = BufReader::new(from);
     let mut line = Vec::new();
     loop {
@@ -308,6 +308,7 @@ fn read(from: ChildStdout, of: u32, limits: Limits, shared: &Shared, asks: &Send
         let line = str::from_utf8(&line).unwrap_or_default();
         if let Some((id, ask)) = Ask::read(line) {
             let _ = asks.send(Asked { of, id, ask });
+            let _ = wakes.send(Heard::Voice);
             continue;
         }
         let Some((talk, said)) = Said::read(line) else { break };

@@ -27,8 +27,6 @@ const WARM_MOST: Duration = Duration::from_secs(2);
 
 // between looks at the settings, and for what is waited for with no key coming
 const LOOK: Duration = Duration::from_secs(1);
-// while there is a talk: what listens asks a thing at a time and waits for each, and nobody else forgets a talk nobody asks after
-const ASKS: Duration = Duration::from_millis(5);
 // without a key before the engine is opened anew, which takes longer than a key waits
 const QUIET: Duration = Duration::from_secs(2);
 
@@ -65,6 +63,8 @@ pub enum Heard {
     Manager(bool),
     /// Another build was installed, or none is any more.
     Replaced,
+    /// The process that listens asked something, and waits for the answer.
+    Voice,
 }
 
 // what opens an engine or tidies the packs, not while one put in is being checked
@@ -325,7 +325,8 @@ impl<'a> Work<'a> {
 
     // How long to wait for a key, where something is waited for that comes with none.
     fn waits(&mut self) -> Option<Duration> {
-        let talks = self.desk.as_ref().filter(|d| d.talks()).map(|_| ASKS);
+        // a talk nobody asks after is forgotten by nobody else
+        let talks = self.desk.as_ref().filter(|d| d.talks()).map(|_| LOOK);
         talks.into_iter().chain(self.waits_for()).min()
     }
 
@@ -554,6 +555,12 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
                 }
                 // a page that asks again and again leaves no silence to look in
                 work.look(key.elapsed(), note)?;
+                continue;
+            }
+            Heard::Voice => {
+                if let Some(desk) = &mut work.desk {
+                    desk.hear_voice(system.now_ms());
+                }
                 continue;
             }
             Heard::Replaced => {

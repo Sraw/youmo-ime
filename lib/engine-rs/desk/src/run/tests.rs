@@ -635,7 +635,7 @@ fn an_error_told_before_an_engine_that_does_not_open_is_written_down() {
 struct Listens(std::cell::Cell<u64>, Option<Instant>, Listener);
 
 fn listens() -> Listens {
-    Listens(0.into(), None, Listener::new(PathBuf::from("/nowhere"), Vec::new()))
+    Listens(0.into(), None, Listener::new(PathBuf::from("/nowhere"), Vec::new(), channel().0))
 }
 
 impl System for Listens {
@@ -695,9 +695,9 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         esac; done"#;
     let args = vec!["-c".into(), script.into(), told.display().to_string()];
     let (to, heard) = channel();
-    let folder = data.clone();
+    let (folder, wakes) = (data.clone(), to.clone());
     let serving = std::thread::spawn(move || {
-        let listener = Listener::new(PathBuf::from("/bin/sh"), args);
+        let listener = Listener::new(PathBuf::from("/bin/sh"), args, wakes);
         serve(&Listens(0.into(), Some(Instant::now()), listener), setup(&folder), &heard)
     });
     let ask = |ask: Json| {
@@ -725,8 +725,11 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         // held, it begins with the first asking after a while
         std::thread::sleep(Duration::from_millis(300));
         let field = Field::default();
+        let at = Instant::now();
         say(Request::Voice(VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 }));
         assert!(comes(|| lines().len() == so_far), "{:?}", lines());
+        // nothing else comes, and what listens waits 900 ms at most
+        assert!(at.elapsed() < Duration::from_millis(900), "{:?}", at.elapsed());
         say(Request::Key { context: 1, key: Key { up: true, ..key } });
     };
     talks(1);
@@ -736,7 +739,8 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
     ask(json!({"do": "pack.use", "token": read["token"]}));
     talks(2);
     assert_eq!(lines(), ["亭 乩 :5.0"; 2]);
-    drop(to);
+    // what listens has a way to it as well
+    to.send(Heard::Replaced).unwrap();
     assert_eq!(serving.join().unwrap(), Ok(()));
 }
 

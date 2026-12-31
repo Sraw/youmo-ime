@@ -281,7 +281,7 @@ they stay: a pack carries no code.
   being there does not stand in for the data group: told there is none, the keyboard asks again at each field, and a release opens no engine without it. `TEXT_PACK` names the pack for
   `harmony/tools/build-hap.sh`; a debug build may have none (its keyboard asks for an import), a release without one, or with one
   `pack-check.py` refuses (packs.properties' version, whole, the release key), fails, and `release-check.sh` wants the module in the .app.
-- **The macOS installer** is `mac/tools/package.sh` (`--test <n>` for a test's; `mac/tools/version.sh` has the numbers): a product
+- **The macOS installer** is `mac/tools/package.sh` (`--test <n>` for a test's, `--beta <n>` for a beta's, which is made as a release is; `mac/tools/version.sh` has the numbers, a beta's above the tests' and below the release's): a product
   archive with one package, which lays the two apps in `/Library/Application Support/Youmo/new`, never where they go, as
   Installer.app writes file by file and macOS drops an input method whose app is gone for a moment. `mac/Installer/postinstall` puts them in their
   places by `place` (all of it flushed to the disk first, then `renamex_np`'s swap), the settings program first, back again where the second fails, and then has

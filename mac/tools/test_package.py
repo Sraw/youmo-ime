@@ -194,7 +194,7 @@ class Script(unittest.TestCase):
         (self.dir / "said").write_text("")
         env = {"PATH": f"{self.dir}/bin:{os.environ['PATH']}", "HOME": os.environ["HOME"], "KEYCHAIN": str(self.dir / "keychain"),
                "SAID": str(self.dir / "said"), "FAILS": fails, **env}
-        how = [] if "--notarise" in args else ["--built", "--test", "3", *tried.split()]
+        how = [] if "--notarise" in args or tried is None else ["--built", "--test", "3", *tried.split()]
         done = subprocess.run(["mac/tools/package.sh", *how, *args], cwd=self.tree, env=env, capture_output=True, text=True)
         self.assertNotIn("Somebody", done.stdout + done.stderr)
         self.assertNotIn("TEAM123456", done.stdout + done.stderr)
@@ -230,6 +230,40 @@ class Script(unittest.TestCase):
         self.assertEqual(packages(), [untried, tried])
         self.assertIn("not tried", out)
         self.assertNotIn("try-package", said)
+
+    def numbers(self, **env):
+        done = subprocess.run(["bash", "-c", ". mac/tools/version.sh; echo $YOUMO_SHOWN $YOUMO_NUMBERS ${YOUMO_BUILD#*.}"], cwd=self.tree,
+                              env={"PATH": os.environ["PATH"], **env}, capture_output=True, text=True)
+        return done.stdout.split() or done.stderr
+
+    def test_a_beta_comes_after_the_tests_and_before_the_release(self):
+        release, whole, last = self.numbers()
+        self.assertEqual((whole, last), (release + ".1000", "1000"))
+        for kind, n, end in [("test", "499", "499"), ("beta", "1", "501"), ("beta", "499", "999")]:
+            self.assertEqual(self.numbers(**{kind.upper(): n}), [f"{release}-{kind}.{n}", f"{release}.{end}", end])
+        for wrong in [{"TEST": "500"}, {"BETA": "500"}, {"BETA": "01"}, {"BETA": "x"}]:
+            self.assertIn("1 to 499", self.numbers(**wrong))
+        self.assertIn("not both", self.numbers(TEST="1", BETA="1"))
+
+    def test_a_beta_is_made_as_a_release_is(self):
+        shown = self.numbers(BETA="1")[0]
+        for name in cp.APPS:
+            info = self.tree / "mac/build" / name / "Contents/Info.plist"
+            info.write_text(info.read_text().replace(self.version, shown))
+        (self.dir / "pack").write_text("1")
+        (self.dir / "guest.pw").write_text("1")
+        for version in [["--beta", "1"], []]:
+            for how, part in [(["--untried"], "VOICE=real"), (["--built", "--untried"], "VOICE=real"),
+                              (["--built", "--try", f"{self.dir}/pack"], "signed: --sign")]:
+                code, out, said = self.package(*how, *version, tried=None, YOUMO_VM=str(self.dir))
+                self.assertNotEqual(code, 0)
+                self.assertIn(part, out)
+        resources = self.tree / "mac/build/幽默输入法.app/Contents/Resources"
+        resources.mkdir()
+        (resources / "silero_vad.ort").write_text("1")
+        code, out, said = self.package("--built", "--untried", "--beta", "1", tried=None)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"youmo-mac-{shown}-arm64-untried.pkg", out)
 
     def test_made_up_words_are_for_nobody_else(self):
         (self.tree / "mac/build/幽默输入法.app/Contents/MacOS/youmo-voice").write_text("1")
@@ -310,7 +344,9 @@ class Script(unittest.TestCase):
                 (["--sign"], without("Developer ID Application"), both, "no valid Developer ID Application"),
                 (["--sign"], without("Developer ID Installer"), both, "no valid Developer ID Installer"),
                 (["--sign"], HASHES, {**both, "YOUMO_APP_IDENTITY": "A" * 40}, "no valid Developer ID Application"),
-                (["--test", "1000"], HASHES, {}, "1 to 999")]:
+                (["--test", "500"], HASHES, {}, "1 to 499"),
+                (["--beta", "0"], HASHES, {}, "1 to 499"),
+                (["--beta", "1"], HASHES, {}, "not both")]:
             code, out, said = self.package(*args, has=has, **env)
             self.assertNotEqual(code, 0)
             self.assertIn(part, out)

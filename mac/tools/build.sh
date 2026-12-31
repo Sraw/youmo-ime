@@ -12,10 +12,10 @@
 #   mac/tools/build.sh self <text pack> [case]...   the self-test, with a library of its own that can be broken on purpose
 # ENGINE_DATA: the app/build/generated of another checkout, where this one's has not been made (:app:assembleDebug).
 # VOICE=real: with the process that listens and what build-voice.sh made for it; VOICE=fake: the process alone, which says
-# made-up words. For trying alone: package.sh takes neither but as --untried.
+# made-up words, which package.sh takes but as --untried.
 # PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
 # Launch Services is not told of the app either, so xcodebuild is not used, which tells it; starting the app from its
-# bundle does too (lsregister -u <app> takes it out). TEST and the version: mac/tools/version.sh; the installer: package.sh.
+# bundle does too (lsregister -u <app> takes it out). TEST, BETA and the version: mac/tools/version.sh; the installer: package.sh.
 set -euo pipefail
 MAC=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$MAC/.." && pwd)

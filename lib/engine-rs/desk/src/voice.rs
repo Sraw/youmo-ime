@@ -4,6 +4,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
+use std::sync::mpsc::Sender;
 
 use serde_json::Value;
 use youmo_desk_voice::ask::Ask;
@@ -12,6 +13,7 @@ use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::voice::Language;
 use youmo_wire::message::{Key, Piece, Shown, VoiceAsk};
 
+use crate::run::Heard;
 use crate::system::Computer;
 
 mod language;
@@ -504,11 +506,13 @@ pub struct Listener {
     pub args: Vec<String>,
     /// Told of it once it runs, for a system that has it end with the engine by itself.
     pub runs: fn(&std::process::Child),
+    /// To the engine, which may be waiting for a key as something is asked of it.
+    pub wakes: Sender<Heard>,
 }
 
 impl Listener {
-    pub fn new(program: PathBuf, args: Vec<String>) -> Listener {
-        Listener { program, args, runs: |_| {} }
+    pub fn new(program: PathBuf, args: Vec<String>, wakes: Sender<Heard>) -> Listener {
+        Listener { program, args, runs: |_| {}, wakes }
     }
 }
 

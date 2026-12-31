@@ -6,9 +6,10 @@ use crate::keys::{MacKey, OTHER};
 use crate::place::Spot;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use youmo_board::candidate_window::{Target, window};
+use youmo_desk::run::Heard;
 use youmo_desk::system::{Computer, Ended, Front, Setup, System};
 use youmo_desk::voice::Listener;
 use youmo_desk_socket::dial::Dialler;
@@ -551,7 +552,8 @@ fn open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<
     let data = PathBuf::from(data);
     let dark = Arc::new(AtomicBool::new(dark));
     let _ = COPIES.set(host.clone());
-    let machine = Machine { host, run: data.join("run"), packs: data.join("packs"), dark: dark.clone() };
+    let machine =
+        Machine { host, run: data.join("run"), packs: data.join("packs"), dark: dark.clone(), wakes: to.clone() };
     let sockets = Sockets { run: data.join("run"), typing: false };
     let setup =
         Setup { computer: Computer::Mac, data, app: PathBuf::from(app), shared: None, checker: built::checker() };
@@ -768,6 +770,7 @@ struct Machine {
     run: PathBuf,
     packs: PathBuf,
     dark: Arc<AtomicBool>,
+    wakes: Sender<Heard>,
 }
 
 impl System for Machine {
@@ -815,7 +818,7 @@ impl System for Machine {
         let fake = cfg!(feature = "fake-voice");
         let how = if fake { "--fake".to_owned() } else { format!("--packs={}", self.packs.display()) };
         // the app may have been built again without it
-        program.is_file().then(|| Listener::new(program, vec![how]))
+        program.is_file().then(|| Listener::new(program, vec![how], self.wakes.clone()))
     }
     fn failed(&self, line: String) {
         self.host.note(line);
@@ -962,7 +965,13 @@ mod tests {
             }
         }
         let app = Arc::new(App::default());
-        let machine = Machine { host: app.clone(), run: PathBuf::new(), packs: PathBuf::new(), dark: Arc::default() };
+        let machine = Machine {
+            host: app.clone(),
+            run: PathBuf::new(),
+            packs: PathBuf::new(),
+            dark: Arc::default(),
+            wakes: channel().0,
+        };
         machine.note("opened in 3 ms".into());
         machine.failed("the engine ended: why".into());
         assert_eq!(*app.0.lock().unwrap(), ["the engine ended: why"]);
