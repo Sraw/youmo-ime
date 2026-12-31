@@ -325,6 +325,8 @@ def refused_without_what_it_needs():
 
 
 def main(names):
+    if len(OURS) < 3:
+        print("not tried: ibus-youmo put in, as this system has no IBus", flush=True)
     if not TOLD:
         refused_without_what_it_needs()
         subprocess.run(["./webkit.sh", "run"], check=True)

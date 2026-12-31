@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Inside a system as it is given out, with the network (../packaging/packages.sh told): the packages put in by the very
 # commands docs/linux.md has for it, which bring fcitx5 and the rest; then typed with, the settings' window first.
+# told.sh ibus: by the commands for IBus, and through that.
 set -euo pipefail
+framework=${1:-fcitx5}
 cd "$(dirname "$0")"
 . /etc/os-release
 export DEBIAN_FRONTEND=noninteractive
@@ -31,7 +33,7 @@ case $ID in
     quiet pacman -Syu --noconfirm
     ;;
 esac
-before=$(command -v fcitx5; compgen -G '/usr/lib*/libwebkit2gtk-4.1.so*'; compgen -G '/usr/lib/*/libwebkit2gtk-4.1.so*') || true
+before=$(command -v fcitx5 ibus-daemon; compgen -G '/usr/lib*/libwebkit2gtk-4.1.so*'; compgen -G '/usr/lib/*/libwebkit2gtk-4.1.so*') || true
 [ -z "$before" ] || { echo "there before: $before"; exit 1; }
 
 # root already; and yes to all, the first of its row being the system's
@@ -47,7 +49,8 @@ case $program in
 esac
 END
 chmod +x /tmp/as-root/sudo
-row=$(sed -n '/^### 用 fcitx5/,/^## 升级/p' ../extra/packages/linux.md | grep "^| $name")
+case $framework in ibus) part='/^### 用 IBus/,/^### 用 fcitx5/p' ;; *) part='/^### 用 fcitx5/,/^## 升级/p' ;; esac
+row=$(sed -n "$part" ../extra/packages/linux.md | grep "^| $name")
 # shellcheck disable=SC2016
 mapfile -t commands < <(grep -oE '`sudo [^`]+`' <<<"$row" | tr -d '`')
 [ ${#commands[@]} -gt 0 ] || { echo "no command for $name"; exit 1; }
@@ -55,7 +58,12 @@ for command in "${commands[@]}"; do
   echo "$command"
   (cd ../extra/packages/first && PATH=/tmp/as-root:$PATH quiet bash -c "$command")
 done
-command -v fcitx5 youmo-settings
+if [ "$framework" = ibus ]; then
+  command -v ibus-daemon youmo-settings
+  ! command -v fcitx5 || { echo "fcitx5 came with it"; exit 1; }
+else
+  command -v fcitx5 youmo-settings
+fi
 
 # the tests' own, only now
 case $family in
@@ -64,4 +72,5 @@ case $family in
   suse) quiet zypper --non-interactive install dbus-1-daemon python3-gobject xorg-x11-server-Xvfb xdotool ;;
   arch) quiet pacman -S --noconfirm --needed python-gobject xorg-server-xvfb xdotool ;;
 esac
+[ "$framework" != ibus ] || exec dbus-run-session -- python3 ibus.py a_word_is_typed either_shift the_menu ours_ends
 exec dbus-run-session -- python3 packages.py nothing_is_missing the_settings_window nihao programs_lack

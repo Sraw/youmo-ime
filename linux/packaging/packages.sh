@@ -19,7 +19,7 @@ images=("$@")
 if [ $# -eq 0 ]; then
   images=(deb12 debian13 ubuntu2404 ubuntu2604 deepin25 fedora44 arch)
   # deepin has no image for arm64
-  [ "${YOUMO_LINUX_HOST:-}" != vm ] || images=(deb12 debian13 ubuntu2404 ubuntu2604 fedora44 arch)
+  [ "${YOUMO_LINUX_HOST:-}" != vm ] || images=(deb12 debian13 ubuntu2404 ubuntu2604 ibus fedora44 arch)
   # Manjaro's for arm64 stands where it was two years ago: the settings' window stays away there
   [ "$what" != told ] || images=(debian:12 debian:13 ubuntu:24.04 ubuntu:26.04 fedora:44 fedora:45 youmo-linux:archarm
     opensuse/tumbleweed:latest)
@@ -75,6 +75,8 @@ case $what in
       echo "== $image"
       name=$(basename "${image%:latest}")
       inside "$image" "$kind" 1800 "$results/$what-${name/:/-}" "${command[@]}" || { bad=1 && echo "$image: FAILED"; }
+      [ "$what" = told ] || continue
+      inside "$image" "$kind" 1800 "$results/$what-ibus-${name/:/-}" ./told.sh ibus || { bad=1 && echo "$image with IBus: FAILED"; }
     done
     exit $bad
     ;;

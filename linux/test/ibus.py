@@ -26,7 +26,12 @@ PRIVATE, HIDDEN = 1 << 11, 1 << 12
 
 def programs():
     """Ours that IBus started."""
-    return [int(p) for p in subprocess.run(["pgrep", "-f", f"^{PROGRAM}"], capture_output=True, text=True).stdout.split()]
+    def runs(pid):
+        try:
+            return open(f"/proc/{pid}/cmdline").read().startswith(PROGRAM) and f.state(f"/proc/{pid}") != "Z"
+        except OSError:
+            return False
+    return [int(pid) for pid in os.listdir("/proc") if pid.isdigit() and runs(pid)]
 
 
 class IBus(f.Fcitx):
@@ -222,6 +227,11 @@ def the_cursor_goes_between_a_pair(ib):
     same((t.text, t.at), ("“”", 1))
     t.type("ni ")
     same(t.text, "“你”")
+    # with a word begun, which goes in first
+    t.type("ni")
+    t.tap(ord('"'), f.SHIFT)
+    f.pump()
+    same((t.text, t.at, t.preedit), ("“你你“””", 4, ""))
 
 
 @case()
@@ -417,9 +427,9 @@ def the_engine_is_told_what_the_field_is_and_the_text_before_the_cursor(ib):
         t.type("n")
         calls = ib.calls()
         same([re.sub(r"\d+", "", c, count=1).replace("focus ", "", 1) for c in calls if c.startswith("focus ") and "none" not in c][-1:], [said])
-        # a page's address names what the user looks at, and a private one is not to be read
+        # as with fcitx5: an address is read as well, and no terminal, no private field and none of an unknown program's
         told = [c.split(" ", 2)[2] for c in calls if c.startswith("before ")]
-        same(bool(told), "private" not in said and "address" not in said and "terminal" not in said, f"{program} {kind} {told}")
+        same(bool(told), said in (" program", " program address"), f"{program} {kind} {told}")
         t.tap(f.ESCAPE)
         t.leave()
 
@@ -452,13 +462,35 @@ def another_program_on_ibuss_bus_makes_no_ordinary_field_of_a_passwords(ib):
 @case()
 def a_field_that_turns_into_a_passwords_has_the_letters_taken_off_at_once(ib):
     t = ib.field()
+    t.type("ni ")
+    f.pump(1.5)
+    before = ib.learned()
+    t.events.clear()
     t.type("nihao")
     t.kind((PASSWORD, 0))
     f.pump(0.3)
     same(t.preedit, "")
     t.call("Reset")
     f.pump()
-    same((t.text, t.events), ("", []))
+    same((t.text, t.events), ("你", []))
+    t.type("shishi3shishi3")
+    f.pump(2.5)
+    same((t.text, t.preedit, ib.learned() == before), ("你shishi3shishi3", "", True))
+
+
+@case()
+def a_field_said_to_be_ordinary_as_it_is_left_keeps_the_letters_and_the_next_is_a_passwords_still(ib):
+    t = ib.field((0, PRIVATE), "gnome-shell")
+    t.type("nihao")
+    # GNOME has one context for all, and leaves a field so
+    t.kind((0, 0))
+    t.call("Reset")
+    t.leave()
+    same((t.text, t.preedit), ("ni hao", ""))
+    t.kind((PASSWORD, 0))
+    t.call("FocusIn")
+    t.type("ni ")
+    same((t.text, t.preedit), ("ni haoni ", ""))
 
 
 @case()

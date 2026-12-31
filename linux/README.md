@@ -28,10 +28,10 @@ None needs a screen: each runs in a container of `test/images/`, one at a time, 
 
 | What | Command, in `linux/test` |
 |---|---|
-| An image, once | `./box.sh build deb12` (`debian13`, `ubuntu2404`, `ubuntu2604`, `fedora44`, `arch`, `deepin25`) |
+| An image, once | `./box.sh build deb12` (`debian13`, `ubuntu2404`, `ubuntu2604`, `fedora44`, `arch`, `deepin25`; `ibus`, in the `vm` alone) |
 | The engine and the addon compiled, into `<results>/built.tar`; `CHECK=1`: clippy and the unit tests there too. The first time `PACK=<text pack>`, which stays in the volume for the tests | `ENGINE_DATA=<app/build/generated> ./compile.sh <results>` |
 | Typed in through fcitx5's D-Bus interface, the engine and the pack behind it (uat/17's `HK-L*`) | `BUILT=<built.tar> ./in-box.sh deb12 1200 <results> dbus-run-session -- python3 headless.py [<part of a case's name>...]`; the same with `ubuntu2604`, `arch` |
-| The same through IBus's, whose panel is the test's | `BUILT=… ./in-box.sh ubuntu2604 1500 <results> dbus-run-session -- python3 ibus.py [<part of a case's name>...]` |
+| The same through IBus's, whose panel is the test's | `BUILT=… ./in-box.sh ibus 1500 <results> dbus-run-session -- python3 ibus.py [<part of a case's name>...]` |
 | What the settings program asks and says, with no window: the first page's checks, packs, every system's backups, files brought in and out | `BUILT=… ./in-box.sh deb12 900 <results> dbus-run-session -- python3 settings.py`; the same with `ubuntu2604`, `arch` |
 | Its window, a picture of each page. The deb12 image has no WebKitGTK: `compile.sh` fetches its packages into the volume (`webkit.sh`), from which this installs them | `BUILT=… ./in-box.sh deb12 300 <results> dbus-run-session -- python3 pages.py` |
 | The same window in sway, by its keys: nothing typed there is learned, a second start, files picked and saved, the desktop's dark. WebKitGTK into the volume first, once for each image: `CACHE=rw ./box.sh run arch 900 bash -s fetch <webkit.sh` | `BUILT=… ./in-box.sh arch 600 <results> dbus-run-session -- python3 window.py` |
