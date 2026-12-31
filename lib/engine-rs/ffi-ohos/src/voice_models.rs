@@ -638,13 +638,11 @@ impl TaggerModel for TaggerOrt {
 // Every model's here, where Android's have two and three: in a Mate X8's keyboard process a decode on two threads or more
 // took eleven times as long as on one, and in the App's as long as on one
 pub const THREADS: i32 = 1;
-// a computer's cores are its own: the enhanced recognizer's sentences wait for each other on one
-fn fun_threads() -> i32 {
-    if cfg!(target_env = "ohos") {
-        THREADS
-    } else {
-        std::thread::available_parallelism().map_or(1, |n| n.get().min(4) as i32)
-    }
+// A computer's cores are its own: the enhanced recognizer's sentences wait for each other on one. Its threads spin till
+// the last of them is there, so with more of them than cores that are free it is many times slower than on one: half of
+// what the computer has, which may be two to a core. On x86 one, until a Windows computer shows more to be faster.
+fn fun_threads(cores: usize) -> i32 {
+    if cfg!(any(target_env = "ohos", target_arch = "x86_64")) { THREADS } else { (cores / 2).clamp(1, 4) as i32 }
 }
 const BEAM: i32 = 16;
 const RULE2_SILENCE_S: f32 = 1.2;
@@ -833,7 +831,13 @@ impl Loader for PackLoader {
                 unsafe { (door.sherpa_on_thread_start)(None) };
                 (Some(r.map_err(no_model)?), None)
             }
-            Engine::Fun => (None, Some(Box::new(Self::fun(&dir, fun_threads())?))),
+            Engine::Fun => (
+                None,
+                Some(Box::new(Self::fun(
+                    &dir,
+                    fun_threads(std::thread::available_parallelism().map_or(1, usize::from)),
+                )?)),
+            ),
         };
         // voice input without the polish rather than none
         let polish = Self::polish(&dir).inspect_err(|e| crate::voice_log(&format!("polish: {e}"))).ok();
@@ -984,4 +988,12 @@ pub fn speed(
     // a talk's models may have come in beside the plain work
     on()?;
     Ok(made)
+}
+
+#[cfg(all(test, not(target_env = "ohos"), not(target_arch = "x86_64")))]
+mod tests {
+    #[test]
+    fn half_the_cores_recognize_and_no_more_than_four() {
+        assert_eq!([1, 2, 4, 6, 12].map(super::fun_threads), [1, 1, 2, 3, 4]);
+    }
 }
