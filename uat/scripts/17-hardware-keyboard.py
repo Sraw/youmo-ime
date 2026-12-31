@@ -966,5 +966,5 @@ for _id, _where in (("W127", "Windows"), ("W128", "Windows"), ("W150", "Windows"
     case(f"HK-{_id}", needs=f"manual:{_where} 虚拟机")(lambda d: None)
 
 # fcitx5's addon and the engine: linux/test, in a container
-for _n in range(1, 57):
+for _n in range(1, 60):
     case(f"HK-L{_n:02}", needs="manual:Linux 容器")(lambda d: None)

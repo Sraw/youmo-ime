@@ -13,6 +13,8 @@ const ENDS: &str = "打不了中文：幽默输入法的引擎一再退出，请
 struct State {
     // since one served for long
     tried: u32,
+    // the user did something since the last try
+    wanted: bool,
     trouble: Option<&'static str>,
 }
 
@@ -25,11 +27,20 @@ impl Starts {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Of whatever the user does: only for that is an engine tried again. Just after the login none may start yet, and all
+    /// the tries would be gone before anything is typed.
+    pub fn want(&self) {
+        self.state().wanted = true;
+    }
+
     /// There is none: starts one by `start`, which says whether it is there; no more after some that ended early, until
     /// [Starts::served]. `why`: what the last one said as it ended.
     pub fn try_one(&self, start: impl FnOnce() -> bool, why: impl FnOnce() -> Option<&'static str>) {
         let left = {
             let mut state = self.state();
+            if !std::mem::take(&mut state.wanted) {
+                return;
+            }
             let left = state.tried < TRIES;
             state.tried += u32::from(left);
             left
@@ -70,6 +81,7 @@ mod tests {
     fn an_engine_that_never_stays_is_started_three_times_and_no_more_until_one_serves() {
         let (starts, mut tried) = (Starts::default(), 0);
         let mut go = |there: bool, why| {
+            starts.want();
             starts.try_one(
                 || {
                     tried += 1;

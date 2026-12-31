@@ -342,17 +342,17 @@ private:
     }
 
     // fcitx5's icon and the lines under it
-    void tray(InputContext *ic) {
+    void tray(InputContext *ic, bool again = false) {
         size_t count = 0;
-        const auto *lines = youmo_menu(door_, &count);
+        const auto *lines = youmo_menu(door_, again, &count);
         known_ = lines != nullptr;
         chinese_ = youmo_chinese(door_);
         if (known_) {
             told_ = count;
             asked_ = 0;
-        } else {
-            // the engine is starting, and nothing may be typed before the menu is looked at
-            askAgain();
+        } else if (!askAgain()) {
+            // none came, and a click on them would do nothing
+            told_ = 0;
         }
         for (size_t i = lines_.size(); i < count; i++) {
             lines_.push_back(std::make_unique<Line>(this));
@@ -373,23 +373,26 @@ private:
         ic->updateUserInterface(UserInterfaceComponent::StatusArea);
     }
 
-    void askAgain() {
-        if (++asked_ > ASKED_MOST) {
-            return;
+    // The engine is starting, and nothing may be typed before the menu is looked at. False: it was long enough.
+    bool askAgain() {
+        if (asked_ >= ASKED_MOST) {
+            return false;
         }
+        asked_++;
         if (again_) {
             again_->setNextInterval(ASK_AGAIN_US);
             again_->setOneShot();
-            return;
+            return true;
         }
         again_ = instance_->eventLoop().addTimeEvent(
             CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + ASK_AGAIN_US, 0, [this](EventSourceTime *, uint64_t) {
                 auto *ic = instance_->mostRecentInputContext();
                 if (!known_ && ic != nullptr && instance_->inputMethodEngine(ic) == this) {
-                    tray(ic);
+                    tray(ic, true);
                 }
                 return true;
             });
+        return true;
     }
 
     // Takes the composition off the field; with `keep` its letters go in.

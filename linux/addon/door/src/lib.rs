@@ -6,7 +6,7 @@ mod keys;
 mod programs;
 mod starts;
 
-use door::Door;
+use door::{Door, Told};
 use starts::Starts;
 use std::ffi::{CStr, CString, c_char};
 use std::hash::{BuildHasher, RandomState};
@@ -88,8 +88,8 @@ pub struct YoumoDoor {
     opened: u32,
     // the one typed in now, for the next door
     field: Option<(u32, Field)>,
-    // the user was told in it that there is no door
-    told: bool,
+    // of there being no door
+    told: Told,
     // what the last answer points into
     texts: Vec<CString>,
     candidates: Vec<CCandidate>,
@@ -120,7 +120,7 @@ impl YoumoDoor {
 
     fn trouble(&mut self) -> Option<&'static str> {
         if self.door.is_none() {
-            return (!std::mem::replace(&mut self.told, true)).then_some(BROKEN);
+            return self.told.says(self.field.map(|(_, field)| field), true, now_ms()).then_some(BROKEN);
         }
         self.with(None, |d| d.trouble())
     }
@@ -205,7 +205,7 @@ pub extern "C" fn youmo_open(start: Start) -> *mut YoumoDoor {
         door,
         opened: 1,
         field: None,
-        told: false,
+        told: Told::default(),
         texts: Vec::new(),
         candidates: Vec::new(),
         shown: None,
@@ -299,10 +299,10 @@ pub unsafe extern "C" fn youmo_act(
 /// # Safety
 /// [youmo_close]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn youmo_menu(door: *mut YoumoDoor, count: *mut usize) -> *const CLine {
+pub unsafe extern "C" fn youmo_menu(door: *mut YoumoDoor, again: bool, count: *mut usize) -> *const CLine {
     // SAFETY: as said.
     let (door, count) = unsafe { (&mut *door, &mut *count) };
-    let Some(mut lines) = door.with(None, |d| d.menu()) else { return null() };
+    let Some(mut lines) = door.with(None, |d| d.menu(again)) else { return null() };
     // 5.0.21 draws a line that parts the groups as an empty one
     lines.retain(|l| !l.id.is_empty());
     let line = |door: &mut YoumoDoor, l: &MenuLine| CLine {
@@ -345,7 +345,7 @@ pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: 
     // its page says that nothing typed there is learned
     let private = f.private || programs::is_ours(&name);
     let field = Field { secret: f.secret, private, address: f.address, program, of: programs::number(&name) };
-    door.told &= door.field.replace((context, field)).is_some_and(|f| f.0 == context);
+    door.field = Some((context, field));
     door.with(false, |d| d.focus(context, field))
 }
 
@@ -355,9 +355,7 @@ pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: 
 pub unsafe extern "C" fn youmo_left(door: *mut YoumoDoor, context: u32) {
     // SAFETY: as said.
     let door = unsafe { &mut *door };
-    if door.field.take_if(|f| f.0 == context).is_some() {
-        door.told = false;
-    }
+    door.field.take_if(|f| f.0 == context);
     door.with((), |d| d.left(context));
 }
 
@@ -433,13 +431,13 @@ mod tests {
     fn a_door_that_panicked_is_followed_by_another_and_then_the_user_is_told() {
         // SAFETY: just opened.
         let door = unsafe { &mut *youmo_open(start) };
-        let name = CString::new("gedit").unwrap();
-        let field = |door: &mut YoumoDoor, context| {
+        let [name, other] = ["gedit", "kate"].map(|name| CString::new(name).unwrap());
+        let field = |door: &mut YoumoDoor, context, name: &CString| {
             let field =
                 CField { secret: false, private: false, address: false, terminal: false, program: name.as_ptr() };
             unsafe { youmo_focus(door, context, &field) };
         };
-        field(door, 1);
+        field(door, 1, &name);
         for _ in 1..DOORS {
             assert_eq!(door.with(7, |_| panic!("on purpose")), 7);
             assert_eq!(door.with(7, |_| 8), 8, "another");
@@ -447,9 +445,9 @@ mod tests {
         }
         assert_eq!(door.with(7, |_| panic!("on purpose")), 7);
         assert_eq!(door.with(7, |_| 8), 7);
-        assert_eq!((door.trouble(), door.trouble()), (Some(BROKEN), None));
-        field(door, 2);
-        assert_eq!(door.trouble(), Some(BROKEN), "in each field");
+        assert_eq!(door.trouble(), Some(BROKEN));
+        field(door, 2, &other);
+        assert_eq!(door.trouble(), Some(BROKEN), "in each program");
         unsafe { youmo_close(door) };
     }
 }

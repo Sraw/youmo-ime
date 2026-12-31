@@ -2,12 +2,13 @@
 
 use crate::keys;
 use crate::starts::Starts;
+use std::collections::HashMap;
 use std::time::Instant;
 use youmo_desk_ui::keys::{acts, is_letter};
 use youmo_desk_ui::reply::fit;
 use youmo_wire::link::{Link, Ports, Wait};
 use youmo_wire::message::{
-    Answer, BEFORE_MOST, Before, Candidate, Card, Field, Key, MenuLine, Program, Request, Shown,
+    Answer, BEFORE_MOST, Before, Candidate, Card, Field, Key, MenuLine, Program, Request, Shown, TELLS_MS,
 };
 
 // an engine that went on answering for this long is worth starting again
@@ -20,6 +21,21 @@ const SHUT: u32 = u32::MAX;
 
 const REFUSED: &str = "打不了中文：幽默输入法更新过，请注销再登录";
 
+/// When each program was told why no Chinese is typed, by [Field::of]: once, for as long as any notice.
+#[derive(Default)]
+pub struct Told(HashMap<u64, u64>);
+
+impl Told {
+    /// Whether it is said now in this field; `begins`: a word was begun, over which it may be said first.
+    pub fn says(&mut self, field: Option<Field>, begins: bool, now: u64) -> bool {
+        let Some(Field { secret: false, of, .. }) = field else { return false };
+        if begins {
+            self.0.entry(of).or_insert(now);
+        }
+        self.0.get(&of).is_some_and(|at| now < at + TELLS_MS as u64)
+    }
+}
+
 pub struct Door<P: Ports> {
     link: Link<P>,
     starts: Starts,
@@ -30,13 +46,14 @@ pub struct Door<P: Ports> {
     unheard: bool,
     // the engine went with a word half typed, and the program was not given its letters yet
     lost: bool,
-    // the user was told here that there is no engine; whether the word it was said over goes on
-    said: Option<bool>,
+    told: Told,
     notes: bool,
     // of the last answer, the engine's own part
     engine_us: u32,
     // since when this one answers, until it is known to stay
     met: Option<u64>,
+    // of the last one that answered
+    version: Option<String>,
     // since when every engine there was of another protocol
     refused: Option<u64>,
     // the text before the cursor, as the program had it since the last word went in
@@ -61,10 +78,11 @@ impl<P: Ports> Door<P> {
             composing: false,
             unheard: false,
             lost: false,
-            said: None,
+            told: Told::default(),
             notes: false,
             engine_us: 0,
             met: None,
+            version: None,
             refused: None,
             before: None,
             rows: None,
@@ -160,9 +178,13 @@ impl<P: Ports> Door<P> {
         self.listed(shown)
     }
 
-    /// The lines of the tray's menu. None: no engine answers.
-    pub fn menu(&mut self) -> Option<Vec<MenuLine>> {
-        self.settled(false);
+    /// The lines of the tray's menu. None: no engine answers. `again`: by a clock and not the user.
+    pub fn menu(&mut self, again: bool) -> Option<Vec<MenuLine>> {
+        if again {
+            self.settles(false);
+        } else {
+            self.settled(false);
+        }
         let reply = self.link.call(Request::Menu);
         self.stood();
         match reply?.answer {
@@ -204,7 +226,6 @@ impl<P: Ports> Door<P> {
         let same = was.is_some_and(|w| w.0 == context);
         self.unheard &= same;
         self.composing &= same;
-        self.said = self.said.filter(|_| same);
         self.before = None;
         self.rows = None;
         self.ask(Request::Focus { context: Some(context), field });
@@ -213,7 +234,7 @@ impl<P: Ports> Door<P> {
 
     pub fn left(&mut self, context: u32) {
         if self.field.take_if(|f| f.0 == context).is_some() {
-            (self.unheard, self.said, self.before) = (false, None, None);
+            (self.unheard, self.before) = (false, None);
             self.ask(Request::Focus { context: None, field: Field::default() });
         }
     }
@@ -234,25 +255,32 @@ impl<P: Ports> Door<P> {
         self.ask(Request::Reset { context });
     }
 
-    /// What the user is to be told in the candidates' place over a word begun with no engine: once each time a field is
-    /// come to.
+    /// What the user is to be told in the candidates' place, from a word begun with no engine on.
     pub fn trouble(&mut self) -> Option<&'static str> {
         let refused = self.refused.is_some_and(|since| self.link.ports.now_ms() >= since + REFUSED_MS);
         let why = if refused { Some(REFUSED) } else { self.starts.trouble() }?;
-        self.said = match self.said {
-            Some(goes_on) => Some(goes_on && self.unheard),
-            None => self.unheard.then_some(true),
-        };
-        self.said.unwrap_or(false).then_some(why)
+        let now = self.link.ports.now_ms();
+        self.told.says(self.field.map(|(_, field)| field), self.unheard, now).then_some(why)
     }
 
     fn settled(&mut self, tells_field: bool) {
+        self.starts.want();
+        self.settles(tells_field);
+    }
+
+    fn settles(&mut self, tells_field: bool) {
         let welcome = self.link.settle();
         let now = self.link.ports.now_ms();
         self.refused = self.link.ports.refused().then(|| self.refused.unwrap_or(now));
         if let Some(welcome) = welcome {
             self.starts.met();
             self.met = Some(now);
+            self.told = Told::default();
+            // the one before went for an update
+            let was = self.version.replace(welcome.version.clone());
+            if was.is_some_and(|was| was != welcome.version) {
+                self.starts.served();
+            }
             self.notes = welcome.notes;
             self.chinese = welcome.chinese;
             if std::mem::take(&mut self.composing) {
@@ -310,13 +338,13 @@ impl<P: Ports> Door<P> {
         shown
     }
 
-    // Asked as the engine is found gone too: one that is only updated may have had no key since it was met.
+    // Of an answer, and not of an engine found gone: when it went nobody knows.
     fn stood(&mut self) {
-        if self.met.is_some_and(|since| self.link.ports.now_ms() >= since + SERVED_MS) {
+        if !self.link.is_up() {
+            self.met = None;
+        } else if self.met.is_some_and(|since| self.link.ports.now_ms() >= since + SERVED_MS) {
             self.met = None;
             self.starts.served();
-        } else if !self.link.is_up() {
-            self.met = None;
         }
     }
 }
@@ -360,6 +388,7 @@ mod tests {
         heard: Vec<Request>,
         refuses: bool,
         chinese: bool,
+        version: &'static str,
         // how long each answer takes
         takes: u64,
     }
@@ -431,7 +460,7 @@ mod tests {
             self.0.borrow().refuses
         }
         fn dialled(&mut self) -> Option<Option<(Toy, Welcome)>> {
-            let welcome = Welcome { version: "0".into(), chinese: true, notes: false };
+            let welcome = Welcome { version: self.0.borrow().version.into(), chinese: true, notes: false };
             Some(self.0.borrow().up.then(|| (Toy(self.0.clone(), VecDeque::new()), welcome)))
         }
     }
@@ -443,6 +472,14 @@ mod tests {
         world.borrow_mut().up = up;
         let door = Door::new(Ours(world.clone()), starts.clone());
         (world, door, starts)
+    }
+
+    // whether another engine is started for a user who asks
+    fn wanted(starts: &Starts) -> bool {
+        let mut tried = false;
+        starts.want();
+        starts.try_one(|| !std::mem::replace(&mut tried, true), || None);
+        tried
     }
 
     fn letter(door: &mut Door<Ours>, c: char) -> Option<String> {
@@ -494,7 +531,7 @@ mod tests {
     }
 
     #[test]
-    fn that_there_is_no_engine_is_said_over_one_word_each_time_a_field_is_come_to() {
+    fn that_there_is_no_engine_is_said_once_in_each_program_for_as_long_as_any_notice() {
         let (world, mut door, starts) = door(false);
         door.focus(1, PLAIN);
         letter(&mut door, 'n');
@@ -504,17 +541,30 @@ mod tests {
             letter(door, c);
             door.trouble().is_some()
         };
-        assert_eq!(['i', 'h', ' ', 'n', 'i'].map(|c| said(&mut door, c)), [true, true, false, false, false]);
+        door.reset(1);
+        assert!(!said(&mut door, ' '), "no word is begun");
+        assert_eq!(['i', 'h', ' ', 'n'].map(|c| said(&mut door, c)), [true; 4]);
         door.focus(2, PLAIN);
-        assert!(said(&mut door, 'n') && !said(&mut door, ' ') && !said(&mut door, 'n'));
+        world.borrow_mut().now = TELLS_MS as u64 - 1;
+        assert!(said(&mut door, 'n'));
+        world.borrow_mut().now += 1;
+        assert!(!said(&mut door, 'i'));
         door.left(2);
-        door.focus(2, PLAIN);
-        assert!(said(&mut door, 'n') && !said(&mut door, ' '));
+        door.focus(1, PLAIN);
+        assert!(!said(&mut door, 'n'));
+        door.focus(3, Field { of: 5, secret: true, ..PLAIN });
+        assert!(!said(&mut door, 'n'));
+        door.focus(4, Field { of: 5, ..PLAIN });
+        assert!(!said(&mut door, ' ') && said(&mut door, 'n'), "another program");
         *world.borrow_mut() = World { up: true, now: 60_000, ..World::default() };
         // a key looks for it, and one after that has it
         letter(&mut door, ' ');
         assert!(letter(&mut door, 'n').is_some());
         assert_eq!(starts.trouble(), None);
+        *world.borrow_mut() = World { now: 120_000, ..World::default() };
+        letter(&mut door, ' ');
+        starts.nowhere();
+        assert!(said(&mut door, 'n'), "once for each engine that went");
     }
 
     #[test]
@@ -568,7 +618,7 @@ mod tests {
         door.focus(1, PLAIN);
         assert!(door.chinese());
         letter(&mut door, 'n');
-        assert_eq!(door.menu().unwrap()[0].id, "pinyin");
+        assert_eq!(door.menu(false).unwrap()[0].id, "pinyin");
         assert_eq!(letter(&mut door, 'i').as_deref(), Some("ni"));
         door.menu_pick(Some(1), "english");
         assert!(!door.chinese());
@@ -589,7 +639,7 @@ mod tests {
     #[test]
     fn a_word_whose_engine_went_as_a_menu_was_asked_for_is_the_programs_whatever_comes_next() {
         let menus: [fn(&mut Door<Ours>); 2] =
-            [|door| assert!(door.menu().is_none()), |door| assert!(door.held(1, 4, 2).is_none())];
+            [|door| assert!(door.menu(false).is_none()), |door| assert!(door.held(1, 4, 2).is_none())];
         for menu in menus {
             for next in ['h', ' '] {
                 let (_, mut door) = lost_in(menu);
@@ -609,7 +659,7 @@ mod tests {
             }
             // the menus asked for again, now with an engine, take nothing off it
             let (_, mut door) = lost_in(menu);
-            assert!(door.menu().is_some());
+            assert!(door.menu(false).is_some());
             assert!(door.held(1, 4, 2).is_none());
             assert_eq!(letter(&mut door, ' '), None);
         }
@@ -619,7 +669,7 @@ mod tests {
     fn a_word_that_was_lost_is_not_another_fields_nor_one_the_program_put_away() {
         let away: [fn(&mut Door<Ours>); 3] = [|d| d.reset(1), |d| _ = d.focus(2, PLAIN), |d| d.left(1)];
         for away in away {
-            let (world, mut door) = lost_in(|door| assert!(door.menu().is_none()));
+            let (world, mut door) = lost_in(|door| assert!(door.menu(false).is_none()));
             away(&mut door);
             door.focus(2, PLAIN);
             let told = Request::Focus { context: Some(2), field: PLAIN };
@@ -627,7 +677,7 @@ mod tests {
             assert_eq!(letter(&mut door, 'h').as_deref(), Some("h"));
         }
         // the same one as another kind has them, and its engine is told of it
-        let (world, mut door) = lost_in(|door| assert!(door.menu().is_none()));
+        let (world, mut door) = lost_in(|door| assert!(door.menu(false).is_none()));
         let private = Field { private: true, ..PLAIN };
         assert!(door.focus(1, private));
         assert_eq!(world.borrow().heard, [Request::Focus { context: Some(1), field: private }]);
@@ -637,7 +687,8 @@ mod tests {
 
     #[test]
     fn the_next_word_of_a_field_the_program_reset_is_the_engines() {
-        let menus: [fn(&mut Door<Ours>); 2] = [|d| assert!(d.menu().is_none()), |d| assert!(d.held(1, 4, 2).is_none())];
+        let menus: [fn(&mut Door<Ours>); 2] =
+            [|d| assert!(d.menu(false).is_none()), |d| assert!(d.held(1, 4, 2).is_none())];
         for menu in menus {
             let (_, mut door) = lost_in(menu);
             door.reset(1);
@@ -670,41 +721,47 @@ mod tests {
     fn an_engine_is_one_that_stays_once_it_answered_for_a_minute() {
         let (world, mut door, starts) = door(true);
         door.focus(1, PLAIN);
-        let try_all = |starts: &Starts| (0..4).for_each(|_| starts.try_one(|| true, || None));
-        try_all(&starts);
         letter(&mut door, 'n');
+        (0..4).for_each(|_| _ = wanted(&starts));
         world.borrow_mut().now = SERVED_MS - 1;
         letter(&mut door, 'i');
         starts.met();
-        starts.try_one(|| true, || None);
+        wanted(&starts);
         assert!(starts.trouble().is_some(), "not for long enough");
         world.borrow_mut().now = SERVED_MS;
         letter(&mut door, 'h');
         starts.met();
-        starts.try_one(|| true, || None);
+        assert!(wanted(&starts));
         assert_eq!(starts.trouble(), None);
     }
 
     #[test]
-    fn an_engine_that_was_there_for_long_with_nothing_typed_is_one_that_stays_too() {
-        for (stood, tried, by_menu) in
-            [(SERVED_MS - 1, false, false), (SERVED_MS, true, false), (SERVED_MS, true, true)]
-        {
+    fn one_found_gone_after_long_did_not_stay_for_that_but_one_gone_for_an_update_takes_none_of_the_tries() {
+        for (next, tried) in [("", false), ("0.9.0", true)] {
             let (world, mut door, starts) = door(true);
             door.focus(1, PLAIN);
-            (0..3).for_each(|_| starts.try_one(|| true, || None));
             letter(&mut door, 'n');
-            *world.borrow_mut() = World { up: false, now: stood, ..World::default() };
-            // found gone by whatever is asked first
-            if by_menu {
-                assert!(door.menu().is_none());
-            } else {
-                assert_eq!(letter(&mut door, 'i'), None);
-            }
-            let mut again = false;
-            starts.try_one(|| std::mem::replace(&mut again, true), || None);
-            assert_eq!(again, tried, "{stood}");
+            (0..3).for_each(|_| assert!(wanted(&starts)));
+            *world.borrow_mut() = World { up: false, now: SERVED_MS, ..World::default() };
+            assert_eq!(letter(&mut door, 'i'), None);
+            *world.borrow_mut() = World { up: true, now: 2 * SERVED_MS, version: next, ..World::default() };
+            assert!(letter(&mut door, ' ').is_some());
+            assert_eq!(wanted(&starts), tried, "{next}");
         }
+    }
+
+    #[test]
+    fn a_menu_asked_for_by_the_clock_has_no_engine_started() {
+        let (_, mut door, starts) = door(false);
+        let tried = |starts: &Starts| {
+            let mut tried = false;
+            starts.try_one(|| std::mem::replace(&mut tried, true), || None);
+            tried
+        };
+        assert!(door.menu(true).is_none());
+        assert!(!tried(&starts));
+        assert!(door.menu(false).is_none());
+        assert!(tried(&starts) && !tried(&starts));
     }
 
     #[test]

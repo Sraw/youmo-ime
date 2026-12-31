@@ -79,8 +79,8 @@ const YoumoShown *youmo_turn(YoumoDoor *, uint32_t context, uint32_t page, bool 
 // The menu of the candidate at `index` of `*page`, which has another number after that; none: it has none.
 const YoumoLine *youmo_held(YoumoDoor *, uint32_t context, uint32_t *page, uint32_t index, size_t *count);
 const YoumoShown *youmo_act(YoumoDoor *, uint32_t context, uint32_t page, uint32_t index, uint32_t row);
-// The tray's menu. Null: no engine answered.
-const YoumoLine *youmo_menu(YoumoDoor *, size_t *count);
+// The tray's menu. Null: no engine answered. `again`: asked by a clock, for which none is started.
+const YoumoLine *youmo_menu(YoumoDoor *, bool again, size_t *count);
 const YoumoShown *youmo_menu_pick(YoumoDoor *, uint32_t context, const char *id);
 // 中, else 英, by the last answer
 bool youmo_chinese(YoumoDoor *);

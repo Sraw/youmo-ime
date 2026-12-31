@@ -901,22 +901,62 @@ def starts(fc):
 
 
 def type_on(fc, t, seconds, each=lambda: None):
-    """Two words in a field come to anew, again and again; what was said over the first ones."""
+    """A word in a field come to anew, again and again; what was said over the first letters, for eight seconds and once."""
     said, began = [], time.monotonic()
     while time.monotonic() - began < seconds:
         t.type("n")
-        said.append(t.above)
+        said.append((time.monotonic(), t.above))
         t.type("i ")
         each()
-        if said[-1]:
-            same(t.above, "", "after the word")
-            t.type("n")
-            same(t.above, "", "over the next word")
-            t.type(" ")
         t.call("FocusOut")
         t.call("FocusIn")
         f.pump(0.3)
-    return [s for s in said if s]
+    when = [at for at, words in said if words]
+    holds(when and 5 < when[-1] - when[0] < 8.5, f"said for {when and when[-1] - when[0]:.1f} s")
+    same(said[-1][1], "", "at the end")
+    return [words for _, words in said if words]
+
+
+@case(pack=False)
+def without_the_text_pack_why_is_said_once_in_each_program(fc):
+    fc.ready = True
+    for program in ("gedit", "kate"):
+        t = fc.field(SHOWS, program)
+        holds(f.wait(lambda: t.type("n") or t.above, 20), "never said")
+        t.type("i ")
+        holds("还没有文字包" in t.above, t.above)
+        same(t.text.strip("n"), "i ", "the letters are the program's")
+        f.pump(8.2)
+        t.type("n")
+        same(t.above, "", "eight seconds later")
+        t = fc.field(SHOWS, program)
+        t.type("ni ")
+        same((t.above, t.text), ("", "ni "), "in another field of the same program")
+
+
+@case()
+def an_engine_that_cannot_start_yet_is_there_once_it_can_and_the_menu_has_no_lines_till_then(fc):
+    tray = f.Tray()
+    try:
+        holds(f.wait(lambda: tray.item), "no icon")
+        t = fc.field()
+        holds(f.wait(lambda: "设置…" in tray.menu()), "no lines at first")
+        os.rename(fc.data, fc.data + ".away")
+        open(fc.data, "w").close()
+        f.kill_engine()
+        t.call("FocusOut")
+        t.call("FocusIn")
+        # longer than the menu is asked for again and again, which costs none of the three tries
+        f.pump(13)
+        holds("设置…" not in tray.menu(), "lines that do nothing")
+        os.remove(fc.data)
+        os.rename(fc.data + ".away", fc.data)
+        t.get_ready()
+        t.type("nihao ")
+        same(t.text, "你好")
+        holds(f.wait(lambda: "设置…" in tray.menu()), "no lines again")
+    finally:
+        tray.close()
 
 
 @case(pack=False)
