@@ -19,9 +19,24 @@ Windows、Mac 和 Linux 上的幽默输入法，第一个公开测试版（beta�
 - **Mac 版**：Apple 芯片，macOS 14 以上（[怎么装](docs/macos.md)）。第一次装完要注销再登录。
 - **Linux 版**：fcitx5 和 IBus 都能用，64 位 x86 的处理器（[哪些系统、怎么装](docs/linux.md)）。
 - **离线语音**（Windows 和 Mac）：导入手机用的语音包，按住语音键说话，松开后字上屏；或者短按一下开始，再按一下结束。Windows 上是右 Ctrl，只能用基础语音包；Mac 上默认是右 Option，基础和增强语音包都能用。
-- **导入的文件不用再存成 UTF-8**：辅助码码表现在也认 GBK 和 UTF-16，Windows 记事本存的直接能用；词库、短语这些导入也认没有 BOM 的 UTF-16。照片、表格这类不是文本的，提示「这不是文本文件」。
+- **导入的文件不用先存成 UTF-8**：辅助码码表也认 GBK 和 UTF-16，Windows 记事本存的直接能用；词库、短语这些导入也认没有 BOM 的 UTF-16。照片、表格这类不是文本的，提示「这不是文本文件」。
 
-还没有的：Linux 上没有语音；Windows 上的语音键只有右 Ctrl，不能换成别的键；Windows 10、ARM 处理器的 Windows 和 Linux 电脑、Intel 芯片的 Mac 用不了；没有手写、九键和笔画；不会自己检查新版本。
+### 打字和设置
+
+- **打词时看光标前面的字**：最多 64 个，只用来排候选，不保存、不学；密码框、无痕窗口和终端里不看。接着旧文章写时候选更准。
+- **Windows 的终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
+- 「中」的菜单里能点 **不用我的输入习惯**：电脑借给别人时不学、也不用你的记录，再点一次恢复。
+- **自定义短语** 和 **快速输入** 能导入、导出，文件和手机的通用；快速输入的 `.mb` 文件和 fcitx5 也通用。
+- 右键点候选做的事（屏蔽、往后排、忘掉、固定首位）能反悔：再右键点任何一个候选，最下面是 **撤销**；「为什么排在这」里有 **复制给开发者**。
+- 打字时能直接加词：按 `Ctrl+Alt+Shift+A`（能改），或点「中」的菜单里的 **加词…**，打开时带上刚打的几个字。
+- 打中文时能用 `↑` `↓` `Tab` 移动候选的高亮，空格选它；`;` `'` 选第二、第三个候选（微软双拼的 `;`、拼音和双拼的 `'` 是编码，不变）；**快捷键** 页的 **翻页键** 可以加上 `[` `]` 或 `,` `.`，默认不加。
+- 能导入 **基础词库**：在设置的 **用户词库 → 基础词库** 里导入大词库（比如专业词库），能关闭、删除；恢复手机的备份后，手机上导入的也能用（[说明](docs/windows.md#设置)）。
+
+### 还没有的
+
+Linux 上没有语音；Windows 上的语音键只有右 Ctrl，不能换成别的键；Windows 10、ARM 处理器的 Windows 和 Linux 电脑、Intel 芯片的 Mac 用不了；没有手写、九键和笔画；不会自己检查新版本。
+
+已知的问题：在 Edge 里，网页自己把正打着字的输入框变成密码框时，带下划线的字有时会多出一遍或几个（微软拼音也这样）。
 
 ### Main changes
 
@@ -30,9 +45,24 @@ Windows、Mac 和 Linux 上的幽默输入法，第一个公开测试版（beta�
 - **Mac**: Apple silicon, macOS 14 or later ([installing](docs/macos.md)). Log out and in again after the first installation.
 - **Linux**: with fcitx5 or IBus, on 64-bit x86 processors ([systems and installing](docs/linux.md)).
 - **Offline voice input** (Windows and Mac): import the phones' voice pack, hold the voice key and speak, and the words go in as it is let go; or tap it to begin and again to end. On Windows it is the right Ctrl, with the basic voice pack only; on the Mac the right Option by default, with the basic or the enhanced pack.
-- **An imported file need not be UTF-8 any more**: auxiliary code tables are read in GBK and UTF-16 too, as Windows Notepad saves them; dictionaries, phrases and the other lists are also read in UTF-16 without a byte order mark. A picture or a spreadsheet is refused as no text file.
+- **An imported file need not be UTF-8**: auxiliary code tables are read in GBK and UTF-16 too, as Windows Notepad saves them; dictionaries, phrases and the other lists are also read in UTF-16 without a byte order mark. A picture or a spreadsheet is refused as no text file.
 
-Not there yet: voice input on Linux; another voice key than the right Ctrl on Windows; Windows 10, Windows and Linux on ARM, Macs with an Intel chip; handwriting, nine-key and stroke input; checking for new versions.
+### Typing and settings
+
+- **The text before the cursor is read** as a word is begun: 64 characters at most, only to order the candidates, never kept or learned; not in password fields, private windows or terminals.
+- **On Windows a terminal's punctuation setting is kept**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
+- The menu of 「中」 has **不用我的输入习惯**, for a computer lent: nothing is learned and nothing of yours is used until it is picked again.
+- **Custom phrases** and **Quick input** are imported and exported, in the phones' files; quick input's `.mb` is fcitx5's too.
+- What a right click on a candidate did (block, move down, forget, pin) can be taken back: right-click any candidate again, **撤销** is at the bottom; 「为什么排在这」 has **复制给开发者**, which copies the report.
+- A word is added while typing: `Ctrl+Alt+Shift+A` (yours to change) or **加词…** in the menu of 「中」 opens with the characters just typed.
+- `↑`, `↓` and `Tab` move the highlight while Chinese is typed, and Space picks it; `;` and `'` pick the second and third candidates (not `;` in Microsoft Shuangpin nor `'` in Pinyin and Shuangpin, where they are typed); **Keys that turn the page** on the **Shortcuts** page adds `[` `]` or `,` `.`, neither by default.
+- Dictionaries are imported into the **base dictionary**: under **User dictionary → Base dictionary** in its settings, each to be turned off or deleted; those of a phone's backup work once it is restored ([details](docs/windows.md#设置)).
+
+### Not there yet
+
+Voice input on Linux; another voice key than the right Ctrl on Windows; Windows 10, Windows and Linux on ARM, Macs with an Intel chip; handwriting, nine-key and stroke input; checking for new versions.
+
+Known: in Edge, where a page turns the field being typed in into a password field, the underlined words may be there twice or in part (Microsoft Pinyin does the same).
 
 ---
 
@@ -41,30 +71,12 @@ Not there yet: voice input on Linux; another voice key than the right Ctrl on Wi
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
-- **Windows 测试版打词时看光标前面的字**：最多 64 个，只用来排候选，不保存、不学；密码框、无痕窗口和终端里不看。接着旧文章写时候选更准。
-- **Windows 测试版在终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
-- **Windows 测试版在电脑忙时打的词不再容易变成字母**：引擎慢一下时多等一会儿。
 - 导出词库、常用词、备份时，不再碰同一个文件夹里你自己的 `.new`、`.tmp` 文件。
-- 电脑版「中」的菜单里能点 **不用我的输入习惯**：电脑借给别人时不学、也不用你的记录，再点一次恢复。
-- 电脑版的 **自定义短语** 和 **快速输入** 能导入、导出了，文件和手机的通用；快速输入的 `.mb` 文件和 fcitx5 也通用。
-- 电脑版右键点候选做的事（屏蔽、往后排、忘掉、固定首位）能反悔：再右键点任何一个候选，最下面是 **撤销**；「为什么排在这」里多了 **复制给开发者**。
-- 电脑版打字时能直接加词：按 `Ctrl+Alt+Shift+A`（能改），或点「中」的菜单里的 **加词…**，打开时带上刚打的几个字。
-- 电脑版打中文时能用 `↑` `↓` `Tab` 移动候选的高亮，空格选它；`;` `'` 选第二、第三个候选（微软双拼的 `;`、拼音和双拼的 `'` 是编码，不变）；**快捷键** 页的 **翻页键** 可以加上 `[` `]` 或 `,` `.`，默认不加。
-- 电脑版能导入 **基础词库** 了：在设置的 **用户词库 → 基础词库** 里导入大词库（比如专业词库），能关闭、删除；恢复手机的备份后，手机上导入的也能用（[说明](docs/windows.md#设置)）。
 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
-- **The Windows test version reads the text before the cursor** as a word is begun: 64 characters at most, only to order the candidates, never kept or learned; not in password fields, private windows or terminals.
-- **The Windows test version keeps a terminal's punctuation setting**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
-- **Words no longer turn into letters so easily on a busy computer** in the Windows test version: an engine held up for a moment is waited for.
 - Exporting words, common words or a backup no longer touches `.new` and `.tmp` files of your own in the same folder.
-- On the desktop version the menu of 「中」 has **不用我的输入习惯**, for a computer lent: nothing is learned and nothing of yours is used until it is picked again.
-- On the desktop version **Custom phrases** and **Quick input** are imported and exported, in the phones' files; quick input's `.mb` is fcitx5's too.
-- On the desktop version what a right click on a candidate did (block, move down, forget, pin) can be taken back: right-click any candidate again, **撤销** is at the bottom; 「为什么排在这」 has **复制给开发者**, which copies the report.
-- On the desktop version a word is added while typing: `Ctrl+Alt+Shift+A` (yours to change) or **加词…** in the menu of 「中」 opens with the characters just typed.
-- On the desktop version `↑`, `↓` and `Tab` move the highlight while Chinese is typed, and Space picks it; `;` and `'` pick the second and third candidates (not `;` in Microsoft Shuangpin nor `'` in Pinyin and Shuangpin, where they are typed); **Keys that turn the page** on the **Shortcuts** page adds `[` `]` or `,` `.`, neither by default.
-- The desktop version imports dictionaries into the **base dictionary**: under **User dictionary → Base dictionary** in its settings, each to be turned off or deleted; those of a phone's backup work once it is restored ([details](docs/windows.md#设置)).
 
 ---
 
