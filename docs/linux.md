@@ -143,6 +143,7 @@ XMODIFIERS=@im=fcitx
 - Xfce 的「窗口缩放」设成 2 倍、deepin 放大到 200% 时，候选窗不会跟着变大，系统自带的拼音也一样：fcitx5 只看字体的 DPI。可以打开「候选窗」页里幽默的主题，再把字号调大。
 - KDE 的 Wayland 会话里，别的程序都能打中文，只有 GTK 4 写的打不了：装上 `xdg-desktop-portal-gtk`，再注销登录。没装它时 GTK 4 不用任何输入法，openSUSE 上见过。
 - Ubuntu 自带的 Firefox（snap 版）连不上 fcitx5，打不了中文：先关掉它，X11 会话里用 `env GTK_IM_MODULE=xim firefox` 启动，Ubuntu 24.04 的 Wayland 会话里用 `env -u GTK_IM_MODULE firefox` 启动。Ubuntu 26.04 的 Wayland 会话直接能用。
+- GNOME 的 Wayland 会话里，Qt 6 程序的密码框只有一句「文字是隐藏的」提示，fcitx5（到 5.1.25）不看它。幽默自己认：原样输入，不学。fcitx5 里别的输入法会不会在那里打出中文，幽默管不了。用 Flatpak 装的程序有些不经过桌面，幽默收不到这句提示，没有试过：输密码前先按 `Ctrl+空格` 关掉输入法。
 - 单按左 Shift 默认归 fcitx5（见上）；deepin 25 的 fcitx5 不管 Shift，由幽默切换中英文。
 - 没有词卡和字上面的读音，读音写在候选后面。
 - 候选的右键菜单要 fcitx5 5.1.24 或更新；没有时用 `Shift+Delete` 忘掉候选，别的在设置里改。

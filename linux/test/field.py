@@ -401,7 +401,7 @@ class ThroughIBus:
         return self.fcitx.bus.call_sync("org.fcitx.Fcitx5", path, interface, method, args, None, 0, 5000)
 
     def call(self, method, args=None):
-        return self._ask(self.path, "org.freedesktop.IBus.InputContext", method, args)
+        return self._ask(self.path, "org.freedesktop.IBus." + ("Service" if method == "Destroy" else "InputContext"), method, args)
 
     def kind(self, purpose=0, hints=0):
         self._ask(self.path, "org.freedesktop.DBus.Properties", "Set",
@@ -442,7 +442,8 @@ def shell_with(program):
                       GLib.Variant("(su)", (name, 4)), None, 0, 2000)
 
     def asks():
-        bus.call("org.gnome.Shell.Introspect", "/org/gnome/Shell/Introspect", "org.gnome.Shell.Introspect",
-                 "GetRunningApplications", None, None, 0, 2000, None, None)
+        # fcitx5 listens for one to the shell's own name on the bus and its answer, which there is none of for nobody
+        bus.call(bus.get_unique_name(), "/org/gnome/Shell/Introspect", "org.gnome.Shell.Introspect",
+                 "GetRunningApplications", None, None, 0, 2000, None, lambda *_: None)
         pump(0.1)
     return asks

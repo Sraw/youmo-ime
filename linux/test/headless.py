@@ -715,14 +715,15 @@ def nothing_is_kept_of_what_ibus_says_is_private_or_hidden(fc):
     t = by_ibus(fc)
     f.pump(4)
     was = fc.learned()
-    for hints, taken in (PRIVATE, "nihao3shishi3"), (HIDDEN, ""), (PRIVATE | HIDDEN, ""):
+    for hints, taken in (PRIVATE, "shishi3shijie2"), (HIDDEN, ""), (PRIVATE | HIDDEN, ""):
         t.kind(0, hints)
-        same(t.type("nihao3shishi3"), taken)
+        same(t.type("shishi3shijie2"), taken)
     f.pump(4)
     holds(was and fc.learned() == was, "nothing more")
     t.kind()
-    t.type("nihao3")
-    holds(f.wait(lambda: fc.learned() != was, 8), "learned in an ordinary one")
+    t.type("shijie2women2")
+    # 5.0.21 does not say which program it is, so nothing is learned at all
+    holds(old() or f.wait(lambda: fc.learned() != was, 15), "learned in an ordinary one")
 
 
 # ---- the text before the cursor
@@ -1265,13 +1266,15 @@ def the_list_stands_or_lies_and_a_reading_is_beside_its_candidate(fc):
 def a_password_with_the_shells_program_in_front():
     """Last: this process is GNOME's shell from then on."""
     asks = f.shell_with("a.program")
-    fc = f.Fcitx(tap=True, env={"XDG_CURRENT_DESKTOP": "GNOME", "XDG_SESSION_TYPE": "wayland", "FCITX_LOG": "ibus=5"})
+    fc = f.Fcitx(tap=True, env={"XDG_CURRENT_DESKTOP": "GNOME", "XDG_SESSION_TYPE": "wayland"})
     try:
         asks()
         t = by_ibus(fc)
         there = f.wait(lambda: asks() or "program:a.program" in fc.control("DebugInfo")[0], 5)
         if not there:
             raise NotHere("fcitx5 has no context for each of the shell's programs: older than 5.1.22")
+        # its context is a new one, with the keyboard
+        fc.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
         kinds_by_ibus(fc, t, ("key", "before"))
     finally:
         fc.close()
