@@ -81,6 +81,9 @@ class Checks(unittest.TestCase):
             self.assertIn("hardened", said(options=()))
             self.assertIn("test key", said(text=sorted(cp.test_keys())[0]))
             self.assertRegex(said(signed=True), "(?s)Developer ID.*timestamp")
+            may = pathlib.Path(d) / "may.plist"
+            may.write_bytes(cp.plistlib.dumps(cp.MICROPHONE))
+            self.assertIn("which nothing needs", said(options=("--options", "runtime", "--entitlements", may)))
 
     def test_an_app(self):
         with tempfile.TemporaryDirectory() as d:
@@ -147,6 +150,7 @@ case "$(basename "$0") $1" in
   "python3 "*try-package.py) [ -z "$UNFIT" ] || exit 1 ;;
   "python3 "*) [ -z "$BAD" ] || exit 1 ;;
   "xcrun notarytool")
+    [ "$2" != submit ] || [ -z "$CUT" ] || { echo "  id: 0123abcd-0123-0123-0123-0123456789ab"; exit 1; }
     [ "$2" != submit ] || printf '  id: 0123abcd-0123-0123-0123-0123456789ab\n  status: %%s for %s\n' "${APPLE:-Accepted}"
     [ "$2" != log ] || echo '"message": "The signature of %s is not valid"' ;;
   "xcrun stapler") [ "$2" != staple ] || echo ticket >> "$3" ;;
@@ -271,6 +275,18 @@ class Script(unittest.TestCase):
             self.assertIn(part, out)
             self.assertEqual((pkg.read_text(), sorted(p.name for p in self.dir.glob("notarise.*"))), ("tried\n", []))
         self.assertNotIn("notarytool log", said)
+        code, out, said = self.package("--notarise", str(pkg), **login, CUT="1")
+        self.assertNotEqual(code, 0)
+        self.assertRegex(out, "no answer of Apple's to 0123abcd")
+        self.assertNotIn("did not take it", out)
+        code, out, said = self.package("--notarise", str(pkg), "--sign", **login)
+        self.assertNotEqual(code, 0)
+        self.assertIn("no --sign with it", out)
+        untried = self.dir / "one-untried.pkg"
+        untried.write_text("x")
+        code, out, said = self.package("--notarise", str(untried), **login)
+        self.assertNotEqual(code, 0)
+        self.assertIn("for nobody else", out)
         for text, env, part in [("tried", {}, "YOUMO_NOTARY_PROFILE"), ("unsigned", login, "Developer ID"), (None, login, "no package")]:
             pkg.write_text(text) if text else pkg.unlink()
             code, out, said = self.package("--notarise", str(pkg), **env)

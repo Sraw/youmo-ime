@@ -133,7 +133,6 @@ pub struct Voice {
     left: HashMap<Field, u32>,
 }
 
-// The first `n` characters of `text` are gone, and that many fewer are still to go.
 // What a model wrote is not to act on the field: a line's end is Enter in a terminal, and a mark that turns the text
 // shows it as another. One for one, as the characters in the field are counted.
 fn plain(text: &str, most: usize) -> String {
@@ -141,6 +140,7 @@ fn plain(text: &str, most: usize) -> String {
     text.chars().take(most).map(|c| if acts(c) { ' ' } else { c }).collect()
 }
 
+// The first `n` characters of `text` are gone, and that many fewer are still to go.
 fn cut(text: &mut String, n: &mut usize) {
     let gone = text.chars().count().min(*n);
     *text = text.chars().skip(gone).collect();

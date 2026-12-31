@@ -74,7 +74,7 @@
 
 程序不联网。安装和卸载时要管理员密码，平常打字和设置不用。不读剪贴板。
 
-- **麦克风**：导入了语音包、第一次用语音键（默认是右 Option）说话时，由系统询问。只在说话时录音：按住语音键到松开；或短按一下，到再按一下、打字、换到别的输入框为止。60 秒没听到说话、说满 10 分钟，也会停。密码框里不录。语音在这台 Mac 上识别，录音只在内存里用，不保存、不发送。
+- **麦克风**：导入了语音包、第一次用语音键（默认是右 Option）说话时，由系统询问。只在说话时录音：按住语音键到松开；或短按一下，到再按一下、打字、换到别的输入框为止。松开或再按一下以后，最多再录 1 秒，把最后一个字听完。60 秒没听到说话、说满 10 分钟，也会停。密码框里不录。语音在这台 Mac 上识别，录音只在内存里用，不保存、不发送。
 - 设置、学到的词、文字包和语音包都在 `~/Library/Application Support/Youmo` 里，同一台 Mac 上每个用户各有一份。
 - 引擎出错时在系统的日志里记一行：出了什么错、在程序的哪一处，没有打过的字，也没有说过的话。
 - 下面说 Windows 版只读光标前的文字、不记邮箱地址，Mac 版也这样。卸载时默认留下学到的词和短语，勾选「学到的词和短语也删除」才全删。
@@ -187,7 +187,7 @@ The program does not go online. Installing it needs an administrator; typing and
 
 The program does not go online. Installing and removing it needs an administrator's password; typing and the settings do not. It does not read the clipboard.
 
-- **Microphone**: asked for by the system when you first speak with the voice key (right Option by default), once a voice pack is imported. It records only while you speak: from holding the voice key to letting go, or from tapping it to tapping it again, typing or moving to another field. It also stops after 60 seconds in which no speech is heard, and after 10 minutes. It never records in a password field. Voice is recognised on this Mac; the recording is only in memory, never saved or sent.
+- **Microphone**: asked for by the system when you first speak with the voice key (right Option by default), once a voice pack is imported. It records only while you speak: from holding the voice key to letting go, or from tapping it to tapping it again, typing or moving to another field. After letting go or the second tap it records for up to one more second, to hear the last word out. It also stops after 60 seconds in which no speech is heard, and after 10 minutes. It never records in a password field. Voice is recognised on this Mac; the recording is only in memory, never saved or sent.
 - The settings, learned words, text pack and voice pack are in `~/Library/Application Support/Youmo`, apart for each user of the Mac.
 - When the engine fails, a line goes into the system's log: what failed and where in the program, never what was typed or said.
 - What is said below of Windows, that only the text before the cursor is read and that email addresses are not remembered, holds for the Mac too. Removing it keeps the learned words and phrases unless you tick 「学到的词和短语也删除」 (also delete learned words and phrases).

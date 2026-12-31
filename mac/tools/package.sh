@@ -28,6 +28,7 @@ usage() { sed -n '5,6p' "$0" >&2; exit 2; }
 refuse() { echo "$1" >&2; exit 1; }
 
 export TEST=
+given=("$@")
 sign='' notarise='' built='' pack='' untried=''
 app=${YOUMO_APP_IDENTITY:-} installer=${YOUMO_INSTALLER_IDENTITY:-}
 profile=${YOUMO_NOTARY_PROFILE:-} keychain=${YOUMO_NOTARY_KEYCHAIN:-}
@@ -64,11 +65,15 @@ hears() {
 quietly() { hears "$@" || refuse "$said"; }
 
 if [ -n "$notarise" ]; then
+  for one in "${given[@]}"; do
+    case $one in --notarise | --notary-*) ;; --*) refuse "--notarise takes a package as it is: no $one with it" ;; esac
+  done
   [ -f "$notarise" ] || refuse "no package at $notarise"
+  [[ $notarise != *-untried.pkg ]] || refuse "it was not tried in a virtual Mac, and is for nobody else"
   [ -n "$profile" ] || refuse "--notarise needs --notary-profile or YOUMO_NOTARY_PROFILE: xcrun notarytool store-credentials makes one"
   while IFS= read -r line; do
     [[ $line =~ Developer\ ID\ Installer:\ (.*\ \([A-Z0-9]+\))$ ]] && person "${BASH_REMATCH[1]}"
-  done < <(pkgutil --check-signature "$notarise")
+  done < <(pkgutil --check-signature "$notarise" 2>/dev/null)
   [ ${#names[@]} -gt 0 ] || refuse "not signed with a Developer ID, and Apple takes no other: --sign"
   login=(--keychain-profile "$profile" ${keychain:+--keychain "$keychain"})
   aside=$(mktemp -d "$(dirname "$notarise")/notarise.XXXXXX")
@@ -78,7 +83,12 @@ if [ -n "$notarise" ]; then
   # notarytool ends well where Apple refused too
   if ! hears xcrun notarytool submit "$to" "${login[@]}" --wait || [[ $said != *"status: Accepted"* ]]; then
     echo "$said" >&2
-    if [[ $said =~ id:\ ([0-9a-f-]{36}) ]]; then hears xcrun notarytool log "${BASH_REMATCH[1]}" "${login[@]}" || true; echo "$said" >&2; fi
+    id=
+    [[ $said =~ id:\ ([0-9a-f-]{36}) ]] && id=${BASH_REMATCH[1]}
+    [[ $said == *"status: Invalid"* || $said == *"status: Rejected"* ]] ||
+      refuse "no answer of Apple's${id:+ to $id, which it may still take: xcrun notarytool info}; the package is as it was"
+    hears xcrun notarytool log "$id" "${login[@]}" || true
+    echo "$said" >&2
     refuse "Apple did not take it; the package is as it was"
   fi
   quietly xcrun stapler staple "$to"

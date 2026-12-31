@@ -94,6 +94,11 @@ def check_private(name, data, known):
     need(not any(k in data for k in known), f"{name}: a person's or a team's name")
 
 
+def rights(exe):
+    said = subprocess.run(["codesign", "-d", "--entitlements", "-", "--xml", exe], capture_output=True).stdout
+    return plistlib.loads(said) if said else {}
+
+
 def check_program(name, exe, least, signed):
     archs = run("lipo", "-archs", exe).split()
     need(archs == ["arm64"], f"{name}: {archs}, not arm64 alone")
@@ -102,6 +107,8 @@ def check_program(name, exe, least, signed):
     need(not any(k in exe.read_bytes() for k in test_keys()), f"{name}: trusts packs signed with the test key")
     said = subprocess.run(["codesign", "-dvv", exe], capture_output=True, text=True).stderr
     need(re.search(r"flags=\S*\bruntime\b", said), f"{name}: without the hardened runtime")
+    # those of an app are check_rights'
+    need("/Contents/MacOS/" in name or not rights(exe), f"{name}: may {sorted(rights(exe))}, which nothing needs")
     if signed:
         need(re.search(r"^Authority=Developer ID Application: ", said, re.M), f"{name}: not signed with a Developer ID")
         need(re.search(r"^Timestamp=", said, re.M), f"{name}: signed without a timestamp")
@@ -127,10 +134,8 @@ def check_rights(app, info):
     programs = {p.name: p for p in (app / "Contents/MacOS").iterdir()}
     need(not listens or VOICE in programs, f"{app.name}: asks for the microphone, and has no {VOICE}")
     for name, exe in programs.items():
-        said = subprocess.run(["codesign", "-d", "--entitlements", "-", "--xml", exe], capture_output=True).stdout
-        rights = plistlib.loads(said) if said else {}
-        wanted = MICROPHONE if listens else {}
-        need(rights == wanted, f"{app.name}, {name}: may {sorted(rights)}, not {sorted(wanted)}")
+        may, wanted = rights(exe), MICROPHONE if listens else {}
+        need(may == wanted, f"{app.name}, {name}: may {sorted(may)}, not {sorted(wanted)}")
 
 
 def check_app(app, shown, numbers, least):
