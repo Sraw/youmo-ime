@@ -18,6 +18,7 @@ const NAME: &str = "io.github.sraw.youmo.IBus";
 const STARTING: Duration = Duration::from_secs(15);
 
 fn main() {
+    youmo_linux_common::leaves_no_core();
     youmo_linux_common::panics_say_where();
     if let Err(why) = run() {
         eprintln!("ibus-engine-youmo: {why}");

@@ -617,6 +617,19 @@ def ours_ends_with_ibus_and_one_serves_every_field(ib):
 
 
 @case()
+def ours_leaves_no_core(ib):
+    ib.field().type("ni ")
+    # the user may read this link of each program of theirs that may leave one, as of IBus itself
+    holds(os.readlink(f"/proc/{ib.process.pid}/exe").endswith("ibus-daemon"), "nothing can be told here")
+    ours, = programs()
+    try:
+        may = os.readlink(f"/proc/{ours}/exe")
+    except PermissionError:
+        may = None
+    holds(may is None, "it may leave one")
+
+
+@case()
 def an_ibus_that_runs_has_it_once_it_is_restarted_after_the_package_came(ib):
     file = "/usr/share/ibus/component/youmo.xml"
     os.rename(file, "/tmp/youmo.xml")
