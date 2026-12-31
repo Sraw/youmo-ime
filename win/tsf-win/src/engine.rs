@@ -102,20 +102,20 @@ fn connect() -> Result<End> {
     // with UAC off every program is of high integrity, and none raised
     let ordinary = !sandboxed && token.integrity()? >= who::MEDIUM;
     let may_start = ordinary && !token.raised()? && !who::service();
-    // The engine takes the voice key on the word of who comes in by this one: in a program raised above it, it cannot see
-    // the keys itself. Where there is none, or none but another engine's, there is the open one.
-    if ordinary
-        && let Some(place) = Place::read(Door::Vouched)
-        && let Ok(end) = pipe::open(&place.pipe)
-        && whose(&end, &place, &user, Some(&module::path()?)).is_ok()
-    {
-        return Ok(end);
-    }
     let until = now_ms() + START_MS;
     let mut start_at = 0;
     loop {
         // read anew each time: another engine has another name
         let place = Place::read(Door::Typing);
+        // The engine takes the voice key on the word of who comes in by this one: in a program raised above it, it cannot
+        // see the keys itself. Looked for once the other is read, which an engine tells of last.
+        if ordinary
+            && let Some(place) = Place::read(Door::Vouched)
+            && let Ok(end) = pipe::open(&place.pipe)
+            && whose(&end, &place, &user, Some(&module::path()?)).is_ok()
+        {
+            return Ok(end);
+        }
         let opened = place.as_ref().map_or(Err(ERROR_FILE_NOT_FOUND.into()), |p| pipe::open(&p.pipe));
         match (opened, place) {
             (Ok(end), Some(place)) => {

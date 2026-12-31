@@ -691,13 +691,13 @@ impl Drop for Putting {
     }
 }
 
-// Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: closed is 英, whose keys
-// the engine has to hear too.
 // which of the sentences of a talk it has
 fn said(shown: &Shown) -> Option<(u32, u32)> {
     shown.voice.as_ref().and_then(|v| v.piece.as_ref()).map(|p| (p.talk, p.number))
 }
 
+// Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: closed is 英, whose keys
+// the engine has to hear too.
 fn takes_keys(context: &ITfContext) -> bool {
     // SAFETY: a plain read.
     let read_only = unsafe { context.GetStatus() }.is_ok_and(|s| s.dwDynamicFlags & TF_SD_READONLY != 0);
