@@ -71,6 +71,7 @@ fn child() {
         data,
         app: PathBuf::new(),
         checker: Checker::new(vec![key], requirements()).unwrap(),
+        shared: None,
     };
     serve::serve(
         &Machine,

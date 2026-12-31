@@ -27,6 +27,8 @@ const WARM_MOST: Duration = Duration::from_secs(2);
 
 // between looks at the settings, and for what is waited for with no key coming
 const LOOK: Duration = Duration::from_secs(1);
+// while there is a talk: what listens asks a thing at a time and waits for each, and nobody else forgets a talk nobody asks after
+const ASKS: Duration = Duration::from_millis(5);
 // without a key before the engine is opened anew, which takes longer than a key waits
 const QUIET: Duration = Duration::from_secs(2);
 
@@ -228,7 +230,7 @@ impl<'a> Work<'a> {
             if let Some(listener) = self.system.listener().filter(|_| !desk.has_voice()) {
                 desk.set_voice(Some(Voice::new(
                     0,
-                    Box::new(Process::new(listener, Limits::default(), voice::answers(desk.typist().voice()))),
+                    Box::new(Process::new(listener, Limits::default())),
                     self.system.now_ms(),
                 )));
                 desk.set_holds(self.system.holds());
@@ -322,6 +324,11 @@ impl<'a> Work<'a> {
 
     // How long to wait for a key, where something is waited for that comes with none.
     fn waits(&mut self) -> Option<Duration> {
+        let talks = self.desk.as_ref().filter(|d| d.talks()).map(|_| ASKS);
+        talks.into_iter().chain(self.waits_for()).min()
+    }
+
+    fn waits_for(&mut self) -> Option<Duration> {
         let keeps = self.desk.as_ref().is_some_and(|d| d.typist().keeps());
         let bases = keeps && self.manager.bases_wait(&self.settings.methods);
         if self.checking.is_some() || self.arrived.is_some() || !keeps || self.replaced.is_some() || bases {
@@ -333,9 +340,7 @@ impl<'a> Work<'a> {
         let rests = self.rests();
         let files = self.desk.as_ref().and_then(|_| self.home.follows_in(now, rests));
         let settings = self.home.settings_in(now).filter(|_| rests);
-        // nobody else forgets a talk nobody asks after
-        let talk = self.desk.as_ref().filter(|d| d.talks()).map(|_| LOOK);
-        typed.into_iter().chain(talk).chain(files.into_iter().chain(settings).map(|left| left.max(LOOK))).min()
+        typed.into_iter().chain(files.into_iter().chain(settings).map(|left| left.max(LOOK))).min()
     }
 
     // the host's settings files, after what may have changed them

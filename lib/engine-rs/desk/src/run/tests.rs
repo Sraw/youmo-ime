@@ -620,11 +620,16 @@ fn an_error_told_before_an_engine_that_does_not_open_is_written_down() {
     assert!(noted);
 }
 
-struct Listens(std::cell::Cell<u64>);
+// a clock that stands, or goes from its start; and what listens
+struct Listens(std::cell::Cell<u64>, Option<Instant>, Listener);
+
+fn listens() -> Listens {
+    Listens(0.into(), None, Listener::new(PathBuf::from("/nowhere"), Vec::new()))
+}
 
 impl System for Listens {
     fn now_ms(&self) -> u64 {
-        self.0.get()
+        self.0.get() + self.1.map_or(0, |start| start.elapsed().as_millis() as u64)
     }
     fn front(&self) -> Front {
         Front::Whoever
@@ -645,13 +650,13 @@ impl System for Listens {
         Ok(())
     }
     fn listener(&self) -> Option<Listener> {
-        Some(Listener::new(PathBuf::from("/nowhere"), Vec::new()))
+        Some(self.2.clone())
     }
 }
 
 #[test]
 fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment() {
-    for (system, has) in [(&Listens(0.into()) as &dyn System, true), (&Machine, false)] {
+    for (system, has) in [(&listens() as &dyn System, true), (&Machine, false)] {
         let data = scratch(if has { "engine-voice" } else { "engine-no-voice" });
         let file = data.join("a.youmopack");
         std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
@@ -665,6 +670,63 @@ fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment()
         ask(json!({"do": "pack.use", "token": read["token"]}));
         assert_eq!(work.desk.as_ref().map(Desk::has_voice), Some(has));
     }
+}
+
+// the questions come by a thread of the process's, and the engine answers no thread but its own
+#[test]
+#[cfg(unix)]
+fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
+    let (data, _) = with_pack("engine-voice-asks");
+    let told = data.join("told.txt");
+    let script = r#"while read -r what of rest; do case $what in
+        begin) talk=$of; echo '{"ask":1,"of":{"words":"","habits":true}}';;
+        answer) words=${rest#*\"hotwords\":\"}; echo "${words%%\"*}" >>"$0"; echo "{\"talk\":$talk,\"over\":\"\"}";;
+        esac; done"#;
+    let args = vec!["-c".into(), script.into(), told.display().to_string()];
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || {
+        let listener = Listener::new(PathBuf::from("/bin/sh"), args);
+        serve(&Listens(0.into(), Some(Instant::now()), listener), setup(&folder), &heard)
+    });
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        let said = said(answer.recv().unwrap());
+        assert_eq!(said.get("error"), None, "{said}");
+        said
+    };
+    let mut seq = 0;
+    let mut say = |request| {
+        let (reply, answer) = channel();
+        seq += 1;
+        let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        answer.recv().unwrap();
+    };
+    say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+    say(Request::Focus { context: Some(1), field: Field::default() });
+    ask(json!({"do": "words.put", "text": "亭乩", "pinyin": "wo men"}));
+    let lines = || std::fs::read_to_string(&told).unwrap_or_default().lines().map(str::to_owned).collect::<Vec<_>>();
+    let mut talks = |so_far: usize| {
+        let key = Key { sym: 0xffe4, ..Key::default() };
+        say(Request::Key { context: 1, key: key.clone() });
+        // held, it begins with the first asking after a while
+        std::thread::sleep(Duration::from_millis(300));
+        let field = Field::default();
+        say(Request::Voice(VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 }));
+        assert!(comes(|| lines().len() == so_far), "{:?}", lines());
+        say(Request::Key { context: 1, key: Key { up: true, ..key } });
+    };
+    talks(1);
+    let file = data.join("b.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION + 1, b"another")).unwrap();
+    let read = ask(json!({"do": "pack.file", "path": file}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    talks(2);
+    assert_eq!(lines(), ["亭 乩 :5.0"; 2]);
+    drop(to);
+    assert_eq!(serving.join().unwrap(), Ok(()));
 }
 
 #[test]
@@ -684,7 +746,7 @@ fn no_program_of_windows_says_itself_what_it_is() {
 fn a_talk_nobody_asks_after_keeps_the_engine_from_its_rest_for_ten_seconds() {
     let data = scratch("engine-voice-rests");
     std::fs::write(data.join("a.youmopack"), pack(TEXT_MIN_VERSION, b"")).unwrap();
-    let system = Listens(0.into());
+    let system = listens();
     let mut work = Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
     let mut ask = |ask: Json| {
         let (reply, answer) = channel();

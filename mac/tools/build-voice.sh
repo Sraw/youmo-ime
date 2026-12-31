@@ -20,13 +20,27 @@ python=$(command -v python3)
 # only these tools: what Homebrew has must not change the result
 export PATH="$(dirname "$cmake"):/usr/bin:/bin:/usr/sbin:/sbin"
 mkdir -p "$work"
+# --sources: what the library is made from, for build.sh to know an old one by
+made_from() {
+  local sum
+  # apart, or its failing would go unseen
+  sum=$("$repo/tools/made-from.sh" lib/sherpa-onnx/src/main/cpp lib/funasr/src/main/cpp \
+    harmony/voice/door.{h,cpp} harmony/ort/operators.config harmony/tools/build-ort.sh mac/tools/build-voice.sh) || return
+  echo "macOS $YOUMO_LEAST_MACOS $sum"
+}
+if [ "${1:-}" = --sources ]; then made_from; exit; fi
 silero=${SILERO:-$repo/harmony/.voice/silero_vad.ort}
 [ -f "$silero" ] || { echo "no $silero: set SILERO" >&2; exit 1; }
+echo "6a2a61b5ef69eb40179821f5f49818161266dfc3cf2593f93afa4a1299c09a81  $silero" | shasum -a 256 -c -s ||
+  { echo "$silero: not the pinned SHA-256" >&2; exit 1; }
 # no build info of this repository's git commit in it
 export GIT_CEILING_DIRECTORIES=$work
 
 pin() { sed -n "s/^$1=//p" "$repo/harmony/tools/build-ort.sh"; }
 version=$(pin version)
+# as it is now: changed while this runs, the library is an old one
+sources=$(made_from)
+rm -f "$work/made-from"
 fetch() { # <url> <sha256> <file>
   [ -f "$3" ] || curl -fsSL --retry 3 -o "$3" "$1"
   echo "$2  $3" | shasum -a 256 -c -s || { rm -f "$3"; echo "$1: not the pinned SHA-256" >&2; exit 1; }
@@ -92,3 +106,4 @@ libtool -static -no_warning_for_no_symbols -o "$work/libyoumo_voice.a" "$work/do
   "$work/funasr/libfunasr-core.a" "$llama/src/libllama.a" "$llama"/ggml/src/libggml*.a "$work/lib/libonnxruntime.a"
 command ls -l "$work/libyoumo_voice.a"
 cp "$silero" "$work/silero_vad.ort"
+echo "$sources" >"$work/made-from"

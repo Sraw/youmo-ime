@@ -281,20 +281,33 @@ fn now_ms() -> u64 {
 struct Engine {
     next: u64,
     answers: mpsc::Receiver<(u64, serde_json::Value)>,
+    // it left one unanswered in this talk: several waits in a row, and this process is taken for one that hangs
+    silent: bool,
 }
 
 impl Engine {
     fn new(answers: mpsc::Receiver<(u64, serde_json::Value)>) -> Engine {
-        Engine { next: 0, answers }
+        Engine { next: 0, answers, silent: false }
+    }
+
+    /// Another talk begins.
+    fn again(&mut self) {
+        self.silent = false;
     }
 
     /// None: it did not answer in time.
     fn ask(&mut self, ask: &Ask) -> Option<serde_json::Value> {
+        if self.silent {
+            return None;
+        }
         self.next += 1;
         write(&ask.line(self.next));
         let until = Instant::now() + ANSWERS;
         loop {
-            let (id, said) = self.answers.recv_timeout(until.saturating_duration_since(Instant::now())).ok()?;
+            let Ok((id, said)) = self.answers.recv_timeout(until.saturating_duration_since(Instant::now())) else {
+                self.silent = true;
+                return None;
+            };
             // a late one is of a question given up on
             if id == self.next {
                 return Some(said);
@@ -323,10 +336,14 @@ fn run(mut talker: Box<dyn Talker>, mic: &Mic, heard: &mpsc::Receiver<Heard>, ke
         let now = now_ms();
         if let Some(Heard::Order(Order::Begin(number, manner))) = next {
             talker.stop();
-            let over = talker.begin(manner, now).err();
+            let mut over = talker.begin(manner, now).err();
             // here and not where orders are read, so that it opens for nobody who hangs, nor where nothing can recognize
             if over.is_none() {
                 mic.open(number);
+                over = talker.ready().err();
+                if over.is_some() {
+                    mic.close(None);
+                }
             }
             talk = Some(Talk { number, notice: None, over });
         }

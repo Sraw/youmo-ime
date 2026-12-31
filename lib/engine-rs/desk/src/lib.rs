@@ -705,6 +705,7 @@ impl Desk {
     pub(crate) fn hear_voice(&mut self, now_ms: u64) {
         if let Some(voice) = &mut self.voice {
             voice.turn(now_ms);
+            voice.answer(&self.typist.voice());
         }
     }
 
