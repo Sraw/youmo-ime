@@ -32,6 +32,12 @@ pub fn is_administrators(owner: &str, entries: Option<&[Entry]>) -> bool {
         })
 }
 
+/// Whether nobody but them has any right to it, not to read it either: who may read a file may hold it open.
+pub fn is_administrators_alone(owner: &str, entries: Option<&[Entry]>) -> bool {
+    let trusted = |sid: &str| TRUSTED.contains(&sid);
+    trusted(owner) && entries.is_some_and(|all| all.iter().all(|e| e.denies || trusted(&e.sid)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -45,6 +51,17 @@ mod tests {
 
     fn gives(sid: &str, mask: u32) -> Entry {
         Entry { denies: false, inherit_only: false, mask, sid: sid.into() }
+    }
+
+    #[test]
+    fn a_file_any_other_may_read_is_not_theirs_alone() {
+        let ours = [gives("S-1-5-18", FULL), gives(ADMINISTRATORS, FULL)];
+        let alone = |more: Entry| is_administrators_alone(ADMINISTRATORS, Some(&[ours.as_slice(), &[more]].concat()));
+        assert!(is_administrators_alone(ADMINISTRATORS, Some(&ours)));
+        assert!(!alone(gives(USERS, READ_AND_RUN)) && !alone(gives("S-1-5-21-1-2-3-1001", 0x1)));
+        assert!(alone(Entry { denies: true, ..gives(USERS, FULL) }));
+        assert!(!is_administrators_alone(ADMINISTRATORS, None), "no list at all");
+        assert!(!is_administrators_alone("S-1-5-21-1-2-3-1001", Some(&ours)), "its owner may change the list");
     }
 
     #[test]
