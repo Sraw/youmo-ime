@@ -289,7 +289,8 @@ fn text(words: &str, underlined: bool) -> Value<'static> {
     let end = words.chars().count() as u32;
     let line = || Value::from(("IBusAttribute", Attached::new(), UNDERLINE, SINGLE, 0u32, end));
     let marks: Vec<Value> = (underlined && end > 0).then(line).into_iter().collect();
-    let marks = Value::new(Value::from(("IBusAttrList", Attached::new(), marks)));
+    // in a tuple it is a variant by that
+    let marks = Value::from(("IBusAttrList", Attached::new(), marks));
     Value::from(("IBusText", Attached::new(), words.to_owned(), marks))
 }
 
@@ -337,25 +338,12 @@ const PARTS: u32 = 4;
 
 fn line(id: &str, kind: u32, label: &str, on: bool, sign: &str) -> Value<'static> {
     let none = Value::from(("IBusPropList", Attached::new(), Vec::<Value>::new()));
-    let boxed = |words: &str| Value::new(text(words, false));
-    let (label, tip, sign) = (boxed(label), boxed(""), boxed(sign));
+    let text = |words: &str| text(words, false);
+    let (label, tip, sign) = (text(label), text(""), text(sign));
     let (icon, sensitive, visible) = (String::new(), true, true);
     let state = u32::from(on);
     let id = id.to_owned();
-    Value::from((
-        "IBusProperty",
-        Attached::new(),
-        id,
-        kind,
-        label,
-        icon,
-        tip,
-        sensitive,
-        visible,
-        state,
-        Value::new(none),
-        sign,
-    ))
+    Value::from(("IBusProperty", Attached::new(), id, kind, label, icon, tip, sensitive, visible, state, none, sign))
 }
 
 #[cfg(test)]
@@ -502,6 +490,13 @@ mod tests {
         assert_eq!(of(menu(true, &[])), "(sa{sv}av)");
         assert_eq!(of(line("a", NORMAL, "b", false, "")), "(sa{sv}suvsvbbuvv)");
         assert_eq!(words(&text("你好", true)), Some("你好"));
+        // a variant with only a variant in it has the same signature, and ends IBus
+        let list = List { words: vec!["你".into()], labels: vec!["1".into()], ..List::default() };
+        let menu = menu(true, &[MenuLine { label: "设置".into(), ..MenuLine::default() }]);
+        for sent in [text("你好", true), table(&list), menu] {
+            let message = Message::signal("/a", "a.a", "A").unwrap().build(&(sent,)).unwrap();
+            assert!(!message.body().data().windows(3).any(|w| w == b"\x01v\0"), "{message:?}");
+        }
     }
 
     #[test]
