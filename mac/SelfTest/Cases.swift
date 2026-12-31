@@ -262,6 +262,12 @@ private let typingCases: [Case] = [
         check(c.around.now() - began >= 400 && ended.hasPrefix(going) && c.field.marked.isEmpty, "Return waits for the last words: \(ended)")
         c.wait(1)
         equal(c.field.text, ended, "and nothing comes after it")
+        tap()
+        c.wait(1.5)
+        c.hands.shift()
+        c.hands.type("nihao ")
+        check(c.field.text.hasSuffix("nihao "), "a Shift tapped that waited turns to English: \(c.field.text)")
+        c.hands.shift()
 
         c.hands.type("nihao ")
         check(c.field.text.hasSuffix("你好"), "and typing is as before")
