@@ -53,9 +53,7 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     task::make_folder().map_err(|e| if e.code() == task::TAKEN { Failed::Taken } else { Failed::NoScheduler })?;
     // one place for all builds: until the user signs out the task bar takes it from where it was as they signed in
     let icon = folders::icon(&root);
-    if std::fs::read(&icon).ok().as_deref() != Some(ICON) {
-        std::fs::write(&icon, ICON).map_err(Error::from)?;
-    }
+    folders::put_icon(&icon, ICON)?;
     // the build in use, wherever its engine is
     let before = installed::folder().and_then(|b| Build::of(&b)).filter(|b| {
         // written down, it is one also while its drive is away
