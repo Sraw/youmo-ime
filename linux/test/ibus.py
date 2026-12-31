@@ -117,12 +117,15 @@ class Field(f.Field):
     def kind(self, kind):
         self._set("ContentType", GLib.Variant("(uu)", kind))
 
-    def leave(self):
+    def leave(self, to=None):
         # GTK's module does it before it tells IBus
         if self.commits and self.preedit:
             self._insert(self.preedit)
             self.preedit = ""
         self.call("FocusOut")
+        # a click is both at once, and what we said of the one would go into the other
+        if to:
+            to.call("FocusIn")
         f.pump()
 
     def holds(self, text, cursor=None):
@@ -299,8 +302,7 @@ def leaving_the_field_leaves_what_was_on_show_once(ib):
         other = ib.field(program="gtk3-im:kate")
         t.call("FocusIn")
         t.type("nihao")
-        t.leave()
-        other.call("FocusIn")
+        t.leave(other)
         f.pump(0.3)
         same((t.text, t.preedit, other.text), ("ni hao", "", ""), f"commits={commits}")
         other.type("ni ")
