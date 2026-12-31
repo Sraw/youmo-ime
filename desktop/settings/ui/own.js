@@ -13,6 +13,7 @@ export const OWN = {
   home_state: ['现在', 'Now'],
   pack_text_use: ['拼音、英文和形码都要用它。没有它不能打中文。文件名像 youmo-text-v3.youmopack，在 GitHub 和 123 云盘都能下载。', 'Pinyin, English and the shape codes need it: without it no Chinese can be typed. Its name is like youmo-text-v3.youmopack, and both GitHub and 123pan have it.'],
   pack_ready_not_open: ['已导入 v%d，但打不开：重新导入一次', 'v%d is imported but does not open: import it again'],
+  pack_ready_shared: ['随输入法装的 v%d，%s', 'Installed with Youmo IME: v%d, %s'],
   pack_confirm: ['换成文字包 v%d？', 'Use text pack v%d?'],
   pack_confirm_now: ['文件检查过了，是完整的文字包 v%1$d；现在用的是 v%2$d。学到的词和设置都留着。换的时候正在打的字会中断一下。', 'The file was checked and is a whole text pack, v%1$d; v%2$d is in use. What was learned and the settings stay. Anything being typed is cut short for a moment.'],
   pack_confirm_older: ['文件检查过了，是完整的文字包 v%1$d，比现在的 v%2$d 旧。学到的词和设置都留着。', 'The file was checked and is a whole text pack, v%1$d, older than v%2$d in use. What was learned and the settings stay.'],

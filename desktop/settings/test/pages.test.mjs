@@ -82,6 +82,10 @@ test('both places to download a pack from are in its row whatever is there, and 
   };
   const all = [t('pack_import_text'), t('pack_download_github'), t('pack_download_123')];
   for (const [is, open] of [['missing', false], ['old', false], ['new', false], ['damaged', false], ['ready', false], ['ready', true]]) assert.deepEqual(drawn(is, open), all, is);
+  assert.ok(texts.some((s) => s.startsWith('已导入 v5')), texts.join('|'));
+  texts = [];
+  pack({ ...app, state: { open: true, pack: { is: 'ready', version: 5, bytes: 1, shared: true } } });
+  assert.ok(texts.some((s) => s.startsWith('随输入法装的 v5')), texts.join('|'));
 
   const asked = [];
   const answers = { github: {}, 123: { error: 'browser', at: 'https://x/y?z#', why: '2' } };
