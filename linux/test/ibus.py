@@ -118,11 +118,12 @@ class Field(f.Field):
         self._set("ContentType", GLib.Variant("(uu)", kind))
 
     def leave(self):
-        self.call("FocusOut")
-        f.pump()
+        # GTK's module does it before it tells IBus
         if self.commits and self.preedit:
             self._insert(self.preedit)
             self.preedit = ""
+        self.call("FocusOut")
+        f.pump()
 
     def holds(self, text, cursor=None):
         at = len(text) if cursor is None else cursor
@@ -248,7 +249,7 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_ibus_between(ib):
     again(ib)
     t.call("FocusIn")
     t.get_ready()
-    through, steps, last, held, before = [], [], 0, set(), 0
+    through, steps, last, held, before, pressed = [], [], 0, set(), 0, 0
     for sym, states, up, repeat, at in h.script():
         # IBus says no time: a Shift is held for as long as the script has it, and none for just as long as counts
         gap, before = at - before, at
@@ -259,6 +260,9 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_ibus_between(ib):
         (held.discard if up else held.add)(sym)
         last = last if up else sym
         t.events.clear()
+        # the script loses releases too: all that can be told by is what IBus tells
+        repeat = not up and sym == pressed
+        pressed = sym if not up else 0 if sym == pressed else pressed
         steps.append((sym, states, up, repeat, int(time.monotonic() * 1000)))
         taken = t.key(sym, states, up)
         f.pump(0.004)
@@ -428,7 +432,8 @@ def the_engine_is_told_what_the_field_is_and_the_text_before_the_cursor(ib):
         ib.calls()
         t.leave()
         t.call("FocusIn")
-        t.holds("我在你好")
+        # IBus tells of no text that is as the one of the field before
+        t.holds(f"我在{said}你好")
         t.type("n")
         calls = ib.calls()
         same([re.sub(r"\d+", "", c, count=1).replace("focus ", "", 1) for c in calls if c.startswith("focus ") and "none" not in c][-1:], [said])
@@ -564,11 +569,12 @@ def an_engine_that_hangs_costs_one_wait_and_types_nothing_after(ib):
 def without_the_text_pack_why_is_said_and_goes_by_itself(ib):
     ib.ready = True
     t = ib.field()
-    holds(f.wait(lambda: t.type("n") or t.above, 20), "never said")
+    # a word each: one begun before the engine is there goes on without it
+    holds(f.wait(lambda: t.type(" n") or t.above, 20), "never said")
     t.type("i ")
     holds("还没有文字包" in t.above, t.above)
     f.pump(8.5)
-    same((t.above, t.text.strip("n")), ("", "i "))
+    same((t.above, t.text.replace(" n", "")), ("", "i "))
 
 
 @case(pack=False)
