@@ -52,7 +52,7 @@ class IBus(f.Fcitx):
         self.ibus = Gio.DBusConnection.new_for_address_sync(
             self._address(), Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
             None, None)
-        self.ready = False
+        self.ready = self.on = False
 
     def _address(self):
         for path in glob.glob(f"{self.home}/config/ibus/bus/*"):
@@ -97,7 +97,11 @@ class Field(f.Field):
             self._set("ClientCommitPreedit", GLib.Variant("(b)", (True,)))
         self.kind(kind)
         self.call("FocusIn")
-        self.call("SetEngine", GLib.Variant("(s)", ("youmo",)))
+        # as the desktop does, for all fields: the next has it from the one before
+        if not ibus.on:
+            ibus.ibus.call_sync("org.freedesktop.IBus", "/org/freedesktop/IBus", "org.freedesktop.IBus", "SetGlobalEngine",
+                                GLib.Variant("(s)", ("youmo",)), None, 0, 20000)
+            ibus.on = True
         if not ibus.ready and kind[0] not in (PASSWORD, PIN):
             self.get_ready()
             ibus.ready = True
