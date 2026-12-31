@@ -1,7 +1,8 @@
 //! The builds' folders, one beside another under Program Files.
 
 use crate::order::Build;
-use std::fs;
+use std::fs::{self, File};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::E_ACCESSDENIED;
@@ -53,7 +54,9 @@ pub fn put_icon(icon: &Path, what: &[u8]) -> Result<()> {
         return Ok(());
     }
     let new = icon.with_extension("new");
-    let put = fs::write(&new, what).and_then(|()| youmo_os_file::rename(&new, icon));
+    // on the disk before it has the name, or a power cut could leave an empty one there
+    let written = File::create(&new).and_then(|mut f| f.write_all(what).and_then(|()| f.sync_all()));
+    let put = written.and_then(|()| youmo_os_file::rename(&new, icon));
     if put.is_err() {
         let _ = fs::remove_file(&new);
     }
