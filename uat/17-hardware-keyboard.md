@@ -1311,7 +1311,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：同 HK-W151。
 - **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里、管理员身份运行的记事本里各说两句；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
 - **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
-- **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`、`…::a_talk_given_up_does_not_say_nothing_went_in_where_a_refused_sentence_left_its_words`。
 
 ### HK-W159 [P1] Windows：读屏开着时，点一下不听，按住才听
 - **前提**：同 HK-W151；讲述人；有的话再加 NVDA。

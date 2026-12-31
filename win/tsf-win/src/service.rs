@@ -58,7 +58,7 @@ use youmo_win_common::now_ms;
 use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};
-use youmo_wire::message::{self, Answer, Before, Key, Piece, Reply, Request, Shown};
+use youmo_wire::message::{self, Answer, Before, Key, Look, Piece, Reply, Request, Shown};
 
 // a key message, and whether of its release
 type Pressed = (WPARAM, LPARAM, bool);
@@ -254,6 +254,8 @@ pub struct State {
     mouse: RefCell<Option<Mouse>>,
     // the sentence the engine gives that is not in the field yet, and since when
     owed: Cell<Option<((u32, u32), u64)>>,
+    // how the window last looked in a talk: an answer with nothing to show has none
+    dressed: RefCell<Option<Box<Look>>>,
     // a write session of ours is on
     putting: Cell<bool>,
 }
@@ -336,6 +338,7 @@ impl TextService {
             talk: RefCell::default(),
             mouse: RefCell::default(),
             owed: Cell::default(),
+            dressed: RefCell::default(),
             putting: Cell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
@@ -967,6 +970,9 @@ impl TextService_Impl {
     fn takes(&self, shown: Shown) -> bool {
         let mut shown = fit(shown, self.raised.get());
         let field = self.field();
+        if shown.voice.is_some() && shown.look.is_some() {
+            self.dressed.replace(shown.look.clone());
+        }
         if let Some(field) = &field {
             if self.talk.borrow().again_ms().is_none() {
                 field.text.tries_again();
@@ -1025,7 +1031,7 @@ impl TextService_Impl {
     // `piece` stay, so it is never to come again; where there are none the user is told that nothing went in.
     fn gives_up(&self, field: &Field, piece: &Piece) {
         self.owed.take();
-        let (before, stays) = (self.shown.take(), field.text.composing());
+        let (before, stays) = (self.shown.take(), field.text.has_words());
         self.hide();
         {
             let mut talk = self.talk.borrow_mut();
@@ -1035,12 +1041,17 @@ impl TextService_Impl {
         self.wait();
         field.text.stop();
         if stays {
-            self.put(&field.text);
+            if !field.text.settled() {
+                self.put(&field.text);
+            }
             return;
         }
-        let (chinese, look) = (before.chinese, before.look);
+        let (chinese, look) = (before.chinese, before.look.or_else(|| self.dressed.take()));
         self.shown.replace(Shown { chinese, look, tip: NOTHING_IN.to_owned(), ..Shown::default() });
-        self.place(&field.text);
+        if !self.place(&field.text) {
+            self.hide();
+            self.shown.replace(Shown { chinese, ..Shown::default() });
+        }
     }
 
     // How the talk goes: asked again and again while there is one, and at once where the mouse did something.
