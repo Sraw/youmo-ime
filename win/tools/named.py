@@ -1,5 +1,5 @@
-"""Whether each program given is called 幽默输入法 and has an icon, as the task manager, a UAC prompt and Windows' page about
-the microphone show it by; else they show its file's name."""
+"""Whether each program given is of the version given, called 幽默输入法 and has an icon, as the task manager, a UAC
+prompt and Windows' page about the microphone show it by; else they show its file's name."""
 
 import sys
 
@@ -26,18 +26,23 @@ def kinds(data):
     return set()
 
 
+def said(data, key):
+    """What the program's version resource says under `key`, or nothing."""
+    after = data.partition((key + "\0").encode("utf-16-le"))[2][:200]
+    return after.decode("utf-16-le", "replace").lstrip("\0").partition("\0")[0]
+
+
 def main():
-    said = "FileDescription\0".encode("utf-16-le")
+    version, *paths = sys.argv[1:]
     bare = []
-    for path in sys.argv[1:]:
+    for path in paths:
         with open(path, "rb") as file:
             data = file.read()
-        _, found, after = data.partition(said)
-        named = after[:16].decode("utf-16-le", "replace").lstrip("\0").startswith("幽默")
-        if not found or not named or ICON_GROUP not in kinds(data):
+        named = said(data, "FileDescription").startswith("幽默输入法") and said(data, "FileVersion") == version
+        if not named or ICON_GROUP not in kinds(data):
             bare.append(path)
-    if not sys.argv[1:] or bare:
-        sys.exit(f"shown by their file names or with no icon: {bare}")
+    if not paths or bare:
+        sys.exit(f"shown by their file names, with no icon or as another version than {version}: {bare}")
 
 
 main()

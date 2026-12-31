@@ -3,6 +3,12 @@
 fn main() {
     println!("cargo:rerun-if-env-changed=YOUMO_VOICE_NATIVE");
     println!("cargo:rustc-check-cfg=cfg(voice_native)");
+    // its icon, name and version on Windows, which win/tools/stage-release.sh compiles
+    println!("cargo:rerun-if-env-changed=YOUMO_VOICE_RESOURCE");
+    if let Ok(resource) = std::env::var("YOUMO_VOICE_RESOURCE") {
+        println!("cargo:rerun-if-changed={resource}");
+        println!("cargo:rustc-link-arg-bins={resource}");
+    }
     let Ok(dir) = std::env::var("YOUMO_VOICE_NATIVE") else { return };
     let windows = std::env::var("CARGO_CFG_WINDOWS").is_ok();
     let library = format!("{dir}/{}", if windows { "youmo_voice.lib" } else { "libyoumo_voice.a" });
