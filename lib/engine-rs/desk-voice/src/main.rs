@@ -83,7 +83,20 @@ mod driver {
         // SAFETY: sets the calling thread's own
         unsafe { pthread_set_qos_class_self_np(class, 0) };
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    fn first(is: bool) {
+        use windows::Win32::System::Threading::{
+            GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL, THREAD_PRIORITY_NORMAL,
+        };
+        // SAFETY: sets the calling thread's own
+        let _ = unsafe {
+            SetThreadPriority(
+                GetCurrentThread(),
+                if is { THREAD_PRIORITY_ABOVE_NORMAL } else { THREAD_PRIORITY_NORMAL },
+            )
+        };
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
     fn first(_: bool) {}
 
     pub(crate) fn voice_user_waits() -> i32 {
