@@ -793,6 +793,23 @@ def nothing_is_kept_of_a_password(fc):
 
 
 @case()
+def the_engine_leaves_no_core_and_shows_its_memory_to_nobody(fc):
+    fc.field()
+    other = subprocess.Popen(["sleep", "60"])
+    try:
+        # a container's root has no right to look into others, only into what may be dumped
+        holds(os.readlink(f"/proc/{other.pid}/exe"), "nothing to compare with")
+    finally:
+        other.kill()
+        other.wait()
+    for pid in f.pids():
+        try:
+            holds(False, os.readlink(f"/proc/{pid}/exe"))
+        except PermissionError:
+            continue
+
+
+@case()
 def a_terminal_has_the_marks_of_a_shell(fc):
     t = fc.field(f.PREEDIT, "org.kde.konsole")
     t.type("ni ,")
@@ -922,10 +939,10 @@ def without_the_text_pack_why_is_said_once_in_each_program(fc):
     fc.ready = True
     for program in ("gedit", "kate"):
         t = fc.field(SHOWS, program)
-        # a word each: one begun before the engine is there goes on without it
-        holds(f.wait(lambda: t.type(" n") or t.above, 20), "never said")
+        # a word each: one begun before the engine is there goes on without it. fcitx5's own 中 may be there first.
+        holds(f.wait(lambda: t.type(" n") or "还没有文字包" in t.above, 20), "never said")
         t.type("i ")
-        holds("还没有文字包" in t.above, t.above)
+        holds("还没有文字包" in t.above, f"{program}: {t.above!r}")
         same(t.text.replace(" n", ""), "i ", "the letters are the program's")
         f.pump(6)
         holds("还没有文字包" in t.above, "gone too soon")
@@ -939,7 +956,7 @@ def without_the_text_pack_why_is_said_once_in_each_program(fc):
     # one field for all programs
     t = fc.field(SHOWS, "gnome-shell")
     t.type("n")
-    holds("还没有文字包" in t.above, t.above)
+    holds("还没有文字包" in t.above, f"in the shell's: {t.above!r}")
     f.pump(8.5)
     t.type("i")
     same(t.above, "")

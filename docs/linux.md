@@ -135,4 +135,6 @@ XMODIFIERS=@im=fcitx
 
 都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。候选窗用幽默的主题时，另有画给 fcitx5 的主题，在 `~/.local/share/fcitx5/themes` 里名字以 `youmo` 开头的文件夹。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
 
+幽默输入法的引擎和设置程序崩溃时，不留带内存内容的转储。fcitx5 是另一个程序，不归我们管：它自己崩溃时，系统留下的崩溃报告里可能有当时正在打的字，要不要发出去由你决定。
+
 用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/copyright` 的后半（Fedora、openSUSE 上是 `/usr/share/licenses/youmo/copyright`，Arch 上是 `/usr/share/licenses/youmo-bin/copyright`）。
