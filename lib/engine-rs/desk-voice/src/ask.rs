@@ -10,12 +10,10 @@ use youmo_typist::voice::VoiceWords;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ask {
-    /// The user's words for a recognizer of `chars`, the learned ones where `habits`; `readings`: each character's too,
-    /// the same as long as the engine lives.
+    /// The user's words for a recognizer of `chars`, the learned ones where `habits`.
     Words {
         chars: Vec<Text>,
         habits: bool,
-        readings: bool,
     },
     /// Where words end in each.
     Boundaries(Vec<Text>),
@@ -53,9 +51,7 @@ fn numbers(v: &Value) -> Option<Vec<i32>> {
 impl Ask {
     pub fn line(&self, id: u64) -> String {
         let of = match self {
-            Ask::Words { chars, habits, readings } => {
-                json!({ "words": said(&chars.concat()), "habits": habits, "readings": readings })
-            }
+            Ask::Words { chars, habits } => json!({ "words": said(&chars.concat()), "habits": habits }),
             Ask::Boundaries(texts) => json!({ "boundaries": all(texts) }),
             Ask::LogProbs(texts) => json!({ "log_probs": all(texts) }),
             Ask::Pick { text, before, blocked } => {
@@ -71,7 +67,7 @@ impl Ask {
         let (id, v) = (v.get("ask")?.as_u64()?, v.get("of")?);
         let ask = if let Some(chars) = v.get("words") {
             let chars = chars.as_str()?.chars().map(|c| c.encode_utf16(&mut [0; 2]).to_vec()).collect();
-            Ask::Words { chars, habits: v.get("habits")?.as_bool()?, readings: v.get("readings")?.as_bool()? }
+            Ask::Words { chars, habits: v.get("habits")?.as_bool()? }
         } else if let Some(t) = v.get("boundaries") {
             Ask::Boundaries(texts(t)?)
         } else if let Some(t) = v.get("log_probs") {
@@ -96,9 +92,9 @@ pub fn read_answer(line: &str) -> Option<(u64, Value)> {
 }
 
 /// The answer to [Ask::Words].
-pub fn of_words(words: &VoiceWords, readings: bool) -> Value {
+pub fn of_words(words: &VoiceWords) -> Value {
     let h = &words.homophones;
-    let table = h.char_table().filter(|_| readings).map(|t| t.iter().map(|(c, r)| json!([c, r])).collect::<Value>());
+    let table = h.char_table().map(|t| t.iter().map(|(c, r)| json!([c, r])).collect::<Value>());
     json!({
         "hotwords": words.hotwords,
         "blocked": words.blocked,
@@ -111,12 +107,12 @@ pub fn of_words(words: &VoiceWords, readings: bool) -> Value {
     })
 }
 
-/// `readings`: those told before, put here where these come with them.
-pub fn read_words(v: &Value, readings: &mut Option<Arc<CharTable>>) -> Option<VoiceWords> {
-    if let Some(table) = v.get("readings")?.as_array() {
-        let one = |v: &Value| Some((u16::try_from(v.get(0)?.as_u64()?).ok()?, numbers(v.get(1)?)?));
-        *readings = Some(Arc::new(table.iter().map(one).collect::<Option<CharTable>>()?));
-    }
+pub fn read_words(v: &Value) -> Option<VoiceWords> {
+    let one = |v: &Value| Some((u16::try_from(v.get(0)?.as_u64()?).ok()?, numbers(v.get(1)?)?));
+    let readings = match v.get("readings")?.as_array() {
+        Some(table) => Some(Arc::new(table.iter().map(one).collect::<Option<CharTable>>()?)),
+        None => None,
+    };
     let word = |v: &Value| {
         Some(Word {
             text: text(v.get(0)?)?,
@@ -133,7 +129,7 @@ pub fn read_words(v: &Value, readings: &mut Option<Arc<CharTable>>) -> Option<Vo
         homophones: if words.is_empty() {
             VoiceHomophones::none()
         } else {
-            VoiceHomophones::new(words, own, readings.clone(), added)
+            VoiceHomophones::new(words, own, readings, added)
         },
         held: texts(v.get("held")?)?.into_iter().collect::<BTreeSet<_>>(),
         blocked_as_written: texts(v.get("as_written")?)?,
@@ -164,7 +160,7 @@ mod tests {
     #[test]
     fn every_asking_reads_back() {
         let asks = [
-            Ask::Words { chars: vec![t("一"), t("\u{20BB6}")], habits: true, readings: false },
+            Ask::Words { chars: vec![t("一"), t("\u{20BB6}")], habits: true },
             Ask::Boundaries(vec![t("说\"好\"\n")]),
             Ask::LogProbs(vec![t("你好"), t("")]),
             Ask::Pick { text: t("公式"), before: t("在"), blocked: vec![t("攻势")] },
@@ -183,7 +179,7 @@ mod tests {
     }
 
     #[test]
-    fn the_words_come_over_as_they_are_and_the_readings_once() {
+    fn the_words_come_over_as_they_are_and_the_readings_too() {
         let table = Arc::new(CharTable::from([(0x4E00, vec![1, 2])]));
         let word = Word { text: t("徐婧"), readings: vec![vec![3], vec![4, 5]], bonus: 1.7 };
         let words = VoiceWords {
@@ -193,22 +189,17 @@ mod tests {
             held: BTreeSet::from([t("\u{20BB6}")]),
             blocked_as_written: vec![t("内卷")],
         };
-        let mut readings = None;
-        for with in [true, false] {
-            let line = of_words(&words, with).to_string();
-            let got = read_words(&serde_json::from_str(&line).unwrap(), &mut readings).unwrap();
-            assert_eq!((&got.hotwords, &got.blocked, &got.held), (&words.hotwords, &words.blocked, &words.held));
-            assert_eq!(got.blocked_as_written, words.blocked_as_written);
-            let (a, b) = (&got.homophones, &words.homophones);
-            let of = |h: &VoiceHomophones| {
-                h.words().iter().map(|w| (w.text.clone(), w.readings.clone(), w.bonus)).collect::<Vec<_>>()
-            };
-            assert_eq!((of(a), a.own(), a.added()), (of(b), b.own(), b.added()));
-            assert_eq!(a.char_table(), Some(&table));
-        }
-        assert!(read_words(&json!(null), &mut readings).is_none());
-        assert!(
-            read_words(&of_words(&VoiceWords::none(), true), &mut readings).is_some_and(|w| w.homophones.is_empty())
-        );
+        let line = of_words(&words).to_string();
+        let got = read_words(&serde_json::from_str(&line).unwrap()).unwrap();
+        assert_eq!((&got.hotwords, &got.blocked, &got.held), (&words.hotwords, &words.blocked, &words.held));
+        assert_eq!(got.blocked_as_written, words.blocked_as_written);
+        let (a, b) = (&got.homophones, &words.homophones);
+        let of = |h: &VoiceHomophones| {
+            h.words().iter().map(|w| (w.text.clone(), w.readings.clone(), w.bonus)).collect::<Vec<_>>()
+        };
+        assert_eq!((of(a), a.own(), a.added()), (of(b), b.own(), b.added()));
+        assert_eq!(a.char_table(), Some(&table));
+        assert!(read_words(&json!(null)).is_none());
+        assert!(read_words(&of_words(&VoiceWords::none())).is_some_and(|w| w.homophones.is_empty()));
     }
 }

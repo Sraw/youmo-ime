@@ -100,7 +100,10 @@ app() {
     fake) voice "$to/Contents/MacOS" ;;
     real)
       [ -f "$OUT/voice/libyoumo_voice.a" ] || { echo "no recognizers: mac/tools/build-voice.sh" >&2; exit 1; }
-      [ "$(cat "$OUT/voice/made-from" 2>/dev/null)" = "$("$MAC/tools/build-voice.sh" --sources)" ] ||
+      # apart, or its failing would go unseen
+      local sources
+      sources=$("$MAC/tools/build-voice.sh" --sources) || exit 1
+      [ "$(cat "$OUT/voice/made-from" 2>/dev/null)" = "$sources" ] ||
         { echo "the recognizers are older than their sources: mac/tools/build-voice.sh" >&2; exit 1; }
       YOUMO_VOICE_NATIVE=$OUT/voice voice "$to/Contents/MacOS"
       cp "$OUT/voice/silero_vad.ort" "$to/Contents/Resources/"

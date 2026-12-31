@@ -2,16 +2,12 @@
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use youmo_desk::voice::{Answers, Limits, Listener, Process, Speech};
+use youmo_desk::voice::{Limits, Listener, Process, Speech};
 use youmo_desk_voice::ask::Ask;
 use youmo_desk_voice::line::{Manner, Order, Said};
 
 fn real() -> Listener {
     Listener::new(PathBuf::from(env!("CARGO_BIN_EXE_youmo-voice")), vec!["--fake".into()])
-}
-
-fn no_answers() -> Box<Answers> {
-    Box::new(|_| serde_json::Value::Null)
 }
 
 // asked every 50 ms until it says what `is`
@@ -33,7 +29,7 @@ const FAILED: &str = "语音识别出错";
 
 #[test]
 fn words_come_and_a_talk_after_another_has_the_same_process() {
-    let mut p = Process::new(real(), Limits::default(), no_answers());
+    let mut p = Process::new(real(), Limits::default());
     for talk in [4, 5] {
         p.order(Order::Begin(talk, Manner::default()), 0);
         until(&mut p, |s| matches!(s, Said::Tail(_)));
@@ -55,8 +51,7 @@ fn one_that_dies_in_a_talk_is_told_of_and_the_next_talk_has_another() {
         mark.display(),
         env!("CARGO_BIN_EXE_youmo-voice")
     );
-    let mut p =
-        Process::new(Listener::new("/bin/sh".into(), vec!["-c".into(), script]), Limits::default(), no_answers());
+    let mut p = Process::new(Listener::new("/bin/sh".into(), vec!["-c".into(), script]), Limits::default());
     p.order(Order::Begin(1, Manner::default()), 0);
     let all = until(&mut p, |s| matches!(s, Said::Over(_)));
     assert_eq!(all, [(1, Said::Over(FAILED.into()))]);
@@ -76,7 +71,7 @@ impl Script {
         let _ = std::fs::remove_file(&mark);
         let script = format!("echo $$ > '{}'; {script}", mark.display());
         let args = vec!["-c".into(), script];
-        (Script(mark, String::new()), Process::new(Listener::new("/bin/sh".into(), args), limits, no_answers()))
+        (Script(mark, String::new()), Process::new(Listener::new("/bin/sh".into(), args), limits))
     }
 
     fn lives(&mut self) -> bool {
@@ -204,7 +199,7 @@ fn one_put_away_in_order_is_left_running() {
 
 #[test]
 fn no_such_program_is_told_of() {
-    let mut p = Process::new(Listener::new("/nowhere/youmo-voice".into(), Vec::new()), Limits::default(), no_answers());
+    let mut p = Process::new(Listener::new("/nowhere/youmo-voice".into(), Vec::new()), Limits::default());
     p.order(Order::Begin(9, Manner::default()), 0);
     assert_eq!(until(&mut p, |s| matches!(s, Said::Over(_))), [(9, Said::Over(FAILED.into()))]);
 }
@@ -218,12 +213,16 @@ fn what_it_asks_is_answered_whoever_it_is_that_talks() {
         r#"read a; echo '{asking}'; while read b; do case $b in answer*) break;; esac; done; echo "{{\"talk\":1,\"over\":\"${{b#answer }}\"}}"; sleep 9"#
     );
     let listener = Listener::new("/bin/sh".into(), vec!["-c".into(), script]);
-    let answers = Box::new(|ask: &Ask| match ask {
-        Ask::Alike(text) => (text.len() as u32).into(),
-        _ => serde_json::Value::Null,
-    });
-    let mut p = Process::new(listener, Limits::default(), answers);
+    let mut p = Process::new(listener, Limits::default());
     p.order(Order::Begin(1, Manner::default()), 0);
-    let all = until(&mut p, |s| matches!(s, Said::Over(_)));
+    let (began, mut all) = (Instant::now(), Vec::new());
+    while all.is_empty() && began.elapsed() < Duration::from_secs(8) {
+        std::thread::sleep(Duration::from_millis(5));
+        p.answer(&mut |ask| match ask {
+            Ask::Alike(text) => (text.len() as u32).into(),
+            _ => serde_json::Value::Null,
+        });
+        all = p.said(0);
+    }
     assert_eq!(all, [(1, Said::Over("7 2".into()))]);
 }

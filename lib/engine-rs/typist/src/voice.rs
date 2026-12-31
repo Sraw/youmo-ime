@@ -116,7 +116,10 @@ pub fn of_user(words: &[RsUserWord], held: &HashSet<Text>, chars: &[Text]) -> Vo
     }
 }
 
-/// The engine for voice alone: any thread's, while the keyboard types.
+/// A talk's homophones as the engine has them.
+pub type Set = Arc<RsVoiceSet>;
+
+/// The engine for voice alone: on the engine's own thread, as all of it.
 #[derive(Clone)]
 pub struct Language {
     engine: Arc<RustEngine>,
@@ -180,12 +183,12 @@ impl Language {
     }
 
     /// [homophones] made once for a talk's picks.
-    pub fn set(&self, homophones: &VoiceHomophones) -> Option<Arc<RsVoiceSet>> {
+    pub fn set(&self, homophones: &VoiceHomophones) -> Option<Set> {
         self.engine.voice_set(homophones.into()).ok()
     }
 
     /// `voicePick` over a talk's [set].
-    pub fn pick(&self, set: Arc<RsVoiceSet>, text: &[u16], before: &[u16], blocked: &[Text]) -> Option<Text> {
+    pub fn pick(&self, set: Set, text: &[u16], before: &[u16], blocked: &[Text]) -> Option<Text> {
         let blocked = blocked.iter().cloned().map(Utf16).collect();
         self.engine.voice_pick_in(set, Utf16(text.to_vec()), Utf16(before.to_vec()), blocked).ok().map(|t| t.0)
     }

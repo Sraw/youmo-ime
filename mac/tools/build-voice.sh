@@ -22,10 +22,13 @@ export PATH="$(dirname "$cmake"):/usr/bin:/bin:/usr/sbin:/sbin"
 mkdir -p "$work"
 # --sources: what the library is made from, for build.sh to know an old one by
 made_from() {
-  echo "macOS $YOUMO_LEAST_MACOS" "$("$repo/tools/made-from.sh" lib/sherpa-onnx/src/main/cpp lib/funasr/src/main/cpp \
-    harmony/voice/door.{h,cpp} harmony/ort/operators.config harmony/tools/build-ort.sh mac/tools/build-voice.sh)"
+  local sum
+  # apart, or its failing would go unseen
+  sum=$("$repo/tools/made-from.sh" lib/sherpa-onnx/src/main/cpp lib/funasr/src/main/cpp \
+    harmony/voice/door.{h,cpp} harmony/ort/operators.config harmony/tools/build-ort.sh mac/tools/build-voice.sh) || return
+  echo "macOS $YOUMO_LEAST_MACOS $sum"
 }
-[ "${1:-}" != --sources ] || { made_from; exit; }
+if [ "${1:-}" = --sources ]; then made_from; exit; fi
 silero=${SILERO:-$repo/harmony/.voice/silero_vad.ort}
 [ -f "$silero" ] || { echo "no $silero: set SILERO" >&2; exit 1; }
 echo "6a2a61b5ef69eb40179821f5f49818161266dfc3cf2593f93afa4a1299c09a81  $silero" | shasum -a 256 -c -s ||

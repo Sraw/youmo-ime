@@ -7,7 +7,6 @@ use youmo_desk_voice::ask::{Ask, read_boundaries, read_log_probs, read_pick, rea
 use youmo_desk_voice::line::{Manner, Said};
 use youmo_desk_voice::memory;
 use youmo_engine::text::Text;
-use youmo_engine::voice::homophones::CharTable;
 use youmo_typist::voice::VoiceWords;
 use youmo_voice::end::Field;
 use youmo_voice::post::recognizer_chars;
@@ -40,9 +39,10 @@ pub struct Real {
     // silence given up to here, in place of a microphone that is closed
     silent: Option<u64>,
     engine: crate::Engine,
-    // the recognizer's characters, and what the engine told of each one's readings: thousands of them, once
+    // the recognizer's characters
     chars: Option<(PackAt, Vec<Text>)>,
-    readings: Option<Arc<CharTable>>,
+    // the talk begun, till it is ready
+    begun: Option<(PackAt, RunConfig, Manner)>,
 }
 
 impl Real {
@@ -62,7 +62,7 @@ impl Real {
             silent: None,
             engine,
             chars: None,
-            readings: None,
+            begun: None,
         }
     }
 }
@@ -77,8 +77,8 @@ impl Real {
             self.chars = Some((at.clone(), recognizer_chars(fun, &tokens)));
         }
         let chars = self.chars.as_ref().map(|(_, chars)| chars.clone()).unwrap_or_default();
-        let said = self.engine.ask(&Ask::Words { chars, habits, readings: self.readings.is_none() });
-        said.and_then(|v| read_words(&v, &mut self.readings)).unwrap_or_else(VoiceWords::none)
+        let said = self.engine.ask(&Ask::Words { chars, habits });
+        said.and_then(|v| read_words(&v)).unwrap_or_else(VoiceWords::none)
     }
 }
 
@@ -144,6 +144,13 @@ impl Talker for Real {
             sensitivity: manner.sensitivity,
             marks_as_spaces: manner.marks_as_spaces,
         };
+        self.begun = Some((at, config, manner));
+        Ok(())
+    }
+
+    fn ready(&mut self) -> Result<(), String> {
+        let Some((at, config, manner)) = self.begun.take() else { return Ok(()) };
+        self.engine.again();
         let words = self.words(&at, manner.habits);
         let writing = if manner.units { VoiceWriting::new(true, &[]) } else { VoiceWriting::none() };
         self.voice

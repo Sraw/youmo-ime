@@ -12,6 +12,10 @@ pub enum Did {
 pub trait Talker {
     /// What the user is told where it cannot.
     fn begin(&mut self, manner: Manner, now_ms: u64) -> Result<(), String>;
+    /// The microphone is being opened: what may take time, as the sound waits.
+    fn ready(&mut self) -> Result<(), String> {
+        Ok(())
+    }
     fn sound(&mut self, samples: &[i16]);
     /// Nothing more is being said: the rest is to be recognized.
     fn lift(&mut self, now_ms: u64);

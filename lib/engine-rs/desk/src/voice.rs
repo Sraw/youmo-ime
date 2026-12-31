@@ -5,16 +5,19 @@
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
+use serde_json::Value;
+use youmo_desk_voice::ask::Ask;
 use youmo_desk_voice::line::{Manner, Order, Said};
 use youmo_host::key::{KeyStates, KeySyms};
+use youmo_typist::voice::Language;
 use youmo_wire::message::{Key, Piece, Shown, VoiceAsk};
 
 use crate::system::Computer;
 
 mod language;
 mod process;
-pub use language::answers;
-pub use process::{Answers, Limits, Process};
+pub(crate) use language::Alike;
+pub use process::{Limits, Process};
 
 /// Held this long it is no tap, and only then is the microphone opened.
 const HOLD_MS: u64 = 250;
@@ -48,6 +51,9 @@ pub trait Speech {
 
     /// What it said since, each with its talk's number.
     fn said(&mut self, now_ms: u64) -> Vec<(u32, Said)>;
+
+    /// What it asked since is answered.
+    fn answer(&mut self, _with: &mut dyn FnMut(&Ask) -> Value) {}
 }
 
 type Field = (u64, u32);
@@ -141,6 +147,7 @@ pub struct Voice {
     put: bool,
     // what was said last of the characters left in each field
     left: HashMap<Field, u32>,
+    alike: Alike,
 }
 
 // What a model wrote is not to act on the field: a line's end is Enter in a terminal, and a mark that turns the text
@@ -173,7 +180,13 @@ impl Voice {
             pieces: VecDeque::new(),
             put: false,
             left: HashMap::new(),
+            alike: Alike::default(),
         }
+    }
+
+    /// `language`: the engine's of now, which another may have taken the place of since the last talk.
+    pub(crate) fn answer(&mut self, language: &Language) {
+        self.speech.answer(&mut |ask| self.alike.answer(language, ask));
     }
 
     pub fn set_key(&mut self, key: i32) {
