@@ -243,7 +243,7 @@ fn changed(op: jint, i: &mut In) -> Out {
         }
         _ => {
             let bytes: Vec<u8> = i.own().iter().map(|&b| b as u8).collect();
-            let n = all.import(&bytes);
+            let n = all.import(&bytes).unwrap_or_default();
             let counts = [n.added, n.duplicates, n.too_long, n.bad_key, n.keyless, n.over_limit];
             o.phrases(n.changed, true, &all).all(counts, |o, c| o.number(c as i32))
         }

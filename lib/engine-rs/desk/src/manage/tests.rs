@@ -564,6 +564,13 @@ fn a_file_of_quick_input_is_counted_added_and_written_as_fcitx_reads_it() {
         fs::write(&other, bytes).unwrap();
         assert_eq!(counts(&e.ok(json!({"do": "quick.file", "path": other}))), [2, 1, 1, 0, 0]);
     }
+    let other = root.join("other.mb");
+    fs::write(&other, b"yh \xE4\xBD\xA0\xE5\xA5\xBD\ncf caf\xE9au lait\nab cd\n").unwrap();
+    assert_eq!(counts(&e.ok(json!({"do": "quick.file", "path": other}))), [2, 0, 0, 0, 0], "the broken line alone");
+    for no_text in [&b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR a b\n"[..], b"ab cd\0\n", b"\xE4\xBD\xA0\xE5\xA5\xBD \xE9\0\n"] {
+        fs::write(&other, no_text).unwrap();
+        assert_eq!(e.error(json!({"do": "quick.file", "path": other})), "not_text");
+    }
     let told = e.ok(json!({"do": "quick.file", "path": file}));
     assert_eq!(counts(&told), [2, 1, 1, 0, 0]);
     assert_eq!(e.ok(json!({"do": "quick"}))["rows"], json!([mine]), "not yet");

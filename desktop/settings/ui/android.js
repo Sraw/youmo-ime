@@ -110,7 +110,7 @@ export const ANDROID = {
   dict_progress_writing: ["正在写入… %1$d%%", "Writing… %1$d%%"],
   dict_refused: ["格式不支持：%1$s", "Format not supported: %1$s"],
   dict_refused_binary: ["这不是文本文件", "it is not a text file"],
-  dict_refused_encoding: ["文件不是 UTF-8 或 GBK 文本", "the file is not UTF-8 or GBK text"],
+  dict_refused_encoding: ["这不是文本文件", "it is not a text file"],
   dict_refused_initials: ["只有声母，无法确定读音", "it has only initials, so the readings cannot be known"],
   dict_refused_mismatch: ["字和读音大多对不上（读音不是普通话拼音，或者文件编码不对）", "most characters do not have the readings given them (not Mandarin pinyin, or the file's encoding is wrong)"],
   dict_refused_mixed: ["文件里混有不同格式的行", "the file mixes lines of different layouts"],

@@ -115,7 +115,7 @@ fn an_import_and_a_folder_change_leave_the_tick_and_a_mark_without_its_entry_is_
     assert!(mine.put(None, e("a", "$day").ticked(true), 1));
     assert!(!mine.put(None, e("a", "$day"), 2), "one entry, ticked or not");
     let file = "#youmo-quickphrase-v2\na $day\n【变量】\nb $year\n【变量】\n【目录】甲\nc $year\n【变量】\nd 无\n";
-    let told = mine.import(file.as_bytes());
+    let told = mine.import(file.as_bytes()).unwrap();
     assert_eq!((3, 1), (told.added, told.duplicates));
     let ticks: Vec<_> = mine.mine.entries.iter().map(|e| (e.key.as_str(), e.variables)).collect();
     assert_eq!(vec![("a", true), ("b", true), ("c", false), ("d", false)], ticks);

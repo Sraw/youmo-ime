@@ -1415,7 +1415,7 @@
     <string name="dict_turn_off">Turn off</string>
     <string name="dict_delete_confirm">Delete the dictionary “%s”?</string>
     <string name="dict_refused">Format not supported: %1$s</string>
-    <string name="dict_refused_encoding">the file is not UTF-8 or GBK text</string>
+    <string name="dict_refused_encoding">it is not a text file</string>
     <string name="dict_refused_binary">it is not a text file</string>
     <string name="dict_refused_no_words">no line in it is a word with its pinyin</string>
     <string name="dict_refused_mixed">the file mixes lines of different layouts</string>

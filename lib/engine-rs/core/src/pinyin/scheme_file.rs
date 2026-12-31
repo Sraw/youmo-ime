@@ -312,7 +312,9 @@ fn decoded(bytes: &[u8]) -> Result<String, SchemeError> {
     if bytes.len() > MOST_BYTES {
         return Err(SchemeError::TooLarge);
     }
-    whole_text(bytes).ok_or(SchemeError::NotText)
+    // half a character after the last of a marked UTF-16 file is nothing's
+    let half = matches!(bytes, [0xFF, 0xFE, ..] | [0xFE, 0xFF, ..]) && bytes.len() % 2 == 1;
+    whole_text(&bytes[..bytes.len() - usize::from(half)]).ok_or(SchemeError::NotText)
 }
 
 /// The scheme in a file's [bytes].

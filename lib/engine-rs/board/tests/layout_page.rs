@@ -51,7 +51,7 @@ fn gbk(c: char) -> Vec<u8> {
     if c == '键' { vec![0xBC, 0xFC] } else { vec![c as u8] }
 }
 
-// @Uat("ST-538")
+// @Uat("ST-742")
 #[test]
 fn a_file_in_another_charset_is_the_same_layout_kept_as_utf8() {
     let p = page(vec![], &Settings::new());

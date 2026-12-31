@@ -104,6 +104,7 @@ fn the_other_programs_files_read() {
     let wide: Vec<u8> = sogou.encode_utf16().flat_map(u16::to_le_bytes).collect();
     assert_eq!(read(&wide).unwrap(), s);
     assert_eq!(read(&wide[2..]).unwrap(), s);
+    assert_eq!(read(&[&wide[..], b"\n"].concat()).unwrap(), s, "a line end of one byte put after it");
     // and as GBK does
     let ascii = sogou.trim_start_matches('\u{FEFF}').replace("德沃夏克", "@");
     let named = ascii.find('@').unwrap();

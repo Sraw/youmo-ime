@@ -1386,7 +1386,7 @@
     <string name="dict_turn_off">关闭</string>
     <string name="dict_delete_confirm">删除词库「%s」？</string>
     <string name="dict_refused">格式不支持：%1$s</string>
-    <string name="dict_refused_encoding">文件不是 UTF-8 或 GBK 文本</string>
+    <string name="dict_refused_encoding">这不是文本文件</string>
     <string name="dict_refused_binary">这不是文本文件</string>
     <string name="dict_refused_no_words">里面没有一行是词和拼音</string>
     <string name="dict_refused_mixed">文件里混有不同格式的行</string>

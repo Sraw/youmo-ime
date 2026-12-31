@@ -661,9 +661,13 @@ key waits for it.
 A text file the user picks is read by `text::picked` of the engine's core, whatever imports it: UTF-8, UTF-16 (by its byte order mark, or
 without one where its first 4 KB plainly are: ASCII letters and line ends every other byte a zero, no control characters), else GB18030.
 Big5 cannot be told from GBK and is not guessed at. A NUL shows it is no text. Two readings: `picked_text` for lists read line by line
-(phrases, common words, spoken forms), where a broken byte costs its character; `whole_text` for what is taken whole or not at all (an
+(phrases, common words, spoken forms), where a broken byte costs its character (quick phrases in UTF-8 lose that line); `whole_text` for what is taken whole or not at all (an
 auxiliary code table, a 双拼 scheme, a layout), which refuses a broken byte, and UTF-8 with a few of them, which GB18030 would read as
-other characters. What is stored is UTF-8; a layout's XML declaration naming another encoding is changed to say so (`layout_page::picked`).
+other characters. UTF-8 is told from GBK by its characters of three bytes, two or more to each broken byte. In both readings a lead
+byte 0x80 is €, as Windows' code page 936 has it; dictionaries, whose charset is read in a stream, do not take it. Left as they are: a
+very short UTF-16 file without its mark, or one with next to no ASCII, is refused as no text or read as GB18030, since a looser test would
+take a UTF-8 file with a stray NUL for UTF-16; and a NUL refuses any of these files, where a table once lost only its line. What is
+stored is UTF-8; a layout's XML declaration naming another encoding is changed to say so (`layout_page::picked`).
 
 An import on iPhone runs in the app, never in the keyboard, whose memory is small. `typist::import_work::ImportWork` is what the
 page and the import share: the step and percent it draws (`ImportProgress`, Android's lines) and 取消, taken till the import

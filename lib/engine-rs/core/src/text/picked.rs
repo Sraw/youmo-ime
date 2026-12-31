@@ -64,7 +64,14 @@ pub fn decode(bytes: &[u8]) -> String {
 /// [decode], for a list read line by line: an error for one with a NUL, a picture or a pack picked by mistake.
 pub fn picked_text(bytes: &[u8]) -> Result<String, String> {
     // UTF-8's mark, which an older Notepad writes, would be part of the first line
-    let text = decode(bytes.strip_prefix(UTF8_MARK).unwrap_or(bytes));
+    let bytes = bytes.strip_prefix(UTF8_MARK).unwrap_or(bytes);
+    let text = match std::str::from_utf8(bytes) {
+        Err(_) if utf16(bytes).is_some() => decode(bytes),
+        // its broken characters alone are lost, where GB18030 would make others of all
+        Err(_) if damaged_utf8(bytes) => String::from_utf8_lossy(bytes).into_owned(),
+        Err(_) => cp936(bytes, false).unwrap_or_default(),
+        Ok(_) => decode(bytes),
+    };
     if text.contains('\0') { Err(NOT_TEXT.into()) } else { Ok(text) }
 }
 
@@ -77,16 +84,53 @@ pub fn whole_text(bytes: &[u8]) -> Option<String> {
         (None, None) => match std::str::from_utf8(bytes) {
             Ok(text) => text.to_owned(),
             Err(_) if damaged_utf8(bytes) => return None,
-            Err(_) => strictly(Charset::Gb18030, bytes)?,
+            Err(_) => cp936(bytes, true)?,
         },
     };
     (!text.contains('\0')).then_some(text)
 }
 
-// UTF-8 with a few broken bytes may well decode as GB18030, all of it into other characters; GBK read as UTF-8 breaks
-// more often than it makes a character of three bytes
-fn damaged_utf8(bytes: &[u8]) -> bool {
-    const FEW: usize = 4;
+// GB18030 as Windows' code page 936 has it, where 0x80 alone is the euro sign; a broken sequence a U+FFFD, or None if
+// [strict]
+fn cp936(bytes: &[u8], strict: bool) -> Option<String> {
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        let read = match Charset::Gb18030.step(rest, usize::MAX) {
+            Step::One(c, n) => {
+                out.push(c);
+                n
+            }
+            Step::Two(high, low, n) => {
+                out.extend([high, low]);
+                n
+            }
+            Step::Malformed(_) if rest[0] == 0x80 => {
+                out.push('€' as u16);
+                1
+            }
+            _ if strict => return None,
+            Step::Malformed(n) => {
+                out.push(0xFFFD);
+                n
+            }
+            Step::Underflow | Step::Overflow => {
+                out.push(0xFFFD);
+                break;
+            }
+        };
+        rest = &rest[read..];
+    }
+    if strict { String::from_utf16(&out).ok() } else { Some(String::from_utf16_lossy(&out)) }
+}
+
+/// Whether [bytes] are UTF-8 with a few broken bytes: that may well decode as GB18030, all of it into other characters,
+/// while GBK read as UTF-8 breaks about as often as it makes a character of three bytes.
+pub fn damaged_utf8(bytes: &[u8]) -> bool {
+    const FEW: usize = 2;
+    if std::str::from_utf8(bytes).is_ok() || utf16(bytes).is_some() {
+        return false;
+    }
     let (mut wide, mut broken) = (0, 0);
     let mut rest = bytes;
     while !rest.is_empty() {
@@ -183,6 +227,14 @@ mod tests {
     }
 
     #[test]
+    fn a_euro_sign_of_windows_is_one_byte_and_never_half_a_character() {
+        // 你 €5, then a character whose second byte is 0x80
+        let bytes = b"\xC4\xE3 \x805\n\x81\x80=ab\n";
+        let read = "你 €5\n亐=ab\n";
+        assert_eq!((whole_text(bytes).as_deref(), picked_text(bytes).as_deref()), (Some(read), Ok(read)));
+    }
+
+    #[test]
     fn a_broken_byte_refuses_a_whole_text_and_costs_a_list_one_character() {
         let mut cut = gbk("你=ab\n好");
         cut.pop();
@@ -194,6 +246,10 @@ mod tests {
         let damaged = [&"你好".repeat(6).into_bytes()[..], b"\xE4\xBD"].concat();
         assert!(Charset::Gb18030.decode_strict(&damaged).is_some());
         assert_eq!(whole_text(&damaged), None);
+        assert_eq!(picked_text(&damaged), Ok("你好".repeat(6) + "\u{fffd}"));
+        let latin = "yh 你好\ncf caf".as_bytes().iter().chain(b"\xE9au lait\nab cd\n").copied().collect::<Vec<_>>();
+        assert_eq!((whole_text(&latin), damaged_utf8(&latin)), (None, true));
+        assert_eq!(picked_text(&latin).as_deref(), Ok("yh 你好\ncf caf\u{fffd}au lait\nab cd\n"));
     }
 
     #[test]

@@ -41,7 +41,7 @@ fn changes_as_kotlin() {
                 true
             }),
             _ => {
-                let i = store.import(f[5].as_bytes());
+                let i = store.import(f[5].as_bytes()).unwrap();
                 told =
                     format!("{} {} {} {} {} {}", i.added, i.duplicates, i.too_long, i.bad_key, i.keyless, i.over_limit);
                 i.changed
@@ -57,9 +57,9 @@ fn changes_as_kotlin() {
 fn an_import_stops_at_the_limit() {
     let lines = |name: &str, n: usize| (0..n).map(|i| format!("{name} {name}{i}\n")).collect::<String>();
     let mut store = QuickPhraseStore::read(Some(lines("a", MAX_ENTRIES - 1).as_bytes()), None);
-    let i = store.import(lines("b", 3).as_bytes());
+    let i = store.import(lines("b", 3).as_bytes()).unwrap();
     assert_eq!((true, 1, 2, MAX_ENTRIES), (i.changed, i.added, i.over_limit, store.mine.entries.len()));
     let mut store = QuickPhraseStore::read(Some(lines("a", MAX_ENTRIES + 2).as_bytes()), None);
-    let i = store.import(lines("b", 3).as_bytes());
+    let i = store.import(lines("b", 3).as_bytes()).unwrap();
     assert_eq!((false, 0, 3, MAX_ENTRIES + 2), (i.changed, i.added, i.over_limit, store.mine.entries.len()));
 }

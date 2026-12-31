@@ -67,11 +67,12 @@ impl From<QuickPhrase> for QuickPhraseEntry {
 }
 
 // and whether anything was
-fn imported(all: &mut QuickPhraseStore, bytes: &[u8]) -> (ImportedPhrases, bool) {
-    let Imported { changed, added, duplicates, too_long, bad_key, keyless, over_limit } = all.import(bytes);
+fn imported(all: &mut QuickPhraseStore, bytes: &[u8]) -> io::Result<(ImportedPhrases, bool)> {
+    let Imported { changed, added, duplicates, too_long, bad_key, keyless, over_limit } =
+        all.import(bytes).map_err(|why| io::Error::new(io::ErrorKind::InvalidData, why))?;
     let [added, duplicates, too_long, bad_key, keyless, over_limit] =
         [added, duplicates, too_long, bad_key, keyless, over_limit].map(|n| n as u32);
-    (ImportedPhrases { added, duplicates, too_long, bad_key, keyless, over_limit }, changed)
+    Ok((ImportedPhrases { added, duplicates, too_long, bad_key, keyless, over_limit }, changed))
 }
 
 /// What of [e] cannot be saved: `key`, `content` or `note`.
@@ -262,15 +263,15 @@ impl Phrases {
     }
 
     pub fn import(&self, bytes: &[u8]) -> io::Result<ImportedPhrases> {
-        self.change(|all| {
-            let (made, changed) = imported(all, bytes);
-            (made, changed, true)
-        })
+        self.change(|all| match imported(all, bytes) {
+            Ok((made, changed)) => (Ok(made), changed, true),
+            Err(e) => (Err(e), false, false),
+        })?
     }
 
     /// What [Phrases::import] would do now; nothing is changed.
     pub fn would_import(&self, bytes: &[u8]) -> io::Result<ImportedPhrases> {
-        self.0.reading(|kept| Ok(imported(&mut Self::all(kept)?, bytes).0))
+        self.0.reading(|kept| Ok(imported(&mut Self::all(kept)?, bytes)?.0))
     }
 
     /// As desktop fcitx5 reads it too.

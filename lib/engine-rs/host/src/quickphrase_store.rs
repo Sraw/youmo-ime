@@ -3,8 +3,9 @@
 
 //! `QuickPhraseStore.kt`: what each change makes of the user's quick phrases' files.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
-use youmo_engine::text::picked::whole_text;
+use youmo_engine::text::picked::{NOT_TEXT, damaged_utf8, picked_text};
 
 use crate::quickphrase_book::{QuickPhraseEntry, QuickPhraseMine, files};
 
@@ -26,7 +27,7 @@ pub struct Removed {
 }
 
 /// `keyless`: added with an all-Chinese key, now their note. `changed`: something is to be written.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Imported {
     pub changed: bool,
     pub added: usize,
@@ -112,10 +113,15 @@ impl QuickPhraseStore {
         Some(self.refile(name, ""))
     }
 
-    pub fn import(&mut self, bytes: &[u8]) -> Imported {
-        // one that is no text throughout: the lines that are UTF-8, as fcitx reads a table
-        let text = whole_text(bytes);
-        let file = files::parse(text.as_deref().map_or(bytes, str::as_bytes));
+    /// An error, [NOT_TEXT], for a file that is no text.
+    pub fn import(&mut self, bytes: &[u8]) -> Result<Imported, String> {
+        let text = match damaged_utf8(bytes) {
+            true if bytes.contains(&0) => return Err(NOT_TEXT.into()),
+            // the lines that are UTF-8, as fcitx reads a table
+            true => Cow::Borrowed(bytes),
+            false => Cow::Owned(picked_text(bytes)?.into_bytes()),
+        };
+        let file = files::parse(&text);
         let size = self.mine.entries.len();
         let mut merged = files::merge(&self.mine.entries, &file.entries, &self.mine.folders, &file.folders);
         let all = merged.entries.len();
@@ -134,7 +140,7 @@ impl QuickPhraseStore {
         if imported.changed {
             self.mine = QuickPhraseMine { entries: merged.entries, folders: merged.folders };
         }
-        imported
+        Ok(imported)
     }
 
     pub fn mine_text(&self) -> String {
