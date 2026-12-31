@@ -3,6 +3,7 @@
 python3 mac/tools/test_package.py, on a Mac. Nothing is built or installed; no certificate and no account, whose programs
 are stubs here."""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import os
@@ -80,6 +81,9 @@ class Checks(unittest.TestCase):
             self.assertIn("hardened", said(options=()))
             self.assertIn("test key", said(text=sorted(cp.test_keys())[0]))
             self.assertRegex(said(signed=True), "(?s)Developer ID.*timestamp")
+            may = pathlib.Path(d) / "may.plist"
+            may.write_bytes(cp.plistlib.dumps(cp.MICROPHONE))
+            self.assertIn("which nothing needs", said(options=("--options", "runtime", "--entitlements", may)))
 
     def test_an_app(self):
         with tempfile.TemporaryDirectory() as d:
@@ -98,6 +102,7 @@ class Checks(unittest.TestCase):
             said = lambda shown="1-test.2", numbers="1.2": self.misses(cp.check_app, app, shown, numbers, "14.0")
             self.assertEqual(said(), "")
             self.assertIn("1-test.3", said(shown="1-test.3"))
+            self.rights(app, info, sign, said)
             self.assertIn("not version 1.3", said(numbers="1.3"))
             (app / "Contents/Info.plist").write_bytes(cp.plistlib.dumps({**info, "CFBundleLocalizations": ["en"]}))
             notices.write_text("")
@@ -106,6 +111,26 @@ class Checks(unittest.TestCase):
             self.assertIn("no licences", said())
             (app / "Contents/MacOS" / program).write_bytes(b"1")
             self.assertIn("does not verify", said())
+
+    def rights(self, app, info, sign, said):
+        may, voice = app.parent / "may.plist", app / "Contents/MacOS" / cp.VOICE
+        may.write_bytes(cp.plistlib.dumps(cp.MICROPHONE))
+        listens = ("--options", "runtime", "--entitlements", may)
+        resign = lambda *how: subprocess.run(["codesign", "--force", "--sign", "-", *how, app], check=True, capture_output=True)
+        resign(*listens)
+        self.assertIn("may ['com.apple.security.device.audio-input'], not []", said())
+        (app / "Contents/Info.plist").write_bytes(cp.plistlib.dumps({**info, "NSMicrophoneUsageDescription": "x"}))
+        resign(*listens)
+        self.assertIn("has no youmo-voice", said())
+        self.program(voice, options=listens)
+        resign(*listens)
+        self.assertEqual(said(), "")
+        self.program(voice)
+        resign(*listens)
+        self.assertRegex(said(), r"youmo-voice: may \[\], not \['com")
+        self.program(voice, options=listens)
+        sign()
+        self.assertRegex(said(), r"youmo-settings: may \[\], not \['com")
 
     def test_who_may_install(self):
         script = ET.fromstring(DIST.encode()).find("script").text
@@ -124,10 +149,16 @@ case "$(basename "$0") $1" in
   "xcrun --sdk") while [ "$1" != -o ]; do shift; done; echo 1 > "$2" ;;
   "python3 "*try-package.py) [ -z "$UNFIT" ] || exit 1 ;;
   "python3 "*) [ -z "$BAD" ] || exit 1 ;;
-  "xcrun notarytool") echo "  status: ${APPLE:-Accepted} for %s" ;;
+  "xcrun notarytool")
+    [ "$2" != submit ] || [ -z "$CUT" ] || { echo "  id: 0123abcd-0123-0123-0123-0123456789ab"; exit 1; }
+    [ "$2" != submit ] || printf '  id: 0123abcd-0123-0123-0123-0123456789ab\n  status: %%s for %s\n' "${APPLE:-Accepted}"
+    [ "$2" != log ] || echo '"message": "The signature of %s is not valid"' ;;
+  "xcrun stapler") [ "$2" != staple ] || echo ticket >> "$3" ;;
+  "spctl "*) echo "source=${SEEN:-Notarized Developer ID}"; echo "origin=Developer ID Installer: %s" ;;
+  "pkgutil "*) grep -q unsigned "$2" || echo "    1. Developer ID Installer: %s" ;;
   "productsign --timestamp") echo "signing with identity \\"Developer ID Installer: %s\\""; [ -z "$FAILS" ] || exit 1; cp "${@:4:1}" "${@:5:1}" ;;
 esac
-""" % (WHO, WHO)
+""" % (WHO, WHO, WHO, WHO, WHO)
 
 
 class Script(unittest.TestCase):
@@ -152,7 +183,7 @@ class Script(unittest.TestCase):
             (contents / "Info.plist").write_text('<plist version="1.0"><dict><key>YoumoVersion</key><string>%s</string><key>CFBundleIdentifier'
                                                  '</key><string>%s</string></dict></plist>' % (self.version, cp.APPS[name][0]))
         (self.dir / "bin").mkdir()
-        for name in ["security", "codesign", "productsign", "xcrun", "python3"]:
+        for name in ["security", "codesign", "productsign", "xcrun", "python3", "spctl", "pkgutil"]:
             at = self.dir / "bin" / name
             at.write_text(STUB)
             at.chmod(0o755)
@@ -163,9 +194,11 @@ class Script(unittest.TestCase):
         (self.dir / "said").write_text("")
         env = {"PATH": f"{self.dir}/bin:{os.environ['PATH']}", "HOME": os.environ["HOME"], "KEYCHAIN": str(self.dir / "keychain"),
                "SAID": str(self.dir / "said"), "FAILS": fails, **env}
-        done = subprocess.run(["mac/tools/package.sh", "--built", "--test", "3", *tried.split(), *args], cwd=self.tree, env=env, capture_output=True, text=True)
+        how = [] if "--notarise" in args else ["--built", "--test", "3", *tried.split()]
+        done = subprocess.run(["mac/tools/package.sh", *how, *args], cwd=self.tree, env=env, capture_output=True, text=True)
         self.assertNotIn("Somebody", done.stdout + done.stderr)
         self.assertNotIn("TEAM123456", done.stdout + done.stderr)
+        self.assertNotIn(WHO.split()[1], done.stdout + done.stderr)
         return done.returncode, done.stdout + done.stderr, (self.dir / "said").read_text()
 
     def test_ad_hoc_without_a_word_of_certificates(self):
@@ -214,26 +247,58 @@ class Script(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("try-package.py", said)
 
-    def test_signed_with_the_two_given_and_sent_to_apple_where_asked(self):
+    def test_signed_with_the_two_given_from_the_inside_out(self):
         given = ["--sign", "--app-identity", f"Developer ID Application: {WHO}", "--installer-identity", "C" * 40]
         code, out, said = self.package(*given)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(re.findall("codesign .*--options runtime --timestamp --sign B{40}", said)), 3, said)
+        signed = re.findall(r"codesign .*--options runtime --preserve-metadata=entitlements --timestamp --sign B{40} .*/(?:new|scripts)/(.*)", said)
+        inside = lambda name: (signed.index(f"{name}/Contents/MacOS/x"), signed.index(name))
+        self.assertEqual(len(signed), 5, said)
+        self.assertTrue(all(program < app for program, app in map(inside, cp.APPS)), signed)
         self.assertRegex(said, "productsign --timestamp --sign C{40}")
         self.assertNotIn("notarytool", said)
-        code, out, said = self.package(*given, "--notarise", YOUMO_NOTARY_PROFILE="p")
+
+    def test_the_one_tried_goes_to_apple_and_gets_its_ticket(self):
+        pkg = self.dir / "one.pkg"
+        login = {"YOUMO_NOTARY_PROFILE": "p", "YOUMO_NOTARY_KEYCHAIN": "/k c"}
+        pkg.write_text("tried\n")
+        code, out, said = self.package("--notarise", str(pkg), **login)
         self.assertEqual(code, 0, out)
-        self.assertRegex(said, "(?s)python3 .*check-package.py .*notarytool submit .*--keychain-profile p --wait.*stapler staple.*python3 .*--notarised")
+        self.assertRegex(said, "(?s)notarytool submit .*/one.pkg --keychain-profile p --keychain /k c --wait\n.*stapler staple.*stapler validate.*spctl .*--type install")
+        self.assertNotIn("codesign", said)
+        self.assertEqual(pkg.read_text(), "tried\nticket\n")
+        self.assertIn(hashlib.sha256(pkg.read_bytes()).hexdigest(), out)
+        pkg.write_text("tried\n")
+        for env, part in [({"APPLE": "Invalid"}, "The signature of <certificate> is not valid"), ({"SEEN": "Developer ID"}, "source=Developer ID")]:
+            code, out, said = self.package("--notarise", str(pkg), **login, **env)
+            self.assertNotEqual(code, 0)
+            self.assertIn(part, out)
+            self.assertEqual((pkg.read_text(), sorted(p.name for p in self.dir.glob("notarise.*"))), ("tried\n", []))
+        self.assertNotIn("notarytool log", said)
+        code, out, said = self.package("--notarise", str(pkg), **login, CUT="1")
+        self.assertNotEqual(code, 0)
+        self.assertRegex(out, "no answer of Apple's to 0123abcd")
+        self.assertNotIn("did not take it", out)
+        code, out, said = self.package("--notarise", str(pkg), "--sign", **login)
+        self.assertNotEqual(code, 0)
+        self.assertIn("no --sign with it", out)
+        untried = self.dir / "one-untried.pkg"
+        untried.write_text("x")
+        code, out, said = self.package("--notarise", str(untried), **login)
+        self.assertNotEqual(code, 0)
+        self.assertIn("for nobody else", out)
+        for text, env, part in [("tried", {}, "YOUMO_NOTARY_PROFILE"), ("unsigned", login, "Developer ID"), (None, login, "no package")]:
+            pkg.write_text(text) if text else pkg.unlink()
+            code, out, said = self.package("--notarise", str(pkg), **env)
+            self.assertNotEqual(code, 0)
+            self.assertIn(part, out)
+            self.assertNotIn("notarytool submit", said)
 
     def test_one_that_fails_the_check_goes_nowhere(self):
-        ids = {"YOUMO_APP_IDENTITY": "B" * 40, "YOUMO_INSTALLER_IDENTITY": "C" * 40, "YOUMO_NOTARY_PROFILE": "p"}
-        for args, env, sent in [((), {"BAD": "1"}, False), (("--sign", "--notarise"), {**ids, "BAD": "1"}, False),
-                                (("--sign", "--notarise"), {**ids, "APPLE": "Invalid"}, True)]:
-            code, out, said = self.package(*args, **env)
+        ids = {"YOUMO_APP_IDENTITY": "B" * 40, "YOUMO_INSTALLER_IDENTITY": "C" * 40}
+        for args, env in [((), {}), (("--sign",), ids)]:
+            code, out, said = self.package(*args, BAD="1", **env)
             self.assertNotEqual(code, 0)
-            self.assertEqual("notarytool" in said, sent)
-            self.assertNotIn("stapler", said)
-            self.assertEqual("status: Invalid" in out, sent, out)
             self.assertEqual(list((self.tree / "mac/build").rglob("*.pkg")), [])
 
     def test_what_is_missing_is_said_and_nothing_made(self):
@@ -245,8 +310,7 @@ class Script(unittest.TestCase):
                 (["--sign"], without("Developer ID Application"), both, "no valid Developer ID Application"),
                 (["--sign"], without("Developer ID Installer"), both, "no valid Developer ID Installer"),
                 (["--sign"], HASHES, {**both, "YOUMO_APP_IDENTITY": "A" * 40}, "no valid Developer ID Application"),
-                (["--sign", "--notarise"], HASHES, both, "YOUMO_NOTARY_PROFILE"),
-                (["--notarise"], HASHES, both, "needs --sign"), (["--test", "1000"], HASHES, {}, "1 to 999")]:
+                (["--test", "1000"], HASHES, {}, "1 to 999")]:
             code, out, said = self.package(*args, has=has, **env)
             self.assertNotEqual(code, 0)
             self.assertIn(part, out)

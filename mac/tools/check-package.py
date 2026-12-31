@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What must hold of the macOS installer: check-package.py <pkg> <shown> <numbers> <least macOS> [--signed] [--notarised].
+"""What must hold of the macOS installer: check-package.py <pkg> <shown> <numbers> <least macOS> [--signed].
 It is unpacked beside itself and never installed; its files are listed with owner and mode. Every miss is listed, then exit 1.
 A name found is never printed. Its tests: test_package.py."""
 import base64
@@ -19,6 +19,8 @@ APPS = {"幽默输入法.app": ("io.github.sraw.inputmethod.youmo", "Youmo"),
 SETTINGS = list(APPS)[1]
 SCRIPTS = {"preinstall", "postinstall", "place"}
 MACHO = (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
+VOICE = "youmo-voice"
+MICROPHONE = {"com.apple.security.device.audio-input": True}
 PRIVATE = {"a path of this Mac": re.compile(rb"/Users/|/private/(tmp|var)/|/opt/homebrew"),
            "a private key": re.compile(rb"BEGIN [A-Z ]*PRIVATE KEY")}
 misses = []
@@ -92,6 +94,11 @@ def check_private(name, data, known):
     need(not any(k in data for k in known), f"{name}: a person's or a team's name")
 
 
+def rights(exe):
+    said = subprocess.run(["codesign", "-d", "--entitlements", "-", "--xml", exe], capture_output=True).stdout
+    return plistlib.loads(said) if said else {}
+
+
 def check_program(name, exe, least, signed):
     archs = run("lipo", "-archs", exe).split()
     need(archs == ["arm64"], f"{name}: {archs}, not arm64 alone")
@@ -100,6 +107,8 @@ def check_program(name, exe, least, signed):
     need(not any(k in exe.read_bytes() for k in test_keys()), f"{name}: trusts packs signed with the test key")
     said = subprocess.run(["codesign", "-dvv", exe], capture_output=True, text=True).stderr
     need(re.search(r"flags=\S*\bruntime\b", said), f"{name}: without the hardened runtime")
+    # those of an app are check_rights'
+    need("/Contents/MacOS/" in name or not rights(exe), f"{name}: may {sorted(rights(exe))}, which nothing needs")
     if signed:
         need(re.search(r"^Authority=Developer ID Application: ", said, re.M), f"{name}: not signed with a Developer ID")
         need(re.search(r"^Timestamp=", said, re.M), f"{name}: signed without a timestamp")
@@ -119,6 +128,16 @@ def check_files(folder, least, signed, known):
         check_private(name, f.read_bytes(), known)
 
 
+def check_rights(app, info):
+    """The microphone for an app that listens and the program that does it, and nothing for any other."""
+    listens = "NSMicrophoneUsageDescription" in info
+    programs = {p.name: p for p in (app / "Contents/MacOS").iterdir()}
+    need(not listens or VOICE in programs, f"{app.name}: asks for the microphone, and has no {VOICE}")
+    for name, exe in programs.items():
+        may, wanted = rights(exe), MICROPHONE if listens else {}
+        need(may == wanted, f"{app.name}, {name}: may {sorted(may)}, not {sorted(wanted)}")
+
+
 def check_app(app, shown, numbers, least):
     ident, program = APPS[app.name]
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
@@ -128,6 +147,7 @@ def check_app(app, shown, numbers, least):
         need(info.get("CFBundleLocalizations") == ["zh-Hans", "en"], f"{app.name}: languages {info.get('CFBundleLocalizations')}")
         notices = app / "Contents/Resources/licenses.txt"
         need(notices.is_file() and "uniffi" in notices.read_text(), f"{app.name}: no licences of what it holds of others'")
+    check_rights(app, info)
     end = numbers.split(".")[-1]
     need(info.get("CFBundleShortVersionString") + "." + end == numbers and info.get("CFBundleVersion").endswith("." + end),
          f"{app.name}: not version {numbers}")
@@ -135,7 +155,7 @@ def check_app(app, shown, numbers, least):
     need(ok.returncode == 0, f"{app.name}: its signature does not verify")
 
 
-def check(pkg, shown, numbers, least, signed, notarised):
+def check(pkg, shown, numbers, least, signed):
     with tempfile.TemporaryDirectory(dir=pkg.parent) as d:
         out = pathlib.Path(d) / "x"
         run("pkgutil", "--expand-full", pkg, out)
@@ -158,18 +178,15 @@ def check(pkg, shown, numbers, least, signed, notarised):
     if signed:
         said = subprocess.run(["pkgutil", "--check-signature", pkg], capture_output=True, text=True).stdout
         need("Developer ID Installer: " in said, "the package is not signed with a Developer ID")
-    if notarised:
-        ok = subprocess.run(["xcrun", "stapler", "validate", pkg], capture_output=True)
-        need(ok.returncode == 0, "the package has no ticket of Apple's")
     print(f"{pkg.name}: {pkg.stat().st_size / 1e6:.1f} MB, arm64, macOS {least} or later, "
-          + ("Developer ID" if signed else "signed ad hoc") + (", notarised" if notarised else ""))
+          + ("Developer ID" if signed else "signed ad hoc"))
 
 
 if __name__ == "__main__":
     given = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(given) != 4:
         sys.exit(__doc__)
-    check(pathlib.Path(given[0]).resolve(), *given[1:], "--signed" in sys.argv, "--notarised" in sys.argv)
+    check(pathlib.Path(given[0]).resolve(), *given[1:], "--signed" in sys.argv)
     for miss in misses:
         print("BAD", miss)
     sys.exit(1 if misses else 0)

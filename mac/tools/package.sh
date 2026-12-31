@@ -2,7 +2,8 @@
 # The macOS installer, from the tree checked out: mac/build/package/youmo-mac-<version>-arm64.pkg, checked
 # (check-package.py), its path and SHA-256 printed. It lays the two apps beside where they go, and mac/Installer/postinstall
 # puts them in use. Nothing is installed here: look inside with pkgutil --expand-full.
-#   mac/tools/package.sh --try <text pack> | --untried [--test <n>] [--sign] [--notarise] [--built]
+#   mac/tools/package.sh --try <text pack> | --untried [--test <n>] [--sign] [--built]
+#   mac/tools/package.sh --notarise <package>
 # --try: the package made is tried in a virtual Mac with that pack (try-package.py, which has what it needs), and one that
 #   fails is not left. --untried: it is not, is for nobody else, and has that in its name.
 # --test: <version>-test.<n>, n under 1000, as Windows' (win/tools/package.sh); without it a release, whose number is above
@@ -11,8 +12,10 @@
 # --sign: with the user's Developer ID certificates, for giving away; without it ad hoc, which macOS refuses once downloaded
 #   by a browser. Which they are: --app-identity and --installer-identity, or YOUMO_APP_IDENTITY and
 #   YOUMO_INSTALLER_IDENTITY; a name of `security find-identity -v`, or its hash.
-# --notarise: by Apple too, its ticket put into the package: --notary-profile or YOUMO_NOTARY_PROFILE, as named to
-#   `xcrun notarytool store-credentials`. The package goes to Apple.
+# --notarise: a package signed and tried goes to Apple as it is, and Apple's ticket into it, without which macOS warns of
+#   one downloaded. Where Apple refuses, what it found is said and the package left alone. --notary-profile or
+#   YOUMO_NOTARY_PROFILE, as named to `xcrun notarytool store-credentials`; --notary-keychain or YOUMO_NOTARY_KEYCHAIN
+#   where that was given a keychain.
 # The certificates' names are a person's: none is printed, and none belongs in this repository.
 # ENGINE_DATA: as mac/tools/build.sh.
 set -euo pipefail
@@ -21,16 +24,17 @@ repo=$(cd "$MAC/.." && pwd)
 FROM=$MAC/Installer
 OUT=$MAC/build/package
 ID=io.github.sraw.youmo.pkg
-usage() { sed -n '5p' "$0" >&2; exit 2; }
+usage() { sed -n '5,6p' "$0" >&2; exit 2; }
 refuse() { echo "$1" >&2; exit 1; }
 
 export TEST=
+given=("$@")
 sign='' notarise='' built='' pack='' untried=''
-app=${YOUMO_APP_IDENTITY:-} installer=${YOUMO_INSTALLER_IDENTITY:-} profile=${YOUMO_NOTARY_PROFILE:-}
+app=${YOUMO_APP_IDENTITY:-} installer=${YOUMO_INSTALLER_IDENTITY:-}
+profile=${YOUMO_NOTARY_PROFILE:-} keychain=${YOUMO_NOTARY_KEYCHAIN:-}
 while [ $# -gt 0 ]; do
   case $1 in
     --sign) sign=1; shift; continue ;;
-    --notarise) notarise=1; shift; continue ;;
     --built) built=1; shift; continue ;;
     --untried) untried=1; shift; continue ;;
   esac
@@ -40,11 +44,62 @@ while [ $# -gt 0 ]; do
     --try) pack=$2 ;;
     --app-identity) app=$2 ;;
     --installer-identity) installer=$2 ;;
+    --notarise) notarise=$2 ;;
     --notary-profile) profile=$2 ;;
+    --notary-keychain) keychain=$2 ;;
     *) usage ;;
   esac
   shift 2
 done
+
+# <name (team)>: all it may be called by, the longest first
+names=()
+person() { local team=${1##*(}; names+=("$1" "${1% (*}" "${team%)}"); }
+# <command>...: sets said to what it says, without the names
+hears() {
+  local code=0 name
+  said=$("$@" 2>&1) || code=$?
+  for name in ${names[@]+"${names[@]}"}; do said=${said//"$name"/<certificate>}; done
+  return $code
+}
+quietly() { hears "$@" || refuse "$said"; }
+
+if [ -n "$notarise" ]; then
+  for one in "${given[@]}"; do
+    case $one in --notarise | --notary-*) ;; --*) refuse "--notarise takes a package as it is: no $one with it" ;; esac
+  done
+  [ -f "$notarise" ] || refuse "no package at $notarise"
+  [[ $notarise != *-untried.pkg ]] || refuse "it was not tried in a virtual Mac, and is for nobody else"
+  [ -n "$profile" ] || refuse "--notarise needs --notary-profile or YOUMO_NOTARY_PROFILE: xcrun notarytool store-credentials makes one"
+  while IFS= read -r line; do
+    [[ $line =~ Developer\ ID\ Installer:\ (.*\ \([A-Z0-9]+\))$ ]] && person "${BASH_REMATCH[1]}"
+  done < <(pkgutil --check-signature "$notarise" 2>/dev/null)
+  [ ${#names[@]} -gt 0 ] || refuse "not signed with a Developer ID, and Apple takes no other: --sign"
+  login=(--keychain-profile "$profile" ${keychain:+--keychain "$keychain"})
+  aside=$(mktemp -d "$(dirname "$notarise")/notarise.XXXXXX")
+  trap 'rm -rf "$aside"' EXIT
+  to=$aside/${notarise##*/}
+  cp "$notarise" "$to"
+  # notarytool ends well where Apple refused too
+  if ! hears xcrun notarytool submit "$to" "${login[@]}" --wait || [[ $said != *"status: Accepted"* ]]; then
+    echo "$said" >&2
+    id=
+    [[ $said =~ id:\ ([0-9a-f-]{36}) ]] && id=${BASH_REMATCH[1]}
+    [[ $said == *"status: Invalid"* || $said == *"status: Rejected"* ]] ||
+      refuse "no answer of Apple's${id:+ to $id, which it may still take: xcrun notarytool info}; the package is as it was"
+    hears xcrun notarytool log "$id" "${login[@]}" || true
+    echo "$said" >&2
+    refuse "Apple did not take it; the package is as it was"
+  fi
+  quietly xcrun stapler staple "$to"
+  quietly xcrun stapler validate "$to"
+  quietly spctl --assess --type install --verbose=2 "$to"
+  [[ $said == *"source=Notarized Developer ID"* ]] || refuse "$said"
+  mv "$to" "$notarise"
+  (cd "$(dirname "$notarise")" && shasum -a 256 "${notarise##*/}")
+  echo "$notarise"
+  exit
+fi
 [ -n "$pack" ] || [ -n "$untried" ] || refuse "give --try <text pack>, or --untried for one that nobody else gets"
 if [ -n "$pack" ]; then
   [ -f "$pack" ] || refuse "no text pack at $pack"
@@ -63,25 +118,15 @@ certificate() {
   done < <(security find-identity -v)
   [ $found = 1 ] || refuse "the keychain has no valid $1 certificate by the name or hash given ($3, $4), or not its private key"
 }
-hash='' name='' names=()
+hash='' name=''
 if [ -n "$sign" ]; then
   certificate "Developer ID Application" "$app" --app-identity YOUMO_APP_IDENTITY
-  app=$hash names+=("$name" "${name#*: }")
+  app=$hash
+  person "${name#*: }"
   certificate "Developer ID Installer" "$installer" --installer-identity YOUMO_INSTALLER_IDENTITY
-  installer=$hash names+=("$name" "${name#*: }")
+  installer=$hash
+  person "${name#*: }"
 fi
-if [ -n "$notarise" ]; then
-  [ -n "$sign" ] || refuse "--notarise needs --sign: Apple takes only what a Developer ID signed"
-  [ -n "$profile" ] || refuse "--notarise needs --notary-profile or YOUMO_NOTARY_PROFILE: xcrun notarytool store-credentials makes one"
-fi
-# <command>...: sets said to what it says, without the names
-hears() {
-  local code=0 name
-  said=$("$@" 2>&1) || code=$?
-  for name in ${names[@]+"${names[@]}"}; do said=${said//"$name"/<certificate>}; done
-  return $code
-}
-quietly() { hears "$@" || refuse "$said"; }
 
 [ -n "$built" ] || for part in rust app settings; do "$MAC/tools/build.sh" $part >&2; done
 # made-up words; one that recognizes has what tells speech from silence
@@ -102,8 +147,9 @@ for one in 幽默输入法 幽默输入法设置; do
 done
 "$MAC/tools/build.sh" scripts "$OUT/scripts"
 if [ -n "$sign" ]; then
-  for one in "$OUT/scripts/place" "$OUT/new"/*.app; do
-    quietly codesign --force --options runtime --timestamp --sign "$app" "$one"
+  # an app's own signature is over those of the programs in it; each keeps what the build let it do
+  for one in "$OUT/scripts/place" "$OUT/new"/*.app/Contents/MacOS/* "$OUT/new"/*.app; do
+    quietly codesign --force --options runtime --preserve-metadata=entitlements --timestamp --sign "$app" "$one"
   done
 else
   codesign --force --options runtime --sign - "$OUT/scripts/place" 2>/dev/null
@@ -138,15 +184,7 @@ if [ -n "$sign" ]; then
 else
   mv "$OUT/unchecked/unsigned.pkg" "$to"
 fi
-check() { python3 "$MAC/tools/check-package.py" "$to" "$YOUMO_SHOWN" "$YOUMO_NUMBERS" "$YOUMO_LEAST_MACOS" ${sign:+--signed} "$@" >&2; }
-check
-if [ -n "$notarise" ]; then
-  hears xcrun notarytool submit "$to" --keychain-profile "$profile" --wait || refuse "$said"
-  # notarytool ends well where Apple refused too
-  [[ $said == *"status: Accepted"* ]] || refuse "$said"
-  quietly xcrun stapler staple "$to"
-  check --notarised
-fi
+python3 "$MAC/tools/check-package.py" "$to" "$YOUMO_SHOWN" "$YOUMO_NUMBERS" "$YOUMO_LEAST_MACOS" ${sign:+--signed} >&2
 [ -z "$pack" ] || python3 "$MAC/tools/try-package.py" "$to" "$pack" >&2 || refuse "it failed in the virtual Mac"
 [ -n "$pack" ] || name=$name-untried
 mv "$to" "$OUT/$name.pkg"

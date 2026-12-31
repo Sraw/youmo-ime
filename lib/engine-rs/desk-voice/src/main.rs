@@ -71,14 +71,33 @@ mod driver {
         eprintln!("{line}");
     }
 
-    // which core a thread runs on is left to the computer
+    // Ahead of what the computer does by itself: the enhanced recognizer's threads wait for each other at every step,
+    // and beside a build that has all the cores one of them left out holds up the rest
+    #[cfg(target_os = "macos")]
+    fn first(is: bool) {
+        unsafe extern "C" {
+            fn pthread_set_qos_class_self_np(class: std::ffi::c_uint, below: std::ffi::c_int) -> std::ffi::c_int;
+        }
+        // sys/qos.h's USER_INITIATED and DEFAULT
+        let class = if is { 0x19 } else { 0x15 };
+        // SAFETY: sets the calling thread's own
+        unsafe { pthread_set_qos_class_self_np(class, 0) };
+    }
+    #[cfg(not(target_os = "macos"))]
+    fn first(_: bool) {}
+
     pub(crate) fn voice_user_waits() -> i32 {
+        first(true);
         -1
     }
 
-    pub(crate) extern "C" fn voice_thread_busy() {}
+    pub(crate) extern "C" fn voice_thread_busy() {
+        first(true);
+    }
 
-    pub(crate) extern "C" fn voice_thread_idle() {}
+    pub(crate) extern "C" fn voice_thread_idle() {
+        first(false);
+    }
 
     pub(crate) fn voice_qos() -> i32 {
         -1
@@ -88,12 +107,15 @@ mod driver {
 
     impl VoiceBusy {
         pub(crate) fn new() -> VoiceBusy {
+            first(true);
             VoiceBusy
         }
     }
 
     impl Drop for VoiceBusy {
-        fn drop(&mut self) {}
+        fn drop(&mut self) {
+            first(false);
+        }
     }
 }
 
