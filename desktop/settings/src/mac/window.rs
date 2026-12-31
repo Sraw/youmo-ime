@@ -230,7 +230,10 @@ pub fn run(door: Door, run: PathBuf, data: PathBuf) {
         RunEvent::WindowEvent {
             event: WindowEvent::Focused(true),
             ..
-        } => show(app),
+        } => {
+            show(app);
+            redraw(app);
+        }
         RunEvent::WindowEvent {
             event: WindowEvent::CloseRequested { api, .. },
             ..
@@ -294,6 +297,19 @@ fn show(app: &AppHandle) {
     let _ = window.eval(format!(
         "window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"
     ));
+}
+
+// macOS 26 draws none of the scrolling done by the page while the window is behind, and clicks then hit what is not shown
+// there: a scroll box made anew is drawn right, once the window has been in front for a frame
+fn redraw(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(MAIN) {
+        let _ = window.eval(
+            "(function next(frames) {
+                document.getElementById('main').style.overflowY = frames > 0 && frames < 3 ? 'hidden' : '';
+                if (frames) requestAnimationFrame(() => next(frames - 1));
+            })(4)",
+        );
+    }
 }
 
 fn asked(run: &Path) -> Option<&'static str> {
