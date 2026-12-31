@@ -156,6 +156,13 @@ pub enum Heard {
 }
 
 fn main() -> ExitCode {
+    // what was said and the user's words are in memory, which a crash report to Microsoft could hold
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::ErrorReporting::{WER_FAULT_REPORTING_FLAG_NOHEAP, WerSetFlags};
+        // SAFETY: a flag
+        let _ = unsafe { WerSetFlags(WER_FAULT_REPORTING_FLAG_NOHEAP) };
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let of = |name: &str| args.iter().find_map(|a| a.strip_prefix(name));
     let ms = |name: &str| of(name).and_then(|v| v.parse().ok());

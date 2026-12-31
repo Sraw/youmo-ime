@@ -184,9 +184,12 @@ impl Mic {
         });
         let (to, mic) = (self.to.clone(), self.clone());
         let lost = Box::new(move |why| {
-            // before the closing is told; of a talk that is over it is not looked at
-            let _ = to.send(Heard::Lost(talk, why));
-            mic.close_if(|o| (o.talk == talk).then_some(Some(Close::Gone)));
+            mic.close_if(|o| {
+                (o.talk == talk).then(|| {
+                    let _ = to.send(Heard::Lost(talk, why));
+                    Some(Close::Gone)
+                })
+            });
         });
         match device.open(sink, lost, &|| self.wanted(talk)) {
             Ok(open) => {
@@ -213,14 +216,45 @@ impl Mic {
 mod tests {
     use super::*;
 
+    // lost as soon as it is open
+    struct Lossy(Mutex<Option<Sender<Lost>>>);
+
+    impl Device for Lossy {
+        fn open(&self, _: Sink, lost: Lost, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+            let _ = self.0.lock().unwrap().take().unwrap().send(lost);
+            Ok(Box::new(()))
+        }
+    }
+
     #[test]
-    fn a_microphone_lost_in_a_talk_that_is_over_does_not_close_the_next_ones() {
+    fn a_microphone_lost_once_its_talk_has_closed_it_is_not_told_of_and_does_not_close_the_next_ones() {
         let (to, heard) = std::sync::mpsc::channel();
+        let (give, given) = std::sync::mpsc::channel();
         let mic = Mic::new(Limits::default(), to);
+        mic.open(1);
+        let listens = mic.clone();
+        let thread = std::thread::spawn(move || listens.listen(&Lossy(Mutex::new(Some(give))), 1));
+        let lost = given.recv().unwrap();
+        mic.close(None);
+        thread.join().unwrap();
         mic.open(2);
-        mic.close_if(|o| (o.talk == 1).then_some(Some(Close::Gone)));
-        assert!(mic.wanted(2) && heard.try_recv().is_err());
-        mic.close_if(|o| (o.talk == 2).then_some(Some(Close::Gone)));
-        assert!(!mic.wanted(2) && matches!(heard.try_recv(), Ok(Heard::Closed(2, Some(Close::Gone)))));
+        lost("gone");
+        assert!(mic.wanted(2));
+        let told: Vec<Heard> = heard.try_iter().collect();
+        assert!(matches!(told[..], [Heard::Closed(1, None)]));
+    }
+
+    #[test]
+    fn a_microphone_lost_in_its_talk_is_told_of_before_it_is_closed() {
+        let (to, heard) = std::sync::mpsc::channel();
+        let (give, given) = std::sync::mpsc::channel();
+        let mic = Mic::new(Limits::default(), to);
+        mic.open(1);
+        let listens = mic.clone();
+        let thread = std::thread::spawn(move || listens.listen(&Lossy(Mutex::new(Some(give))), 1));
+        given.recv().unwrap()("gone");
+        thread.join().unwrap();
+        let told: Vec<Heard> = heard.try_iter().collect();
+        assert!(matches!(told[..], [Heard::Lost(1, "gone"), Heard::Closed(1, Some(Close::Gone))]));
     }
 }
