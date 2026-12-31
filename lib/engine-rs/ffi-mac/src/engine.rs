@@ -18,7 +18,8 @@ use youmo_desk_socket::inside::{self, End};
 use youmo_desk_socket::serve::{self, Sockets};
 use youmo_desk_socket::system::{free, left_out_of_backups, now_ms, offset_ms, waited_for};
 use youmo_desk_socket::watch::Own;
-use youmo_desk_ui::{keys, page, reply::fit, spaces::letters, spoken::spoken, voice::Talk};
+use youmo_desk_ui::voice::{END_AGAIN_MS, LAST_MS, Talk};
+use youmo_desk_ui::{keys, page, reply::fit, spaces::letters, spoken::spoken};
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_scene::engine::measure::{TextMeasurer, TextMetrics};
@@ -205,6 +206,8 @@ fn wire(key: &MacKey) -> Key {
     Key { sym, states, up, repeat, time_ms, vk, alt_gr, ..Key::default() }
 }
 
+const ESCAPE: i32 = 0xff1b;
+
 impl<P: Ports> Typing<P> {
     fn new(link: Link<P>) -> Typing<P> {
         Typing {
@@ -368,6 +371,24 @@ impl<P: Ports> Typing<P> {
         }
         let left = self.leave();
         MacShown { put: done.put + &left, window: false, ..MacShown::default() }
+    }
+
+    // The key that ends a talk has the last words go in first. None: `key` is no such one.
+    fn last_words(&mut self, key: &Key) -> Option<MacShown> {
+        self.context.filter(|_| !self.field.secret)?;
+        if key.up || key.repeat || key.sym == self.talk.key() || key.sym == ESCAPE || !self.talk.lasts() {
+            return None;
+        }
+        let since = self.link.ports.now_ms();
+        self.talk.end();
+        let (mut put, mut last) = (String::new(), None);
+        while self.talk.owes() && self.link.is_up() && self.link.ports.now_ms().saturating_sub(since) < LAST_MS {
+            let Some(more) = self.speak(None) else { break };
+            put += &more.put;
+            last = Some(more);
+            self.link.ports.pause(END_AGAIN_MS);
+        }
+        last.map(|l| MacShown { put, same: false, ..l })
     }
 
     // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well, all in
@@ -611,6 +632,12 @@ impl MacEngine {
     /// `before`: the text before the cursor, where [MacEngine::reads] and the program tells it.
     pub fn key(&self, key: MacKey, before: Option<String>) -> MacShown {
         caught(|| self.typing().key(&key, before.as_deref())).unwrap_or_else(|| self.broke(Some(&wire(&key))))
+    }
+
+    /// Before [MacEngine::key], which it may hold for up to 1.5 s: the last words of the talk that `key` ends, to go in ahead
+    /// of it. nil: it ends none.
+    pub fn last_words(&self, key: MacKey) -> Option<MacShown> {
+        caught(|| self.typing().last_words(&wire(&key))).unwrap_or_else(|| Some(self.broke(None)))
     }
 
     /// The mouse went down in the field, what was to be ended by it ended before.
@@ -960,6 +987,9 @@ mod tests {
         type Pipe = Desk;
         fn now_ms(&self) -> u64 {
             self.0.borrow().now
+        }
+        fn pause(&self, ms: u64) {
+            self.0.borrow_mut().now += ms;
         }
         fn dial(&mut self, _: u64) {}
         fn dialled(&mut self) -> Option<Option<(Desk, Welcome)>> {
@@ -1430,7 +1460,7 @@ mod tests {
 
     fn talk(preedit: &str, piece: Option<(u32, &str)>) -> Shown {
         let piece = piece.map(|(number, text)| message::Piece { talk: 1, number, text: text.into() });
-        let voice = message::Voice { again_ms: 100, key: 0xffea, spoken: !preedit.is_empty(), piece };
+        let voice = message::Voice { again_ms: 100, key: 0xffea, spoken: !preedit.is_empty(), lasts: false, piece };
         Shown { chinese: true, preedit: preedit.into(), voice: Some(Box::new(voice)), ..Shown::default() }
     }
 
@@ -1469,6 +1499,72 @@ mod tests {
         assert_eq!((shown.put.as_str(), shown.preedit.as_str(), shown.taken), ("c", "", false));
         let told = |r: &Request| matches!(r, Request::Voice(ask) if ask.put == Some((1, 2)));
         assert!(desk.0.borrow().said.iter().any(told));
+    }
+
+    // a talk with `tail` underlined and `then` its next answers, and what `sym` has go in ahead of it
+    fn waited(tail: &str, then: impl IntoIterator<Item = Shown>, sym: i32) -> (Desk, Typing<Desk>, Option<MacShown>) {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, going(tail));
+        talks(&desk, &mut t, going(tail));
+        {
+            let mut m = desk.0.borrow_mut();
+            m.then = then.into_iter().collect();
+            m.talk = m.then.pop_front().or(m.talk.take());
+            (m.now, m.said) = (0, Vec::new());
+        }
+        let last = t.last_words(&Key { sym, ..Key::default() });
+        (desk, t, last)
+    }
+
+    fn going(tail: &str) -> Shown {
+        let mut shown = talk(tail, None);
+        shown.voice.as_mut().unwrap().lasts = true;
+        shown
+    }
+
+    #[test]
+    fn a_key_that_ends_a_talk_has_the_words_not_known_yet_go_in_first() {
+        let pieces = [(1, "今天天气，"), (2, "好。")].map(|p| talk("", Some(p)));
+        let then = [going("今天"), going("今天天")].into_iter().chain(pieces).chain([Shown::default()]);
+        let (desk, mut t, last) = waited("今天", then, 0xff0d);
+        let last = last.unwrap();
+        assert_eq!((last.put.as_str(), last.preedit.as_str(), last.same), ("今天天气，好。", "", false));
+        assert!(!t.talk.lasts() && desk.0.borrow().now < LAST_MS);
+        let told: Vec<_> = desk.0.borrow().said.iter().map(|r| matches!(r, Request::Voice(ask) if ask.end)).collect();
+        assert_eq!(told, [true, true, true, false, false], "no more once it is over");
+        assert_eq!(press(&mut t, 0xff0d).put, "");
+    }
+
+    #[test]
+    fn a_key_waits_a_second_and_a_half_at_most_for_the_last_words() {
+        let (desk, t, last) = waited("今天", [going("今天")], 0xff0d);
+        assert_eq!((last.unwrap().preedit.as_str(), t.talk.lasts()), ("今天", true));
+        assert!((LAST_MS..LAST_MS + END_AGAIN_MS).contains(&desk.0.borrow().now));
+    }
+
+    #[test]
+    fn a_key_does_not_wait_for_an_engine_that_is_gone() {
+        let (desk, mut t) = typing();
+        talks(&desk, &mut t, going("今天"));
+        talks(&desk, &mut t, going("今天"));
+        desk.0.borrow_mut().there = false;
+        let before = desk.0.borrow().now;
+        let last = t.last_words(&Key { sym: 0xff0d, ..Key::default() }).unwrap();
+        assert_eq!((last.put.as_str(), last.preedit.as_str()), ("", "今天"));
+        assert!(desk.0.borrow().now - before <= FIRST_MS + END_AGAIN_MS);
+    }
+
+    #[test]
+    fn no_words_are_waited_for_by_the_voice_key_esc_a_repeat_a_release_or_where_no_talk_goes_on() {
+        for sym in [0xffea, ESCAPE] {
+            assert_eq!(waited("今天", [], sym).2, None);
+        }
+        let (desk, mut t, _) = waited("今天", [], ESCAPE);
+        for key in [Key { repeat: true, ..Key::default() }, Key { up: true, ..Key::default() }] {
+            assert_eq!(t.last_words(&Key { sym: 0xff0d, ..key }), None);
+        }
+        talks(&desk, &mut t, talk("", Some((1, "A"))));
+        assert_eq!(t.last_words(&Key { sym: 0xff0d, ..Key::default() }), None);
     }
 
     // the key that ends a talk, with `rest` said after the piece it is answered with

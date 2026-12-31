@@ -736,6 +736,38 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(asked, 4, "over, nobody asks")
     }
 
+    func testTheLastWordsGoInAheadOfTheKeyThatEndsTheTalk() {
+        engine.spoken = [says("", "今天")]
+        voiceKey(down: true)
+        around.pass(100)
+        engine.last = says("今天天气不错。", more: false)
+        engine.meanwhile = { XCTAssertEqual(self.field.text, "") }
+        XCTAssertFalse(press(36, "\r"), "Return is the program's")
+        XCTAssertEqual(field.text, "今天天气不错。")
+        XCTAssertEqual(field.marked, "")
+        XCTAssertEqual(engine.said.suffix(2), ["last", "key 65293"])
+    }
+
+    func testTheLastWordsGoIntoNoOtherFieldThanTheirOwn() {
+        let next = FakeField()
+        next.name = "next"
+        for (name, turns) in [("secret", { self.around.held = .program(bundle: "com.apple.TextEdit", regular: true, front: true) }),
+                              ("next", { YoumoController().activateServer(next) })] {
+            engine.spoken = [says("", "今天")]
+            voiceKey(down: true)
+            around.pass(100)
+            let before = field.text
+            engine.last = says("今天天气不错。", more: false)
+            engine.meanwhile = turns
+            _ = press(36, "\r")
+            XCTAssertFalse((field.text + next.text).contains("天气"), name)
+            XCTAssertEqual(String(field.text.dropFirst(before.count)), "今天", "\(name): only what was underlined is there")
+            around.held = .nobody
+            engine.meanwhile = {}
+            YoumoController().activateServer(field)
+        }
+    }
+
     func testAKeyInATalkLeavesOneAskingAtATime() {
         engine.spoken = Array(repeating: says("", "今"), count: 20)
         for down in [true, false, true, false] { voiceKey(down: down) }

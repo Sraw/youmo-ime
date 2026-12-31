@@ -266,6 +266,18 @@ final class FakeEngine: Engine {
         return shown
     }
 
+    /// What the next key has go in ahead of it, and what comes to pass in that time.
+    var last: MacShown?
+    var meanwhile: () -> Void = {}
+    func lastWords(key _: MacKey) -> MacShown? {
+        guard let last else { return nil }
+        said.append("last")
+        self.last = nil
+        meanwhile()
+        composed = last.preedit
+        return last
+    }
+
     var silent: MacSilence?
     func silence() -> MacSilence? { silent }
 

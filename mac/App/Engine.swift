@@ -6,6 +6,8 @@ protocol Engine: AnyObject {
     /// Whether the text before the cursor is wanted with the key.
     func reads(key: MacKey) -> Bool
     func key(key: MacKey, before: String?) -> MacShown
+    /// The last words of the talk that the key ends, waited for; nil: it ends none.
+    func lastWords(key: MacKey) -> MacShown?
     func finish() -> String
     func clicked() -> MacShown
     /// How a talk goes; nil: there is none.

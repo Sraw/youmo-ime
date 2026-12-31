@@ -64,6 +64,14 @@ final class Shell {
         if talking, press.modifier, around.wheeledAt() > acted { speak() }
         guard isCurrent(client) else { return false }
         acted = max(acted, around.now())
+        let kind = typing?.kind
+        if talking, let last = engine.lastWords(key: key) {
+            // the field may have become another in that time
+            look(again: client)
+            guard isCurrent(client), typing?.kind.secret == false else { return false }
+            if typing?.kind == kind { show(last, client) }
+            guard isCurrent(client) else { return false }
+        }
         // Spotlight tells where the line is only while nothing is marked
         if typing?.looked == false, !key.up, !press.modifier {
             guard finds(client), around.kind(client) == typing?.kind else { return false }

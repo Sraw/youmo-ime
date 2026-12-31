@@ -254,6 +254,15 @@ private let typingCases: [Case] = [
         }
         check(!held.isEmpty && "今天天气不错，hello world，".hasPrefix(held), "let go unheard of: \(held)")
 
+        tap()
+        c.wait(1.5)
+        let going = c.field.text + c.field.marked, began = c.around.now()
+        c.hands.tap(36)
+        let ended = c.field.text
+        check(c.around.now() - began >= 400 && ended.hasPrefix(going) && c.field.marked.isEmpty, "Return waits for the last words: \(ended)")
+        c.wait(1)
+        equal(c.field.text, ended, "and nothing comes after it")
+
         c.hands.type("nihao ")
         check(c.field.text.hasSuffix("你好"), "and typing is as before")
         let first = c.field, second = FakeField()

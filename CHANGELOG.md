@@ -36,7 +36,7 @@ Windows、Mac 和 Linux 上的幽默输入法，第一个公开测试版（beta�
 
 Linux 上没有语音；Windows 上的语音键只有右 Ctrl，不能换成别的键；Windows 10、ARM 处理器的 Windows 和 Linux 电脑、Intel 芯片的 Mac 用不了；没有手写、九键和笔画；不会自己检查新版本。
 
-已知的问题：在 Edge 里，网页自己把正打着字的输入框变成密码框时，带下划线的字有时会多出一遍或几个（微软拼音也这样）。Windows 按「低完整性」运行的程序（有些程序的「保护模式」）里只能打字母。说完马上按回车，最后几个字可能没有，等字都出来再按。
+已知的问题：在 Edge 里，网页自己把正打着字的输入框变成密码框时，带下划线的字有时会多出一遍或几个（微软拼音也这样）。Windows 按「低完整性」运行的程序（有些程序的「保护模式」）里只能打字母。说完马上用鼠标点（比如点「发送」）、换输入框或再按语音键，还没出来的字和标点就没有了；按回车会等它们。
 
 ### Main changes
 
@@ -62,7 +62,7 @@ Linux 上没有语音；Windows 上的语音键只有右 Ctrl，不能换成别�
 
 Voice input on Linux; another voice key than the right Ctrl on Windows; Windows 10, Windows and Linux on ARM, Macs with an Intel chip; handwriting, nine-key and stroke input; checking for new versions.
 
-Known: in Edge, where a page turns the field being typed in into a password field, the underlined words may be there twice or in part (Microsoft Pinyin does the same). In programs that Windows runs at low integrity (the protected mode of some) only letters can be typed. Enter pressed right after speaking may lose the last words: wait until they are there.
+Known: in Edge, where a page turns the field being typed in into a password field, the underlined words may be there twice or in part (Microsoft Pinyin does the same). In programs that Windows runs at low integrity (the protected mode of some) only letters can be typed. A click (on Send, say), a change of field or the voice key again right after speaking loses the words and marks not there yet; Enter waits for them.
 
 ---
 
