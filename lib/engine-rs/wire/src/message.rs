@@ -67,6 +67,15 @@ pub struct Field {
     pub of: u64,
 }
 
+impl Field {
+    /// By what a thing said once in each program is kept: the program, and 0; or 0, and the field of `context`, where a
+    /// connection for all of them cannot tell which it is. The latter is to be forgotten as the field is left: GNOME Shell
+    /// has one for all programs.
+    pub fn once(&self, context: u32) -> (u64, u32) {
+        if self.of == 0 && self.program != Program::Untold { (0, context) } else { (self.of, 0) }
+    }
+}
+
 /// A number for a program's name, the same for as long as this process lives; 0 for no name. Its key is made anew each
 /// time, so that the number tells nobody the name.
 pub fn number(name: &str) -> u64 {

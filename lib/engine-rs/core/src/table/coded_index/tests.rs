@@ -7,15 +7,10 @@ use crate::data::code_table::tests::{table as table_bytes, utf16};
 use crate::platform::StdFiles;
 use crate::runtime::background::Queued;
 use crate::user::dictionary_compiler::compile;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering as Atomic};
+use std::sync::atomic::{AtomicBool, Ordering as Atomic};
 
 fn dir() -> StdFiles {
-    static MADE: AtomicU64 = AtomicU64::new(0);
-    let n = MADE.fetch_add(1, Atomic::SeqCst);
-    let d = std::env::temp_dir().join(format!("youmo-coded-index-{}-{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).expect("a temporary directory");
-    StdFiles::new(d)
+    StdFiles::new(youmo_pack::testing::scratch("coded-index"))
 }
 
 fn wubi() -> TableDictionary<'static> {

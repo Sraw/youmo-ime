@@ -1507,6 +1507,7 @@ dependencies = [
  "serde_json",
  "youmo-engine",
  "youmo-golden",
+ "youmo-pack",
 ]
 
 [[package]]

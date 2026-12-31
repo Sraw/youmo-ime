@@ -1,7 +1,10 @@
 //! Packs made for tests, here and in the crates over this one.
 
 use crate::source::{CENTRAL, END, LOCAL};
-use std::path::PathBuf;
+use std::fs::File;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 /// A zip of [files] as the pack's build writes one: every entry STORED, an extra field in the local headers.
@@ -45,14 +48,66 @@ pub fn stored_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
     out
 }
 
-/// An empty folder, another each time: two tests may well ask by one name.
+/// An empty folder, another each time: two tests may well ask by one name. It stays till a later process of tests asks for
+/// one, since a test's threads may write there after it, and packs are shared among tests.
 pub fn scratch(name: &str) -> PathBuf {
+    static OURS: OnceLock<(PathBuf, File)> = OnceLock::new();
     static MADE: AtomicU32 = AtomicU32::new(0);
-    let n = MADE.fetch_add(1, Ordering::Relaxed);
-    let d = std::env::temp_dir().join(format!("youmo-pack-{name}-{}-{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).unwrap();
+    let (ours, _) = OURS.get_or_init(|| {
+        let all = std::env::temp_dir().join("youmo-tests");
+        own_folder(&all).unwrap_or_else(|e| panic!("{}, another user's perhaps, is to be removed: {e}", all.display()))
+    });
+    let d = ours.join(format!("{name}-{}", MADE.fetch_add(1, Ordering::Relaxed)));
+    std::fs::create_dir(&d).unwrap();
     d
+}
+
+/// A folder in [all] for as long as the file with it is held, and those no longer held taken away: the system lets go of a
+/// process's files however it ends, where its number may be another's by then.
+fn own_folder(all: &Path) -> io::Result<(PathBuf, File)> {
+    let to_lock = |at: &Path| File::options().write(true).create(true).truncate(false).open(at);
+    std::fs::create_dir_all(all)?;
+    // a file just made is not held yet
+    let one_at_a_time = to_lock(&all.join("lock"))?;
+    one_at_a_time.lock()?;
+    for at in std::fs::read_dir(all)?.flatten().map(|entry| entry.path()) {
+        if at.extension().is_some_and(|e| e == "held") && to_lock(&at).is_ok_and(|f| f.try_lock().is_ok()) {
+            // what cannot be removed is no reason for a test to fail: the next process tries again
+            let _ = std::fs::remove_dir_all(at.with_extension(""));
+            if !at.with_extension("").exists() {
+                let _ = std::fs::remove_file(&at);
+            }
+        }
+    }
+    let pid = std::process::id();
+    let ours = (0..).map(|n| all.join(format!("{pid}-{n}"))).find(|at| !at.exists()).unwrap();
+    let held = to_lock(&ours.with_extension("held"))?;
+    held.lock()?;
+    std::fs::create_dir(&ours)?;
+    Ok((ours, held))
+}
+
+#[test]
+fn a_folder_is_taken_away_once_nobody_holds_it() {
+    let all = scratch("scratch").join("all");
+    let (first, held) = own_folder(&all).unwrap();
+    std::fs::write(first.join("pack"), "x").unwrap();
+    let (second, _held) = own_folder(&all).unwrap();
+    assert!(first != second && first.join("pack").exists() && second.exists());
+    drop(held);
+    let (third, _held) = own_folder(&all).unwrap();
+    assert!(!first.join("pack").exists() && second.exists() && third.exists());
+}
+
+#[test]
+fn what_cannot_be_opened_or_taken_away_is_left() {
+    let all = scratch("scratch-left").join("all");
+    std::fs::create_dir_all(all.join("1-0.held")).unwrap();
+    for no_folder in ["2-0", "2-0.held"] {
+        std::fs::write(all.join(no_folder), "").unwrap();
+    }
+    let (ours, _held) = own_folder(&all).unwrap();
+    assert!(ours.exists() && all.join("1-0.held").exists() && all.join("2-0").exists());
 }
 
 /// The committed test key's private half (app/pack-keys/test-ed25519.pem, PKCS#8: the seed is its last 32 bytes).

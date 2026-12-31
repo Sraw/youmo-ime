@@ -258,7 +258,7 @@ fn typing_answers_as_the_core_however_pinyin_is_read() {
     let rows = [
         (
             "an APK's asset, at an offset in it",
-            Files { prefix: 4099, scratch: Some(tempdir("offset")), ..Files::default() },
+            Files { prefix: 4099, scratch: Some(youmo_pack::testing::scratch("offset")), ..Files::default() },
             false,
         ),
         ("read on the engine-open thread, as the app starts it", Files::default(), true),
@@ -302,7 +302,7 @@ fn core_learns(keys: &str, at: i32) -> Vec<String> {
 
 #[test]
 fn a_word_picked_is_learned_as_the_core_learns_it_and_kept_on_disk() {
-    let dir = tempdir("learn");
+    let dir = youmo_pack::testing::scratch("learn");
     let files = Arc::new(Files::default());
     let open = || {
         let e = RustEngine::open(files.clone(), start(Some(dir.to_string_lossy().into())));
@@ -660,14 +660,6 @@ fn the_self_check_names_the_files_opened_at_the_start_and_the_blobs_read_since()
     assert!(after.windows(2).all(|w| w[0] < w[1]), "sorted, once each: {after:?}");
 }
 
-fn tempdir(name: &str) -> PathBuf {
-    let dir =
-        std::env::temp_dir().join(format!("youmo-ffi-{}-{name}-{:?}", std::process::id(), std::thread::current().id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
-}
-
 // contract: the names RustConvert.kt writes (Kotlin's entries' names; a table's group and `KeyLabels.key`)
 #[test]
 fn settings_cross_by_the_kotlin_entries_names() {
@@ -731,7 +723,7 @@ fn merged_mapped(e: &RustEngine) -> usize {
 
 #[test]
 fn a_merged_file_made_again_under_its_name_is_read_anew_at_reload() {
-    let dir = tempdir("merged");
+    let dir = youmo_pack::testing::scratch("merged");
     let path = dir.join("merged.ymd");
     std::fs::write(&path, merged_file("甲乙 jia'yi 0", "s1")).unwrap();
     let mut s = start(None);
@@ -1182,7 +1174,7 @@ fn a_sessions_set_picks_as_its_homophones_crossed_at_each_pick() {
 
 #[test]
 fn a_merged_file_made_again_lets_the_earlier_ones_pages_go_which_still_read() {
-    let dir = tempdir("merged-pages");
+    let dir = youmo_pack::testing::scratch("merged-pages");
     let path = dir.join("merged.ymd");
     let (first, second) = (merged_file("甲乙 jia'yi 0", "s1"), merged_file("乙甲 yi'jia 0", "s2"));
     std::fs::write(&path, &first).unwrap();
@@ -1220,7 +1212,7 @@ fn a_blob_let_go_by_the_engine_is_unmapped_and_mapped_again_at_its_next_ask() {
 #[test]
 fn a_stash_that_does_not_read_is_set_aside_and_told_apart() {
     use youmo_engine::learn::backup::restore_stash;
-    let dir = tempdir("stash");
+    let dir = youmo_pack::testing::scratch("stash");
     let stash = dir.join(restore_stash::DIR).join("1000");
     std::fs::create_dir_all(&stash).unwrap();
     std::fs::write(stash.join(restore_stash::BACKUP), [1, 2, 3]).unwrap();
@@ -1240,7 +1232,7 @@ fn a_stash_that_does_not_read_is_set_aside_and_told_apart() {
 #[test]
 fn the_copy_before_a_restore_lists_the_stashes_merged_since() {
     use youmo_engine::learn::backup::{backups, restore_stash};
-    let dir = tempdir("stashes");
+    let dir = youmo_pack::testing::scratch("stashes");
     let listed = |stashes: &[&str], then: Option<RsBackupOp>| {
         for s in stashes {
             let stash = dir.join(restore_stash::DIR).join(s);
