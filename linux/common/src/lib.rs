@@ -10,6 +10,13 @@ use std::path::PathBuf;
 /// The engine's name on the session's D-Bus, which starts it by this (`engine/data`).
 pub const NAME: &str = "io.github.sraw.youmo.Engine";
 
+/// Where it panicked is said on standard error, which the journal keeps, and not why: that may have in it what was typed.
+pub fn panics_say_where() {
+    std::panic::set_hook(Box::new(|panic| {
+        eprintln!("panicked at {}", panic.location().map_or_else(String::new, ToString::to_string));
+    }));
+}
+
 /// The user's folder: `$XDG_DATA_HOME/youmo`. None: there is no home to have one in.
 pub fn data() -> Option<PathBuf> {
     below(std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"))

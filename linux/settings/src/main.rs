@@ -20,6 +20,7 @@ mod window;
 
 #[cfg(target_os = "linux")]
 fn main() {
+    youmo_linux_common::panics_say_where();
     // with NVIDIA's driver the window stays white by the faster way, which this page has no need of
     const SLOWER: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
     if std::env::var_os(SLOWER).is_none() {

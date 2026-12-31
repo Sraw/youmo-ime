@@ -201,6 +201,10 @@ fn ports(start: Start, starts: &Starts) -> Dialler<Socket> {
 /// `start` is called on another thread, for as long as the process lives.
 #[unsafe(no_mangle)]
 pub extern "C" fn youmo_open(start: Start) -> *mut YoumoDoor {
+    // this library has a std of its own: no other Rust in fcitx5 is touched. A test is to say why it failed.
+    if !cfg!(test) {
+        youmo_linux_common::panics_say_where();
+    }
     let starts = Starts::default();
     // the user has just turned to it
     starts.want(false);

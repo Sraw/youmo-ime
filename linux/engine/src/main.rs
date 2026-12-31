@@ -29,6 +29,7 @@ use youmo_wire::message::{Look, Program};
 const LOOK: Duration = Duration::from_millis(20);
 
 fn main() {
+    youmo_linux_common::panics_say_where();
     let own = Own::new();
     let fail = |why: &str| -> ! {
         eprintln!("youmo-engine: {why}");
