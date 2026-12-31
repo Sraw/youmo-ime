@@ -40,7 +40,7 @@ export function pack(app) {
     old: () => t('e_pack.older', version),
     new: () => t('pack_status_needs_app', version),
     damaged: () => t('pack_status_damaged', version),
-    ready: () => (ready ? t(app.state.pack.shared ? 'pack_ready_shared' : 'pack_status_ready_sized', version, megabytes(bytes)) : t('pack_ready_not_open', version)),
+    ready: () => (ready ? t(app.state.pack.shared ? 'pack_ready_shared' : 'pack_status_ready_sized', version, megabytes(bytes)) : t(app.state.pack.shared ? 'pack_shared_not_open' : 'pack_ready_not_open', version)),
   }[is]();
   return row({ title: t('pack_text'), summary: ready ? said : `${said}\n${t('pack_text_use')}`, mark: ready ? 'ok' : 'err' },
     button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }),

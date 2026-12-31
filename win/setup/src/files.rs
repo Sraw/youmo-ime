@@ -114,6 +114,16 @@ fn top_of(build: &str) -> Option<(PathBuf, String)> {
     Some((top, installed::volume_of(build)?.rsplit_once('\\')?.0.to_owned()))
 }
 
+// How many folders above that place were made for it, by whichever build of ours: an update finds them there.
+fn made_above(top: &(PathBuf, String)) -> u32 {
+    let in_it = installed::records().into_iter().filter(|b| top_of(b).is_some_and(|t| is_it(&t, top)));
+    in_it.map(|b| installed::above_of(&b)).max().unwrap_or(0)
+}
+
+fn is_it(a: &(PathBuf, String), b: &(PathBuf, String)) -> bool {
+    same(&a.0, &b.0) && a.1.eq_ignore_ascii_case(&b.1)
+}
+
 fn open_of(build: &str) -> Result<Place> {
     let (top, volume) = top_of(build).ok_or_else(refused)?;
     open(&top, &volume)
@@ -201,7 +211,10 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
         }
         flushed(&own.join(LIST))
     };
-    let record = |top: String| installed::record(&build, &folder, &format!(r"{top}\{build}"), place.above());
+    let record = |top: String| {
+        let volume = format!(r"{top}\{build}");
+        installed::record(&build, &folder, &volume, place.above().max(made_above(&(place.path.clone(), top))))
+    };
     if place.on_volume().and_then(record).and_then(|()| made()).is_err() {
         taken(&place, &build, &listed(own));
         place.leave();
@@ -384,9 +397,10 @@ pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
             // written down without a place, it has nothing anywhere
             return installed::unrecord(build).is_err();
         };
-        let is_it = |(p, v): &(PathBuf, String)| same(p, &top.0) && v.eq_ignore_ascii_case(&top.1);
-        let at = places.iter().position(|(p, _)| is_it(p)).unwrap_or_else(|| {
-            let place = open_of(build);
+        let at = places.iter().position(|(p, _)| is_it(p, &top)).unwrap_or_else(|| {
+            // before a record of it goes
+            let above = made_above(&top);
+            let place = open_of(build).map(|p| p.made_with(above));
             diag::note(|| format!("{}: {:?}", top.0.display(), place.as_ref().err()));
             places.push((top.clone(), place.ok()));
             places.len() - 1
