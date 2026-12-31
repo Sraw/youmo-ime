@@ -24,13 +24,13 @@ made=$(voice_sources)
 # still be taken
 [ "$(cat "$work/from.txt" 2>/dev/null)" = "$made" ] || rm -rf "${work:?}/sherpa" "${work:?}/funasr"
 echo "$made" >"$work/from.txt"
-[ "$(ort_sources)" = 869ffc6bfaf3040dce82627eb8c600cd8d7db0ba30ce0e32084b02df18aea10c ] ||
+[ "$(ort_sources)" = f96f5d867d65337044d5274e8ef707ef4bf2483bd90d8f101c363cafb95994c7 ] ||
   { echo "onnxruntime's sources are not those the kept one was made of: win/tools/build-ort.sh" >&2; exit 1; }
 # only what is looked at: a stray file in include/ could stand in for one of the C++ library's
 fresh lib/include
 cp "$ORT"/include/*.h "$work/lib/include/"
 cp "$ORT/onnxruntime.lib" "$work/lib/"
-[ "$(ort_sums "$work/lib")" = "95b85f4b140872a1c7dc78d12ccb24d7da95faa78146399e75afd5eb81fc7d1f ce53e7ff3e8bfd494098184cb9528fd529c18d87438d3be4d106add0d5f6cdae" ] ||
+[ "$(ort_sums "$work/lib")" = "a0ff3fceae4d75b75eb36bb29d6510b4e0e822cbf596a9300e23a35d0d1a94c0 ce53e7ff3e8bfd494098184cb9528fd529c18d87438d3be4d106add0d5f6cdae" ] ||
   { echo "$ORT: not the onnxruntime this was tried with" >&2; exit 1; }
 
 unix="-D_USE_MATH_DEFINES -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_DEPRECATE"
