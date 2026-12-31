@@ -152,6 +152,26 @@ pub enum Request {
         context: u32,
         text: Before,
     },
+    /// How the talk goes, asked as [Voice::again_ms] has it, until an answer has no [Shown::voice]: the engine never
+    /// speaks first, and who stops asking has the microphone closed.
+    Voice(VoiceAsk),
+}
+
+/// What only the text service knows of a talk, told each time it asks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct VoiceAsk {
+    pub context: u32,
+    /// What the field is at this moment: it may have turned into a password's.
+    pub field: Field,
+    /// The last piece that is in the field for sure: its talk and number.
+    pub put: Option<(u32, u32)>,
+    /// Whether the voice key is down by the system's word; None: it cannot be asked.
+    pub down: Option<bool>,
+    /// The mouse was clicked since the last asking.
+    pub clicked: bool,
+    /// Characters of underlined words left in the field as text, or taken by the program, all of this field since the
+    /// text service began: told again where an answer is lost, they count once.
+    pub left: u32,
 }
 
 /// In characters.
@@ -304,6 +324,31 @@ pub struct Shown {
     pub card: Option<Box<Card>>,
     /// Wherever there is anything to have a window for.
     pub look: Option<Box<Look>>,
+    /// Of a talk, `preedit` then being its words, spaces and all; only to who greets with [VOICE_PROTO] or later.
+    pub voice: Option<Box<Voice>>,
+}
+
+/// The first messages' version with [Request::Voice].
+pub const VOICE_PROTO: u16 = 9;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Voice {
+    /// The next [Request::Voice] is due after this long.
+    pub again_ms: u32,
+    /// The voice key, a keysym: whether it is down is [VoiceAsk::down].
+    pub key: i32,
+    /// [Shown::preedit] is words said, whose spaces are their own.
+    pub spoken: bool,
+    /// Goes into the field before `commit`, once, and is given again until [VoiceAsk::put] tells of it.
+    pub piece: Option<Piece>,
+}
+
+/// Words said for good, `number` counting from 1 within the talk.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Piece {
+    pub talk: u32,
+    pub number: u32,
+    pub text: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -404,12 +449,23 @@ impl Writer {
         self.bool(k.alt_gr);
     }
 
+    fn field(&mut self, f: &Field) {
+        self.bool(f.secret);
+        self.bool(f.private);
+        self.bool(f.address);
+        self.u8(f.program as u8);
+        self.u64(f.of);
+    }
+
     fn frame(mut self) -> Vec<u8> {
         let len = (self.0.len() - 4) as u32;
         self.0[..4].copy_from_slice(&len.to_le_bytes());
         self.0
     }
 }
+
+// a field, all of it told
+const FIELD_BYTES: usize = 12;
 
 struct Reader<'a>(&'a [u8]);
 
@@ -507,7 +563,15 @@ impl<'a> Reader<'a> {
         Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen, alt_gr }))
     }
 
-    // nothing may be left over
+    fn field(&mut self) -> Option<Field> {
+        let (secret, private) = (self.bool()?, self.bool()?);
+        // an older text service says nothing more
+        let address = if self.0.is_empty() { false } else { self.bool()? };
+        let program = if self.0.is_empty() { Program::Untold } else { Program::read(self.u8()?) };
+        let of = if self.0.is_empty() { 0 } else { self.u64()? };
+        Some(Field { secret, private, address, program, of })
+    }
+
     fn end<T>(self, v: T) -> Option<T> {
         self.0.is_empty().then_some(v)
     }
@@ -553,11 +617,7 @@ impl Envelope {
             Request::Focus { context, field } => {
                 w.u8(5);
                 w.option(*context);
-                w.bool(field.secret);
-                w.bool(field.private);
-                w.bool(field.address);
-                w.u8(field.program as u8);
-                w.u64(field.of);
+                w.field(field);
             }
             Request::Reset { context } => {
                 w.u8(6);
@@ -601,6 +661,18 @@ impl Envelope {
                 w.u32(*page);
                 w.bool(*next);
             }
+            Request::Voice(ask) => {
+                w.u8(15);
+                w.u32(ask.context);
+                let (talk, number) = ask.put.unwrap_or_default();
+                w.bool(ask.put.is_some());
+                w.u32(talk);
+                w.u32(number);
+                w.option(ask.down.map(u32::from));
+                w.bool(ask.clicked);
+                w.u32(ask.left);
+                w.field(&ask.field);
+            }
         }
         w.frame()
     }
@@ -616,12 +688,8 @@ impl Envelope {
             3 => r.key().map(|(context, key)| Request::Seen { context, key })?,
             4 => Request::Pick { context: r.u32()?, page: r.u32()?, index: r.u32()? },
             5 => {
-                let (context, secret, private) = (r.option()?, r.bool()?, r.bool()?);
-                // an older text service says nothing more
-                let address = if r.0.is_empty() { false } else { r.bool()? };
-                let program = if r.0.is_empty() { Program::Untold } else { Program::read(r.u8()?) };
-                let of = if r.0.is_empty() { 0 } else { r.u64()? };
-                Request::Focus { context, field: Field { secret, private, address, program, of } }
+                let context = r.option()?;
+                Request::Focus { context, field: r.field()? }
             }
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
@@ -632,6 +700,16 @@ impl Envelope {
             12 => Request::MenuPick { context: r.option()?, id: r.text()? },
             13 => Request::Turn { context: r.u32()?, page: r.u32()?, next: r.bool()? },
             14 => Request::Before { context: r.u32()?, text: r.text()?.into() },
+            15 => {
+                let (context, some, talk, number) = (r.u32()?, r.bool()?, r.u32()?, r.u32()?);
+                let (down, clicked, left) = (r.option()?.map(|d| d != 0), r.bool()?, r.u32()?);
+                let put = some.then_some((talk, number));
+                // whole: every text service that asks says all of it
+                if r.0.len() != FIELD_BYTES {
+                    return None;
+                }
+                Request::Voice(VoiceAsk { context, field: r.field()?, put, down, clicked, left })
+            }
             _ => return None,
         };
         r.end(Envelope { seq, expires_ms, request })
@@ -695,6 +773,18 @@ impl Reply {
                 if let Some(look) = &s.look {
                     w.look(look);
                 }
+                // nothing where there is no talk, as an older text service reads no further
+                if let Some(voice) = &s.voice {
+                    w.u32(voice.again_ms);
+                    w.u32(voice.key as u32);
+                    w.bool(voice.spoken);
+                    w.bool(voice.piece.is_some());
+                    if let Some(piece) = &voice.piece {
+                        w.u32(piece.talk);
+                        w.u32(piece.number);
+                        w.text(&piece.text);
+                    }
+                }
             }
             Answer::Menu(lines) => {
                 w.u8(4);
@@ -744,6 +834,14 @@ impl Reply {
                         None
                     },
                     look: if r.bool()? { Some(Box::new(r.look()?)) } else { None },
+                    voice: if r.0.is_empty() {
+                        None
+                    } else {
+                        let (again_ms, key, spoken) = (r.u32()?, r.u32()? as i32, r.bool()?);
+                        let piece = |r: &mut Reader| Some(Piece { talk: r.u32()?, number: r.u32()?, text: r.text()? });
+                        let piece = if r.bool()? { Some(piece(&mut r)?) } else { None };
+                        Some(Box::new(Voice { again_ms, key, spoken, piece }))
+                    },
                 }),
                 4 => Answer::Menu(r.list(|r| {
                     Some(MenuLine { id: r.text()?, label: r.text()?, checked: r.bool()?, one_of: r.bool()? })
@@ -794,6 +892,15 @@ mod tests {
             Request::MenuPick { context: Some(1), id: "engine-pinyin".into() },
             Request::Turn { context: 1, page: 8, next: true },
             Request::Before { context: 1, text: "今天".into() },
+            Request::Voice(VoiceAsk::default()),
+            Request::Voice(VoiceAsk {
+                context: 4,
+                field: Field { private: true, of: 7, ..Field::default() },
+                put: Some((2, 3)),
+                down: Some(false),
+                clicked: true,
+                left: 70_000,
+            }),
         ]
     }
 
@@ -843,6 +950,18 @@ mod tests {
                 vertical: true,
                 card: Some(Box::new(card)),
                 look: Some(Box::new(look)),
+                voice: None,
+            }),
+            Answer::Shown(Shown { voice: Some(Box::default()), ..Shown::default() }),
+            Answer::Shown(Shown {
+                preedit: "hello world".into(),
+                voice: Some(Box::new(Voice {
+                    again_ms: 100,
+                    key: 0xffe4,
+                    spoken: true,
+                    piece: Some(Piece { talk: 2, number: 3, text: "你好，".into() }),
+                })),
+                ..Shown::default()
             }),
             Answer::Menu(Vec::new()),
             Answer::Menu(vec![
@@ -920,8 +1039,18 @@ mod tests {
         let request = Request::Key { context: 2, key: Key { alt_gr: false, ..key } };
         assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
         for answer in answers() {
-            let frame = Reply { seq: 7, engine_us: 9, answer }.frame();
-            for cut in 4..frame.len() {
+            let frame = Reply { seq: 7, engine_us: 9, answer: answer.clone() }.frame();
+            // without its talk an answer is one of no talk, as an older text service has them all
+            let no_talk = match answer {
+                Answer::Shown(shown) if shown.voice.is_some() => {
+                    let reply = Reply { seq: 7, engine_us: 9, answer: Answer::Shown(Shown { voice: None, ..shown }) };
+                    let end = reply.frame().len();
+                    assert_eq!(Reply::read(&frame[4..end]), Some(reply));
+                    end
+                }
+                _ => frame.len(),
+            };
+            for cut in (4..frame.len()).filter(|cut| *cut != no_talk) {
                 assert_eq!(Reply::read(&frame[4..cut]), None);
             }
         }

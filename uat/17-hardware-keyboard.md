@@ -616,8 +616,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W48 [P0] Windows：讲述人读候选和选中的那个
 - **前提**：B0-Windows，讲述人开着（Win+Ctrl+回车）。
-- **操作**：按 n i，等它读完；按两次向下键，等它读完，按讲述人键+Ctrl+X，把剪贴板贴出来看它刚说了什么。
-- **预期**：候选窗出来时读第一个候选，向下键后读新选中的那个；贴出来的是那个字或词。关掉讲述人照常打字。
+- **操作**：按 n i，等它读完；按 Page Down，等它读完，按讲述人键+Ctrl+X，把剪贴板贴出来看它刚说了什么。
+- **预期**：候选窗出来时读第一个候选，翻页后读新一页的第一个；贴出来的是那个字或词。关掉讲述人照常打字。
 - **Rust**：youmo-tip 的 `service::tests::a_screen_reader_finds_the_candidates_and_the_chosen_one`（在 Windows 上 `cargo test`）。
 
 ### HK-W49 [P1] Windows：屏幕键盘打开时，候选窗不在它下面
@@ -1261,14 +1261,284 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 Windows 自己问用什么程序打开，也算通过；没有问的话，弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
 - **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
 
+## macOS
+
+用本机编出的包（`mac/tools/build.sh`）。**自测**写的是 `mac/tools/build.sh self <文字包>` 里的名字：真的引擎和文字包，框是假的，不装输入法。真的程序里要在虚拟机里装好再看，还没跑过。
+
+### HK-M01 [P0] macOS：打拼音，编码带下划线，候选在光标旁，空格上屏
+- **前提**：备忘录、Safari 网页的文本框。
+- **操作**：打 nihao，看一眼，按空格；打 jintiantianqizhenbucuo 空格；打 ni 逗号；打 ni 按 Esc；打 nihao 按退格；接着按 ⌘C。
+- **预期**：编码「ni hao」有下划线，候选窗贴着它；上屏「你好」「今天天气真不错」「你，」；Esc 什么也不留；⌘C 归程序，编码先以字母 `niha`（没有空格）上屏。每个键换一个新的控制器也一样。
+- **自测**：`types`。
+
+### HK-M02 [P0] macOS：密码框里打的是字母，没有候选，不给引擎，也不学
+- **前提**：Safari 网页的密码框；系统要密码的窗口（SecurityAgent）；浮在别的程序上面的密码框（1Password 的快速访问），前台还是那个程序。
+- **操作**：打 yishi3 几遍；关掉密码框以后回到普通框打 nihao 空格。
+- **预期**：框里是打的字母，没有候选窗；学习文件一个字节没变；回到普通框照常打中文。先看清当时的输入法是幽默，系统自己换成 ABC 的不算。
+- **自测**：`password`、`panel`、`helper`、`asking`；ffi-mac 的 `secure_input_is_anothers_only_where_nothing_ties_it_to_the_field`。
+
+### HK-M03 [P0] macOS：引擎卡住、出错时一个字母也不丢
+- **前提**：开发版。
+- **操作**：打 ni 时让引擎停 5 秒，接着打 hao 空格，等它回来再打 nihao 空格；打 ni 时让引擎线程出错，接着打 hao 空格，再打 nihao 空格。
+- **预期**：卡住时第一个键最多等 0.4 秒，后面的不等；字母全在框里，引擎回来以后也不再补打；之后照常打中文。卡了 2 秒以上再打字，光标旁说一次引擎没有反应，菜单里是这句话和「重试」。引擎开了不到一分钟就出错的，自己再起一次；开了一分钟以上的，整个输入法 1 秒内退出，由系统再开。
+- **自测**：`stall`、`between`、`break`、`crash`、`crash-early`、`exit`。
+
+### HK-M04 [P0] macOS：单按 Shift 切中英，光标旁说一下
+- **前提**：备忘录。
+- **操作**：打 nihao 空格；按一下 Shift；打 nihao 空格；再按一下 Shift；打 nihao 空格；按住 Shift 打 a，放开，再打 nihao 空格；按住 Shift 点一下鼠标，放开，再打 nihao 空格。
+- **预期**：「你好」；光标旁闪一下「英」，字母直接上屏；闪一下「中」，约 1.5 秒后自己消失，又是「你好」；带字母、带点击的 Shift 不切换。
+- **自测**：`shift`。
+
+### HK-M05 [P1] macOS：打到一半点别处，留下的是字母
+- **前提**：备忘录，两个窗口。
+- **操作**：打 nihao，点同一个框里编码以外的地方，打 hao 空格；再打 nihao，点另一个窗口。
+- **预期**：编码以字母 `nihao` 留在原来的框里，只有一份（点的是同一个框里的别处时是 `ni hao`，文本框自己收的，苹果的拼音也这样）；候选窗收起；点完接着打的是「好」，点的是另一个框时进那个框。
+- **自测**：`click`、`fields`；外壳的 `testAClickOutOfTheCompositionPutsItIn`、`testAFieldLeftHasItsLettersAndTheNextBeginsAnew`；ffi-mac 的 `a_composition_the_system_ends_goes_in_without_its_spaces_and_its_word_goes_on_in_the_program`。
+
+### HK-M06 [P0] macOS：法文、德文、Dvorak 键盘按布局打
+- **前提**：系统里加上这几种键盘。
+- **操作**：每种各打一句拼音、ni 逗号；按反斜杠位置的 Ctrl+Shift+\；按写着 F 的键的 Ctrl+Shift+F，打 guojia 空格，再按一次换回来；打 ni 按 ⌘C；法文键盘打 ni 后按 Shift+é。
+- **预期**：字母按键上写的来，和美式一样上屏；快速输入按位置、简繁按字母；⌘C 归程序；Shift+é（2）选第二个。
+- **自测**：`layouts`。
+
+### HK-M07 [P0] macOS：终端里照常打，不学，标点半角
+- **前提**：终端、iTerm2；再开着终端的「安全键盘输入」来一遍。
+- **操作**：打 yishi 选几遍，打 ni 逗号；按 Ctrl+. 再打逗号，到备忘录打逗号，按 Ctrl+. 再打，回终端打；结束输入法，两边再各打一个逗号。
+- **预期**：能打中文，标点先是「,」；学习文件一个字节没变。终端按过以后，两个终端都是「，」，备忘录照旧；备忘录按过以后是「,」，终端不变；重开以后还是这样。
+- **自测**：`terminal`、`marks`。
+
+### HK-M08 [P0] macOS：选过的字往前挪，重开输入法也在
+- **前提**：备忘录。
+- **操作**：打 yishi 选第三个，再打 yishi 选同一个，共六遍；打 yishi 空格；结束输入法再打 yishi 空格。
+- **预期**：两次都是选过的那个字。
+- **自测**：`learns`。
+
+### HK-M09 [P0] macOS：别的程序开着安全输入、认不出的程序里：能打，不学
+- **前提**：Safari 停在密码框，再换到别的程序；一个没有标识的程序；一个在后面占着安全输入不放的程序。
+- **操作**：在备忘录和那个程序里各打 yishi 选几遍。
+- **预期**：Safari 离开时就放开了，照常上屏中文；没有标识的程序里也是，不学。有程序占着不放时是字母，没有候选，也不学：系统只说最前面的程序占着，分不出是不是真的密码框。
+- **自测**：`secure-behind`、`unknown`。
+
+### HK-M10 [P1] macOS：双拼、五笔 86 和 98、仓颉
+- **前提**：设置文件依次写 `{"input_methods": ["engine-shuangpin", "keyboard-us"], "ShuangpinProfile": "Ziranma"}`、`engine-wubi`（再加 `"WubiVersion": "98"`）、`engine-cangjie`。
+- **操作**：nihk 空格；ggll；ggll 空格；onf 空格。
+- **预期**：「你好」；86 的 ggll 直接上屏「一」；98 按空格上屏「一」；「你」。改了设置文件，切回来就生效。
+- **自测**：`methods`。
+
+### HK-M11 [P1] macOS：` 进出辅码
+- **前提**：设置文件里 `"AuxCode": "Ziranma"`。
+- **操作**：打 zhen，按 `` ` ``，打 jv，空格。
+- **预期**：「镇」。
+- **自测**：`methods`。
+
+### HK-M12 [P1] macOS：快捷键：换输入法、中英文标点、简繁、全角半角
+- **前提**：开着拼音、五笔、英文。
+- **操作**：打 ni 按 Ctrl+Shift+' 打 ggll，再按两次；Ctrl+. 后打逗号；Ctrl+Shift+F 后打 guojia 空格；Shift+空格 后打 1；各再按一次。
+- **预期**：ni 先以字母上屏，依次是五笔、英文、拼音，光标旁说名字；「,」和「，」；「國家」和「国家」；「１」和「1」。
+- **自测**：`shortcuts`。
+
+### HK-M13 [P1] macOS：Ctrl+Shift+U、Ctrl+Shift+\、Shift+Delete
+- **前提**：备忘录。
+- **操作**：Ctrl+Shift+U 打 4f60 空格；Ctrl+Shift+\ 打 s，Esc；打 ni 按 Shift+Delete，Esc，再按一次。
+- **预期**：「你」；快速输入打开，Esc 什么也不上屏；忘掉候选时编码还在，没在打字时那个键归程序。
+- **自测**：`shortcuts`。
+
+### HK-M14 [P1] macOS：[ ] 不翻页，= - 翻页
+- **前提**：备忘录，设置没动过。
+- **操作**：打 ni] 空格；ni[ 空格；ni= 再按 1。
+- **预期**：「你】」「你【」；= 换到下一页。
+- **自测**：`brackets`。
+
+### HK-M15 [P1] macOS：光标前的字帮着排候选
+- **前提**：备忘录；一个取前文很慢的程序（很长的 Word 文档、网页编辑器）。
+- **操作**：光标前是「他在银行取」和什么都没有时，各打 qian 空格；选中几个字再打；切到英文打 hello world 空格；在密码框、终端里再打；在慢的程序里打一句。
+- **预期**：有前文时是「钱」，没有时是「前」；只读光标前 64 个字以内，一个词读一次（英文也是），密码框和终端里一次也不读；选中时按选区前面的字排。慢的程序里最多卡第一个键一下，之后一分钟内不再问，只是不按前文排。前文里的字不进学习文件。
+- **自测**：`before`、`word-once`、`slow`、`unread`、`password`、`terminal`；外壳的 `testAnEmptyFieldIsToldAsOneAndOfASelectionWhatIsBeforeIt`、`testAProgramSlowToSayWhereTheCursorIsIsNotAskedForTheText`、`testAProgramSlowWithItsTextIsAskedOnceAMinute`、`testAFieldThatTellsNoneSilencesNoOther`、`testAnotherFieldEnteredWhileAProgramIsWaitedForGetsNothingOfTheKey`、`testAFieldTurnedIntoAPasswordWhileItIsWaitedForGetsItsKeyItself`、`testTheTextOfAPasswordATerminalOrAnUnknownProgramIsNotEvenAskedFor`；ffi-mac 的 `a_password_is_told_to_nobody_and_its_text_not_read`、`letters_the_program_gets_are_one_word_that_asks_for_the_text_once`。
+
+### HK-M16 [P0] macOS：引擎开不起来：说为什么，字母照常打，菜单里能重试
+- **前提**：数据文件夹换成别的用户的；data.lock 换成一个文件夹；另一个引擎占着；各来一次。
+- **操作**：打 nihao；点菜单栏的输入法菜单。
+- **预期**：字母一个不少；第一次打字时光标旁说原因和怎么办，最多 8 秒，只说一次；菜单里是原因和「重试」，点了输入法自己重开。
+- **自测**：`crash-early`；外壳的 `testAnEngineThatEndedIsToldOfOnceAndTheMenuHasWhatStartsItAgain`；youmo-desk-socket 的 `a_shells_process_whose_engine_cannot_start_is_told_why_and_lives_on_until_it_is_replaced`。
+
+### HK-M17 [P0] macOS：候选窗跟主题的颜色，跟系统换深浅
+- **前提**：备忘录，设置文件里没写主题。
+- **操作**：打 nihao 看候选窗，Esc；系统换成深色，按 a、Esc，再打 nihao；再依次用 `dopamine#light`、`neon-cyber`、`paper#light`。
+- **预期**：浅色、深色、紫、近黑、米色，和手机上同一个主题的候选栏一样；第一个候选有底色，字都看得清；正在组的词不变色。
+- **自测**：`looks`；外壳的 `testTheHighlightThePaperAndTheShadowAreInTheirPlaces`、`testAnEmojiHasItsColours`。
+
+### HK-M18 [P1] macOS：竖排、字号、注音，长候选排成几行
+- **前提**：备忘录。
+- **操作**：设置文件里依次写竖排、字号 20、注音「拼音」，各打 nihao；都去掉，打六遍 nihaozhongguowoai。
+- **预期**：竖排一个一行；字大了窗也大；读音在字上面；长句的候选排成几行，没有被截掉的。
+- **自测**：`lines`。
+
+### HK-M19 [P1] macOS：点候选上屏，点箭头、滚轮、触控板翻页
+- **前提**：备忘录；鼠标和触控板。
+- **操作**：打 nihao，点右箭头、左箭头；滚轮下一格、上两格；触控板两指滑一下；点第 2 个候选；再打 nihao，双击第 1 个；再打，在第 1 个上按下，拖到第 2 个上松开；再打，点候选窗外面那圈阴影下面的一行字。
+- **预期**：翻过去、翻回来；第一页再往前没反应；触控板松手后不接着翻；点的那个上屏，备忘录不丢焦点；双击只上屏一次；拖开了什么也不选；点阴影就是点那行字，光标过去。
+- **自测**：`mouse`；外壳的 `testAClickIsForWhatItWentDownAndCameUpOn`、`testTheMouseIsTheCardsAloneAndTheShadowsTheProgramsUnderIt`、`testTheSecondClickOfTwoIsForOneMorePageAlone`、`testANotchOfTheWheelIsAPageAndOnATrackpadAWay`、`testAClickOnACandidatePutsItInTheFieldTypedIn`；ffi-mac 的 `the_mouse_asks_for_what_is_there`。
+
+### HK-M20 [P1] macOS：右键点候选出它的卡片，Esc 或再右键收起
+- **前提**：备忘录。
+- **操作**：打 nihao，右键（或 Ctrl 加左键）点「你好」；Esc；再右键点，点「为什么排在这」；再右键点一下；空格。
+- **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码还在；最后上屏「你好」。
+- **自测**：`card`；外壳的 `testTheOtherButtonAnywhereOnACardShutsIt`。
+
+### HK-M21 [P0] macOS：候选窗在屏幕四角、第二块屏幕上都整个看得见，不挡正在打的那一行
+- **前提**：两块屏幕，程序坞在下面、在左边、自动隐藏各来一次；一个报不出光标位置的程序。
+- **操作**：在每块屏幕的四角、中间和紧挨着程序坞的地方各打 nihao；在报不出位置的程序里打 ni；打一句很长的拼音，长到框里换行。
+- **预期**：窗整个在光标那块屏幕里，不在程序坞和菜单栏下面，在那一行的下面或上面，编码换了行就在它所有行的外面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
+- **自测**：`corners`；外壳的 `testAWordOverTwoLinesHasTheWindowBesideBoth`；ffi-mac 的 `the_window_has_the_room_the_dock_leaves_of_the_lines_screen`。
+
+### HK-M22 [P1] macOS：旁白读候选和选中的那个
+- **前提**：旁白开着，备忘录。
+- **操作**：打 nihao，按 Page Down，Esc；Ctrl+Shift+\ 打 s，按 Tab；都退掉，单按 Shift。
+- **预期**：念「1，你好」，翻页后念新一页的第一个，快速输入里 Tab 念新选中的，切英文念「英」；同一个不念两遍。候选窗是一个列表，每个候选有字、读音或注释，能按。
+- **自测**：`spoken`；外壳的 `testAScreenReaderHasTheListAndHearsWhatIsChosen`、`testAScreenReaderKeepsWhatItAskedForWhileTheListIsTheSame`；ffi-mac 的 `a_window_says_what_is_chosen_or_else_its_line`。
+
+### HK-M23 [P0] macOS：第一次导入文字包，一边导入一边打字
+- **前提**：刚装好，还没有文字包；文字包在「下载」里，另备一个改坏的、一个只有一半的；好的那个在访达里锁上。
+- **操作**：在设置首页点「导入文字包」，先选改坏的，再选只有一半的，最后选好的；导入时在备忘录里不停打字母。
+- **预期**：前两个说包不完整，什么也没留下；好的能进。导入时字母一个不少直接进备忘录，程序不卡；导入完接着打 nihao 空格出「你好」，不用重开。`run/in` 是空的，`tmutil isexcluded` 说 `packs` 不备份。
+- **自测**：`importing`。
+
+### HK-M24 [P0] macOS：备份和恢复，坏的备份不动原来的
+- **前提**：选过几个词，改过每页几个候选。
+- **操作**：在「备份」页导出到桌面，同名的再导一次；清空学到的词，把候选数改掉；先选改坏的、只有一半的备份，再选好的恢复；最后点「撤销上次恢复」（对话框里默认选中的是「取消」）。
+- **预期**：桌面上只有一个文件，是后一次的；坏的和一半的都说「备份不完整：什么都没有恢复」，词和设置都没变；好的恢复后词和候选数都回来，恢复前说是 Mac 上的备份；撤销后说「已撤销，回到恢复前」，候选数是恢复前改的那个。
+- **自测**：`backup`；设置程序的 `a_file_is_passed_on_and_nothing_of_it_stays_on_the_way`、`what_was_there_is_replaced_whole_or_stays`。
+
+### HK-M25 [P1] macOS：Mac 的备份在手机的正式版上能恢复
+- **前提**：装着 0.8.0 正式版的安卓、鸿蒙手机，iPhone。
+- **操作**：把 Mac 导出的备份放到手机上恢复。
+- **预期**：设置和学到的词都在；Mac 才有的设置跳过，不报错。
+
+### HK-M26 [P0] macOS：输入法没在跑，设置程序会启动它；启动不了就说原因
+- **前提**：输入法装了，没有启用，也没在跑；再把它从 `/Library/Input Methods` 挪走试一次；放回去，让它的引擎开不起来（同 HK-M16）再试一次。
+- **操作**：打开设置，看首页；点「导入文字包」。最后一次照页面说的，在输入法菜单里点「重试」，回到设置。
+- **预期**：在跑起来以后首页照常，能导入。挪走以后马上说输入法没有装好、重新运行安装程序；数据文件夹里一个字节没变，没有多出文件。引擎开不起来时约 5 秒内说点「重试」，不是等 25 秒；引擎起来以后页面自己恢复。放回去以后，输入法菜单里可能没有它，注销再登录就回来，能打中文。
+- **自测**：设置程序的 `with_no_engine_it_says_why_and_the_folder_stays_as_it_is`、`a_process_that_runs_without_an_engine_is_not_waited_for`、`an_engine_that_is_not_there_is_started_and_one_that_ended_is_started_again`；`pages`。
+
+### HK-M27 [P0] macOS：照首页的几步启用输入法，页面自己变成「已启用」
+- **前提**：装好、注销再登录过，还没启用。
+- **操作**：打开设置，点「启用输入法」，系统问时点「不允许」，再照页面上的几步在系统设置里加上，看回设置。
+- **预期**：打开的是「系统设置 › 键盘」；加上以后几秒内首页自己变成「已启用」，那几步收起来。在设置的输入框里能打中文，打的不学。
+- **自测**：`pages`；页面的 `macOS tells how to turn it on for as long as it is off`。
+
+### HK-M28 [P1] macOS：输入法菜单和快速输入里的「设置…」打开对的那一页
+- **前提**：备忘录。
+- **操作**：从输入法菜单点「设置…」；设置开着、停在别的页，再从快速输入里打开一次；把设置窗口收进程序坞，从菜单点一次，再收一次，点程序坞上的图标；关掉设置，从快速输入里打开；在设置的输入框里按 ⌘C、⌘V、⌘A。
+- **预期**：第一次在首页；第二次窗口回到最前，转到快速输入那一页，不多开一个窗口。收起来的两次都弹回最前面；关掉再打开的也在快速输入那一页。⌘C、⌘V、⌘A 照常。
+- **自测**：`settings-page`（只到写下是哪一页）；`pages`；设置程序的 `the_page_asked_for_is_the_first_or_told_later_but_not_lost`。
+
+### HK-M29 [P1] macOS：基础词库导入、关闭、删除
+- **前提**：`uat/fixtures` 的 `dict-words.txt`（有「氪喵糖铺」）在「下载」里，备忘录开着；另备一个几十万词以上的词库。
+- **操作**：同 HK-W114，在备忘录里打字；再把 `dict-words.txt` 在访达里锁上导入一次（先删掉原来的）。
+- **预期**：同 HK-W114；锁上的也能导入。导入完 `run/in` 是空的。
+- **自测**：设置程序的 `a_file_is_passed_on_and_nothing_of_it_stays_on_the_way`（读文件那一步）。
+
+### HK-M30 [P1] macOS：导入坏的词库、导入到一半被结束，原来的词库照用
+- **前提**：HK-M29 的 `dict-words.txt` 已导入；坏文件同 HK-W115。
+- **操作**：同 HK-W115；结束的是活动监视器里的幽默输入法。
+- **预期**：同 HK-W115；输入法由系统再开，原来的词库照用。
+
+### HK-M31 [P1] macOS：恢复手机备份后，备份里的基础词库能打
+- **前提**：手机上把 `dict-words.txt` 并入了基础词库，备份的文件拷到这台 Mac。
+- **操作**：同 HK-W116，在备忘录里打字。
+- **预期**：同 HK-W116。
+
+### HK-M32 [P1] macOS：↑ ↓ Tab 移动候选的高亮
+- **前提**：拼音，备忘录开着；旁白关着和开着各一遍。
+- **操作**：同 HK-W117。
+- **预期**：同 HK-W117，第 4 步的键归备忘录；旁白开着时念新高亮的候选。
+
+### HK-M33 [P1] macOS：`;` `'` 选第二、三个，翻页键能加一对
+- **前提**：启用拼音、双拼、五笔。
+- **操作**：同 HK-W118。
+- **预期**：同 HK-W118。
+
+### HK-M34 [P1] macOS：打字时加词，带上刚打的几个字
+- **前提**：拼音，备忘录开着，设置关着。
+- **操作**：
+  1. 打两个词（不打标点），按 `Ctrl+Option+Shift+A`；在框里改成想加的词，点 **添加**，回到备忘录打它的拼音。
+  2. 打一个词，点菜单栏输入法菜单里的 **加词…**；取消后回到备忘录，不打字再点一次。
+  3. 打一个词加「，」，按快捷键；打一个词，用鼠标把光标点到别处，再打一个词，按快捷键；打一个词，点到别处，不打字就按快捷键。在密码框、终端里按快捷键。
+  4. 设置窗口开着、停在一个输入框里，和收进程序坞时，各在备忘录打一个词按一次；设置里开着一个对话框时按一次，再关掉那个对话框。
+- **预期**：1 设置窗口到最前面，停在「用户词库」，「添加词」的框里有刚打的几个字，加完马上打得出。2 从菜单打开也带着，第二次是空的。3 标点后面是空的；换了位置的只带后一个词，点完没打字的是空的；密码框里没反应，终端里打开是空的。4 都回到最前面，带着那个词；对话框关掉后出「添加词」。
+- **自测**：`add-word`；设置程序的 `the_page_asked_for_is_the_first_or_told_later_but_not_lost`；youmo-desk 的 `tests::the_characters_a_word_is_asked_for_of_wait_for_the_page_alone`。
+
+### HK-M35 [P1] macOS：分两段选出来的词，打过两次第三次直接出来
+- **前提**：拼音，备忘录；一个词库里没有的 2–4 字的词（比如一个人名）。
+- **操作**：同 HK-W120。
+- **预期**：第三次它排第一，空格上屏。
+
+### HK-M36 [P1] macOS：右键候选做的事能撤销，「为什么排在这」能复制
+- **前提**：拼音，备忘录。
+- **操作**：同 HK-W121 的 1–3，在备忘录里粘贴。
+- **预期**：同 HK-W121；复制的是纯文本，剪贴板历史一类的程序里也看得到。
+- **自测**：`card`（到交给剪贴板为止）。
+
+### HK-M37 [P1] macOS：自定义短语、快速输入的导入导出
+- **前提**：手机上 **自定义短语** 和 **快速输入** 各导出一个文件，拷到 Mac 上；另有一张照片改名成 `photo.txt`。
+- **操作**：同 HK-W122；导出的文件存到桌面，同名的再存一次。
+- **预期**：同 HK-W122；桌面上各只有一个文件，是后一次的。
+
+### HK-M38 [P1] macOS：输入法菜单里点「不用我的输入习惯」
+- **前提**：拼音；有一个自己的词打它的拼音排第一，和一条自定义短语。
+- **操作**：同 HK-W123，菜单是菜单栏的输入法菜单；注销再登录后再看。
+- **预期**：同 HK-W123。
+- **自测**：`habits`。
+
+### HK-M39 [P0] macOS：装安装包，照最后一页做，能打中文
+- **前提**：没装过的 Mac（虚拟机的干净克隆）；`mac/tools/package.sh` 的安装包、文字包。从浏览器下载一次，用 scp 拷一次。
+- **操作**：双击安装包，看每一页，输密码；先不注销，打开设置看首页；照最后一页注销再登录，打开设置，导入文字包，点「启用输入法」，系统问时先点「不允许」，退出「系统设置」，再点一次「启用输入法」，点「允许」；在备忘录里打 nihao 空格。再在 Intel 的 Mac 或 macOS 13 上双击一次（没有就不做）。
+- **预期**：欢迎页写着版本，最后一页说清注销和启用，写着不注销打的字会全部丢掉；注销以前设置首页说先注销，没有「启用输入法」，这时把时钟拨快、拨慢一天再打开设置也一样，注销再登录以后才有；不允许以后还是「还没启用」，允许以后几秒内自己变成「已启用」；没签名的只在浏览器下载的那次被拦，照 `docs/macos.md` 能放行。出「你好」。`/Library/Input Methods/幽默输入法.app` 和 `/Applications/幽默输入法设置.app` 属主是 root，`/Library/Application Support/Youmo` 不在。设置首页的版本和安装包一样。不合要求的 Mac 上说为什么，什么都没装。
+- **自测**：`mac/tools/try-package.py`（`package.sh --try` 每次打包都跑，在干净的虚拟机里从安装做到打出「你好」）、`mac/tools/check-package.py`（每次打包都跑）、`mac/tools/test_package.py`。
+
+### HK-M40 [P0] macOS：开着三个程序更新，不注销，旧的自己换成新的，词都在
+- **前提**：HK-M39 装好并启用；备忘录、Safari、终端都开着，选过几个词；设置窗口开着；一个版本号更高的安装包。
+- **操作**：在备忘录里打 ni 不选，装新的安装包；看旧进程多久退出，再打 nihao 空格；看系统设置里的列表；在开着的设置窗口里点一页，关掉再打开。再装一次同一个包，再装一次旧版。
+- **预期**：旧进程十秒内自己退出，框里留下 ni；接着在三个程序里都能打中文，选过的词还在前面；幽默输入法一直在列表里、还是启用的。旧的设置窗口请人重新打开，新的照常，版本是新的。
+- **自测**：`update`；`desk-socket` 的 `a_settings_program_of_another_version_has_the_engine_leave`。
+
+### HK-M41 [P1] macOS：更新到一半失败，原来的照用
+- **前提**：装着旧版。
+- **操作**：安装时强制关机；开机后打字，再装一次。用 `chflags uchg` 锁住 `/Library/Input Methods/幽默输入法.app`，装一次；解开再装。
+- **预期**：关机那次，两个程序各自不是旧版就是新版，都是完整的，能打；正好一新一旧时打开设置，打字会断断续续；再装一次成功，不留 `/Library/Application Support/Youmo`。锁住那次安装程序说失败，两个程序都还是旧版；解开后能装。
+- **自测**：`update`（上次剩下的一半）、`update-fails`（写不进磁盘、第二个换不成）、`install`（原来没装过）、`half-there`。
+
+### HK-M42 [P0] macOS：从设置里卸载，留词就只留词，不留就什么都没有
+- **前提**：选过几个词，加过一个词，改过设置，导入过主题。
+- **操作**：设置首页点「卸载」，密码那里先取消；再点一次，不勾，输密码；看下面几处；装回来，导入文字包，打那几个词。再卸载，勾上「学到的词和短语也删除」。另从装好的克隆卸一次：刚打过一个新词就卸，写着「正在卸载」时点窗口的红点、按 Cmd+Q、从程序坞退出；再锁住 `/Applications/幽默输入法设置.app`（`chflags uchg`）卸一次。
+- **预期**：取消以后什么都没变。密码框写着是幽默输入法设置在问。卸载以后两个程序都不在，`~/Library/Application Support/Youmo` 里只有 `engine` 和 `host-data`，输入法列表里没有幽默输入法，`pkgutil --pkgs` 里没有它，`~/Library` 的 `Caches`、`WebKit`、`Preferences`、`Saved Application State` 里没有它的名字。装回来以后词都在，设置是默认的；系统记着启用过，不用再加一次。勾上的那次连 `Youmo` 文件夹也没有了。正在卸载时窗口关不掉、程序退不了，做完后同上，那个新词也在。锁住的那次说出错，两个程序都还在，能打。
+- **自测**：`remove`；设置程序的 `the_two_apps_go_and_nothing_beside_them`、`an_app_that_cannot_go_leaves_both_where_they_were`、`the_program_stays_until_the_removal_is_over`、`the_words_alone_stay_or_nothing_does`、`nothing_goes_while_an_engine_may_still_write`、`what_macos_keeps_of_the_programs_goes_once_they_have_ended`；`pages`。
+
+### HK-M43 [P0] macOS：安装包装的，别的程序停在密码框时照样能打
+- **前提**：HK-M39；Safari 停在一个网页的密码框里，放在后台。
+- **操作**：在备忘录里从输入法菜单再选一次幽默输入法（进密码框时系统换成了 ABC，不一定换回来，苹果的拼音也这样），打 nihao 空格，连打一分钟。
+- **预期**：出「你好」，输入法的进程没有被系统停掉（进程号不变）。
+
 ### HK-M50 [P0] macOS：设置首页列出文字包的两个下载渠道
 - **前提**：macOS 虚拟机，输入法已启用；全新安装，没有文字包；有默认浏览器。
 - **操作**：
-  1. 在「文本编辑」里打 `n`，看没有文字包时的提示；打开设置，看首页「文字包」一行。
+  1. 在「文本编辑」里打 `n` 再按空格，看没有文字包时的提示；到「备忘录」里打 `n`，过 8 秒再回来打 `n`；打开设置，看首页「文字包」一行。
   2. 点 **GitHub 下载**，再点 **123 云盘下载**。
   3. 导入文字包，再看这一行，两个按钮再各点一次。
-- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。
+- **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入，按了空格也还在，停手 8 秒后收起；每个程序里只说一次；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。
 - **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
+
+### HK-M51 [P1] macOS：在设置首页导入语音包
+- **前提**：能听写的包（`VOICE=real` 或 `fake` 编的），文字包已导入，没有语音包；两个语音包文件在「下载」里。
+- **操作**：
+  1. 打开设置，看首页「语音包」一行；点 **导入语音包**，选基础语音包。
+  2. 再选一次同一个文件。
+  3. 选增强语音包，先点取消，再选一次、点 **替换**。
+  4. 选一个改坏了一个字节的语音包。
+- **预期**：1 导入前写着未导入、文件名样子和 CC BY-NC-SA 4.0；导入后写「基础语音包」、版本和大小，不用重启就能按住说话。2 说已经导入过，没有变化。3 问要不要换成增强语音包，写着两个包的名字和大小；取消后还是基础包，替换后写「增强语音包」。4 说文件已损坏，原来的包照用。文字包一直不受影响。
+- **Rust**：youmo-desk 的 `manage::tests::a_voice_pack_is_put_in_beside_the_text_pack_and_asks_before_it_takes_the_place_of_another`；网页部分在 `desktop/settings/test/pages.test.mjs`。
+
+## Linux
 
 ### HK-L60 [P0] Linux：设置首页列出文字包的两个下载渠道
 - **前提**：Linux 虚拟机，输入法已启用；全新安装，没有文字包；有默认浏览器。

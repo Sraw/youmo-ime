@@ -9,20 +9,25 @@
 # Needs: FA_MODEL_DIR (encoder + LLM gguf), FA_REF (funasr-rt: funasr-cli/, funasr-common/), FA_EVAL (voice-eval-mac:
 # phone/a7-20261126/rp.txt, llmspd/{sub.txt,blk12-full.txt,blk12_draft.tsv,clipscore.py,rt/funasr-cli-r.cpp},
 # phone/pseg3/blk12/meta.jsonl), FA_PY (a
-# python with voice-eval's scorer's packages).
+# python with voice-eval's scorer's packages). FA_HOST_ARCH: only for these instructions.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 M=${FA_MODEL_DIR:-$HOME/models/asr/fun-asr-nano-2512-q4}
 R=${FA_REF:-$HOME/models/asr/src/funasr-rt}
 V=${FA_EVAL:-$HOME/voice-eval-mac}
 CM=${CMAKE_BIN:-$HOME/Library/Android/sdk/cmake/3.31.6/bin}
-B=$here/build/host
-O=$here/build/golden
+# both of Android's variants, one after the other
+if [ -z "${FA_HOST_ARCH:-}" ]; then
+  for a in armv8.2-a+dotprod+fp16 armv8.6-a+dotprod+fp16+i8mm; do echo "== $a"; FA_HOST_ARCH=$a "$0" "$@"; done
+  exit
+fi
+B=$here/build/host-$FA_HOST_ARCH
+O=$here/build/golden-$FA_HOST_ARCH
 mkdir -p "$B" "$O"
 steps=${*:-whole ticks ticks-draft blk12 abort seam-long badpack}
 
 "$CM/cmake" -S "$here/src/main/cpp" -B "$B" -G Ninja -DCMAKE_MAKE_PROGRAM="$CM/ninja" -DCMAKE_BUILD_TYPE=Release \
-  -DFETCHCONTENT_BASE_DIR="$here/build/deps" -DFA_KLEIDIAI=OFF -DFA_REF_INCLUDE="$R/funasr-common" \
+  -DFETCHCONTENT_BASE_DIR="$here/build/deps" -DFA_KLEIDIAI=OFF -DFA_HOST_ARCH="$FA_HOST_ARCH" -DFA_REF_INCLUDE="$R/funasr-common" \
   -DFA_REF_CLIS="$R/funasr-cli/funasr-cli.cpp;$V/llmspd/rt/funasr-cli-r.cpp" > "$O/cmake.log"
 "$CM/ninja" -C "$B" fa-replay ref-funasr-cli ref-funasr-cli-r > "$O/build.log"
 

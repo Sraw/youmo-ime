@@ -1,12 +1,14 @@
 use super::*;
 use crate::home::COMMON_WORDS;
-use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack};
+use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack, voice_pack};
 use crate::system::Computer;
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
-use youmo_pack::built::TEXT_MIN_VERSION;
+use youmo_pack::built::{
+    FUN, TEXT_MIN_VERSION, VOICE_FORMAT, VOICE_FUN_FORMAT, VOICE_FUN_MIN_VERSION, VOICE_MIN_VERSION,
+};
 use youmo_pack::testing::scratch;
 use youmo_typist::typist::{WordKind, lock_user_dir};
 
@@ -28,7 +30,7 @@ impl Engine {
     fn beside(root: &Path, shared: Option<&Path>, free: fn(&Path) -> Option<u64>) -> Engine {
         let mut home = Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap();
         home.shared = shared.map(Path::to_owned);
-        let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, free };
+        let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, voice: false, free };
         let mut e = Engine { home, desk: None, manager: Manager::new(about) };
         let Engine { home, desk, manager } = &mut e;
         let _ = manager.start(&mut Here { home, desk, offset_ms: 0 });
@@ -2056,5 +2058,61 @@ fn a_pipe_picked_as_a_file_is_refused_and_holds_nobody() {
         let said = if file == "bases" { e.base_file(&pipe) } else { said };
         assert_eq!(said["error"], "not_a_file", "{file}");
     }
+    e.close();
+}
+
+#[test]
+fn a_voice_pack_is_put_in_beside_the_text_pack_and_asks_before_it_takes_the_place_of_another() {
+    let root = scratch("manage-voice-pack");
+    let mut e = Engine::open(&root);
+    let file = root.join("voice.youmopack");
+    let base = |version, more: &[u8]| voice_pack(PackKind::Voice.engine(), version, VOICE_FORMAT, more);
+    let read = |e: &mut Engine, bytes: &[u8]| {
+        fs::write(&file, bytes).unwrap();
+        e.ask(json!({"do": "pack.file", "path": file}))
+    };
+    assert_eq!(e.ok(json!({"do": "state"}))["voice_pack"], Json::Null);
+    assert_eq!(read(&mut e, &base(VOICE_MIN_VERSION, b"one"))["error"], json!("pack.voice"), "it cannot listen");
+
+    e.manager.about.voice = true;
+    let is = |e: &mut Engine| e.ok(json!({"do": "state"}))["voice_pack"].clone();
+    assert_eq!(is(&mut e), json!({"is": "missing"}));
+    let first = read(&mut e, &base(VOICE_MIN_VERSION + 1, b"one"));
+    assert_eq!((&first["voice"], &first["now"]), (&json!(true), &Json::Null), "{first}");
+    assert_eq!(is(&mut e), json!({"is": "missing"}), "read and not in use");
+    assert_eq!(e.error(json!({"do": "pack.use", "token": first["token"]})), "gone", "it is no text pack");
+
+    let put = |e: &mut Engine, bytes: &[u8]| {
+        let read = read(e, bytes);
+        assert!(read.get("error").is_none(), "{read}");
+        // as macOS's settings program does with its copy
+        fs::remove_file(root.join("voice.youmopack")).unwrap();
+        (read["now"].clone(), e.ask(json!({"do": "pack.voice", "token": read["token"]})))
+    };
+    let (_, done) = put(&mut e, &base(VOICE_MIN_VERSION + 1, b"one"));
+    assert_eq!((&done["version"], &done["same"]), (&json!(VOICE_MIN_VERSION + 1), &json!(false)), "{done}");
+    let ready =
+        |version, bytes, enhanced| json!({"is": "ready", "version": version, "bytes": bytes, "enhanced": enhanced});
+    assert_eq!(is(&mut e), ready(VOICE_MIN_VERSION + 1, 3, false));
+    let (now, done) = put(&mut e, &base(VOICE_MIN_VERSION + 1, b"one"));
+    assert_eq!((now, &done["same"]), (Json::Null, &json!(true)));
+
+    // a newer one of the same kind takes its place unasked
+    assert_eq!(put(&mut e, &base(VOICE_MIN_VERSION + 2, b"two")).0, Json::Null);
+    assert_eq!(read(&mut e, &base(VOICE_MIN_VERSION, b"old"))["now"]["version"], json!(VOICE_MIN_VERSION + 2));
+    let fun = voice_pack(FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT, b"three");
+    let (now, _) = put(&mut e, &fun);
+    assert_eq!((&now["version"], &now["enhanced"]), (&json!(VOICE_MIN_VERSION + 2), &json!(false)));
+    assert_eq!(is(&mut e), ready(VOICE_FUN_MIN_VERSION, 5, true));
+
+    let mut damaged = base(VOICE_MIN_VERSION + 3, &[7; 5_000]);
+    let at = damaged.windows(100).position(|w| w == [7; 100]).unwrap();
+    damaged[at] = 8;
+    assert_eq!(put(&mut e, &damaged).1["error"], json!("pack.damaged"));
+    let old = read(&mut e, &base(VOICE_MIN_VERSION - 1, b"old"));
+    assert_eq!((&old["error"], &old["voice"]), (&json!("pack.older"), &json!(true)));
+    assert_eq!(is(&mut e), ready(VOICE_FUN_MIN_VERSION, 5, true), "as it was");
+    let state = e.ok(json!({"do": "state"}));
+    assert_eq!((&state["pack"]["is"], &state["open"]), (&json!("ready"), &json!(true)), "the text pack too");
     e.close();
 }

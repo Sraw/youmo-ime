@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- macOS takes an input method only with .inputmethod. in it; never changed once given out, as the user's choice
+	     of input sources names it -->
+	<key>CFBundleIdentifier</key>
+	<string>io.github.sraw.inputmethod.youmo</string>
+	<key>CFBundleExecutable</key>
+	<string>Youmo</string>
+	<key>CFBundleName</key>
+	<string>幽默输入法</string>
+	<key>CFBundleDisplayName</key>
+	<string>幽默输入法</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@BUILD@</string>
+	<!-- as the settings program says it: a test build's has -test.<n> -->
+	<key>YoumoVersion</key>
+	<string>@SHOWN@</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>InputMethodConnectionName</key>
+	<string>io.github.sraw.inputmethod.youmo_Connection</string>
+	<key>InputMethodServerControllerClass</key>
+	<string>YoumoController</string>
+	<key>TISInputSourceID</key>
+	<string>io.github.sraw.inputmethod.youmo</string>
+	<key>TISIntendedLanguage</key>
+	<string>zh-Hans</string>
+	<!-- in the menu bar and the list of input sources; one colour, which the system turns light on a dark bar -->
+	<key>tsInputMethodIconFileKey</key>
+	<string>menu.pdf</string>
+	<key>TISIconIsTemplate</key>
+	<true/>
+	<key>TICapsLockLanguageSwitchCapable</key>
+	<true/>
+	<key>tsInputMethodCharacterRepertoireKey</key>
+	<array>
+		<string>Hans</string>
+	</array>
+</dict>
+</plist>

@@ -258,6 +258,17 @@ uint32_t fa_cpu_missing(void) {
     return m;
 #elif defined(__aarch64__) && defined(__APPLE__)
     return 0;
+#elif (defined(__x86_64__) || defined(_M_X64)) && !defined(__ANDROID__)
+    // all that ggml's x86 backend is built for here, and the system keeping AVX's registers
+    unsigned a, b, c, d, lo, hi;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "0"(1), "2"(0));
+    const unsigned need = 1u << 12 | 1u << 27 | 1u << 28 | 1u << 29;  // FMA, OSXSAVE, AVX, F16C
+    if ((c & need) != need) return FA_CPU_AVX2;
+    __asm__ volatile("xgetbv" : "=a"(lo), "=d"(hi) : "c"(0));
+    if ((lo & 6) != 6) return FA_CPU_AVX2;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "0"(7), "2"(0));
+    const unsigned need7 = 1u << 5 | 1u << 8;  // AVX2, BMI2
+    return (b & need7) == need7 ? 0 : FA_CPU_AVX2;
 #else
     return FA_CPU_ASIMDDP | FA_CPU_ASIMDHP | FA_CPU_FPHP;
 #endif

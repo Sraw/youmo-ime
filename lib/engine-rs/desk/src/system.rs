@@ -1,6 +1,7 @@
 //! What the engine's process asks of the system it runs on: all that differs between the desktops, answered by each.
 
 use crate::bindings::Combo;
+use crate::voice::Listener;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -117,6 +118,16 @@ pub trait System {
     /// The shortcuts pressed with Alt, at the start and whenever they changed, for a text service that has to ask its
     /// programs for them ahead.
     fn keys_with_alt(&self, _keys: &[Combo]) {}
+
+    /// What listens to a talk; None: this system has no voice.
+    fn listener(&self) -> Option<Listener> {
+        None
+    }
+
+    /// Whether a screen reader is on: its users tap Control to silence it.
+    fn reads_aloud(&self) -> bool {
+        false
+    }
 
     /// Starts the settings program on `page`, or brings the one there to the front.
     fn open_settings(&self, page: &str) -> Result<(), String>;

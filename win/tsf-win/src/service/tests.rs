@@ -192,7 +192,7 @@ impl Model {
                 Answer::Shown(self.shown())
             }
             Request::Menu => Answer::Menu(Vec::new()),
-            Request::MenuPick { .. } => Answer::Shown(self.shown()),
+            Request::MenuPick { .. } | Request::Voice(_) => Answer::Shown(self.shown()),
         })
     }
 }

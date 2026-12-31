@@ -1,5 +1,5 @@
 //! The settings program. The page in its window asks the engine's process for everything, through [engine]: this one
-//! opens no engine, writes none of the user's data, and connects to nothing.
+//! opens no engine, writes none of the user's data, and connects to nothing. On Windows (macOS: [mac]):
 //!
 //! `youmo-settings [home|quick|add]`: the page to begin with; a second one brings the first to the front and ends.
 //! `youmo-settings leave [forget]`: for the uninstaller, no window: the input method out of the user's list, and all the
@@ -9,10 +9,15 @@
 //! `youmo-settings diagnosis`: a test build's logs and state into a zip on the desktop, no window but a box.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn main() {
-    eprintln!("Windows only");
+    eprintln!("Windows and macOS only");
     std::process::exit(2);
+}
+
+#[cfg(target_os = "macos")]
+fn main() {
+    mac::main();
 }
 
 #[cfg(windows)]
@@ -23,6 +28,8 @@ mod diagnosis;
 mod engine;
 #[cfg(windows)]
 mod files;
+#[cfg(target_os = "macos")]
+mod mac;
 #[cfg(windows)]
 mod system;
 #[cfg(windows)]

@@ -34,6 +34,7 @@ const NORMAL_KEPT: &str = "normal_mode_theme_kept";
 pub const AUTOCORRECT: &str = "desk_english_autocorrect";
 // a computer's own as well
 const PAGE_KEYS: &str = "desk_page_keys";
+const VOICE_KEY: &str = "desk_voice_key";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
@@ -58,6 +59,8 @@ pub struct Settings {
     pub shortcuts: Bindings,
     /// The keys that turn the page back and on, beside `-` `=`.
     pub page_keys: Option<(char, char)>,
+    /// The key to speak by, as the setting has it ([crate::voice::key]).
+    pub voice_key: String,
     /// What was left out, and why.
     pub wrong: Vec<String>,
     /// Nobody's: settings.json is not read yet, or does not read.
@@ -97,6 +100,7 @@ impl Default for Settings {
             autocorrect: false,
             shortcuts: Bindings::default(),
             page_keys: None,
+            voice_key: String::new(),
             wrong: Vec::new(),
             stand_in: true,
         }
@@ -165,6 +169,7 @@ impl Settings {
                         _ => None,
                     }
                 }
+                (_, Value::Text(t), VOICE_KEY) => out.voice_key.clone_from(t),
                 (_, Value::Text(t), DESK_SHORTCUTS) => {
                     let (set, wrong) = Bindings::read(t);
                     out.shortcuts = set;

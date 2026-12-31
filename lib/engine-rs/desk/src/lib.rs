@@ -16,6 +16,7 @@ pub mod run;
 pub mod settings;
 pub mod system;
 pub mod talk;
+pub mod voice;
 
 use before::{Just, Stands};
 use bindings::{Act, Bindings, Through};
@@ -24,6 +25,7 @@ use card::Held;
 use settings::{HABITS, Settings};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
+use voice::Voice;
 use youmo_board::hardware_keys::{HardwareKeys, Switching, TakenKey};
 use youmo_board::hardware_shortcuts::{self as shortcuts, Action, Press};
 use youmo_engine::runtime::im;
@@ -33,6 +35,7 @@ use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, Went, to_sink};
 use youmo_wire::message::{
     Answer, Before, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown, TELLS_MS,
+    VOICE_PROTO, VoiceAsk,
 };
 use youmo_wire::{PROTO, speaks};
 
@@ -74,6 +77,8 @@ struct Client {
     // its own, as another's would tell how much was typed there
     page: Page,
     program: Program,
+    // hears of a talk
+    voice: bool,
 }
 
 /// What its number in the answers stands for.
@@ -134,6 +139,9 @@ pub struct Desk {
     clipboard: Option<fn(&str) -> bool>,
     // the candidate the highlight was moved to, on the list of that number ([Typist::lists])
     moved: (u64, usize),
+    voice: Option<Voice>,
+    // of the message heard last
+    now_ms: u64,
 }
 
 impl Desk {
@@ -174,6 +182,8 @@ impl Desk {
             undo: None,
             clipboard: None,
             moved: (0, 0),
+            voice: None,
+            now_ms: 0,
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -323,7 +333,7 @@ impl Desk {
             if !speaks(proto) {
                 return Some(Answer::Refused { proto: PROTO });
             }
-            self.greeted(connection, client, e.seq);
+            self.greeted(connection, client, e.seq, proto >= VOICE_PROTO);
             let (version, chinese) = (self.version.clone(), self.mode());
             return Some(Answer::Welcome { proto: PROTO, version, chinese, notes: self.notes });
         }
@@ -333,6 +343,8 @@ impl Desk {
         }
         client.last = e.seq;
         let id = client.id;
+        self.now_ms = now_ms;
+        self.hear_voice(now_ms);
         if let Request::Before { context, text } = &e.request {
             // of a field left since it is nobody's, and takes no field from another
             if self.focus == Some((id, *context)) {
@@ -342,7 +354,9 @@ impl Desk {
             return None;
         }
         let was = self.kind();
-        if let Request::Focus { context: Some(context), field } = e.request {
+        if let Request::Focus { context: Some(context), field } | Request::Voice(VoiceAsk { context, field, .. }) =
+            e.request
+        {
             self.clients.get_mut(&connection)?.told = Some((context, field));
         }
         // a line of the menu is kept for good, so it is only the user's
@@ -366,6 +380,7 @@ impl Desk {
         | Request::Key { context, .. }
         | Request::Seen { context, .. }
         | Request::Focus { context: Some(context), .. }
+        | Request::Voice(VoiceAsk { context, .. })
         | Request::Mode { context: Some(context), .. }
         | Request::MenuPick { context: Some(context), .. } = e.request
         {
@@ -415,7 +430,11 @@ impl Desk {
         let shown = match &e.request {
             Request::Key { key, .. } => {
                 self.tells(key);
-                self.key(key)
+                match self.voice_key(key) {
+                    voice::Went::On => self.key(key),
+                    voice::Went::Began => self.key(key).and_then(|s| self.fold(s)),
+                    voice::Went::Dropped => Ok(taken(self.now())),
+                }
             }
             Request::Seen { key, .. } => {
                 self.note(key);
@@ -448,6 +467,27 @@ impl Desk {
             Request::Choose { context, .. } if here(*context, self) => Ok(self.now()),
             Request::Menu => return Some(Answer::Menu(self.menu())),
             Request::MenuPick { id, .. } => self.menu_pick(id),
+            Request::Voice(ask) => {
+                if self.kind() != was {
+                    self.leave();
+                    self.take_focus((id, ask.context));
+                }
+                let hears = self.hears_voice();
+                let (began, put) = match &mut self.voice {
+                    Some(voice) if hears && !self.focus.is_none_or(|f| f.0 != id) => {
+                        voice.asked((id, ask.context), ask, now_ms)
+                    }
+                    _ => (false, None),
+                };
+                if let Some(put) = put {
+                    self.stands.put(&put, 0, self.mode());
+                }
+                if let Some(voice) = &mut self.voice {
+                    voice.turn(now_ms);
+                }
+                let now = self.now();
+                if began { self.fold(now) } else { Ok(now) }
+            }
             Request::Focus { context: Some(context), .. } => {
                 if self.kind() != was {
                     // the same field turned into another kind
@@ -458,6 +498,7 @@ impl Desk {
             }
             Request::Focus { context: None, .. } if self.focus.is_some_and(|f| f.0 == id) => {
                 self.leave();
+                self.voice_left(None);
                 Ok(Shown::default())
             }
             // nothing there shows which it is, so nothing changes either
@@ -514,8 +555,11 @@ impl Desk {
         if !self.holds(id) {
             return Some(self.elsewhere());
         }
-        // a notice stays while the keys it came by are held and let go
-        let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
+        // a notice stays while the keys it came by are held and let go, and while a talk's words are fetched
+        let stays = match &e.request {
+            Request::Key { key, .. } => key.up || key.repeat,
+            other => matches!(other, Request::Voice(_)),
+        };
         self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
         let types = matches!(e.request, Request::Key { .. } | Request::Pick { .. } | Request::Turn { .. });
         if let Some((notice, _)) = self.notice.filter(|_| types && self.tip.is_empty() && !self.kind().secret) {
@@ -598,6 +642,15 @@ impl Desk {
     fn told(&mut self, shown: Shown) -> Shown {
         let mut shown = Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown };
         shown.vertical = self.settings.vertical.unwrap_or(shown.vertical);
+        if let (true, Some(voice), Some(field)) = (self.kind().secret, &mut self.voice, self.focus) {
+            voice.drop_in(field, self.now_ms);
+        }
+        if self.hears_voice()
+            && let (Some(voice), Some(field)) = (&mut self.voice, self.focus)
+        {
+            voice.told(field, &mut shown, self.now_ms);
+            self.tip.clone_from(&shown.tip);
+        }
         shown.aux.extend(self.tabs());
         shown.highlighted = shown.highlighted.map(|first| self.lit().map_or(first, |at| at as u32));
         shown.card = self.card.as_ref().map(|c| Box::new(c.card.clone()));
@@ -634,6 +687,69 @@ impl Desk {
     /// Not in a secret field: nothing is composed there.
     pub fn chinese(&self) -> bool {
         self.mode() && !(self.focus.is_some() && self.kind().secret)
+    }
+
+    /// Who listens, and by which key; None: nobody.
+    pub fn set_voice(&mut self, voice: Option<Voice>) {
+        self.voice = voice;
+    }
+
+    /// Whether a talk is on, or its words on their way.
+    pub fn talks(&self) -> bool {
+        self.voice.as_ref().is_some_and(Voice::talks)
+    }
+
+    /// What was said since, and what is to be forgotten by now.
+    pub(crate) fn hear_voice(&mut self, now_ms: u64) {
+        if let Some(voice) = &mut self.voice {
+            voice.turn(now_ms);
+        }
+    }
+
+    pub fn has_voice(&self) -> bool {
+        self.voice.is_some()
+    }
+
+    /// A keysym; 0: none.
+    pub fn set_voice_key(&mut self, key: i32) {
+        if let Some(voice) = &mut self.voice {
+            voice.set_key(key);
+        }
+    }
+
+    /// Whether a tap of the voice key begins a talk; held, it always does.
+    pub fn set_taps(&mut self, taps: bool) {
+        if let Some(voice) = &mut self.voice {
+            voice.set_taps(taps);
+        }
+    }
+
+    // whether the text service in whose field the user is knows of talks, and may have one there
+    fn hears_voice(&self) -> bool {
+        let id = self.focus.map(|f| f.0);
+        !self.kind().secret && self.clients.values().any(|c| Some(c.id) == id && c.voice)
+    }
+
+    fn voice_key(&mut self, key: &Key) -> voice::Went {
+        let hears = self.hears_voice();
+        match (&mut self.voice, self.focus) {
+            (Some(voice), Some(field)) if hears => voice.key(field, key, self.now_ms),
+            _ => voice::Went::On,
+        }
+    }
+
+    // Before a talk what was being typed goes in as its letters, as at a switch of the mode.
+    fn fold(&mut self, shown: Shown) -> Result<Shown, String> {
+        self.typist.reset()?;
+        let letters = shown.preedit.replace(' ', "");
+        Ok(Shown { commit: shown.commit + &letters, ..self.now() }).map(|s| Shown { taken: shown.taken, ..s })
+    }
+
+    // the user is in the field `to`, or in none
+    fn voice_left(&mut self, to: Option<Field>) {
+        if let Some(voice) = &mut self.voice {
+            voice.left(to, self.now_ms);
+        }
     }
 
     // the kind of the field typed in now
@@ -695,11 +811,11 @@ impl Desk {
     }
 
     // a client greeting anew has given up the keys it had out, and what they typed
-    fn greeted(&mut self, connection: u32, id: u64, seq: u64) {
+    fn greeted(&mut self, connection: u32, id: u64, seq: u64, voice: bool) {
         self.clients.retain(|_, c| c.id != id);
         // past any number it had before: it heard no more pages than it asked
         let page = Page { number: seq as u32, words: Vec::new(), card: None };
-        self.clients.insert(connection, Client { id, last: seq, told: None, page, program: Program::Unknown });
+        self.clients.insert(connection, Client { id, last: seq, told: None, page, program: Program::Unknown, voice });
         if self.focus.is_some_and(|f| f.0 == id) {
             self.leave();
         }
@@ -714,6 +830,7 @@ impl Desk {
     fn take_focus(&mut self, field: Field) {
         if self.focus != Some(field) {
             self.leave();
+            self.voice_left(Some(field));
             self.focus = Some(field);
             self.order_asked = false;
             let kind = self.kind();
@@ -762,6 +879,7 @@ impl Desk {
     // terminal: one of those has its field while the user is in it.
     fn outside(&mut self, connection: u32) {
         self.leave();
+        self.voice_left(None);
         let terminal = self.clients.get(&connection).is_some_and(|c| c.program == Program::Terminal);
         let _ = self.typist.set_terminal(terminal);
         let _ = self.typist.tell_field_kind(false);
@@ -781,6 +899,12 @@ impl Desk {
     }
 
     fn would_take(&self, key: &Key) -> bool {
+        if self.hears_voice()
+            && let (Some(voice), Some(field)) = (&self.voice, self.focus)
+            && voice.wants(field, key)
+        {
+            return true;
+        }
         let Some(key) = &self.through(key) else { return self.ends_english(key) };
         if self.kind().secret {
             return false;
@@ -1325,6 +1449,7 @@ fn shown(r: Reply, taken: bool) -> Shown {
         page: 0,
         card: None,
         look: None,
+        voice: None,
     }
 }
 

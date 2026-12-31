@@ -1,0 +1,34 @@
+[package]
+name = "youmo-engine-mac"
+description = "What the macOS input method decides in Rust, exported through UniFFI for its Swift shell"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# libyoumo_mac.a is linked into the app; the cdylib is for UniFFI's Swift generator
+name = "youmo_mac"
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[features]
+# what the self-test program breaks on purpose; never in an app
+faults = []
+# the app has youmo-voice beside it
+voice = []
+# which says made-up words, to try where they go; never in an app given out
+fake-voice = ["voice"]
+
+[dependencies]
+uniffi = "0.33"
+youmo-board = { path = "../board" }
+youmo-desk = { path = "../desk" }
+youmo-desk-socket = { path = "../desk-socket", features = ["engine"] }
+youmo-desk-ui = { path = "../desk-ui" }
+youmo-pack = { path = "../pack" }
+youmo-scene = { path = "../scene" }
+youmo-wire = { path = "../wire" }
+
+[lints]
+workspace = true

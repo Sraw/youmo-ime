@@ -826,16 +826,39 @@ function itself 7–300 ns.
   leaving, and ends where it does not get it: it never learns in memory beside another. Then it holds `run.lock` beside
   the sockets, takes away those an engine before left, listens, and only then opens. A folder that cannot be written has
   no lock: it types there and keeps nothing; one that can and yet gives no lock ends it. Its shell hears of an end that
-  is not a leaving by `System::ended`; on macOS, where the shell is in the process, one that could not start lives on
-  without an engine, every key the program's, until another build is installed. No note has the folder's path. Once it
+  is not a leaving, and of why, by `System::ended`; on macOS, where the shell is in the process, one that fails in its
+  first minute is started once again, and after a second time the process lives on without an engine, every key the
+  program's, until another build is installed. No note has the folder's path. Once it
   listens it writes where into `run.path` in the user's folder, so a session whose runtime folder is another finds the
   one engine. `typing.sock` and `admin.sock` let in this user alone, by the socket's own word for who is there. An
   engine looks at its own program file every three seconds and leaves once it is another (`watch`), and so it does once
   its sockets are gone or others stand there; a settings program of another version asks it to (`hello`, `leave`),
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
+- Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
+  program has it: macOS in an app built with `VOICE=fake` or `real`). `desk`'s `voice` is the talk: the
+  voice key (`desk_voice_key`, by `voice::key`: right Ctrl, on a Mac right Option, another, or none; the settings page has
+  the line only where the engine can listen) held for 250 ms listens until it is let go and only then puts all of it in; a
+  tap listens until the next and puts each sentence in as it is said. The key itself always reaches the program, and with
+  another key or a click it is no voice key; a lift the system never told of is a lift, never a tap. While `Shown.voice` is
+  there the text service asks again after `again_ms`, with whether `Voice::key` is down. A sentence is a `Piece` with a
+  number, given until the text service says it is in the field, and to that field alone, where it waits ten seconds for the
+  user to come back; any key puts in what shows, Esc puts it away, a password field drops it all.
+  `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
+  do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
+  count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
+- `desk-voice` (`youmo-desk-voice`): the process that has the microphone, spoken to in lines (`line`). `guard` closes the
+  microphone, whatever the engine does: a second unasked, a minute of silence, ten minutes, the machine having slept or its
+  clock set, or its input ended. It is looked at in a thread of its own and the orders are read in another, so a recognizer
+  that hangs keeps nothing open. The engine's side (`desk`'s `voice::process`) starts, reads and watches it in threads too,
+  and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
+  said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds (five before the first) is gone: the
+  talk ends with what was heard. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
+  is opened only once the pack is there and has room; `--fake` makes words up. The settings page puts the voice pack in
+  (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
+  replaced goes at the next talk, by `youmo-voice`, which alone has its files open.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
-  window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
+  window's content (`page`), what goes into the field (`reply`, `spaces`, `voice`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says
   (`spoken`). It never needs `desk` (`tests/crates.rs`).
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
@@ -923,6 +946,15 @@ function itself 7–300 ns.
   engine's own folder. Any other end is closed unanswered. The data folder has a label (`common`'s `label.rs`) that lets nothing below medium read it, put on at each
   start of the engine over what is there too, links not followed (what they lead to stays as it is, and the log says so); WebView2's own folder is let be, as its sandboxed
   processes read it. A file is named only by the program's own side: the page can ask for none.
+- `desktop/settings` on macOS (`mac.rs`, `mac/`): the same pages in a WKWebView. `door` asks the input method over
+  `admin.sock`, and starts it with `open -g` where it does not run, or says at once why it cannot be, or that it
+  runs without one; there is no engine in the program. `passed`: a picked file goes through `run/in`, gone as soon as the engine has answered (which has a file it reads on open by then), and a written one through `run/out`, as macOS lets only the
+  program its user picked it in at it. `kinds`, which files a page can ask for, is Windows' too. The input method's menu
+  leaves the page to show in `run/page`, which the program reads as it comes to the front. `mac/tools/build.sh settings`
+  makes the app; `examples/ask` is what the self-test asks by. `removal` takes the input method out, macOS having no
+  place to do it: the two apps by an administrator's password (`remove-apps`, a process of its own that is told nothing to run, since any program can start it),
+  then, once the engine has seen its file gone, written and let go of `data.lock`, the user's folder but for `engine` and
+  `host-data` where the words stay, and after this program's end what macOS keeps by the two names. Until that is done the window does not close and the program does not quit.
 - `desktop/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
   (`capabilities/window.json` is empty) and a CSP of its own files; it calls the commands of `window.rs`: `ask` (passed to the
@@ -1024,6 +1056,24 @@ function itself 7–300 ns.
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
   `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/keys.md).
+- `ffi-mac` (`youmo-engine-mac`, `libyoumo_mac.a`): the macOS input method's engine and what its shell (`mac/`) decides,
+  exported to Swift by UniFFI. `engine`: `mac_open` starts `desk-socket`'s `serve` on a thread of its own, and `MacEngine`
+  speaks to it through `wire`'s `Link` over `inside`, so a key waits 400 ms at most (150 ms just after a miss); its answer (`MacShown`) is only what
+  goes into the program's text and whether there is a window. A key the program gets ends what is composed first; an
+  engine that answers no more leaves the letters without their spaces, and the rest of that word is the program's. The
+  window is `board`'s, measured by the shell (`MacMeasure`). `MacWindow` has with its scene where each item and arrow is and
+  what a screen reader is told; what the mouse did comes back as `MacDid`, by the page it was on. A click begins another word, and is told as a key of no name (which also parts two words 加词 would join),
+  as is a letter the engine does not get, so that a Shift held with it is no tap. `border`: no panic reaches Swift, where
+  its message, which may quote what is typed, would go into the crash report; the letters go in as for an engine lost. At the first letter of a word the text before the cursor is
+  asked for and told (`Request::Before`), in no password field, terminal or unknown program; a
+  client may only be called on the main thread, so the key waits for it, and a program that took over 30 ms is not asked again
+  for a minute. macOS may activate another field inside that wait: the key is then its program's. `faults`,
+  behind a feature, is what the self-test breaks. The rest is values in and values out. `keys`: an event as fcitx's keysym and states, with
+  Windows' virtual key beside it, by which every computer keeps its shortcuts: a letter or mark by what the layout has on
+  the key, a digit by the key's place; a Shift is down or up by its own device bit. `field`: a password by the program and
+  by who has secure input on, another program's only where that is one of its own, behind and by another name. `fields`: which field is typed in, by its program and name, as macOS may drop and remake a
+  controller, or end and begin a session, at every key; a field let go is left after 150 ms or once another is typed in.
+  `place`: the caret's line from points to px of its screen and the window's corner back, a caret on no screen not believed.
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, on all three platforms; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. Android asks it through `letter_door.rs`

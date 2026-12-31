@@ -1303,6 +1303,8 @@ dependencies = [
  "sha2",
  "youmo-backup",
  "youmo-board",
+ "youmo-desk-ui",
+ "youmo-desk-voice",
  "youmo-engine",
  "youmo-host",
  "youmo-kept",
@@ -1339,6 +1341,22 @@ dependencies = [
  "youmo-board",
  "youmo-scene",
  "youmo-wire",
+]
+
+[[package]]
+name = "youmo-desk-voice"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "youmo-board",
+ "youmo-desk",
+ "youmo-engine",
+ "youmo-pack",
+ "youmo-typist",
+ "youmo-voice",
 ]
 
 [[package]]
@@ -1414,6 +1432,20 @@ name = "youmo-engine-kernel"
 version = "0.1.0"
 dependencies = [
  "youmo-engine",
+]
+
+[[package]]
+name = "youmo-engine-mac"
+version = "0.1.0"
+dependencies = [
+ "uniffi",
+ "youmo-board",
+ "youmo-desk",
+ "youmo-desk-socket",
+ "youmo-desk-ui",
+ "youmo-pack",
+ "youmo-scene",
+ "youmo-wire",
 ]
 
 [[package]]

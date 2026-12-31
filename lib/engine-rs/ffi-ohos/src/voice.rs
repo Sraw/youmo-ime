@@ -35,7 +35,7 @@ const TICK_MS: i64 = 50;
 const LANGUAGE_MS: u64 = 1000;
 // the models kept after a talk, so the next one soon is instant; the enhanced pack's 700 MB let go sooner
 const KEEP_MS: u64 = 2 * 60 * 1000;
-const FUN_KEEP_MS: u64 = 60 * 1000;
+pub(crate) const FUN_KEEP_MS: u64 = 60 * 1000;
 // the enhanced pack's slowest load seen, with room
 const LOAD_WAIT_MS: u64 = 30_000;
 

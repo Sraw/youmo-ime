@@ -2,7 +2,7 @@
 //! (harmony/voice/door.h): sherpa-onnx's streaming recognizer and silero, Fun-ASR-Nano, the polish tagger. Settings
 //! as Android's `VoiceEngine`, `FunEngine` and `VoicePolisher`.
 
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -154,13 +154,6 @@ struct Door {
 
 const DOOR_VERSION: u32 = 2;
 
-unsafe extern "C" {
-    fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
-    fn dlsym(lib: *mut c_void, name: *const c_char) -> *mut c_void;
-    fn dlerror() -> *const c_char;
-}
-const RTLD_NOW: c_int = 2;
-
 fn text(p: *const c_char) -> String {
     // SAFETY: NUL-terminated by the library, read before its next call
     if p.is_null() { String::new() } else { unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned() }
@@ -170,27 +163,16 @@ fn said(why: &[c_char]) -> String {
     text(why.as_ptr())
 }
 
-/// libyoumo_voice.so's table: loaded at the first talk and kept, a failure tried again at the next.
+/// The voice library's table: found at the first talk and kept, a failure tried again at the next.
 fn door() -> Result<&'static Door, String> {
     static DOOR: OnceLock<&'static Door> = OnceLock::new();
     if let Some(d) = DOOR.get() {
         return Ok(d);
     }
     // SAFETY: the table is door.h's, static in the library, which is never unloaded
-    let d = unsafe {
-        let lib = dlopen(c"libyoumo_voice.so".as_ptr(), RTLD_NOW);
-        if lib.is_null() {
-            return Err(format!("libyoumo_voice.so: {}", text(dlerror())));
-        }
-        let table = dlsym(lib, c"youmo_voice_door".as_ptr());
-        if table.is_null() {
-            return Err("libyoumo_voice.so: no youmo_voice_door".into());
-        }
-        let get = std::mem::transmute::<*mut c_void, unsafe extern "C" fn() -> *const Door>(table);
-        &*get()
-    };
+    let d = unsafe { &*crate::voice_door()?.cast::<Door>() };
     if d.version != DOOR_VERSION || (d.size as usize) < size_of::<Door>() {
-        return Err(format!("libyoumo_voice.so's table {} of {} bytes", d.version, d.size));
+        return Err(format!("the voice library's table {} of {} bytes", d.version, d.size));
     }
     Ok(DOOR.get_or_init(|| d))
 }
@@ -656,6 +638,14 @@ impl TaggerModel for TaggerOrt {
 // Every model's here, where Android's have two and three: in a Mate X8's keyboard process a decode on two threads or more
 // took eleven times as long as on one, and in the App's as long as on one
 pub const THREADS: i32 = 1;
+// a computer's cores are its own: the enhanced recognizer's sentences wait for each other on one
+fn fun_threads() -> i32 {
+    if cfg!(target_env = "ohos") {
+        THREADS
+    } else {
+        std::thread::available_parallelism().map_or(1, |n| n.get().min(4) as i32)
+    }
+}
 const BEAM: i32 = 16;
 const RULE2_SILENCE_S: f32 = 1.2;
 const FA_REPACK: u32 = 1 | 2;
@@ -843,7 +833,7 @@ impl Loader for PackLoader {
                 unsafe { (door.sherpa_on_thread_start)(None) };
                 (Some(r.map_err(no_model)?), None)
             }
-            Engine::Fun => (None, Some(Box::new(Self::fun(&dir, THREADS)?))),
+            Engine::Fun => (None, Some(Box::new(Self::fun(&dir, fun_threads())?))),
         };
         // voice input without the polish rather than none
         let polish = Self::polish(&dir).inspect_err(|e| crate::voice_log(&format!("polish: {e}"))).ok();

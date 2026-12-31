@@ -74,7 +74,8 @@ pub fn serve(
     // one that panics does not keep the process past the next build
     let _ = catch_unwind(AssertUnwindSafe(|| system.ended(code, why)));
     if !lives_on(sockets.typing, start.elapsed()) {
-        std::process::exit(code);
+        // macOS counts how often an input method died, by any code but 0, and starts it no more after the eleventh
+        std::process::exit(if sockets.typing { code } else { LEFT });
     }
     drop(held);
     while !own.replaced() {

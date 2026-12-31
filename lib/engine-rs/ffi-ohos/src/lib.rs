@@ -198,6 +198,32 @@ pub(crate) fn logged(level: youmo_typist::typist::Level, class: &str, _message: 
     journal::note(level, class, "");
 }
 
+/// The table of the recognizers' library (harmony/voice/door.h), which is loaded for it.
+#[cfg(target_env = "ohos")]
+pub(crate) fn voice_door() -> Result<*const std::ffi::c_void, String> {
+    use std::ffi::{CStr, c_char, c_int, c_void};
+    unsafe extern "C" {
+        fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
+        fn dlsym(lib: *mut c_void, name: *const c_char) -> *mut c_void;
+        fn dlerror() -> *const c_char;
+    }
+    const RTLD_NOW: c_int = 2;
+    // SAFETY: the symbol is door.h's, a function without arguments; the message is read before the next call
+    unsafe {
+        let lib = dlopen(c"libyoumo_voice.so".as_ptr(), RTLD_NOW);
+        if lib.is_null() {
+            let why = dlerror();
+            let why = if why.is_null() { "".into() } else { CStr::from_ptr(why).to_string_lossy() };
+            return Err(format!("libyoumo_voice.so: {why}"));
+        }
+        let table = dlsym(lib, c"youmo_voice_door".as_ptr());
+        if table.is_null() {
+            return Err("libyoumo_voice.so: no youmo_voice_door".into());
+        }
+        Ok(std::mem::transmute::<*mut c_void, unsafe extern "C" fn() -> *const c_void>(table)())
+    }
+}
+
 /// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {
     #[cfg(target_env = "ohos")]

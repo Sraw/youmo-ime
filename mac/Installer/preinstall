@@ -1,0 +1,3 @@
+#!/bin/bash
+# What an installer that was cut short left: the new files would go in among them.
+exec /bin/rm -rf "${3%/}/Library/Application Support/Youmo"

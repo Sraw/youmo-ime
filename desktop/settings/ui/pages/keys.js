@@ -1,6 +1,6 @@
 // 快捷键: a computer's keyboard is the only one, so not 「实体键盘」 as on the phones.
 import { button, choice, h, row, section, toast } from '../dom.js';
-import { t } from '../text.js';
+import { isEnglish, t } from '../text.js';
 import { ACTS, names, pressed, put, read, write } from '../shortcuts.js';
 import { shiftRow } from './fcitx5.js';
 import { switchRow } from './methods.js';
@@ -19,6 +19,12 @@ const SETTING = 'desk_shortcuts';
 
 /** The pairs that may turn the page beside - and =, by `desk_page_keys`. */
 export const PAIRS = { None: [], Brackets: ['[', ']'], CommaPeriod: [',', '.'] };
+/** The keys to speak by, as `desk_voice_key` has them, that a computer's keyboard has. No right ⌘: held a moment before
+    the V of ⌘V, it opened the microphone. */
+export const voiceKeys = (platform) => (platform === 'macos'
+  ? [['Default', '右 Option', 'Right Option'], ['RightCtrl', '右 Control', 'Right Control']]
+  : [['Default', '右 Ctrl', 'Right Ctrl'], ['RightAlt', '右 Alt', 'Right Alt']]);
+
 // the act whose new key is being pressed, and the listener waiting for it
 let recording = null;
 
@@ -76,6 +82,14 @@ const held = (keys, between = ' + ') =>
 
 const line = ([keys, name, between]) => h('div', { class: 'row' }, held(keys, between), h('div', { class: 'what' }, t(name)));
 
+function voiceRow(app) {
+  const named = [...voiceKeys(app.system.platform).map(([value, chinese, english]) => [value, isEnglish() ? english : chinese]), ['None', t('voice_key_off')]];
+  const now = app.is('desk_voice_key');
+  // one that another computer's keyboard has is this one's default
+  return row({ title: t('voice_key'), summary: t('voice_key_summary') },
+    choice(t('voice_key'), named, named.some(([value]) => value === now) ? now : 'Default', (v) => app.set({ desk_voice_key: v })));
+}
+
 export async function keys(app) {
   const on = app.is('hardware_switch_shortcuts');
   const set = read(app.is(SETTING));
@@ -85,7 +99,8 @@ export async function keys(app) {
       app.system?.platform === 'linux' && await shiftRow(app),
       row({ title: t('page_keys') },
         choice(t('page_keys'), Object.entries(PAIRS).map(([value, pair]) => [value, ['-', '=', ...pair].join(' ')]),
-          app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v })))),
+          app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v }))),
+      app.state.voice && voiceRow(app)),
     section(t('keys_set'),
       ACTS.map((act) => settable(app, set, act)),
       h('div', { class: 'row' }, h('div', { class: 'what summary' }, t('keys_set_summary')),

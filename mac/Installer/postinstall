@@ -1,0 +1,37 @@
+#!/bin/bash
+# The package has laid the two apps in $new, where nothing starts them; here they take their places, whole. Where one
+# cannot, all is as it was. The process of the old input method sees its file gone, writes down what was learned and ends.
+# $3: the disk, / but in the self-test.
+set -u
+cd "$(dirname "$0")" || exit 1
+root=${3%/}
+ours="$root/Library/Application Support/Youmo" new="$root/Library/Application Support/Youmo/new"
+settings=幽默输入法设置.app input=幽默输入法.app
+programs="$root/Applications" methods="$root/Library/Input Methods"
+
+/bin/mkdir -p "$methods"
+# the settings program first: an old one still open sees that it is old, and does not ask the new engine to leave
+if ! ./place "$new" || ! ./place "$new/$settings" "$programs/$settings"; then
+  /bin/rm -rf "$ours"
+  exit 1
+fi
+# macOS starts no input method that was not there as the login began: the settings program says so in the logins there are now
+first=$(/usr/bin/xattr -p io.github.sraw.youmo.first "$methods/$input" 2>/dev/null)
+user=$(/usr/bin/stat -f %u /dev/console)
+if [ ! -e "$methods/$input" ]; then
+  first=$("$programs/$settings/Contents/MacOS/youmo-settings" logins)
+  [ -n "$first" ] || if [ "$user" = 0 ]; then first=none; else first=unknown; fi
+fi
+[ -z "$first" ] || /usr/bin/xattr -w io.github.sraw.youmo.first "$first" "$new/$input"
+if ! ./place "$new/$input" "$methods/$input"; then
+  ./place "$programs/$settings" "$new/$settings"
+  /bin/rm -rf "$ours"
+  exit 1
+fi
+/bin/rm -rf "$ours"
+
+# macOS is told as the user at the screen, who has the list; nobody there: it looks for itself at the next login
+if [ -z "$root" ] && [ "$user" != 0 ]; then
+  /bin/launchctl asuser "$user" /usr/bin/sudo -H -u "#$user" "$programs/$settings/Contents/MacOS/youmo-settings" register
+fi
+exit 0

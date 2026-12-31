@@ -4069,6 +4069,7 @@ dependencies = [
  "serde_json",
  "youmo-backup",
  "youmo-board",
+ "youmo-desk-voice",
  "youmo-engine",
  "youmo-host",
  "youmo-kept",
@@ -4088,6 +4089,7 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "serde_json",
+ "youmo-desk",
  "youmo-os-file",
  "youmo-wire",
 ]
@@ -4099,6 +4101,18 @@ dependencies = [
  "youmo-board",
  "youmo-scene",
  "youmo-wire",
+]
+
+[[package]]
+name = "youmo-desk-voice"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "youmo-board",
+ "youmo-engine",
+ "youmo-pack",
+ "youmo-typist",
+ "youmo-voice",
 ]
 
 [[package]]
@@ -4216,12 +4230,21 @@ version = "0.1.0"
 name = "youmo-settings-win"
 version = "0.8.1-test.15"
 dependencies = [
+ "ed25519-dalek",
+ "libc",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-foundation",
  "serde_json",
  "tauri",
  "tauri-build",
  "windows 0.101.0",
+ "youmo-desk",
  "youmo-desk-socket",
  "youmo-engine-kernel",
+ "youmo-pack",
+ "youmo-scene",
  "youmo-win-common",
  "youmo-wire",
  "youmo-zip",

@@ -59,7 +59,7 @@ export function why(e) {
   switch (said.error) {
     case 'pack.damaged': return t('e_pack.damaged', said.file);
     case 'pack.newer':
-    case 'pack.older':
+    case 'pack.older': return t(said.voice ? `e_${said.error}_voice` : `e_${said.error}`, said.version);
     case 'pack.installed':
     case 'pack.same': return t(`e_${said.error}`, said.version);
     case 'pack.no_room': return t('e_pack.no_room', megabytes(said.need), megabytes(said.free));

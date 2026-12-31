@@ -141,6 +141,7 @@ enum ReadThrough {
 }
 
 /// The signed head (manifest, signature) checked against the keys and the build's requirements.
+#[derive(Clone)]
 pub struct Checker {
     trusted: Vec<[u8; 32]>,
     requirements: BTreeMap<PackKind, Requirement>,

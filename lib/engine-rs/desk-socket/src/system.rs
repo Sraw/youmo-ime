@@ -15,6 +15,15 @@ pub fn now_ms() -> u64 {
     t.tv_sec as u64 * 1_000 + t.tv_nsec as u64 / 1_000_000
 }
 
+/// This thread is one the user waits for: a busy Mac's other work comes after it. A new thread is not, whoever starts it.
+pub fn waited_for() {
+    #[cfg(target_os = "macos")]
+    // SAFETY: it is about the calling thread alone.
+    unsafe {
+        libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0);
+    }
+}
+
 /// The time zone's offset now.
 pub fn offset_ms() -> i32 {
     // SAFETY: `t` and `now` are this call's own; none is kept.
@@ -41,6 +50,19 @@ pub fn free(path: &Path) -> Option<u64> {
     Some((s.f_bavail as u64).saturating_mul(s.f_frsize as u64))
 }
 
+/// Time Machine leaves `dir` out, wherever it is moved: the system's own mark, as `CSBackupSetItemExcluded` makes it.
+#[cfg(target_os = "macos")]
+pub fn left_out_of_backups(dir: &Path) -> std::io::Result<()> {
+    // the binary plist of the one string it is to be, com.apple.backupd
+    const MARK: &[u8] = b"bplist00\x5f\x10\x11com.apple.backupd\x08\
+        \0\0\0\0\0\0\x01\x01\0\0\0\0\0\0\0\x01\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\x1c";
+    let dir = CString::new(dir.as_os_str().as_bytes())?;
+    let name = c"com.apple.metadata:com_apple_backup_excludeItem";
+    // SAFETY: both end in a 0, and the length is `MARK`'s.
+    let done = unsafe { libc::setxattr(dir.as_ptr(), name.as_ptr(), MARK.as_ptr().cast(), MARK.len(), 0, 0) };
+    if done == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
+}
+
 pub(crate) fn user() -> u32 {
     // SAFETY: no arguments, and it never fails.
     unsafe { libc::geteuid() }
@@ -49,6 +71,22 @@ pub(crate) fn user() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn time_machine_is_told_to_leave_a_folder_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let excluded = || {
+            let said =
+                std::process::Command::new("/usr/bin/tmutil").arg("isexcluded").arg(dir.path()).output().unwrap();
+            String::from_utf8_lossy(&said.stdout).contains("[Excluded]")
+        };
+        // the system's temporary folder is left out already
+        let _ = excluded();
+        left_out_of_backups(dir.path()).unwrap();
+        assert!(excluded());
+        assert!(left_out_of_backups(&dir.path().join("none")).is_err());
+    }
 
     #[test]
     fn the_clock_goes_on_and_the_disk_has_room() {

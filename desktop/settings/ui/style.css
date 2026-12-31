@@ -120,6 +120,8 @@ kbd {
 .cell[aria-pressed="true"] { background: none; border-style: dashed; }
 .cell[aria-pressed="true"] .char { color: var(--muted); text-decoration: line-through; }
 .cell:disabled { cursor: default; }
+ol.steps { margin: 0; padding: 12px 14px 12px 34px; line-height: 1.9; }
+.steps + .bar { margin: 0 14px 12px; }
 /* WebKitGTK's own is grey, and taller than the buttons beside it */
 [data-platform="linux"] select {
   appearance: none; padding-right: 26px;

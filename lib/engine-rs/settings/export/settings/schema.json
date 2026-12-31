@@ -82,6 +82,7 @@
 {"key":"learning.auto_backup","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos","windows","macos","linux"]},
 {"key":"desk_english_autocorrect","store":"app","type":"bool","default":false,"platforms":["windows","macos","linux"]},
 {"key":"desk_shortcuts","store":"app","type":"text","text":"free","default":"","platforms":["windows","macos","linux"]},
+{"key":"desk_voice_key","store":"app","type":"choice","values":["Default","RightCtrl","RightAlt","None"],"default":"Default","platforms":["windows","macos","linux"]},
 {"key":"desk_page_keys","store":"app","type":"choice","values":["None","Brackets","CommaPeriod"],"default":"None","platforms":["windows","macos","linux"]},
 {"key":"learning.voice_ask_remember","store":"app","type":"bool","default":true,"platforms":["android","ohos"]},
 {"key":"learning.voice_ask_shown","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":0,"platforms":["android","ohos"],"local":true},

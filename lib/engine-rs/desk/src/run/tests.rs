@@ -2,6 +2,7 @@ use super::*;
 use crate::bindings::Combo;
 use crate::home::tests::{checker, pack};
 use crate::system::{Front, Setup};
+use crate::voice::Listener;
 use youmo_host::key::KeyStates;
 use youmo_os_file::testing::set_mode;
 use youmo_pack::built::TEXT_MIN_VERSION;
@@ -617,4 +618,96 @@ fn an_error_told_before_an_engine_that_does_not_open_is_written_down() {
         notes.iter().any(|l| l == "failed: Error: a shut one's")
     });
     assert!(noted);
+}
+
+struct Listens(std::cell::Cell<u64>);
+
+impl System for Listens {
+    fn now_ms(&self) -> u64 {
+        self.0.get()
+    }
+    fn front(&self) -> Front {
+        Front::Whoever
+    }
+    fn program(&self, _: u32) -> Result<Program, String> {
+        Ok(Program::Ordinary)
+    }
+    fn dark(&self) -> bool {
+        false
+    }
+    fn offset_ms(&self) -> i32 {
+        0
+    }
+    fn free(&self) -> fn(&Path) -> Option<u64> {
+        |_| None
+    }
+    fn open_settings(&self, _: &str) -> Result<(), String> {
+        Ok(())
+    }
+    fn listener(&self) -> Option<Listener> {
+        Some(Listener { program: PathBuf::from("/nowhere"), args: Vec::new() })
+    }
+}
+
+#[test]
+fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment() {
+    for (system, has) in [(&Listens(0.into()) as &dyn System, true), (&Machine, false)] {
+        let data = scratch(if has { "engine-voice" } else { "engine-no-voice" });
+        let file = data.join("a.youmopack");
+        std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+        let mut work = Work::new(system, setup(&data).into(), &mut |_| {}).unwrap();
+        let mut ask = |ask: Json| {
+            let (reply, answer) = channel();
+            work.asked(&ask, &reply, &mut |_| {}).unwrap();
+            said(answer.recv().unwrap())
+        };
+        let read = ask(json!({"do": "pack.file", "path": file}));
+        ask(json!({"do": "pack.use", "token": read["token"]}));
+        assert_eq!(work.desk.as_ref().map(Desk::has_voice), Some(has));
+    }
+}
+
+#[test]
+fn no_program_of_windows_says_itself_what_it_is() {
+    let field = Field { program: Program::Ordinary, private: true, ..Field::default() };
+    let ask = VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 };
+    for mut request in [Request::Focus { context: Some(1), field }, Request::Voice(ask)] {
+        by_its_process(&mut request);
+        let (Request::Focus { field: told, .. } | Request::Voice(VoiceAsk { field: told, .. })) = request else {
+            panic!()
+        };
+        assert_eq!(told, Field { program: Program::Untold, ..field });
+    }
+}
+
+#[test]
+fn a_talk_nobody_asks_after_keeps_the_engine_from_its_rest_for_ten_seconds() {
+    let data = scratch("engine-voice-rests");
+    std::fs::write(data.join("a.youmopack"), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let system = Listens(0.into());
+    let mut work = Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
+    let mut ask = |ask: Json| {
+        let (reply, answer) = channel();
+        work.asked(&ask, &reply, &mut |_| {}).unwrap();
+        said(answer.recv().unwrap())
+    };
+    let read = ask(json!({"do": "pack.file", "path": data.join("a.youmopack")}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    assert!(work.rests());
+    let desk = work.desk.as_mut().unwrap();
+    let key = Key { sym: 0xffe4, ..Key::default() };
+    for (seq, request) in [
+        Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() },
+        Request::Focus { context: Some(1), field: Field::default() },
+        Request::Key { context: 1, key },
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        desk.hear(1, false, &Envelope { seq: seq as u64 + 1, expires_ms: 1_000, request }, 0, |_| true);
+    }
+    assert!(!work.rests());
+    system.0.set(10_000);
+    work.look(Duration::ZERO, &mut |_| {}).unwrap();
+    assert!(work.rests());
 }

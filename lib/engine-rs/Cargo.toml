@@ -2,7 +2,7 @@
 # beside it, the bindings of each platform, and the tools: dict makes the data, eval measures, golden records what the
 # tests hold, replay runs cases. platforms: what each platform lacks, and the test of it.
 [workspace]
-members = ["core", "dict", "eval", "golden", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay", "skin-zip", "themes", "kept", "voice", "voice-ohos", "platforms", "os-file", "wire", "desk", "desk-ui", "desk-socket"]
+members = ["core", "dict", "eval", "golden", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-mac", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay", "skin-zip", "themes", "kept", "voice", "voice-ohos", "platforms", "os-file", "wire", "desk", "desk-ui", "desk-socket", "desk-voice"]
 resolver = "3"
 
 [workspace.package]

@@ -28,8 +28,9 @@ enum { FA_MAX_SAMPLES = 960000 };
 /* fa_open's flags: weights laid out again for this CPU, in anonymous memory, as it decodes faster */
 enum { FA_REPACK_ENC = 1, FA_REPACK_LLM = 2 };
 
-/* fa_cpu_missing's bits: what the CPU lacks of armv8.2-a+dotprod+fp16, which the CPU backends are built for */
-enum { FA_CPU_ASIMDDP = 1, FA_CPU_ASIMDHP = 2, FA_CPU_FPHP = 4 };
+/* fa_cpu_missing's bits: what the CPU lacks of armv8.2-a+dotprod+fp16, which the CPU backends are built for; on x86
+   FA_CPU_AVX2 alone, for any of AVX, AVX2, BMI2, FMA and F16C */
+enum { FA_CPU_ASIMDDP = 1, FA_CPU_ASIMDHP = 2, FA_CPU_FPHP = 4, FA_CPU_AVX2 = 8 };
 
 typedef struct {
     float enc_ms, prefill_ms, dec_ms;
@@ -44,7 +45,7 @@ uint32_t fa_cpu_missing(void);
 /*
  * For the log, numbers and names only: the CPU's features of those the backends tell apart ("hwcaps=..."), and once a
  * backend is loaded (fa_open did, or none: "variant=none") its library, the features it was built with and the buffer
- * the encoder's weights are repacked into. The bytes written, whole characters.
+ * the encoder's weights are repacked into where it has a layout for them (none on x86: they stay plain). The bytes written, whole characters.
  */
 int32_t fa_cpu_info(char *out, int32_t out_cap);
 

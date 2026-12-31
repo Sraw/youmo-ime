@@ -1,6 +1,6 @@
 [package]
 name = "youmo-settings-win"
-description = "The settings program on Windows: a window over the engine's management door, which opens no engine and writes none of the user's data"
+description = "The settings program of Windows and macOS: a window over the engine's management door, which opens no engine and writes none of the user's data"
 version.workspace = true
 edition = "2024"
 publish = false
@@ -14,6 +14,10 @@ path = "src/main.rs"
 [lib]
 name = "youmo_settings"
 
+# asks an engine from a script (mac/SelfTest), as the program does
+[[example]]
+name = "ask"
+
 [build-dependencies]
 tauri-build = { version = "=2.8.1", default-features = false, features = ["config-json"] }
 
@@ -23,6 +27,50 @@ youmo-wire = { path = "../../lib/engine-rs/wire" }
 
 [target.'cfg(unix)'.dependencies]
 youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["settings"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSApplication",
+    "NSOpenPanel",
+    "NSPanel",
+    "NSResponder",
+    "NSSavePanel",
+    "NSWindow",
+    "NSWorkspace",
+] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "CFArray",
+    "CFDictionary",
+    "CFNumber",
+    "CFString",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSAppleEventDescriptor",
+    "NSAppleScript",
+    "NSArray",
+    "NSBundle",
+    "NSDictionary",
+    "NSError",
+    "NSFileManager",
+    "NSLocale",
+    "NSPathUtilities",
+    "NSString",
+    "NSURL",
+    "NSValue",
+] }
+tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry"] }
+youmo-scene = { path = "../../lib/engine-rs/scene" }
+
+[target.'cfg(unix)'.dev-dependencies]
+ed25519-dalek = { version = "3", default-features = false }
+youmo-desk = { path = "../../lib/engine-rs/desk" }
+youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["engine", "settings"] }
+youmo-pack = { path = "../../lib/engine-rs/pack" }
 
 [target.'cfg(windows)'.dependencies]
 # no plugins: the page is given what `main.rs` has and nothing else

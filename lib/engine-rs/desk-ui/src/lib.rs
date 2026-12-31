@@ -10,3 +10,4 @@ pub mod page;
 pub mod reply;
 pub mod spaces;
 pub mod spoken;
+pub mod voice;

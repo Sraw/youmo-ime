@@ -1,0 +1,40 @@
+[package]
+name = "youmo-desk-voice"
+description = "The process that listens for the desktop platforms: it records, recognizes, and ends when nobody speaks"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "youmo-voice"
+path = "src/main.rs"
+# what it has of ffi-ohos is tested there
+test = false
+
+[features]
+# --wav=<file>: a recording in the microphone's place, for tests; no package is built with it
+recordings = []
+
+[dependencies]
+serde_json = "1"
+
+[target.'cfg(unix)'.dependencies]
+youmo-board = { path = "../board" }
+youmo-engine = { path = "../core" }
+youmo-pack = { path = "../pack" }
+youmo-typist = { path = "../typist" }
+youmo-voice = { path = "../voice" }
+
+[lints.rust]
+# the recognizers' library and the system's microphone
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"
+
+[dev-dependencies]
+# what ffi-ohos's own tests are compiled with
+ed25519-dalek = { version = "3", default-features = false }
+sha2 = { version = "0.11", default-features = false }
+tempfile = "3"
+youmo-desk = { path = "../desk" }

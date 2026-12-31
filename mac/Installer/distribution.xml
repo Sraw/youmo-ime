@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>title</title>
+  <options customize="never" require-scripts="true" hostArchitectures="arm64"/>
+  <!-- in the user's own folder macOS ends an input method while any program is at a password field -->
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <installation-check script="fits()"/>
+  <volume-check><allowed-os-versions><os-version min="@LEAST@"/></allowed-os-versions></volume-check>
+  <script>
+function fits() {
+  if (system.sysctl('hw.optional.arm64') == 1) return true;
+  my.result.title = system.localizedString('title');
+  my.result.message = system.localizedString('intel');
+  my.result.type = 'Fatal';
+  return false;
+}
+  </script>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <choices-outline><line choice="youmo"/></choices-outline>
+  <choice id="youmo" title="title"><pkg-ref id="@ID@"/></choice>
+  <pkg-ref id="@ID@" version="@NUMBERS@">youmo.pkg</pkg-ref>
+</installer-gui-script>

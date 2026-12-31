@@ -149,6 +149,14 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("desk_english_autocorrect", Store::App, Kind::Bool, Value::Bool(false), COMPUTERS),
         // a computer's shortcuts the user set, `id=Ctrl+Shift+222;…` by virtual-key code; empty: the defaults
         plain("desk_shortcuts", Store::App, Kind::Text(TextRule::Free), text(""), COMPUTERS),
+        // the key held or tapped to speak on a computer; Default: right Ctrl, on a Mac right Option
+        plain(
+            "desk_voice_key",
+            Store::App,
+            Kind::Choice(vec!["Default", "RightCtrl", "RightAlt", "None"]),
+            text("Default"),
+            COMPUTERS,
+        ),
         // the pair of keys that turns a computer's candidates beside - and =
         plain(
             "desk_page_keys",

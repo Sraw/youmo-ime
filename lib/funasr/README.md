@@ -43,7 +43,8 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   llama.cpp's own weights are: the encoder about twice as fast. KleidiAI's buffer where the backend has it:
   it requantizes each weight row to one scale, ~25% faster again with i8mm (blk12 CER 5.46 → 5.52, as many
   clips better as a rounding change moves), and the tensors are set from `fa_open`'s threads (four at most, all but
-  the caller's on its cores), its requantizing being the load's slowest part. The LLM's Q4_K stays in ggml's repack (KleidiAI has Q4_0 and Q8_0 only).
+  the caller's on its cores), its requantizing being the load's slowest part. ggml has no Q8_0 layout for x86, nor for ARM without dotprod: the
+  encoder's weights stay as they are there. The LLM's Q4_K stays in ggml's repack (KleidiAI has Q4_0 and Q8_0 only).
 - **Repacked weights' pages given back** (`cmake/llama-cpp.cmake` patches llama.cpp's loader, Linux only): a tensor the
   CPU's repack copies out of the mapping has its pages `madvise(MADV_DONTNEED)`; a tied tensor reading the same bytes
   faults them back in. On an i8mm emulator (20 blk12 blocks) the file pages at the peak went 306 → 53 MB, the texts
