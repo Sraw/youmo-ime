@@ -2,9 +2,10 @@
 //! password typed in.
 
 use crate::folders;
+use crate::install::in_time;
 use crate::uninstall::{GO, chinese, dialog};
 use std::time::Duration;
-use windows::Win32::Foundation::E_FAIL;
+use windows::Win32::Foundation::{E_FAIL, ERROR_TIMEOUT};
 use windows::Win32::Security::{LookupAccountNameW, PSID, SID_NAME_USE};
 use windows::Win32::System::RemoteDesktop::{
     WTS_INFO_CLASS, WTSDomainName, WTSFreeMemory, WTSQuerySessionInformationW, WTSUserName,
@@ -12,6 +13,9 @@ use windows::Win32::System::RemoteDesktop::{
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, PWSTR, Result, w};
 use youmo_win_common::{installed, task, who};
+
+// longer than a task that answers is given to start
+const OPENS: Duration = Duration::from_secs(20);
 
 fn told(session: u32, what: WTS_INFO_CLASS) -> Result<String> {
     let (mut text, mut bytes) = (PWSTR::null(), 0);
@@ -70,7 +74,9 @@ pub fn done(how: &str, reopen: bool) -> Result<()> {
     }
     let opens = dialog(&title, &text, Some((open, how == "new")), Some(finish), false).is_ok_and(|d| d == (GO, true));
     // unopened, it still puts the input method in the user's list and starts the engine
-    settings(if opens { "" } else { "arrive" }, None).map(|_| ())
+    // no window is there any more to tell of a scheduler that hangs
+    in_time(OPENS, move || settings(if opens { "" } else { "arrive" }, None).map(|_| ()))
+        .unwrap_or_else(|| Err(ERROR_TIMEOUT.to_hresult().into()))
 }
 
 /// Runs this build's settings program as that user. `wait`: as in [task::run_once].

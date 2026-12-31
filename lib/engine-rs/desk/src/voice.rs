@@ -242,9 +242,15 @@ impl Voice {
         self.key != 0 && key.sym == self.key
             || !key.up
                 && !key.repeat
-                && (self.pressed.is_some()
-                    || self.talk.as_ref().is_some_and(|t| t.field == field && !t.over)
+                && (self.talk.as_ref().is_some_and(|t| t.field == field && !t.over)
                     || self.pieces.iter().any(|w| w.field == field))
+    }
+
+    // The program has `key`, which was not wanted: with the voice key down it is a shortcut, and no talk begins.
+    pub(crate) fn passed(&mut self, key: &Key) {
+        if !(key.up || key.repeat) {
+            self.pressed = None;
+        }
     }
 
     // `key` was pressed or let go in `field`, whoever has it

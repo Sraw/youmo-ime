@@ -102,6 +102,9 @@ struct Model {
     // once the sentence it has is known to be in the field
     then: VecDeque<Voice>,
     tail: String,
+    // what is underlined after each asking that says a key waits, and the last sentence, known after those
+    last: Option<(VecDeque<&'static str>, Voice)>,
+    over: bool,
     // what is shown of it has no look
     bare: bool,
     // answers so many more requests, then is gone
@@ -228,8 +231,18 @@ impl Model {
             Request::Menu => Answer::Menu(Vec::new()),
             Request::Voice(ask) => {
                 let piece = self.talk.as_ref().and_then(|t| t.piece.as_ref()).map(|p| (p.talk, p.number));
-                if piece.is_some() && ask.put == piece && !self.then.is_empty() {
+                if piece.is_some() && ask.put == piece && (self.over || !self.then.is_empty()) {
                     self.talk = self.then.pop_front();
+                }
+                if ask.end
+                    && let Some((tails, _)) = &mut self.last
+                {
+                    if let Some(tail) = tails.pop_front() {
+                        self.tail = tail.into();
+                    } else if let Some((_, voice)) = self.last.take() {
+                        (self.talk, self.over) = (Some(voice), true);
+                        self.tail.clear();
+                    }
                 }
                 Answer::Shown(self.shown())
             }
@@ -368,6 +381,8 @@ struct Page {
     stands_in: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
+    // and as the next composition begins
+    on_start: RefCell<Option<Box<dyn FnOnce()>>>,
 }
 
 #[implement(ITextStoreACP, ITfContextOwnerCompositionSink, Agile = false)]
@@ -673,6 +688,9 @@ fn given(text: &PCWSTR, length: u32) -> Vec<u16> {
 
 impl ITfContextOwnerCompositionSink_Impl for Store_Impl {
     fn OnStartComposition(&self, _: Ref<ITfCompositionView>) -> Result<BOOL> {
+        if let Some(f) = self.0.on_start.take() {
+            f();
+        }
         Ok((!self.0.no_composition.get()).into())
     }
     fn OnUpdateComposition(&self, _: Ref<ITfCompositionView>, _: Ref<ITfRange>) -> Result<()> {
@@ -1599,6 +1617,28 @@ fn what_the_program_puts_in_keeps_its_own_spaces() {
 }
 
 #[test]
+fn a_letter_alone_is_written_again_as_its_field_turns_into_a_password() {
+    // the last begins with a word chosen
+    let codes = [("n", 0, true, true), ("n", 0, false, false), ("n", 1, true, false), ("ni", 0, true, false)];
+    for (typed, back, secret, again) in codes.into_iter().chain([("iPhonehao", 0, true, false)]) {
+        let p = Program::new();
+        p.field.types("x");
+        p.types("n");
+        let (text, cursor) = (p.service.field().unwrap().text, typed.len() as u32 - back);
+        text.add(&Shown { preedit: typed.into(), preedit_cursor: cursor, ..Shown::default() }, false);
+        p.service.put(&text);
+        if secret {
+            p.field.scopes.borrow_mut().push(IS_PASSWORD);
+        }
+        *p.field.on_text.borrow_mut() = Some(Box::new(|| ()));
+        p.ends_the_code();
+        assert_eq!(p.field.on_text.borrow().is_none(), again, "{typed:?} {back} {secret}");
+        let at = 1 + cursor as i32;
+        assert_eq!((p.field.text(), p.field.selection.get()), (format!("x{typed}"), (at, at)));
+    }
+}
+
+#[test]
 fn what_is_still_to_go_in_when_the_program_ends_the_code_goes_in_once() {
     for (due, text) in [(" ", "NI"), ("h", "nih"), (" a", "NIa"), ("\u{1b}", "")] {
         let p = Program::new();
@@ -2112,6 +2152,63 @@ fn the_program_may_end_the_code_itself() {
     assert_eq!(p.field.text(), "ni".repeat(200));
     assert_eq!(p.engine.resets(), resets + 1);
     assert!(p.window().is_none());
+}
+
+#[test]
+fn a_field_left_as_a_letter_goes_in_has_it_once() {
+    for before in ["", "n", "nih"] {
+        let p = Program::new();
+        p.types(before);
+        let service = p.service.clone();
+        *p.field.on_text.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
+        p.types("a");
+        assert!(p.field.on_text.borrow().is_none());
+        assert_eq!((p.field.text(), p.service.composing()), (format!("{before}a"), false));
+    }
+    // the space between two syllables goes, as it does where the field is left later
+    let p = Program::new();
+    p.types("ni");
+    let service = p.service.clone();
+    *p.field.on_text.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
+    let text = p.service.field().unwrap().text;
+    text.add(&Shown { preedit: "ni h".into(), preedit_cursor: 4, ..Shown::default() }, false);
+    p.service.put(&text);
+    assert!(p.field.on_text.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.service.composing()), ("nih", false));
+    // there is one at a time
+    drop(p);
+    let p = Program::new();
+    let service = p.service.clone();
+    *p.field.on_start.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
+    p.types("a");
+    assert!(p.field.on_start.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.service.composing()), ("a", false));
+}
+
+#[test]
+fn a_key_that_comes_in_as_another_is_written_goes_after_it_once() {
+    for as_it_begins in [false, true] {
+        let p = Program::new();
+        let (service, context) = (p.service.clone(), p.context.clone());
+        let hook = if as_it_begins { &p.field.on_start } else { &p.field.on_text };
+        *hook.borrow_mut() = Some(Box::new(move || {
+            let keys: ITfKeyEventSink = service.to_interface();
+            // SAFETY: on the service's thread.
+            unsafe {
+                assert!(keys.OnTestKeyDown(&context, WPARAM(key('b')), LPARAM(1)).unwrap().as_bool());
+                assert!(keys.OnKeyDown(&context, WPARAM(key('b')), LPARAM(1)).unwrap().as_bool());
+            }
+        }));
+        p.types("a");
+        assert!(hook.borrow().is_none());
+        assert_eq!((p.field.text().as_str(), p.field.selection.get()), ("ab", (2, 2)), "{as_it_begins}");
+        p.types("c");
+        assert_eq!((p.field.text().as_str(), p.service.composing()), ("ab c", true), "{as_it_begins}");
+        // a composition nobody holds would go on after it
+        p.service.focus(None, false);
+        p.field.types("d");
+        assert_eq!(p.field.text(), "abcd", "{as_it_begins}");
+    }
 }
 
 #[test]

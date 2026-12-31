@@ -50,7 +50,7 @@ use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
-use youmo_desk_ui::voice::Talk;
+use youmo_desk_ui::voice::{END_AGAIN_MS, Talk};
 use youmo_win_common::diag;
 #[cfg(not(test))]
 use youmo_win_common::held_keys;
@@ -198,6 +198,13 @@ const HELD_RESTS_MS: i64 = 3_600_000;
 // until when, in the whole program
 static HELD: AtomicI64 = AtomicI64::new(0);
 
+// A key waits this long for the last words, and not [youmo_desk_ui::voice::LAST_MS]: a fairly quick computer took 1.15 s,
+// and a program is said not to answer only after five.
+const LAST_WORDS: Duration = Duration::from_millis(2_000);
+// And this long after the engine gave them, for it to hear that they are there: a program may fail to take them each
+// time, which looks the same.
+const TELLS: Duration = Duration::from_millis(200);
+
 // a sentence the field does not let in is given up after this, as the engine forgets one nobody asks for
 const OWED_MS: u64 = 10_000;
 const NOTHING_IN: &str = "这个框不让写字，刚才说的没有写上";
@@ -240,6 +247,8 @@ pub struct State {
     unheard: Cell<bool>,
     // the last key, when it was pressed, and when it was last asked about
     asked: Cell<Option<(Pressed, i64, i64)>>,
+    // the key that waited for the last words, and its time: a program may ask about it again
+    waited: Cell<Option<(u16, i64)>>,
     // the time of the message of the last key that went down
     pressed_at: Cell<u32>,
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
@@ -335,6 +344,7 @@ impl TextService {
             raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
+            waited: Cell::default(),
             pressed_at: Cell::new(0),
             was_read: Cell::new(false),
             rests: Cell::new(0),
@@ -1140,24 +1150,32 @@ impl TextService_Impl {
         self.speak_in(down, None);
     }
 
-    // `wait`: what is left of a key's
-    fn speak_in(&self, down: Option<bool>, wait: Option<Wait>) {
+    // `wait`: what is left of a key's. Whether the engine answered.
+    fn speak_in(&self, down: Option<bool>, wait: Option<Wait>) -> bool {
         if self.putting.get() {
-            return;
+            return false;
         }
-        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
+        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else {
+            self.wait();
+            return false;
+        };
         // not asked after, the microphone closes within a second
         if is_away() {
-            return self.unanswered(&field);
+            self.unanswered(&field);
+            return false;
         }
         // it may have become one that cannot be typed in, or a password's, since
         if !takes_keys(&field.text.context) {
-            return self.focus(None, false);
+            self.focus(None, false);
+            return false;
         }
         if self.read_kind(&field, None) {
             self.turned_into(&field);
         }
-        let Some(kind) = field.kind.get().filter(|_| field.ours()) else { return self.wait() };
+        let Some(kind) = field.kind.get().filter(|_| field.ours()) else {
+            self.wait();
+            return false;
+        };
         self.meet(true, false);
         self.moused();
         let ask = self.talk.borrow_mut().ask(kind, down);
@@ -1169,9 +1187,54 @@ impl TextService_Impl {
                 self.unsaid();
                 self.place(&field.text);
             }
-            return;
+            return true;
         }
         self.unanswered(&field);
+        false
+    }
+
+    // The last words said go in ahead of the key that ends their talk. The program stands still meanwhile, so its next
+    // keys come after this one. Of a talk that is over the engine may still have to hear that its words are there, or it
+    // claims the key for them. Whether there was a wait, by which the key is of a later time.
+    fn hear_out(&self, context: &ITfContext, key: &mut Key, up: bool) -> bool {
+        const ESCAPE: i32 = 0xff1b;
+        let ends = |talk: &Talk| if talk.lasts() { key.sym != ESCAPE } else { talk.owes() };
+        if up || key.repeat || key.sym == self.talk.borrow().key() || !ends(&self.talk.borrow()) {
+            return false;
+        }
+        let Some(field) = self.field().filter(|f| f.text.context == *context) else { return false };
+        if self.waited.get() == Some((key.vk, key.time_ms)) {
+            return false;
+        }
+        self.talk.borrow_mut().end();
+        let since = Instant::now();
+        // since when the engine has given the last words
+        let mut given = None;
+        loop {
+            let late = if self.talk.borrow().lasts() {
+                since.elapsed() >= LAST_WORDS
+            } else {
+                given.get_or_insert_with(Instant::now).elapsed() >= TELLS
+            };
+            if late {
+                break;
+            }
+            let down = is_down(self.talk.borrow().key());
+            if !self.speak_in(down, None) {
+                break;
+            }
+            let (lasts, owes) = (self.talk.borrow().lasts(), self.talk.borrow().owes());
+            // a sentence the program puts off or refuses goes in no sooner for waiting
+            if !lasts && !(owes && field.text.settled()) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(END_AGAIN_MS));
+        }
+        // its release is timed after the wait too, and a Shift tapped is still a tap
+        key.time_ms = now_ms() as i64;
+        self.asked.set(self.asked.get().map(|(pressed, _, last)| (pressed, key.time_ms, last)));
+        self.waited.set(Some((key.vk, key.time_ms)));
+        true
     }
 
     // Nothing is known of the talk now: its words stay underlined for a while, and then as text.
@@ -1449,7 +1512,8 @@ impl TextService_Impl {
         key.map_or(w, |k| WPARAM(k.into()))
     }
 
-    // TSF's question: no more than a question, as a program may ask it and never give the key.
+    // TSF's question: no more than a question, as a program may ask it and never give the key. But for the key that ends a
+    // talk and types nothing.
     fn would_take(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
         let would = || {
             let field = context.ok()?;
@@ -1457,9 +1521,14 @@ impl TextService_Impl {
             if w.0 == usize::from(VK_PACKET.0) && !up {
                 self.give_up();
             }
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+            let Some(mut key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
+            // A window with many fields sees no Tab once it was said to be taken, whatever is said later. What types a
+            // character can wait: it is typed for the program.
+            if keys::types(key.sym, key.states).is_none() {
+                self.hear_out(field, &mut key, up);
+            }
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, false) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
@@ -1489,9 +1558,12 @@ impl TextService_Impl {
         let key = || {
             let field = context.ok()?;
             let w = self.page_key(w);
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+            let Some(mut key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
+            // before the wait, in which it may go: the test before it said that the key is taken
+            let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
+            let waited = self.hear_out(field, &mut key, up);
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, true) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);
@@ -1507,7 +1579,6 @@ impl TextService_Impl {
             if !up {
                 self.pressed_at.set(message_time());
             }
-            let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
                 let leave = engine::may_open();
                 self.note(|| format!("the engine's leave to the front: {leave:?}"));
@@ -1517,10 +1588,14 @@ impl TextService_Impl {
             let answer = wait.and_then(|w| self.call_in(Request::Key { context, key }, w));
             if let (Some(Reply { answer: Answer::Shown(shown), .. }), Some(wait)) = (answer, wait) {
                 let (taken, piece) = (shown.taken, said(&shown));
-                let taken = self.apply(shown) && taken;
+                let mut taken = self.apply(shown) && taken;
                 // the voice key writes nothing, and an asking may find it up before the engine has heard that it went up
                 if !up && !taken && key.sym != self.talk.borrow().key() {
                     self.rest_of(piece, wait);
+                }
+                // It was said to be taken only for the talk, now over. Not every program types it then.
+                if waited && !taken {
+                    taken = keys::types(key.sym, key.states).is_some_and(|c| self.type_in(c));
                 }
                 if !up && keys::acts(key.sym) {
                     self.passes(!taken && keys::is_letter(&key));

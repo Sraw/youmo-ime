@@ -837,7 +837,7 @@ function itself 7–300 ns.
   its sockets are gone or others stand there; a settings program of another version asks it to (`hello`, `leave`),
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
-- Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
+- Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 10; only a system whose `System::listener` names a
   program has it: macOS in an app built with `VOICE=fake` or `real`, Windows in a package built with `VOICE=fake`, `wav` or `real`). `desk`'s `voice` is the talk: the
   voice key (`desk_voice_key`, by `voice::key`: right Ctrl, on a Mac right Option, another, or none; the settings page has
   the line only where the engine can listen) held for 250 ms listens until it is let go and only then puts all of it in; a
@@ -845,13 +845,19 @@ function itself 7–300 ns.
   another key or a click it is no voice key; a lift the system never told of is a lift, never a tap. While `Shown.voice` is
   there the text service asks again after `again_ms`, with whether `Voice::key` is down. A sentence is a `Piece` with a
   number, given until the text service says it is in the field, and to that field alone, where it waits ten seconds for the
-  user to come back; any key puts in what shows, Esc puts it away, a password field drops it all.
+  user to come back; any key puts in what shows, Esc puts it away, a password field drops it all. So that a key does not
+  cut off the last words, the text service first asks with `VoiceAsk::end`, which ends the listening, until
+  `Voice::lasts` is off and all is in the field, 1.5 s at most (2 s on Windows), and only then gives the engine the key.
+  On Windows a window with many fields sees no key that was once said to be taken. So one that types nothing (Tab, Enter,
+  Alt, all with Ctrl) waits at TSF's question already, and the engine wants no other key for the voice key being down: it
+  hears by `Request::Seen` that the program had one.
   `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
   On Windows (`tsf-win`'s `service.rs`) the asking is a timer of the hidden window that hears the taskbar (`mode.rs`'s
   `Ear`), and what the field is is read anew at each; while the screen is locked it is as with an engine that does not
-  answer. A field entered again has a new number there, so a sentence waits for the user's return only in the field that is
+  answer. A key that waits for the last words holds up its program's thread (`hear_out`), so further keys come after it.
+  A field entered again has a new number there, so a sentence waits for the user's return only in the field that is
   still the focused one. The engine takes neither the key nor the field on the text service's word: a talk begins only
   where Windows too says the key is down (`System::holds`) and that the program is the one in front, and the microphone
   is kept open only while it stays in front. Of who comes by the closed typing pipe (below) the key is believed. A sentence is told of once the edit session that put it in has run,

@@ -3,6 +3,7 @@
 
 use crate::attribute;
 use crate::edit::put_cursor;
+use crate::scope;
 use std::cell::{Cell, RefCell};
 use std::mem::ManuallyDrop;
 use std::ops::Range;
@@ -34,6 +35,17 @@ pub struct Text {
     lost: Cell<bool>,
     // an edit session is still to come
     later: Cell<bool>,
+    // [Text::write] is at it, and was called again meanwhile
+    writes: Cell<bool>,
+    again: Cell<bool>,
+}
+
+struct Writes<'a>(&'a Text);
+
+impl Drop for Writes<'_> {
+    fn drop(&mut self) {
+        self.0.writes.set(false);
+    }
 }
 
 /// While an edit session is still to come.
@@ -88,6 +100,8 @@ impl Text {
             refuses: Cell::new(false),
             lost: Cell::new(false),
             later: Cell::new(false),
+            writes: Cell::new(false),
+            again: Cell::new(false),
         }
     }
 
@@ -259,8 +273,16 @@ impl Text {
             };
             left + &due.commit + &due.plain()
         });
+        // Edge has a first letter out again as its key turns the box into a password's, and keeps what is written now. One
+        // letter alone: more may begin with a word chosen (iPhone), which goes into no password.
+        let anew = settled
+            && !self.spoken.get()
+            && !self.writes.get()
+            && (written.0.len(), written.1) == (1, 1)
+            // SAFETY: in the session the cookie is of.
+            && unsafe { scope::is_secret(&self.context, cookie) };
         // SAFETY: TSF's cookie for this.
-        let put = |range: &ITfRange| unsafe { self.put_right(range, cookie, &written, instead.as_deref()) };
+        let put = |range: &ITfRange| unsafe { self.put_right(range, cookie, &written, instead.as_deref(), anew) };
         // SAFETY: as above.
         let range = unsafe { composition.GetRange() }.ok();
         let refused = range.filter(|r| put(r).is_err());
@@ -285,7 +307,7 @@ impl Text {
 
     // What was `written` in a composition that is over made what stays there: `instead`, or the same without the spaces the
     // engine put between syllables. What the program put in among it, and the cursor wherever it is, stay. False: what
-    // was written is not found.
+    // was written is not found. `anew`: it is written even where it is right already.
     //
     // SAFETY: for the caller: in the write session `cookie` is of.
     unsafe fn put_right(
@@ -294,6 +316,7 @@ impl Text {
         cookie: u32,
         written: &(String, u32),
         instead: Option<&str>,
+        anew: bool,
     ) -> Result<bool> {
         // SAFETY: the caller's session; the selection's range is released here.
         unsafe {
@@ -307,7 +330,8 @@ impl Text {
                 Some(text) => (text.encode_utf16().collect(), Vec::new()),
                 None => (unspaced(&now[before.clone()]), unspaced(&now[after.clone()])),
             };
-            if first == now[before.clone()] && last == now[after.clone()] {
+            let right = first == now[before.clone()] && last == now[after.clone()];
+            if right && !(anew && before.end == after.start) {
                 return Ok(true);
             }
             let (mut selection, mut there) = ([TF_SELECTION::default()], 0);
@@ -321,11 +345,30 @@ impl Text {
         }
     }
 
-    /// Puts in what is due.
+    /// Puts in what is due. Called from inside itself, where the program leaves the field or passes a key on as its text
+    /// changes, it does nothing yet: until then no range has the ends it will have.
     ///
     /// # Safety
     /// In the write session `cookie` is of.
     pub unsafe fn write(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
+        if self.writes.replace(true) {
+            self.again.set(true);
+            return Ok(());
+        }
+        let _writes = Writes(self);
+        loop {
+            self.again.set(false);
+            // SAFETY: the caller's session.
+            let put = unsafe { self.write_once(cookie, sink) };
+            if !self.again.get() {
+                return put;
+            }
+        }
+    }
+
+    /// # Safety
+    /// As of [Text::write].
+    unsafe fn write_once(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
         let (leave, mut commit, back, mut piece) = {
             let mut due = self.due.borrow_mut();
             due.made.clear();
@@ -338,12 +381,12 @@ impl Text {
                 && let Some((again, at)) = piece.take()
             {
                 commit.replace_range(at..at + again.text.len(), "");
-                let put = self.put_right(&kept.range, cookie, &kept.written, Some(&again.text));
+                let put = self.put_right(&kept.range, cookie, &kept.written, Some(&again.text), false);
                 self.came(again, put.is_err().then_some(kept.range), &kept.written);
             }
             if leave && let Some(composition) = self.composition.take() {
                 let written = self.written.take();
-                let _ = composition.GetRange().and_then(|r| self.put_right(&r, cookie, &written, None));
+                let _ = composition.GetRange().and_then(|r| self.put_right(&r, cookie, &written, None, false));
                 composition.EndComposition(cookie)?;
             }
             if self.takes_over(cookie, piece.is_some()) {
@@ -466,19 +509,35 @@ impl Text {
                 None => {
                     let range = self.start(cookie, sink);
                     self.refuses.set(range.is_err());
-                    range?
+                    let range = range?;
+                    // something else may be due by now, or nothing, as where it turned into a password's
+                    let same = self.due.borrow().preedit == (preedit.clone(), cursor);
+                    if self.again.get() || !same {
+                        self.again.set(true);
+                        return Ok(());
+                    }
+                    range
                 }
             };
-            if self.written.borrow().0 != preedit {
+            // The program may end the composition as the text goes in. What is there has to be known by then, or it is
+            // taken for the program's own and goes in again.
+            let composition = self.composition();
+            let before = (self.written.replace((preedit.clone(), cursor)), self.spoken.replace(spoken));
+            if before.0.0 != preedit {
                 let text: Vec<u16> = preedit.encode_utf16().collect();
-                range.SetText(cookie, 0, &text)?;
+                let put = range.SetText(cookie, 0, &text);
+                if self.composition() != composition {
+                    return put;
+                }
+                if put.is_err() {
+                    self.written.replace(before.0);
+                    self.spoken.set(before.1);
+                    return put;
+                }
                 let _ = attribute::mark(&self.context, cookie, &range);
             }
-            put_cursor(&self.context, cookie, &range, cursor as i32)?;
+            put_cursor(&self.context, cookie, &range, cursor as i32)
         }
-        self.written.replace((preedit, cursor));
-        self.spoken.set(spoken);
-        Ok(())
     }
 
     /// # Safety

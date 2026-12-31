@@ -1,12 +1,12 @@
 //! All of it taken out: first what starts it, so that nothing comes back, then the user's own part, then the machine's.
 
-use crate::install::{Here, PROGRAM};
+use crate::install::{ANSWERS, Here, PROGRAM, in_time};
 use crate::{files, folders, order, user};
 use std::fs::File;
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::PathBuf;
 use std::time::Duration;
-use windows::Win32::Foundation::{ERROR_BUSY, ERROR_CANCELLED};
+use windows::Win32::Foundation::{ERROR_BUSY, ERROR_CANCELLED, ERROR_TIMEOUT};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::Storage::FileSystem::{FILE_SHARE_READ, FILE_SHARE_WRITE};
 use windows::Win32::System::Registry::HKEY_USERS;
@@ -40,6 +40,24 @@ pub fn uninstall(quiet: bool) -> Result<()> {
         }
         return Err(ERROR_BUSY.to_hresult().into());
     };
+    // Only a question: left behind, the removing itself would go on with an installation that stays. One that is stopped
+    // has an answer.
+    if in_time(ANSWERS, task::users).is_none() {
+        diag::note(|| "the task scheduler does not answer".into());
+        drop(alone);
+        if !quiet {
+            let (title, text) = if chinese() {
+                ("没有卸载", "Windows 的「任务计划程序」没有反应。重启电脑后再卸载一次。没有改动任何东西。")
+            } else {
+                (
+                    "Not uninstalled",
+                    "Windows' Task Scheduler does not answer. Restart the computer, then uninstall again. Nothing was changed.",
+                )
+            };
+            let _ = dialog(title, text, None, None, false);
+        }
+        return Err(ERROR_TIMEOUT.to_hresult().into());
+    }
     // what any user put there too; without the scheduler, nothing it would start is there after this either
     let removed = task::remove_all();
     diag::note(|| format!("words go {words_go}; tasks: {removed:?}"));

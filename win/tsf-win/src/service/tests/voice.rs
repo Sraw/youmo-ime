@@ -2,7 +2,9 @@
 
 use super::*;
 use crate::mouse::saw;
-use windows::Win32::UI::Input::KeyboardAndMouse::VK_RCONTROL;
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    VIRTUAL_KEY, VK_ESCAPE, VK_MENU, VK_RCONTROL, VK_RETURN, VK_SHIFT, VK_TAB,
+};
 use youmo_wire::message::VoiceAsk;
 
 const RIGHT_CTRL: i32 = 0xffe4;
@@ -317,6 +319,20 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
 }
 
 #[test]
+fn words_said_go_into_no_field_that_turns_into_a_password_as_they_are_underlined() {
+    let p = Program::talking("");
+    let service = p.service.clone();
+    *p.field.on_start.borrow_mut() = Some(Box::new(move || {
+        let field = service.field().unwrap();
+        field.kind.set(Some(message::Field { secret: true, ..message::Field::default() }));
+        service.turned_into(&field);
+    }));
+    p.hears(None, "a b");
+    assert!(p.field.on_start.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("", false));
+}
+
+#[test]
 fn a_talk_is_not_asked_after_while_the_screen_is_locked() {
     let p = Program::talking("a b");
     let asked = p.asks().len();
@@ -504,6 +520,16 @@ fn words_a_program_took_away_and_did_not_end_are_not_put_in_again() {
 }
 
 #[test]
+fn a_letter_said_is_not_written_again_as_its_field_turns_into_a_password() {
+    let p = Program::talking("a");
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    *p.field.on_text.borrow_mut() = Some(Box::new(|| ()));
+    p.ends_the_code();
+    assert!(p.field.on_text.borrow().is_some());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a", false));
+}
+
+#[test]
 fn a_talk_tries_a_composition_again_though_the_last_one_was_refused() {
     let p = Program::talking("");
     p.field.no_composition.set(true);
@@ -647,4 +673,318 @@ fn edits_put_off_do_not_pile_up() {
     assert_eq!(p.field.waiting.borrow().len(), waiting);
     p.field.lets_in();
     assert_eq!(p.field.text(), "A B.c d e");
+}
+
+const RETURN: i32 = 0xff0d;
+
+impl Program {
+    // A talk with "a b" underlined, which a key ends: `tails` is what is underlined then, one after another, before the
+    // last sentence, "A B C.", is known. The keys that type nothing here are left to the program.
+    fn ending(tails: &[&'static str]) -> Program {
+        let p = Program::talking("a b");
+        let going = talk(None).map(|v| Voice { lasts: true, ..v });
+        {
+            let mut model = p.engine.model();
+            model.talk = going;
+            model.leaves = Some(RETURN);
+            model.last = talk(Some((1, "A B C."))).map(|v| (tails.iter().copied().collect(), v));
+        }
+        p.service.speak();
+        p
+    }
+
+    // the program takes the user elsewhere from its handler of the next text put in, which ends the engine's talk
+    fn is_left_as_text_goes_in(&self) {
+        let (service, model) = (self.service.clone(), self.engine.0.clone());
+        *self.field.on_text.borrow_mut() = Some(Box::new(move || {
+            {
+                let mut model = model.lock().unwrap();
+                (model.talk, model.last) = (None, None);
+                model.tail.clear();
+            }
+            service.focus(None, false);
+        }));
+    }
+
+    // the keys the engine was given going down, and the askings before each that said that it waits
+    fn waited(&self) -> Vec<(i32, usize)> {
+        let mut asks = 0;
+        let mut keys = Vec::new();
+        for r in &self.engine.model().heard {
+            match r {
+                Request::Voice(ask) if ask.end => asks += 1,
+                Request::Key { key, .. } if !key.up && key.sym != RIGHT_CTRL => {
+                    keys.push((key.sym, std::mem::take(&mut asks)));
+                }
+                _ => {}
+            }
+        }
+        keys
+    }
+}
+
+#[test]
+fn a_key_that_ends_a_talk_has_the_last_words_go_in_first() {
+    let p = Program::ending(&["a b c", "a b c d"]);
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)), "it is the program's");
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
+    assert_eq!(p.waited(), [(RETURN, 3)]);
+    assert_eq!(p.last_ask().put, Some((1, 1)));
+}
+
+#[test]
+fn the_keys_after_one_that_waited_keep_their_order_and_do_not_wait() {
+    let p = Program::ending(&["a b c"]);
+    p.types("ni");
+    assert_eq!(p.field.text(), "A B C.ni");
+    assert_eq!(p.waited(), [(i32::from(b'n'), 2), (i32::from(b'i'), 0)]);
+}
+
+#[test]
+fn a_character_that_waited_goes_in_where_the_program_types_none_it_was_told_is_taken() {
+    let p = Program::ending(&["a b c"]);
+    p.engine.model().leaves = Some('3' as i32);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (w, l) = (WPARAM('3' as usize), LPARAM(1));
+    // SAFETY: on the service's thread.
+    unsafe {
+        assert!(keys.OnTestKeyDown(&p.context, w, l).unwrap().as_bool());
+        assert!(keys.OnKeyDown(&p.context, w, l).unwrap().as_bool());
+    }
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.3", false));
+}
+
+// whether the key is said to be taken
+fn is_taken(p: &Program, key: VIRTUAL_KEY) -> bool {
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    unsafe { keys.OnTestKeyDown(&p.context, WPARAM(key.0.into()), LPARAM(1)).unwrap().as_bool() }
+}
+
+#[test]
+fn a_key_that_types_nothing_is_said_to_be_the_programs_after_the_words_went_in() {
+    // Alt and Shift: a letter or a Tab is to come with them
+    for key in [VK_TAB, VK_MENU, VK_SHIFT] {
+        let p = Program::ending(&["a b c"]);
+        assert!(!is_taken(&p, key), "{key:?}");
+        assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false), "{key:?}");
+    }
+    // the words never come, and the program asks twice about the one key
+    let p = Program::ending(&[]);
+    p.engine.model().last = None;
+    let since = Instant::now();
+    is_taken(&p, VK_TAB);
+    is_taken(&p, VK_TAB);
+    let took = since.elapsed();
+    assert!(took >= LAST_WORDS && took < LAST_WORDS * 3 / 2, "{took:?}");
+}
+
+#[test]
+fn a_key_just_after_the_last_sentence_has_the_engine_told_first_that_it_is_there() {
+    // a sentence that is in the field, which the engine has not heard yet
+    let over = || {
+        let p = Program::talking("a b");
+        p.engine.model().over = true;
+        p.hears(Some((1, "A B.")), "");
+        assert_eq!((p.field.text().as_str(), p.last_ask().put), ("A B.", None));
+        p
+    };
+    {
+        let p = over();
+        assert!(!is_taken(&p, VK_TAB));
+        let heard = p.engine.model().heard.clone();
+        let told = heard.iter().position(|r| matches!(r, Request::Voice(ask) if ask.put == Some((1, 1))));
+        let asked = heard.iter().position(|r| matches!(r, Request::WouldTake { key, .. } if key.vk == VK_TAB.0));
+        assert!(told.is_some() && told < asked, "{told:?} {asked:?}");
+    }
+    let p = over();
+    p.engine.model().leaves = Some('3' as i32);
+    assert!(is_taken(&p, VIRTUAL_KEY('3' as u16)));
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    let taken = unsafe { keys.OnKeyDown(&p.context, WPARAM('3' as usize), LPARAM(1)) };
+    assert_eq!((taken.unwrap().as_bool(), p.field.text().as_str()), (true, "A B.3"), "not every program types it");
+}
+
+#[test]
+fn a_sentence_a_program_fails_to_take_holds_no_key_up_as_words_still_to_come_do() {
+    let took = |p: &Program, key| {
+        let since = Instant::now();
+        assert!(!is_taken(p, key));
+        since.elapsed()
+    };
+    const SHORT: Duration = Duration::from_secs(1);
+    {
+        // the voice key is up again, and the last words take longer than a sentence there already may
+        let p = Program::ending(&["a b c"; 15]);
+        let took = took(&p, VK_TAB);
+        assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false), "{took:?}");
+    }
+    {
+        let p = Program::ending(&["a b c"]);
+        p.field.fails.set(u32::MAX);
+        let took = took(&p, VK_TAB);
+        assert!(took < SHORT, "it came as the key waited: {took:?}");
+    }
+    let p = Program::talking("a b");
+    p.field.fails.set(u32::MAX);
+    p.hears(Some((1, "A B.")), "");
+    for key in [VK_TAB, VK_RETURN] {
+        let took = took(&p, key);
+        assert!(took < SHORT, "{key:?} {took:?}");
+    }
+}
+
+#[test]
+fn a_program_that_gives_a_key_without_asking_has_the_last_words_first() {
+    let p = Program::ending(&["a b c"]);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    let taken = unsafe { keys.OnKeyDown(&p.context, WPARAM(VK_RETURN.0.into()), LPARAM(1)) };
+    assert!(!taken.unwrap().as_bool());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
+}
+
+#[test]
+fn the_engine_hears_of_a_key_the_program_has_while_the_voice_key_is_down() {
+    let p = Program::new();
+    p.engine.model().leaves = Some(RIGHT_CTRL);
+    p.engine.model().talk = talk(None);
+    p.voice_key(true);
+    assert!(!is_taken(&p, VK_TAB));
+    pump();
+    // told and not asked, so a question after it has it heard
+    p.service.speak();
+    let heard = p.engine.model().heard.clone();
+    assert!(heard.iter().any(|r| matches!(r, Request::Seen { key, .. } if key.vk == VK_TAB.0)), "{heard:?}");
+}
+
+#[test]
+fn a_shift_tapped_that_waited_is_still_a_tap() {
+    let p = Program::ending(&["a b c"; 12]);
+    p.engine.model().leaves = Some(0xffe1);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (w, up) = (WPARAM(VK_SHIFT.0.into()), LPARAM(0xc000_0001_u32 as isize));
+    let since = Instant::now();
+    // SAFETY: on the service's thread.
+    unsafe {
+        assert!(keys.OnTestKeyDown(&p.context, w, LPARAM(1)).unwrap().as_bool());
+        let _ = keys.OnKeyDown(&p.context, w, LPARAM(1)).unwrap();
+        assert!(since.elapsed() > Duration::from_millis(300), "it waited");
+        let _ = keys.OnTestKeyUp(&p.context, w, up).unwrap();
+        let _ = keys.OnKeyUp(&p.context, w, up).unwrap();
+    }
+    let time = |r: &Request| if let Request::Key { key, .. } = r { Some((key.sym, key.time_ms)) } else { None };
+    let times: Vec<_> = p.engine.model().heard.iter().filter_map(time).filter(|t| t.0 == 0xffe1).collect();
+    assert!(times.len() == 2 && times[1].1 - times[0].1 < 250, "{times:?}");
+}
+
+#[test]
+fn a_key_waits_no_longer_than_it_may() {
+    let p = Program::ending(&[]);
+    p.engine.model().last = None;
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)));
+    let took = since.elapsed();
+    assert!(took >= LAST_WORDS && took < LAST_WORDS * 2, "{took:?}");
+    assert_eq!(p.field.text(), "a b");
+    assert!(matches!(p.waited()[..], [(RETURN, 2..)]), "and then the engine has it: {:?}", p.waited());
+}
+
+#[test]
+fn a_letter_goes_in_after_the_words_where_the_engine_goes_as_it_waits() {
+    let p = Program::ending(&["a b c", "a b c", "a b c", "a b c"]);
+    // the question, and two askings
+    p.engine.model().ends_after = Some(3);
+    let since = Instant::now();
+    p.types("n");
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b cn", false));
+}
+
+#[test]
+fn a_field_that_turns_into_a_password_as_a_key_waits_gets_no_more_words() {
+    let p = Program::ending(&["a b c", "a b c d"]);
+    let field = p.field.clone();
+    *p.field.on_text.borrow_mut() = Some(Box::new(move || field.scopes.borrow_mut().push(IS_PASSWORD)));
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)));
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
+    p.service.speak();
+    let there = p.field.text();
+    assert!(["a b", "a b c"].contains(&there.as_str()) && !p.composing(), "{there}");
+    assert!(p.engine.fields().last().unwrap().1.secret);
+}
+
+#[test]
+fn a_field_left_as_a_key_waits_keeps_its_words_and_gets_no_more() {
+    let p = Program::ending(&["a b c", "a b c d"]);
+    p.is_left_as_text_goes_in();
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)));
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b c", false));
+}
+
+#[test]
+fn a_field_left_as_the_last_sentence_goes_in_has_it_and_the_key_once() {
+    for (key, there) in [('3', "A B C.3"), (' ', "A B C. ")] {
+        let p = Program::ending(&[]);
+        p.engine.model().leaves = Some(key as i32);
+        p.is_left_as_text_goes_in();
+        let keys: ITfKeyEventSink = p.service.to_interface();
+        // SAFETY: on the service's thread.
+        unsafe {
+            assert!(keys.OnTestKeyDown(&p.context, WPARAM(key as usize), LPARAM(1)).unwrap().as_bool());
+            assert!(keys.OnKeyDown(&p.context, WPARAM(key as usize), LPARAM(1)).unwrap().as_bool());
+        }
+        assert!(p.field.on_text.borrow().is_none());
+        assert_eq!((p.field.text().as_str(), p.composing()), (there, false));
+    }
+}
+
+#[test]
+fn a_field_left_as_a_sentence_goes_in_has_it_once_and_nothing_after_it() {
+    let p = Program::talking("a b");
+    p.is_left_as_text_goes_in();
+    p.hears(Some((1, "A B.")), "c d");
+    assert!(p.field.on_text.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B.", false));
+}
+
+#[test]
+fn a_key_does_not_wait_for_a_sentence_the_program_does_not_let_in() {
+    let p = Program::ending(&[]);
+    p.field.read_only.set(true);
+    let since = Instant::now();
+    p.press(usize::from(VK_RETURN.0));
+    assert!(since.elapsed() < LAST_WORDS, "{:?}", since.elapsed());
+    assert!(matches!(p.waited()[..], [(RETURN, 1..)]), "{:?}", p.waited());
+}
+
+#[test]
+fn neither_esc_nor_a_repeat_nor_a_release_waits() {
+    let p = Program::ending(&["a b c"]);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let press = |key: u16, l: u32| {
+        let (w, l) = (WPARAM(key.into()), LPARAM(l as isize));
+        // SAFETY: on the service's thread.
+        unsafe {
+            if l.0 as u32 >> 31 == 0 {
+                let _ = keys.OnTestKeyDown(&p.context, w, l).unwrap();
+                let _ = keys.OnKeyDown(&p.context, w, l).unwrap();
+            } else {
+                let _ = keys.OnTestKeyUp(&p.context, w, l).unwrap();
+                let _ = keys.OnKeyUp(&p.context, w, l).unwrap();
+            }
+        }
+    };
+    press(VK_RETURN.0, 1 | 1 << 30);
+    press(VK_RETURN.0, 1 | 0b11 << 30);
+    press(VK_ESCAPE.0, 1);
+    assert!(p.asks().iter().all(|a| !a.end));
+    assert_eq!(p.waited().iter().map(|k| k.0).collect::<Vec<_>>(), [RETURN, 0xff1b]);
 }

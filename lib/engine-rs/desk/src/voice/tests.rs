@@ -467,6 +467,23 @@ fn with_another_key_or_a_click_it_is_no_voice_key() {
 }
 
 #[test]
+fn a_shortcut_with_the_voice_key_is_said_to_be_the_programs() {
+    let mut r = Room::new("voice-shortcut");
+    // Ctrl+C, Ctrl+Tab
+    for (sym, held) in [(KEY, 80), (0xff09, 80), (KEY, 1_000)] {
+        r.key(VOICE, false);
+        r.pass(80);
+        let key = Key { sym, states: KeyStates::CTRL, time_ms: r.now as i64, ..Key::default() };
+        assert_eq!(r.say(Request::WouldTake { context: 0, key }), Some(Answer::Would(false)), "{sym:#x}");
+        assert_eq!(r.say(Request::Seen { context: 0, key }), None);
+        r.pass(held);
+        r.key(VOICE, true);
+        r.pass(1_000);
+        assert_eq!((r.listens.0.borrow().begun, r.text()), (0, ""), "{sym:#x} {held}");
+    }
+}
+
+#[test]
 fn a_wheel_with_the_key_is_a_zoom_and_in_a_talk_it_is_nothing() {
     let mut r = Room::new("voice-wheel");
     r.key(VOICE, false);

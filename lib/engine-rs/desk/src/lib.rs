@@ -448,6 +448,9 @@ impl Desk {
                 }
             }
             Request::Seen { key, .. } => {
+                if let Some(voice) = &mut self.voice {
+                    voice.passed(key);
+                }
                 self.note(key);
                 self.stands.passed(key);
                 self.just.passed(self.focus, key);
