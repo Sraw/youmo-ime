@@ -51,7 +51,7 @@ fun Project.engineSources(): FileCollection {
     return files(
         fileTree(root.dir("lib/engine-rs")) {
             include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "ffi/build.rs", "host/src/**", "board/src/**", "scene/src/**",
-                "settings/src/**", "themes/src/**", "themes/tests/*.tsv", "skin-zip/src/**", "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**", "voice/data/**")
+                "settings/src/**", "themes/src/**", "themes/tests/*.tsv", "skin-zip/src/**", "backup/src/**", "backup/door/**", "zip/src/**", "os-file/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**", "voice/data/**")
         },
         // what youmo-pack's build.rs reads: the trusted keys and the formats
         fileTree(root.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
