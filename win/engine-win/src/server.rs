@@ -8,7 +8,7 @@ use std::time::Duration;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_RCONTROL, VK_RMENU};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_RCONTROL};
 use windows::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, SPI_GETSCREENREADER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
 };
@@ -198,13 +198,8 @@ impl System for Windows {
 
 // Whether a voice key is down.
 fn holds(key: i32) -> bool {
-    let key = match key {
-        0xffe4 => VK_RCONTROL,
-        0xffea => VK_RMENU,
-        _ => return false,
-    };
     // SAFETY: a plain question.
-    unsafe { GetAsyncKeyState(key.0.into()) < 0 }
+    key == 0xffe4 && unsafe { GetAsyncKeyState(VK_RCONTROL.0.into()) } < 0
 }
 
 // NVDA and JAWS set the flag, which Windows' own Narrator does not.

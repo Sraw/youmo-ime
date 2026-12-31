@@ -309,6 +309,7 @@ test('the keys to speak by are the setting\'s, on each computer', () => {
   const of = (platform) => [...voiceKeys(platform).map(([value]) => value), 'None'];
   for (const platform of ['windows', 'macos', 'linux']) assert.deepEqual(of(platform).filter((v) => !values.includes(v)), [], platform);
   assert.deepEqual(values.filter((v) => !of('macos').includes(v)), ['RightAlt'], 'a Mac\'s default');
+  assert.deepEqual(of('windows'), ['Default', 'None']);
 });
 
 test('every step of an import and every refusal of a file has its words', () => {

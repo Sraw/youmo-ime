@@ -128,7 +128,6 @@ fn clicks() -> i16 {
 fn is_down(voice: i32) -> Option<bool> {
     let key = match voice {
         0xffe4 => VK_RCONTROL,
-        0xffea => VK_RMENU,
         _ => return None,
     };
     #[cfg(test)]

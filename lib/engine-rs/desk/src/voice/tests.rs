@@ -814,7 +814,7 @@ fn the_voice_key_is_the_one_set_or_none() {
     assert_eq!(of("Default"), [VOICE, VOICE, ALT_R]);
     assert_eq!(of(""), of("Default"), "settings.json not read yet");
     assert_eq!(of("RightCtrl"), [VOICE; 3]);
-    assert_eq!(of("RightAlt"), [ALT_R; 3]);
+    assert_eq!(of("RightAlt"), [VOICE, ALT_R, ALT_R]);
     assert_eq!(of("None"), [0; 3]);
 }
 
@@ -826,7 +826,7 @@ fn with_another_key_set_that_one_begins_a_talk_and_with_none_nothing_does() {
     r.key(0, false);
     r.pass(1_000);
     assert_eq!(r.listens.0.borrow().begun, 0);
-    r.desk.set_voice_key(key(Computer::Windows, "RightAlt"));
+    r.desk.set_voice_key(key(Computer::Linux, "RightAlt"));
     r.tap();
     assert_eq!(r.listens.0.borrow().begun, 0, "the old one");
     r.key(0xffea, false);
