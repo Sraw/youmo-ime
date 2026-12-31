@@ -2128,6 +2128,19 @@ fn the_program_may_end_the_code_itself() {
 }
 
 #[test]
+fn a_field_left_as_a_letter_goes_in_has_it_once() {
+    for before in ["", "n", "nih"] {
+        let p = Program::new();
+        p.types(before);
+        let service = p.service.clone();
+        *p.field.on_text.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
+        p.types("a");
+        assert!(p.field.on_text.borrow().is_none());
+        assert_eq!((p.field.text(), p.service.composing()), (format!("{before}a"), false));
+    }
+}
+
+#[test]
 fn a_click_may_end_the_window_it_is_on() {
     let p = Program::new();
     p.types("ni");

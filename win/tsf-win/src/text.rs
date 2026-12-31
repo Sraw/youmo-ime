@@ -471,7 +471,19 @@ impl Text {
             };
             if self.written.borrow().0 != preedit {
                 let text: Vec<u16> = preedit.encode_utf16().collect();
-                range.SetText(cookie, 0, &text)?;
+                // the program may leave the field, or end the composition, as the text goes in: it has to be known by
+                // then for what is there, or it goes in a second time
+                let composition = self.composition();
+                let before = (self.written.replace((preedit.clone(), cursor)), self.spoken.replace(spoken));
+                let put = range.SetText(cookie, 0, &text);
+                if self.composition() != composition {
+                    return put;
+                }
+                if put.is_err() {
+                    self.written.replace(before.0);
+                    self.spoken.set(before.1);
+                    return put;
+                }
                 let _ = attribute::mark(&self.context, cookie, &range);
             }
             put_cursor(&self.context, cookie, &range, cursor as i32)?;
