@@ -38,7 +38,7 @@ mod voice;
 
 // the pipe of the engine made here
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
-static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+pub static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 static MADE: AtomicU32 = AtomicU32::new(0);
 // the keys of no keyboard sent, so that a program does not take an Alt for one alone
 pub static NOTHINGS: AtomicU32 = AtomicU32::new(0);
@@ -96,6 +96,8 @@ struct Model {
     // how a talk goes, and its words underlined
     talk: Option<Voice>,
     tail: String,
+    // what is shown of it has no look
+    bare: bool,
     // answers so many more requests, then is gone
     ends_after: Option<usize>,
 }
@@ -106,10 +108,15 @@ impl Model {
         let Some(talk) = &self.talk else { return shown };
         let voice = Voice { spoken: !self.tail.is_empty(), ..talk.clone() };
         Shown {
-            preedit: self.tail.clone(),
-            preedit_cursor: self.tail.encode_utf16().count() as u32,
+            // a letter ends the talk, whose last sentence may still be owed
+            preedit: if self.tail.is_empty() { shown.preedit } else { self.tail.clone() },
+            preedit_cursor: match self.tail.encode_utf16().count() {
+                0 => shown.preedit_cursor,
+                said => said as u32,
+            },
             aux: "正在听".into(),
             voice: Some(Box::new(voice)),
+            look: shown.look.filter(|_| !self.bare),
             ..shown
         }
     }
