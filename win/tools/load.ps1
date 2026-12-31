@@ -6,7 +6,7 @@ $out = New-TemporaryFile
 $words = if ($dll) { 'load', "`"$dll`"" } else { , 'made' }
 # a program with a window, whose output PowerShell does not wait for by itself
 $p = Start-Process $program -ArgumentList $words -Wait -PassThru -NoNewWindow -RedirectStandardOutput $out
-$said = Get-Content $out -Raw
+$said = "$(Get-Content $out -Raw)"
 "$program $words -> $($p.ExitCode) $said"
 # Windows on ARM may write the extension in capitals
 $there = $said.IndexOf("`"$from", [StringComparison]::OrdinalIgnoreCase) -ge 0

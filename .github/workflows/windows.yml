@@ -173,6 +173,7 @@ jobs:
       # The ARM64 image signs in to Windows' page of privacy settings, which keeps the front and the keys from every test
       - name: Put Windows' first page out of the way
         if: ${{ !cancelled() && steps.tip.outcome == 'success' }}
+        continue-on-error: true
         run: |
           Add-Type -Namespace Youmo -Name Front -MemberDefinition @'
           [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
