@@ -640,9 +640,7 @@ fn alone(name: &str) -> Process {
 }
 
 fn of_its_own(name: &str, written_behind: bool) -> Process {
-    let dir = std::env::temp_dir().join(format!("youmo-learn-queue-{}-{name}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let dir = youmo_pack::testing::scratch(name);
     Process::start(&dir.join("learn.log"), &Arc::new(Clock(AtomicI64::new(1_792_461_600_000))), written_behind, false)
 }
 

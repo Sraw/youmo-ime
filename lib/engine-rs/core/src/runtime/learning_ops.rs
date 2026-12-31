@@ -1303,13 +1303,7 @@ mod kept {
     use crate::user::word_lists::{ADDED, BLOCKED};
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
-
-    fn temp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("youmo-kept-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        d
-    }
+    use youmo_pack::testing::scratch;
 
     // a file whose place a directory with something in it takes: neither written nor replaced
     fn refuse(at: &Path) {
@@ -1331,7 +1325,7 @@ mod kept {
     // @Uat("WD-46")
     #[test]
     fn a_list_refused_keeps_the_word_counted_once_and_written_once_it_can_be() {
-        let dir = temp("list");
+        let dir = scratch("kept-list");
         engines(&dir, |e| {
             assert!(e.block_word("你你", "ni'ni") && e.block_word("好好", "hao'hao"));
             refuse(&dir.join(format!("{BLOCKED}.new")));
@@ -1355,7 +1349,7 @@ mod kept {
     // @Uat("WD-46")
     #[test]
     fn a_removal_the_record_refuses_is_taken_back_whole() {
-        let dir = temp("record");
+        let dir = scratch("kept-record");
         // the record never opens: each of its writes refused
         refuse(&dir.join(crate::learn::log::FILE));
         engines(&dir, |e| {
@@ -1373,7 +1367,7 @@ mod kept {
     // @Uat("WD-46")
     #[test]
     fn english_words_the_record_refuses_to_forget_stay_and_are_offered_no_undo() {
-        let dir = temp("english-record");
+        let dir = scratch("kept-english-record");
         refuse(&dir.join(crate::learn::log::FILE));
         engines(&dir, |e| {
             let words = [u16s("zork"), u16s("youmo")];
@@ -1388,7 +1382,7 @@ mod kept {
     // @Uat("WD-132")
     #[test]
     fn english_words_forgotten_are_put_back_whole_once_the_record_is_folded() {
-        let dir = temp("english-folded");
+        let dir = scratch("kept-english-folded");
         let file = dir.join(crate::learn::log::FILE);
         let settled = |e: &mut Engines<'_>| {
             let log = e.parts.learner.borrow_mut().log();

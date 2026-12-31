@@ -19,6 +19,7 @@ youmo-engine = { path = ".", features = ["golden"] }
 miniz_oxide = "0.9"
 serde_json = "1"
 youmo-golden = { path = "../golden" }
+youmo-pack = { path = "../pack" }
 
 [lints]
 workspace = true
