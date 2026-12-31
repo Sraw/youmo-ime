@@ -24,9 +24,9 @@ use windows::Win32::UI::TextServices::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallWindowProcW, CreateIconIndirect, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GWLP_WNDPROC,
-    GetSystemMetrics, GetWindowLongPtrW, HICON, ICONINFO, SM_CXSMICON, SPI_GETHIGHCONTRAST,
-    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetWindowLongPtrW, SystemParametersInfoW, WM_CLOSE, WM_NCDESTROY,
-    WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDPROC, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    GetSystemMetrics, GetWindowLongPtrW, HICON, ICONINFO, KillTimer, SM_CXSMICON, SPI_GETHIGHCONTRAST,
+    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetTimer, SetWindowLongPtrW, SystemParametersInfoW, WM_CLOSE, WM_NCDESTROY,
+    WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_TIMER, WNDPROC, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use windows::core::{BOOL, BSTR, ComObject, GUID, IUnknown, Interface, PCWSTR, Ref, Result, implement, w};
 use youmo_win_common::registry::{Key, View};
@@ -202,7 +202,7 @@ impl ITfSource_Impl for Mode_Impl {
 
 /// Hears the taskbar turn light or dark, or high contrast, while the focus stays where it is: the taskbar keeps the icon
 /// it was given, and Windows tells top-level windows alone. One of its own, never shown: the candidates' is not there
-/// before the first letter.
+/// before the first letter. It has the timer of a talk too.
 pub struct Ear {
     hwnd: HWND,
     hearing: Rc<Hearing>,
@@ -214,10 +214,13 @@ struct Hearing {
     procedure: WNDPROC,
     // it was ended from outside
     gone: Cell<bool>,
+    ticked: Box<dyn Fn()>,
 }
 
+const TICK: usize = 1;
+
 impl Ear {
-    pub fn new(mode: ComObject<Mode>) -> Result<Ear> {
+    pub fn new(mode: ComObject<Mode>, ticked: impl Fn() + 'static) -> Result<Ear> {
         let style = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
         // SAFETY: what it hears with outlives the window, which is destroyed first (Drop), before this DLL goes with its
         // procedure. The class is the system's, so none of ours has to be taken back; its procedure is null or one.
@@ -226,10 +229,28 @@ impl Ear {
             let hwnd =
                 CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 0, 0, None, None, Some(module), None)?;
             let procedure = std::mem::transmute::<*const (), WNDPROC>(GetWindowLongPtrW(hwnd, GWLP_WNDPROC) as _);
-            let hearing = Rc::new(Hearing { mode, procedure, gone: Cell::new(false) });
+            let hearing = Rc::new(Hearing { mode, procedure, gone: Cell::new(false), ticked: Box::new(ticked) });
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&hearing) as _);
             SetWindowLongPtrW(hwnd, GWLP_WNDPROC, hears as *const () as _);
             Ok(Ear { hwnd, hearing })
+        }
+    }
+
+    /// Ticks from now on, each `every_ms`; None: no more.
+    pub fn ticks(&self, every_ms: Option<u32>) {
+        if self.hearing.gone.get() {
+            return;
+        }
+        // SAFETY: our own window, whose timer ends with it.
+        unsafe {
+            match every_ms {
+                Some(ms) => {
+                    SetTimer(Some(self.hwnd), TICK, ms, None);
+                }
+                None => {
+                    let _ = KillTimer(Some(self.hwnd), TICK);
+                }
+            }
         }
     }
 
@@ -261,6 +282,13 @@ unsafe extern "system" fn hears(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) 
         let themed = match message {
             // whoever closes all of a program's windows may be told no by the program, which then goes on
             WM_CLOSE => return LRESULT(0),
+            WM_TIMER if w.0 == TICK => {
+                let _ = guard(|| {
+                    (hearing.ticked)();
+                    Ok(())
+                });
+                return LRESULT(0);
+            }
             WM_NCDESTROY => {
                 hearing.gone.set(true);
                 SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
@@ -413,7 +441,7 @@ mod tests {
     #[test]
     fn a_close_from_outside_leaves_the_window_there_and_hearing() {
         let mode = ComObject::new(Mode::new());
-        let ear = Ear::new(mode.clone()).unwrap();
+        let ear = Ear::new(mode.clone(), || {}).unwrap();
         // SAFETY: our own window, on its thread.
         unsafe {
             SendMessageW(ear.hwnd, WM_CLOSE, None, None);
@@ -426,7 +454,7 @@ mod tests {
 
     #[test]
     fn a_window_ended_from_outside_is_known_to_be_gone() {
-        let ear = Ear::new(ComObject::new(Mode::new())).unwrap();
+        let ear = Ear::new(ComObject::new(Mode::new()), || {}).unwrap();
         // SAFETY: our own window, on its thread.
         unsafe { DestroyWindow(ear.hwnd) }.unwrap();
         assert!(ear.hearing.gone.get());

@@ -14,7 +14,7 @@ use windows::Win32::UI::TextServices::{
 };
 use windows::core::{IUnknown, Interface, Result};
 use youmo_desk_ui::spaces::{letters, own};
-use youmo_wire::message::Shown;
+use youmo_wire::message::{Piece, Shown};
 
 pub struct Text {
     pub context: ITfContext,
@@ -22,6 +22,10 @@ pub struct Text {
     due: RefCell<Due>,
     // what the composition holds, and its cursor
     written: RefCell<(String, u32)>,
+    // those are words said, as [Due::spoken]
+    spoken: Cell<bool>,
+    // it went in, and is not acknowledged yet
+    landed: RefCell<Option<Piece>>,
     // the program lets no composition start
     refuses: Cell<bool>,
 }
@@ -34,6 +38,16 @@ struct Due {
     // characters the cursor goes back by after it
     back: u32,
     preedit: (String, u32),
+    // `preedit` is words said, whose spaces are their own
+    spoken: bool,
+    // `commit` has it
+    piece: Option<Piece>,
+}
+
+impl Due {
+    fn plain(&self) -> String {
+        if self.spoken { self.preedit.0.clone() } else { letters(&self.preedit.0) }
+    }
 }
 
 impl Text {
@@ -43,6 +57,8 @@ impl Text {
             composition: RefCell::default(),
             due: RefCell::default(),
             written: RefCell::default(),
+            spoken: Cell::new(false),
+            landed: RefCell::default(),
             refuses: Cell::new(false),
         }
     }
@@ -56,17 +72,40 @@ impl Text {
         self.composition.borrow().is_some() || !self.due.borrow().preedit.0.is_empty()
     }
 
+    /// Words said for good are on their way there.
+    pub fn owes(&self) -> bool {
+        self.due.borrow().piece.is_some()
+    }
+
     pub fn refuses(&self) -> bool {
         self.refuses.get()
     }
 
-    pub fn add(&self, shown: &Shown) {
+    /// `spoken`: what is typed is a talk's.
+    pub fn add(&self, shown: &Shown, spoken: bool) {
         let mut due = self.due.borrow_mut();
         due.commit.push_str(&shown.commit);
         if !shown.commit.is_empty() {
             due.back = shown.cursor_back;
         }
         due.preedit = (shown.preedit.clone(), shown.preedit_cursor);
+        due.spoken = spoken;
+    }
+
+    /// Words said for good; those on their way already are given again until [Text::landed] tells of them.
+    pub fn add_piece(&self, piece: &Piece) {
+        let mut due = self.due.borrow_mut();
+        let is = |p: &Piece| (p.talk, p.number) == (piece.talk, piece.number);
+        if !due.piece.as_ref().is_some_and(is) {
+            due.commit.push_str(&piece.text);
+            due.back = 0;
+            due.piece = Some(piece.clone());
+        }
+    }
+
+    /// The piece that is in the field since this was last asked.
+    pub fn landed(&self) -> Option<Piece> {
+        self.landed.take()
     }
 
     pub fn add_typed(&self, c: char) {
@@ -84,15 +123,16 @@ impl Text {
             && self.composition.borrow().is_some() != due.preedit.0.is_empty()
     }
 
-    /// What is typed stays in the field as its letters.
+    /// What is typed stays in the field as its letters, and what was said as it is.
     pub fn leave(&self) {
         let in_field = self.settled();
         let mut due = self.due.borrow_mut();
+        let plain = due.plain();
         let (preedit, _) = std::mem::take(&mut due.preedit);
         if in_field {
             due.leave = !preedit.is_empty();
         } else if !preedit.is_empty() {
-            due.commit.push_str(&letters(&preedit));
+            due.commit.push_str(&plain);
             due.back = 0;
         }
     }
@@ -114,16 +154,23 @@ impl Text {
         self.composition.take();
         let (written, due) = (self.written.take(), self.due.take());
         let instead = (!settled).then(|| {
-            let left = if due.leave { letters(&written.0) } else { String::new() };
-            left + &due.commit + &letters(&due.preedit.0)
+            let left = match due.leave {
+                true if self.spoken.get() => written.0.clone(),
+                true => letters(&written.0),
+                false => String::new(),
+            };
+            left + &due.commit + &due.plain()
         });
         // SAFETY: TSF's cookie for this.
-        let _ = unsafe { self.put_right(&composition, cookie, &written, instead.as_deref()) };
+        if let Ok(true) = unsafe { self.put_right(&composition, cookie, &written, instead.as_deref()) } {
+            self.landed.replace(due.piece);
+        }
         true
     }
 
     // What was `written` in a composition that is over made what stays there: `instead`, or the same without the spaces the
-    // engine put between syllables. What the program put in among it, and the cursor wherever it is, stay.
+    // engine put between syllables. What the program put in among it, and the cursor wherever it is, stay. False: what
+    // was written is not found.
     //
     // SAFETY: for the caller: in the write session `cookie` is of.
     unsafe fn put_right(
@@ -132,21 +179,22 @@ impl Text {
         cookie: u32,
         written: &(String, u32),
         instead: Option<&str>,
-    ) -> Result<()> {
+    ) -> Result<bool> {
         // SAFETY: the caller's session; the selection's range is released here.
         unsafe {
             let range = composition.GetRange()?;
             let _ = attribute::unmark(&self.context, cookie, &range);
             let now = read(&range, cookie)?;
-            let Some((before, after)) = own(&written.0, written.1, &now) else { return Ok(()) };
+            let Some((before, after)) = own(&written.0, written.1, &now) else { return Ok(false) };
+            let spaced = self.spoken.get();
             let unspaced =
-                |part: &[u16]| part.iter().copied().filter(|c| !matches!(c, 0x20 | 0xa0)).collect::<Vec<_>>();
+                |part: &[u16]| part.iter().copied().filter(|c| spaced || !matches!(c, 0x20 | 0xa0)).collect::<Vec<_>>();
             let (first, last) = match instead {
                 Some(text) => (text.encode_utf16().collect(), Vec::new()),
                 None => (unspaced(&now[before.clone()]), unspaced(&now[after.clone()])),
             };
             if first == now[before.clone()] && last == now[after.clone()] {
-                return Ok(());
+                return Ok(true);
             }
             let (mut selection, mut there) = ([TF_SELECTION::default()], 0);
             let selected = self.context.GetSelection(cookie, TF_DEFAULT_SELECTION, &mut selection, &mut there);
@@ -155,7 +203,7 @@ impl Text {
                 let _ = self.context.SetSelection(cookie, &selection);
             }
             ManuallyDrop::drop(&mut selection[0].range);
-            put
+            put.map(|()| true)
         }
     }
 
@@ -164,9 +212,9 @@ impl Text {
     /// # Safety
     /// In the write session `cookie` is of.
     pub unsafe fn write(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
-        let (leave, commit, back) = {
+        let (leave, commit, back, piece) = {
             let mut due = self.due.borrow_mut();
-            (std::mem::take(&mut due.leave), std::mem::take(&mut due.commit), due.back)
+            (std::mem::take(&mut due.leave), std::mem::take(&mut due.commit), due.back, due.piece.take())
         };
         // SAFETY: the caller's session.
         unsafe {
@@ -176,7 +224,7 @@ impl Text {
                 composition.EndComposition(cookie)?;
             }
             if !commit.is_empty() {
-                self.commit(cookie, &commit, back)?;
+                self.commit(cookie, &commit, back, piece)?;
             }
             self.compose(cookie, sink)
         }
@@ -184,13 +232,19 @@ impl Text {
 
     /// # Safety
     /// As of [Text::write].
-    unsafe fn commit(&self, cookie: u32, commit: &str, back: u32) -> Result<()> {
+    unsafe fn commit(&self, cookie: u32, commit: &str, back: u32, piece: Option<Piece>) -> Result<()> {
         let text: Vec<u16> = commit.encode_utf16().collect();
         let back = commit.chars().rev().take(back as usize).map(char::len_utf16).sum::<usize>();
         let composition = self.composition.take();
         let (written, at) = self.written.take();
         // SAFETY: the caller's session.
         unsafe {
+            // in the field, whatever fails after
+            let went = || {
+                if piece.is_some() {
+                    self.landed.replace(piece);
+                }
+            };
             let put = || -> Result<()> {
                 let range = match &composition {
                     Some(c) => {
@@ -202,14 +256,18 @@ impl Text {
                             let end = text.len() + after.start - before.end;
                             set(&range, cookie, after, &[])?;
                             set(&range, cookie, before, &text)?;
+                            went();
                             return put_cursor(&self.context, cookie, &range, end as i32);
                         }
                         range.SetText(cookie, 0, &text)?;
+                        went();
                         range
                     }
                     None => {
                         let insert: ITfInsertAtSelection = self.context.cast()?;
-                        insert.InsertTextAtSelection(cookie, INSERT_TEXT_AT_SELECTION_FLAGS(0), &text)?
+                        let range = insert.InsertTextAtSelection(cookie, INSERT_TEXT_AT_SELECTION_FLAGS(0), &text)?;
+                        went();
+                        range
                     }
                 };
                 put_cursor(&self.context, cookie, &range, (text.len() - back) as i32)
@@ -224,7 +282,10 @@ impl Text {
     /// # Safety
     /// As of [Text::write].
     unsafe fn compose(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
-        let (preedit, cursor) = self.due.borrow().preedit.clone();
+        let ((preedit, cursor), spoken) = {
+            let due = self.due.borrow();
+            (due.preedit.clone(), due.spoken)
+        };
         let composition = self.composition();
         // SAFETY: the caller's session.
         unsafe {
@@ -252,6 +313,7 @@ impl Text {
             put_cursor(&self.context, cookie, &range, cursor as i32)?;
         }
         self.written.replace((preedit, cursor));
+        self.spoken.set(spoken);
         Ok(())
     }
 

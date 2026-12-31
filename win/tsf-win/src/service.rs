@@ -10,6 +10,7 @@ use crate::list::List;
 use crate::menu;
 use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
+use crate::mouse::Mouse;
 use crate::open::{self, Open};
 use crate::scope::{self, Read, Told};
 use crate::secure;
@@ -28,7 +29,7 @@ use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwaren
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetFocus, GetKeyState, GetKeyboardLayout, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT,
     KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, ToUnicodeEx, VIRTUAL_KEY, VK_CAPITAL, VK_CONTROL,
-    VK_LBUTTON, VK_LWIN, VK_MENU, VK_PACKET, VK_RMENU, VK_RWIN, VK_SHIFT,
+    VK_LBUTTON, VK_LWIN, VK_MENU, VK_PACKET, VK_RCONTROL, VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
     GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
@@ -49,6 +50,7 @@ use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
+use youmo_desk_ui::voice::Talk;
 #[cfg(not(test))]
 use youmo_win_common::held_keys;
 use youmo_win_common::held_keys::HeldKey;
@@ -56,7 +58,7 @@ use youmo_win_common::now_ms;
 use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};
-use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown};
+use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown, Voice};
 
 // a key message, and whether of its release
 type Pressed = (WPARAM, LPARAM, bool);
@@ -117,6 +119,37 @@ fn toggled(vk: u16) -> bool {
 fn clicks() -> i16 {
     // SAFETY: a plain call.
     unsafe { GetKeyState(VK_LBUTTON.0.into()) & 1 }
+}
+
+// Whether the voice key is held, at this moment and not as of the thread's last message, as its release may never come
+// here. None: there is none.
+fn is_down(voice: i32) -> Option<bool> {
+    let key = match voice {
+        0xffe4 => VK_RCONTROL,
+        0xffea => VK_RMENU,
+        _ => return None,
+    };
+    #[cfg(test)]
+    return Some(tests::DOWN.with_borrow(|down| down.contains(&key)));
+    // SAFETY: a plain question.
+    #[cfg(not(test))]
+    Some(unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(key.0.into()) } < 0)
+}
+
+// `shown` for a field that has no words underlined
+fn untail(shown: &mut Shown) {
+    if let Some(voice) = shown.voice.as_mut().filter(|v| v.spoken) {
+        voice.spoken = false;
+        shown.preedit.clear();
+        shown.preedit_cursor = 0;
+    }
+}
+
+// Whether `shown` has nothing over `before` but the time to ask again.
+fn is_same(before: &Shown, shown: &Shown) -> bool {
+    before.voice.is_some()
+        && shown.voice.is_some()
+        && *shown == Shown { voice: shown.voice.clone(), taken: shown.taken, ..before.clone() }
 }
 
 // Whether the mouse is over the window typed in: not over a keyboard on the screen, nor another program.
@@ -202,6 +235,9 @@ pub struct State {
     kept_last: Cell<Option<((u16, bool), Instant)>>,
     // Ctrl or Shift was pressed over the Alt held now: the beginning of a shortcut
     alt_joined: Cell<bool>,
+    talk: RefCell<Talk>,
+    // while the voice key is held
+    mouse: RefCell<Option<Mouse>>,
 }
 
 impl Deref for TextService {
@@ -219,7 +255,7 @@ struct On {
     client: u32,
     sinks: Vec<u32>,
     mode: ComObject<Mode>,
-    _ear: Option<Rc<Ear>>,
+    ear: Option<Rc<Ear>>,
     open: Option<Open>,
     // let go in Deactivate, as it holds this
     service: ComObject<TextService>,
@@ -279,6 +315,8 @@ impl TextService {
             kept: RefCell::default(),
             kept_last: Cell::default(),
             alt_joined: Cell::default(),
+            talk: RefCell::default(),
+            mouse: RefCell::default(),
         };
         TextService { here: Here::new(state), _alive: Alive::new() }
     }
@@ -318,9 +356,67 @@ impl State {
             link.tell(request);
             !link.is_up()
         };
-        if went {
+        // a talk's words wait for the next asking
+        if went && !self.spoken() {
             self.finish();
         }
+    }
+
+    // whether what is typed is words said
+    fn spoken(&self) -> bool {
+        self.talk.borrow().spoken()
+    }
+
+    // When to ask next how the talk goes, and the mouse watched while the voice key is held.
+    fn wait(&self) {
+        let (again_ms, key) = {
+            let talk = self.talk.borrow();
+            (talk.again_ms(), talk.key())
+        };
+        if again_ms.is_none() || is_down(key) != Some(true) {
+            self.mouse.take();
+        } else if self.mouse.borrow().is_none() {
+            self.mouse.replace(Mouse::watch());
+        }
+        let ear = self.on.borrow().as_ref().and_then(|on| on.ear.clone());
+        if let Some(ear) = ear {
+            ear.ticks(again_ms);
+        }
+    }
+
+    // Whether the mouse did something since the voice key went down, which the next asking tells.
+    fn moused(&self) -> bool {
+        let did = self.mouse.borrow().as_ref().map(Mouse::did).unwrap_or_default();
+        let mut talk = self.talk.borrow_mut();
+        if did.clicked {
+            talk.clicked();
+        }
+        if did.wheeled {
+            talk.wheeled();
+        }
+        did.clicked || did.wheeled
+    }
+
+    // The field has none of the talk's words underlined, or none any more: none is left there as text later.
+    fn unsaid(&self) {
+        let mut talk = self.talk.borrow_mut();
+        let Some(again_ms) = talk.again_ms() else { return };
+        untail(&mut self.shown.borrow_mut());
+        let voice = Voice { again_ms, key: talk.key(), ..Voice::default() };
+        talk.heard(&mut Shown { voice: Some(Box::new(voice)), ..Shown::default() });
+    }
+
+    // Words said for good that went into `text`, no more to be given; whether the ones after them are due there now.
+    fn landed(&self, text: &Rc<Text>) -> bool {
+        let here = self.field().is_some_and(|f| Rc::ptr_eq(&f.text, text));
+        let Some(piece) = text.landed().filter(|_| here) else { return false };
+        let mut talk = self.talk.borrow_mut();
+        talk.put(&piece, &mut self.shown.borrow_mut());
+        if talk.spoken() {
+            // what was to be committed went in with it
+            text.add(&Shown { commit: String::new(), ..self.shown.borrow().clone() }, true);
+        }
+        talk.spoken()
     }
 
     fn composing(&self) -> bool {
@@ -346,8 +442,9 @@ impl State {
             let welcome = link.settle();
             (link.is_up(), welcome)
         };
-        // another engine, or none, knows nothing of what is typed here
-        if (!up || welcome.is_some()) && self.composing() {
+        // another engine, or none, knows nothing of what is typed here; for words said it is another asking that decides
+        let (asks_on, spoken) = (matches!(request, Request::Voice(_)), self.spoken());
+        if (!up && !asks_on || welcome.is_some() && !spoken) && self.composing() {
             self.finish();
         }
         if let Some(Welcome { chinese, notes, .. }) = welcome {
@@ -356,8 +453,10 @@ impl State {
             self.mode(chinese);
             self.note(|| format!("hello from {}", program()));
             // it may have greeted long ago, and the mode changed since in another program
-            if let (Some(field), false) = (self.field(), matches!(request, Request::Focus { .. })) {
-                self.focused(&field);
+            let field = self.field().filter(|_| !matches!(request, Request::Focus { .. }));
+            // the talk goes on over a new connection, but not in another engine
+            if !field.is_some_and(|f| self.focused(&f)) && spoken {
+                self.finish();
             }
         }
         self.call(request)
@@ -369,6 +468,7 @@ impl State {
             Request::Key { .. } => "key",
             _ => "other",
         };
+        let asks_on = matches!(request, Request::Voice(_));
         let start = Instant::now();
         let reply = {
             let mut link = self.link.borrow_mut();
@@ -378,16 +478,18 @@ impl State {
         let took = start.elapsed().as_micros();
         match &reply {
             // it was there until now
-            None => self.finish(),
+            None if !asks_on => self.finish(),
+            None => {}
             Some(r) => self.note(|| format!("{what} {took} us, engine {}", r.engine_us)),
         }
         reply
     }
 
-    fn focused(&self, field: &Field) {
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(field.told()) {
-            self.mode(shown.chinese);
-        }
+    // whether the engine knows of a talk there
+    fn focused(&self, field: &Field) -> bool {
+        let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(field.told()) else { return false };
+        self.mode(shown.chinese);
+        shown.voice.is_some()
     }
 
     // When a key was pressed or let go. Not its message's time, which in programs that read keys another way is an
@@ -433,16 +535,18 @@ impl State {
 
     fn finish(&self) {
         if let Some(field) = self.field() {
-            self.unheard.set(self.unheard.get() || field.text.composing());
+            self.unheard.set(self.unheard.get() || field.text.composing() && !self.spoken());
             self.leave(&field.text);
         }
     }
 
-    // Ends the composition as the letters typed.
+    // Ends the composition as the letters typed, or the words said.
     fn leave(&self, text: &Rc<Text>) {
         self.shown.take();
         self.hide();
-        if text.composing() {
+        self.talk.borrow_mut().tail_left();
+        self.unsaid();
+        if text.composing() || text.owes() {
             text.leave();
             // at once where the program allows it, so that it is over before the key goes in
             self.put(text);
@@ -490,8 +594,15 @@ impl State {
             let (sink, text, late) = (sink.clone(), text.clone(), late.clone());
             move |cookie| {
                 // SAFETY: in the edit session.
-                let put = unsafe { text.write(cookie, &sink.to_interface()) };
-                if put.is_err() && late.get() && text.refuses() {
+                let mut put = unsafe { text.write(cookie, &sink.to_interface()) };
+                if sink.landed(&text) {
+                    // SAFETY: as above.
+                    put = put.and(unsafe { text.write(cookie, &sink.to_interface()) });
+                }
+                if put.is_err() && late.get() && text.refuses() && sink.spoken() {
+                    text.drop_due();
+                    sink.unsaid();
+                } else if put.is_err() && late.get() && text.refuses() {
                     // the keys were taken long since: their letters go in as they are
                     text.leave();
                     // SAFETY: as above.
@@ -643,6 +754,8 @@ impl TextService_Impl {
         self.passing.set(false);
         let number = self.entered.get().wrapping_add(1);
         self.entered.set(number);
+        self.talk.borrow_mut().enter(number);
+        self.wait();
         let field = context.map(|context| {
             let sink: ITfTextLayoutSink = self.to_interface();
             // SAFETY: the sink is let go when the field is left.
@@ -721,6 +834,8 @@ impl TextService_Impl {
         self.finish();
         if field.secret() {
             self.unheard.set(false);
+            self.talk.borrow_mut().enter(field.number);
+            self.wait();
         }
         self.told_of(field.told());
     }
@@ -786,10 +901,35 @@ impl TextService_Impl {
     // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
     // forgotten what was typed there.
     fn apply(&self, shown: Shown) -> bool {
-        let shown = fit(shown, self.raised.get());
+        self.takes(shown) || {
+            if let Some(field) = self.field() {
+                field.text.drop_due();
+                self.abandon(&field);
+            }
+            false
+        }
+    }
+
+    // The same, but what the field did not let in is due there still.
+    fn takes(&self, shown: Shown) -> bool {
+        let mut shown = fit(shown, self.raised.get());
+        let field = self.field();
+        if field.as_ref().is_some_and(|f| f.text.refuses()) {
+            untail(&mut shown);
+        }
+        let piece = self.talk.borrow_mut().heard(&mut shown);
+        self.wait();
+        // ten times a second for as long as a talk lasts
+        if is_same(&self.shown.borrow(), &shown) && piece.is_none() && field.as_ref().is_some_and(|f| f.text.settled())
+        {
+            return true;
+        }
         self.mode(shown.chinese);
-        let Some(field) = self.field() else { return true };
-        field.text.add(&shown);
+        let Some(field) = field else { return true };
+        if let Some(piece) = &piece {
+            field.text.add_piece(piece);
+        }
+        field.text.add(&shown, self.spoken());
         let shows = on_show(&shown);
         self.shown.replace(shown);
         if !shows {
@@ -803,11 +943,43 @@ impl TextService_Impl {
             }
             return true;
         }
-        self.put(&field.text) || {
-            field.text.drop_due();
-            self.abandon(&field);
-            false
+        self.put(&field.text)
+    }
+
+    // How the talk goes: asked again and again while there is one, and at once where the mouse did something.
+    fn speak(&self) {
+        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
+        // it may have become one that cannot be typed in, or a password's, since
+        if !takes_keys(&field.text.context) {
+            return self.focus(None, false);
         }
+        if self.read_kind(&field, None) {
+            self.turned_into(&field);
+        }
+        let Some(kind) = field.kind.get().filter(|_| field.ours()) else { return self.wait() };
+        self.moused();
+        let ask = {
+            let mut talk = self.talk.borrow_mut();
+            let down = is_down(talk.key());
+            talk.ask(kind, down)
+        };
+        let spoken = self.spoken();
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Voice(ask)) {
+            // where it allows no composition, what is said for good goes in all the same
+            if !self.takes(shown) && field.text.refuses() {
+                field.text.drop_due();
+                self.unsaid();
+                self.place(&field.text);
+            }
+            return;
+        }
+        let stays = self.talk.borrow_mut().missed(now_ms());
+        match (stays, spoken) {
+            (true, _) => {}
+            (_, true) => self.leave(&field.text),
+            _ => self.finish(),
+        }
+        self.wait();
     }
 
     // what is typed goes to nobody
@@ -1043,8 +1215,12 @@ impl TextService_Impl {
     pub fn give_up(&self) {
         let offers = !self.shown.borrow().candidates.is_empty();
         if let Some(field) = self.field().filter(|f| f.text.composing() || offers) {
+            let spoken = self.spoken();
             self.leave(&field.text);
-            self.ask(Request::Reset { context: field.number });
+            // a talk goes on after them
+            if !spoken {
+                self.ask(Request::Reset { context: field.number });
+            }
         } else {
             // a notice
             self.shown.take();
@@ -1118,6 +1294,10 @@ impl TextService_Impl {
             if self.goes_on(&key, up) {
                 return Ok(false);
             }
+            // the engine takes it for a tap unless it has heard of this
+            if up && key.sym == self.talk.borrow().key() && self.moused() {
+                self.speak();
+            }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
                 let leave = engine::may_open();
@@ -1181,14 +1361,16 @@ impl TextService_Impl {
     fn turn_on(&self, manager: &ITfThreadMgr, client: u32) -> Result<()> {
         self.raised.set(who::raised());
         let mode = ComObject::new(Mode::new());
-        let ear = Ear::new(mode.clone())
+        // the ear goes in `turn_off`, as it holds this
+        let speaks = self.to_object();
+        let ear = Ear::new(mode.clone(), move || speaks.speak())
             .inspect_err(|e| youmo_win_common::diag::note(|| format!("the taskbar is not heard: {:08x}", e.code().0)));
         let on = On {
             manager: manager.clone(),
             client,
             sinks: Vec::new(),
             mode: mode.clone(),
-            _ear: ear.ok().map(Rc::new),
+            ear: ear.ok().map(Rc::new),
             open: None,
             service: self.to_object(),
         };
@@ -1468,7 +1650,16 @@ impl ITfCompositionSink_Impl for TextService_Impl {
         guard(|| {
             // another's is a field left, whose end was put off
             if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
-                self.abandon(&field);
+                let spoken = self.spoken();
+                self.talk.borrow_mut().tail_left();
+                self.unsaid();
+                self.landed(&field.text);
+                if spoken {
+                    self.shown.take();
+                    self.hide();
+                } else {
+                    self.abandon(&field);
+                }
             }
             Ok(())
         })

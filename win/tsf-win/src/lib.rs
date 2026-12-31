@@ -19,6 +19,8 @@ mod mode;
 #[cfg(windows)]
 mod module;
 #[cfg(windows)]
+mod mouse;
+#[cfg(windows)]
 mod narrator;
 #[cfg(windows)]
 mod open;

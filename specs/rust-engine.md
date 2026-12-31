@@ -836,7 +836,7 @@ function itself 7–300 ns.
   unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
   engine's half is behind a feature: a shell is loaded into another program.
 - Voice on a computer (`wire`'s `VoiceAsk` and `Voice`, from protocol 9; only a system whose `System::listener` names a
-  program has it: macOS in an app built with `VOICE=fake` or `real`). `desk`'s `voice` is the talk: the
+  program has it: macOS in an app built with `VOICE=fake` or `real`, Windows in a test package built with `VOICE=fake`). `desk`'s `voice` is the talk: the
   voice key (`desk_voice_key`, by `voice::key`: right Ctrl, on a Mac right Option, another, or none; the settings page has
   the line only where the engine can listen) held for 250 ms listens until it is let go and only then puts all of it in; a
   tap listens until the next and puts each sentence in as it is said. The key itself always reaches the program, and with
@@ -847,6 +847,11 @@ function itself 7–300 ns.
   `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
+  On Windows (`tsf-win`'s `service.rs`) the asking is a timer of the hidden window that hears the taskbar (`mode.rs`'s
+  `Ear`), and what the field is is read anew at each. A sentence is told of once the edit session that put it in has run,
+  which may be later; one the program refuses stays due and is tried again. A program that allows no composition gets the
+  sentences and none of the underlined words. While the key is held the thread's mouse messages are watched (`mouse.rs`),
+  and a click or a turn of the wheel is told before the key's release.
 - `desk-voice` (`youmo-desk-voice`): the process that has the microphone, spoken to in lines (`line`). `guard` closes the
   microphone, whatever the engine does: a second unasked, a minute of silence, ten minutes, the machine having slept or its
   clock set, or its input ended. It is looked at in a thread of its own and the orders are read in another, so a recognizer

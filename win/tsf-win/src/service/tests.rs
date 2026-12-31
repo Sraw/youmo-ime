@@ -34,6 +34,8 @@ use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
 use youmo_wire::message::{BEFORE_MOST, Candidate, Card, Envelope, Look, Row};
 
+mod voice;
+
 // the pipe of the engine made here
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
@@ -45,6 +47,8 @@ thread_local! {
     static OVER: Cell<bool> = const { Cell::new(true) };
     pub static REFUSED: Cell<bool> = const { Cell::new(false) };
     pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
+    // held at this moment, as the system has it
+    pub static DOWN: RefCell<Vec<VIRTUAL_KEY>> = const { RefCell::new(Vec::new()) };
     static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -88,12 +92,28 @@ struct Model {
     // so many pages turned, on each the same words
     turned: u32,
     heard: Vec<Request>,
+    // how a talk goes, and its words underlined
+    talk: Option<Voice>,
+    tail: String,
     // answers so many more requests, then is gone
     ends_after: Option<usize>,
 }
 
 impl Model {
     fn shown(&self) -> Shown {
+        let shown = self.typed();
+        let Some(talk) = &self.talk else { return shown };
+        let voice = Voice { spoken: !self.tail.is_empty(), ..talk.clone() };
+        Shown {
+            preedit: self.tail.clone(),
+            preedit_cursor: self.tail.encode_utf16().count() as u32,
+            aux: "正在听".into(),
+            voice: Some(Box::new(voice)),
+            ..shown
+        }
+    }
+
+    fn typed(&self) -> Shown {
         let spaced = |n: usize| n + n.saturating_sub(1) / 2;
         let letters = self.code.chars().enumerate();
         let preedit = letters.flat_map(|(i, c)| [(i > 0 && i % 2 == 0).then_some(' '), Some(c)]).flatten();
@@ -1602,7 +1622,7 @@ fn the_taskbar_turned_light_or_dark_is_heard_before_the_first_letter_and_with_th
 #[test]
 fn the_window_that_hears_the_taskbar_goes_with_the_text_service() {
     let p = Program::new();
-    let window = p.service.on.borrow().as_ref().unwrap()._ear.as_ref().unwrap().window();
+    let window = p.service.on.borrow().as_ref().unwrap().ear.as_ref().unwrap().window();
     // SAFETY: a plain question.
     let there = || unsafe { IsWindow(Some(window)) }.as_bool();
     assert!(there());
