@@ -693,6 +693,11 @@ impl Drop for Putting {
 
 // Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: closed is 英, whose keys
 // the engine has to hear too.
+// which of the sentences of a talk it has
+fn said(shown: &Shown) -> Option<(u32, u32)> {
+    shown.voice.as_ref().and_then(|v| v.piece.as_ref()).map(|p| (p.talk, p.number))
+}
+
 fn takes_keys(context: &ITfContext) -> bool {
     // SAFETY: a plain read.
     let read_only = unsafe { context.GetStatus() }.is_ok_and(|s| s.dwDynamicFlags & TF_SD_READONLY != 0);
@@ -1017,6 +1022,18 @@ impl TextService_Impl {
             return true;
         }
         self.put(&field.text)
+    }
+
+    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well.
+    fn rest_of(&self, mut piece: Option<(u32, u32)>) {
+        for _ in 0..3 {
+            if piece.is_none() {
+                return;
+            }
+            self.speak();
+            let next = said(&self.shown.borrow());
+            piece = next.filter(|_| next != piece);
+        }
     }
 
     // Whether the field has not let in `piece` for so long that it never will.
@@ -1423,8 +1440,11 @@ impl TextService_Impl {
                 self.note(|| format!("the engine's leave to the front: {leave:?}"));
             }
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
-                let taken = shown.taken;
+                let (taken, piece) = (shown.taken, said(&shown));
                 let taken = self.apply(shown) && taken;
+                if !up && !taken {
+                    self.rest_of(piece);
+                }
                 if !up && keys::acts(key.sym) {
                     self.passes(!taken && keys::is_letter(&key));
                 }

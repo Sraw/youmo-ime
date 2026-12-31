@@ -78,6 +78,7 @@ mod attack {
     }
 
     const ENGINE: PCWSTR = w!(r"Software\Youmo\Engine");
+    const VOUCHED: PCWSTR = w!(r"Software\Youmo\Vouched");
     const MANAGE: PCWSTR = w!(r"Software\Youmo\Manage");
 
     fn key(name: PCWSTR, access: u32) -> Result<HKEY> {
@@ -104,6 +105,13 @@ mod attack {
         println!("the engine is {place:?}");
         change(ENGINE);
         ends(&place.pipe);
+        // closed to a sandbox and to low integrity, whether its name can be read or not
+        let vouched = Place::read(Door::Vouched);
+        println!("the closed typing door is {vouched:?}");
+        change(VOUCHED);
+        if let Some(vouched) = vouched {
+            ends(&vouched.pipe);
+        }
         let greeted = greet(&place, 1);
         println!("{}", if greeted.is_some() { "greeted, as any program is" } else { "NOT GREETED" });
     }

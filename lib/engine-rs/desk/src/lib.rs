@@ -109,6 +109,7 @@ pub struct Desk {
     focus: Option<Field>,
     // the program that spoke last is the one the user is in
     front: bool,
+    vouched: bool,
     // the user is in the settings program's window, by its own word
     in_settings: bool,
     // a program may ask about one key several times, and each time it is told of again
@@ -165,6 +166,7 @@ impl Desk {
             clients: HashMap::new(),
             focus: None,
             front: false,
+            vouched: false,
             in_settings: false,
             seen: None,
             tip: String::new(),
@@ -476,7 +478,7 @@ impl Desk {
                 let (hears, line) = (self.hears_voice(), self.kind().address);
                 let (began, put) = match &mut self.voice {
                     Some(voice) if hears && !self.focus.is_none_or(|f| f.0 != id) => {
-                        voice.set_there(self.front, line);
+                        voice.set_there(self.front, self.vouched, line);
                         voice.asked((id, ask.context), ask, now_ms)
                     }
                     _ => (false, None),
@@ -741,6 +743,11 @@ impl Desk {
         }
     }
 
+    /// Whether who speaks next is known not to be in a sandbox nor of low integrity ([talk::Caller]).
+    pub fn set_vouched(&mut self, vouched: bool) {
+        self.vouched = vouched;
+    }
+
     // whether the text service in whose field the user is knows of talks, and may have one there
     fn hears_voice(&self) -> bool {
         let id = self.focus.map(|f| f.0);
@@ -751,7 +758,7 @@ impl Desk {
         let (hears, line) = (self.hears_voice(), self.kind().address);
         match (&mut self.voice, self.focus) {
             (Some(voice), Some(field)) if hears => {
-                voice.set_there(self.front, line);
+                voice.set_there(self.front, self.vouched, line);
                 voice.key(field, key, self.now_ms)
             }
             _ => voice::Went::On,

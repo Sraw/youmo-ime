@@ -840,6 +840,18 @@ fn where_the_system_tells_of_keys_no_talk_begins_on_a_text_services_word() {
     assert!(!tries(true, true, false));
     assert!(tries(true, true, true));
 
+    // over a program raised above the engine the system says of no key that it is down
+    let mut r = Room::new("voice-vouched");
+    r.desk.set_holds(Some(|_| false));
+    r.desk.set_vouched(true);
+    for (front, begun) in [(false, 0), (true, 1)] {
+        r.front = front;
+        r.key(VOICE, false);
+        r.pass(1_000);
+        r.key(VOICE, true);
+        assert_eq!(r.listens.0.borrow().begun, begun, "{front}");
+    }
+
     let mut r = Room::new("voice-holds-tap");
     r.desk.set_holds(Some(|_| true));
     r.key(VOICE, false);

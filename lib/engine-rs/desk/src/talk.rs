@@ -21,6 +21,8 @@ pub struct Caller {
     pub process: u32,
     /// In a sandbox, or not known to be an ordinary program ([Desk::hear](crate::Desk::hear)).
     pub sandboxed: bool,
+    /// Known to be neither, by the system's own word: its keys are taken as it tells of them.
+    pub vouched: bool,
 }
 
 /// Until the caller ends it or says what it may not. Each message is dealt with before the next is read, answered or
@@ -32,7 +34,7 @@ pub fn typing(
     now_ms: fn() -> u64,
     heard: impl Fn(),
 ) -> Option<()> {
-    let Caller { connection, process, sandboxed } = caller;
+    let Caller { connection, process, sandboxed, vouched } = caller;
     let until = now_ms() + GREETING_MS;
     let mut greeted = false;
     loop {
@@ -43,7 +45,7 @@ pub fn typing(
             return None;
         }
         let (reply, answered) = channel();
-        to_engine.send(Heard::Said { connection, process, sandboxed, envelope, reply }).ok()?;
+        to_engine.send(Heard::Said { connection, process, sandboxed, vouched, envelope, reply }).ok()?;
         if let Ok(reply) = answered.recv() {
             greeted = true;
             pipe.send(&reply.frame(), ANSWER_MS)?;

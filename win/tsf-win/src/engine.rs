@@ -100,7 +100,17 @@ fn connect() -> Result<End> {
     let user = token.user()?;
     let sandboxed = token.sandboxed()?;
     // with UAC off every program is of high integrity, and none raised
-    let may_start = !sandboxed && token.integrity()? >= who::MEDIUM && !token.raised()? && !who::service();
+    let ordinary = !sandboxed && token.integrity()? >= who::MEDIUM;
+    let may_start = ordinary && !token.raised()? && !who::service();
+    // The engine takes the voice key on the word of who comes in by this one: in a program raised above it, it cannot see
+    // the keys itself. Where there is none, or none but another engine's, there is the open one.
+    if ordinary
+        && let Some(place) = Place::read(Door::Vouched)
+        && let Ok(end) = pipe::open(&place.pipe)
+        && whose(&end, &place, &user, Some(&module::path()?)).is_ok()
+    {
+        return Ok(end);
+    }
     let until = now_ms() + START_MS;
     let mut start_at = 0;
     loop {

@@ -967,6 +967,11 @@ function itself 7–300 ns.
   a setting is written, in what a backup or an undo is given, and after an undo or the rest of a restore an older build began whose settings turn it on (`take_back_hints`). A computer's backup says `build` 2
   (`youmo_backup::COMPUTER_BUILD`): test.3 and test.4 wrote 1, and test.3 its defaults with it, so 单词提示 on in such a one is read as not set. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
   `windows` for what does something there), and go back in a backup.
+- `win/` has two typing pipes. One is every program's. The other (`listen.rs`'s `vouched_ends`, `place.rs`'s
+  `Door::Vouched`) Windows opens to no app container and nothing below medium integrity, so who comes by it could open the
+  microphone itself, and its voice key is taken at its word where it is in front. For the rest the engine looks whether the
+  key is down (`System::holds`), which Windows tells it of no key while a program raised above it is in front. The text
+  service tries the closed one first.
 - `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry
   the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to
   write or to read; whoever connects must also be in the same session, no sandbox, and exactly `youmo-settings.exe` in the

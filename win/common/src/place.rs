@@ -16,11 +16,13 @@ use windows::core::{PCWSTR, Result, w};
 
 const PARENT: PCWSTR = w!(r"Software\Youmo");
 
-/// The engine's two pipes. Their keys are gone with the machine's next start, as its engine is.
+/// The engine's three pipes. Their keys are gone with the machine's next start, as its engine is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Door {
     /// Every program's, a sandboxed one's too.
     Typing,
+    /// For typing too, and closed to a program in a sandbox or of low integrity: who comes in by it is neither.
+    Vouched,
     /// The settings program's alone.
     Managing,
 }
@@ -29,6 +31,7 @@ impl Door {
     pub(crate) fn key(self) -> PCWSTR {
         match self {
             Door::Typing => w!(r"Software\Youmo\Engine"),
+            Door::Vouched => w!(r"Software\Youmo\Vouched"),
             Door::Managing => w!(r"Software\Youmo\Manage"),
         }
     }
@@ -36,7 +39,7 @@ impl Door {
     fn readers(self) -> &'static str {
         match self {
             Door::Typing => "(A;;KR;;;AC)",
-            Door::Managing => "",
+            Door::Vouched | Door::Managing => "",
         }
     }
 }
@@ -140,7 +143,7 @@ mod tests {
         let place = Place::new().unwrap();
         assert!(place.lives());
         assert_ne!(place.pipe, Place::new().unwrap().pipe);
-        for door in [Door::Typing, Door::Managing] {
+        for door in [Door::Typing, Door::Vouched, Door::Managing] {
             let before = Place::read(door);
             place.write(door).unwrap();
             assert_eq!(Place::read(door), Some(place.clone()));
