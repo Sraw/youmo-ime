@@ -671,14 +671,19 @@ def on_by_ibus():
             time.sleep(2)
 
 
-def into_a_password(session):
+def into_a_password(session, by="fcitx5"):
     """From a field into a password's, in the middle of a word and after one was taken: what was typed there alone goes in,
-    and nothing of it is kept."""
-    by_fcitx5 = guest("pgrep -x fcitx5 || true")
+    and nothing of it is kept. That an engine's late answer stays out is linux/test/ibus.py's: here it has long come."""
+    if not perhaps("pgrep -x " + {"fcitx5": "fcitx5", "IBus": "ibus-daemon"}[by]):
+        look(f"{session.kind}: {by} runs", False)
+        return
+    # what the click leaves of a word begun; under fcitx5 GTK 4 on Wayland drops it
+    begun = {"fcitx5": ("", "nihao", "ni hao"), "IBus": ("ni hao",)}[by]
     for window in "gtk3", "gtk4", "qt6":
-        for before in "nihao", "nihao ":
+        for before, shown, stays in ("nihao", "", begun), ("nihao ", "你好", ("你好",)):
             opened(window, "secret")
-            on() if by_fcitx5 else on_by_ibus()
+            on() if by == "fcitx5" else on_by_ibus()
+            old = inside("learned")
             screen.type(before)
             time.sleep(1.5)
             above = said(window).partition("|")[0]
@@ -690,11 +695,13 @@ def into_a_password(session):
             was = inside("learned")
             screen.type("shishi3")
             time.sleep(4)
-            what = f"{session.kind}, {'fcitx5' if by_fcitx5 else 'IBus'}, {window}, a password after {before!r}"
-            screen.shot(f"{session.kind}-{'fcitx5' if by_fcitx5 else 'ibus'}-{window}-password-{len(before)}")
-            look(f"{what}: it alone is in", said(window) == f"{left}|shishi3" and not first and (before == "nihao" or left == above == "你好"),
-                 repr(above), repr(said(window)))
-            look(f"{what}: not learned", inside("learned") == was)
+            what = f"{session.kind}, {by}, {window}, a password after {before!r}"
+            screen.shot(f"{session.kind}-{by.lower()}-{window}-password-{len(before)}")
+            look(f"{what}: it alone is in", above == shown and left in stays and not first and said(window) == f"{left}|shishi3",
+                 repr(above), repr(left), repr(said(window)))
+            if stays == ("你好",):
+                look(f"{what}: the word before it was learned", was != old)
+            look(f"{what}: not learned", was and inside("learned") == was, len(was))
             stop("window")
 
 
@@ -739,7 +746,7 @@ def ibus(session):
         screen.shot("ibus-settings")
         guest("pkill -x youmo-settings; true")
         by_ibus(session, "first")
-        into_a_password(session)
+        into_a_password(session, "IBus")
         session.restarted()
         by_ibus(session, "restarted")
         version = "dpkg-query -W -f '${Version}' ibus-youmo 2>/dev/null || rpm -q ibus-youmo 2>/dev/null || pacman -Q ibus-youmo-bin"
@@ -895,6 +902,10 @@ def refused():
 
 
 def main(names):
+    every = [switched, copied, into_a_password, given, menu_alone, ours, killed, upgraded, typed, out_and_in]
+    unknown = set(names) - {*SESSIONS, *(case.__name__ for case in every), "first", "ibus", "removed", "without"}
+    if unknown:
+        sys.exit(f"no such case: {' '.join(sorted(unknown))}")
     kinds = [n for n in names if n in SESSIONS]
     if "without" in names and "gnomex11" not in names or not kinds:
         sys.exit("without is gnomex11's, and first a session's: name one")
@@ -902,10 +913,9 @@ def main(names):
     if "ibus" in names and not (is_first and kinds[0].startswith("gnome")):
         sys.exit("ibus comes before first, on GNOME")
     for kind in kinds:
-        cases = [switched, copied, into_a_password, given, menu_alone, ours, killed, upgraded, typed, out_and_in]
         # by name: these alone
-        named = [case for case in cases if case.__name__ in names]
-        cases = named or ([] if "removed" in names else cases)
+        named = [case for case in every if case.__name__ in names]
+        cases = named or ([] if "removed" in names else [*every])
         if "removed" in names and kind == kinds[-1]:
             cases.append(removed)
         if kind == "gnomex11" and "without" in names:
