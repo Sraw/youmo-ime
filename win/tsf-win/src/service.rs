@@ -657,7 +657,11 @@ impl State {
                 let here = || sink.field().is_some_and(|f| Rc::ptr_eq(&f.text, &text));
                 // SAFETY: in the edit session.
                 let secret = unsafe { scope::is_secret(&text.context, cookie) };
-                if secret {
+                if secret && here() {
+                    text.only_typed();
+                    text.leave();
+                } else if secret {
+                    // a browser's context answers for the field the user is in now, and this was typed in another
                     text.stop();
                 }
                 let due = diag::ON.then(|| text.state());
@@ -936,11 +940,11 @@ impl TextService_Impl {
     }
 
     // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
-    // What was still to go in goes into no password.
+    // Of what was still to go in only what was typed goes into a password.
     fn turned_into(&self, field: &Field) {
         diag::note(|| format!("another kind of field: {}", field.text.state()));
         if field.secret() {
-            field.text.stop();
+            field.text.only_typed();
         }
         self.finish();
         if field.secret() {
@@ -1862,12 +1866,12 @@ impl ITfCompositionSink_Impl for TextService_Impl {
         guard(|| {
             let _putting = Putting::new(&self.to_object());
             diag::note(|| format!("words ended by the program: {:?}", self.field().map(|f| f.text.state())));
-            // what was due would take their place
+            // what was said or chosen would take their place
             if let Some(field) = self.field().filter(|f| !f.text.settled())
                 // SAFETY: in the session the cookie is of.
                 && unsafe { scope::is_secret(&field.text.context, cookie) }
             {
-                field.text.stop();
+                field.text.only_typed();
             }
             // another's is a field left, whose end was put off
             if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
