@@ -81,6 +81,13 @@ fn a_pack_a_newer_version_left_says_so_where_none_opens() {
     assert!(home(&root).why_none().contains("更新版本"), "{}", home(&root).why_none());
 }
 
+// In the place of a pack an engine has open, as one put in goes there: Windows lets nobody write into it.
+fn over(pack: &Path, bytes: &[u8]) {
+    let new = pack.with_extension("new");
+    std::fs::write(&new, bytes).unwrap();
+    rename(new, pack).unwrap();
+}
+
 fn names(root: &Path) -> Vec<String> {
     let mut all: Vec<_> =
         std::fs::read_dir(root.join("packs")).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
@@ -136,7 +143,7 @@ fn a_pack_that_is_damaged_older_or_anothers_leaves_the_one_in_use() {
     assert!(home(&root).pack().unwrap_err().contains("not a pack's name"));
     let name = first.file_name().unwrap().to_str().unwrap();
     std::fs::write(root.join("packs/current"), name).unwrap();
-    std::fs::write(&first, "a photo").unwrap();
+    over(&first, b"a photo");
     for said in [home(&root).pack().unwrap_err(), home(&root).open(&first, 0, WAIT).err().unwrap()] {
         assert!(said.contains(name) && !said.contains(root.to_str().unwrap()), "{said}");
     }
@@ -156,10 +163,10 @@ fn where_the_shared_pack_does_not_open_the_users_own_does_and_is_left_alone() {
     assert_eq!(h.pack().unwrap(), shared, "one as new");
     h.start(0, WAIT).unwrap().close(1_000).unwrap();
     assert_eq!(names(&root), kept);
-    std::fs::write(&shared, b"a photo").unwrap();
+    over(&shared, b"a photo");
     assert_eq!(h.pack().unwrap(), own);
     // named by nothing that reads, nothing here is known to be of no use
-    std::fs::write(&shared, pack(TEXT_MIN_VERSION + 2, b"shared")).unwrap();
+    over(&shared, &pack(TEXT_MIN_VERSION + 2, b"shared"));
     std::fs::write(root.join("packs/current"), "a photo").unwrap();
     h.start(0, WAIT).unwrap().close(1_000).unwrap();
     assert_eq!(names(&root), kept);
@@ -208,7 +215,7 @@ fn a_pack_in_use_that_is_damaged_gives_way_to_one_put_in() {
         let head = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
         let at = bytes.windows(64).position(|w| w == &head[..64]).unwrap();
         bytes[at..at + 4_096].fill(0);
-        std::fs::write(&current, bytes).unwrap();
+        over(&current, &bytes);
         assert!(home(&root).start(0, WAIT).is_err(), "nothing else to open");
         assert_eq!(h.pack().unwrap(), current, "it may open the next time");
         put_in(&root, &put);
@@ -217,6 +224,22 @@ fn a_pack_in_use_that_is_damaged_gives_way_to_one_put_in() {
         assert!(h.dropped().is_none() && names(&root).len() == 2, "{:?}", names(&root));
         home(&root).start(0, WAIT).unwrap().close(1_000).unwrap();
     }
+}
+
+#[test]
+fn the_pack_an_engine_types_on_may_be_put_in_again() {
+    let root = scratch("home-again");
+    let one = pack(TEXT_MIN_VERSION, b"one");
+    put_in(&root, &one);
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    let current = h.pack().unwrap();
+    put_in(&root, &one);
+    assert_eq!(h.dropped().unwrap()().unwrap(), current);
+    t.hardware_key('n' as i32, 0, false, true).unwrap();
+    assert_eq!(t.shown_now().preedit, "n");
+    t.close(1_000).unwrap();
+    home(&root).start(0, WAIT).unwrap().close(1_000).unwrap();
 }
 
 #[test]
