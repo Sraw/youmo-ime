@@ -70,6 +70,15 @@
 - 测试版（版本号带 `test`）会在电脑上记日志：时间、长短、错误代码和出错的位置，没有打过的字、候选和词；安装日志里有电脑上各个用户的编号（SID）。日志不会自动发给任何人。你点「导出诊断信息」时，日志和这台电脑上输入法的设置情况（Windows 版本、处理器、装了哪些输入法等）存成桌面上的一个 zip，发不发由你。
 - 设置窗口用系统里微软的 Edge WebView2 显示，它的后台联网已经关掉。电脑上没有它时，设置会在你点「确定」后用浏览器打开微软的下载页。
 
+### Mac（测试版）
+
+程序不联网。安装和卸载时要管理员密码，平常打字和设置不用。不读剪贴板。
+
+- **麦克风**：导入了语音包、第一次用语音键（默认是右 Option）说话时，由系统询问。只在说话时录音：按住语音键到松开；或短按一下，到再按一下、打字、换到别的输入框为止。60 秒没听到说话、说满 10 分钟，也会停。密码框里不录。语音在这台 Mac 上识别，录音只在内存里用，不保存、不发送。
+- 设置、学到的词、文字包和语音包都在 `~/Library/Application Support/Youmo` 里，同一台 Mac 上每个用户各有一份。
+- 引擎出错时在系统的日志里记一行：出了什么错、在程序的哪一处，没有打过的字，也没有说过的话。
+- 下面说 Windows 版只读光标前的文字、不记邮箱地址，Mac 版也这样。卸载时默认留下学到的词和短语，勾选「学到的词和短语也删除」才全删。
+
 ### 各个版本都一样
 
 - 词典和模型在你自己导入的资源包（文字包）里；iPhone 版和鸿蒙版（0.8.0 起）的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的、或从别的应用里用幽默打开的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
@@ -97,6 +106,7 @@
 - **带走你的数据**：用「备份与恢复 → 备份全部」（各个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
+  - Mac：系统设置 → 隐私与安全性 → 麦克风，关掉「幽默输入法」。
   - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「麦克风」「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
   - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后照样能打字，只是不再学词、不能用剪贴板、没有振动和按键音）；或在应用里关掉「记录剪贴板历史」。
 - **删除全部数据**：卸载应用；Windows 版卸载时勾选「同时删除……」。
@@ -173,6 +183,15 @@ The program does not go online. Installing it needs an administrator; typing and
 - Test versions (with `test` in the version) keep a log on the computer: times, lengths, error codes and where an error happened, never what was typed, candidates or words; the installer's log has the ids (SIDs) of the computer's users. The logs are sent to no one by themselves. When you tap 「导出诊断信息」 (export diagnostics), they and how input methods are set up on this computer (the Windows version, the processor, the input methods installed and so on) are saved to a zip on your desktop; sending it is up to you.
 - The settings window is shown by the system's Microsoft Edge WebView2, with its background networking off. If the computer lacks it, the settings open Microsoft's download page in your browser once you click OK.
 
+### Mac (in testing)
+
+The program does not go online. Installing and removing it needs an administrator's password; typing and the settings do not. It does not read the clipboard.
+
+- **Microphone**: asked for by the system when you first speak with the voice key (right Option by default), once a voice pack is imported. It records only while you speak: from holding the voice key to letting go, or from tapping it to tapping it again, typing or moving to another field. It also stops after 60 seconds in which no speech is heard, and after 10 minutes. It never records in a password field. Voice is recognised on this Mac; the recording is only in memory, never saved or sent.
+- The settings, learned words, text pack and voice pack are in `~/Library/Application Support/Youmo`, apart for each user of the Mac.
+- When the engine fails, a line goes into the system's log: what failed and where in the program, never what was typed or said.
+- What is said below of Windows, that only the text before the cursor is read and that email addresses are not remembered, holds for the Mac too. Removing it keeps the learned words and phrases unless you tick 「学到的词和短语也删除」 (also delete learned words and phrases).
+
 ### On every version
 
 - The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, or open with it from another app, checks its signature and copies it into its own directory, never deleting or changing yours.
@@ -200,6 +219,7 @@ All Youmo IME keeps on your phone or computer is: the settings (with how keys an
 - **Take your data along**: “Backup and restore → Back up everything” (the same on every platform) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
+  - Mac: System Settings → Privacy & Security → Microphone, turn off “幽默输入法”.
   - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Microphone” or “Read pasteboard”; or turn off “Record clipboard history” in the app.
   - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard still types, but learns no more words, cannot use the clipboard and has no vibration or key sounds); or turn off “Record clipboard history” in the app.
 - **Delete all of your data**: uninstall the app; on Windows, tick 「同时删除……」 as you do.
