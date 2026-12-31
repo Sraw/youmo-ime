@@ -1460,6 +1460,46 @@ fn the_engine_is_told_what_a_field_is_and_when_it_turns_into_another() {
 }
 
 #[test]
+fn only_what_was_typed_goes_into_a_field_that_turned_into_a_password_and_once() {
+    // `there` let in, then `late` put off till the field has turned
+    let types = |there: &str, late: &str| {
+        let p = Program::new();
+        p.types(there);
+        p.field.puts_off.set(true);
+        p.types(late);
+        p.field.scopes.borrow_mut().push(IS_PASSWORD);
+        p.field.lets_in();
+        (p.field.text(), p.service.composing())
+    };
+    let left = |text: &str| (text.to_owned(), false);
+    assert_eq!(types("nihao", " "), left("nihao"), "the word chosen for it does not");
+    assert_eq!(types("nihao", " a"), left("nihaoa"));
+    assert_eq!(types("", "ni "), left("ni"), "nothing of it was there yet");
+    assert_eq!(types("ni", "h"), left("nih"));
+    // a talk begun on a code, whose letters the engine gives back
+    let p = Program::new();
+    p.types("ni");
+    p.field.puts_off.set(true);
+    let text = p.service.field().unwrap().text;
+    text.add(&Shown { commit: "ni".into(), ..Shown::default() }, false);
+    text.add(&Shown { preedit: "a b".into(), preedit_cursor: 3, ..Shown::default() }, true);
+    p.service.put(&text);
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.lets_in();
+    assert_eq!((p.field.text(), p.service.composing()), left("ni"));
+    drop((text, p));
+    // the user has left it: a browser's context answers for the field they are in now
+    let p = Program::new();
+    p.types("ni");
+    p.field.puts_off.set(true);
+    p.types("h");
+    p.service.focus(None, false);
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.lets_in();
+    assert_eq!(p.field.text(), "ni");
+}
+
+#[test]
 fn what_a_field_is_is_not_learned_while_the_program_keeps_it() {
     let p = Program::new();
     p.service.focus(None, false);

@@ -923,11 +923,12 @@ function itself 7–300 ns.
   its owner is the user and its label no lower than an ordinary program's, and where it may look, if that process's exe is
   the engine of a build beside its own. A program of low integrity that is in no app container gets letters only: it can
   write to no pipe labelled above it (MS-DTYP 2.5.3.3), and by one labelled as low nobody could tell the engine's from a
-  fake. What goes into a field goes through one `Text` a field: an edit session puts in all
-  that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds it all, with the engine's
-  `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
-  it still runs, as a sandboxed program may not start it (the task's own restart on failure does nothing for a
-  killed process).
+  fake. What goes into a field goes through one `Text` a field: an edit session puts in all that is due by then, as the
+  program may put it off (`text.rs`). Where the field has turned into a password's by then, what the user typed goes in
+  once, as its letters and in the field it was typed in, and nothing said or chosen does. `win/tools/stage-dev.sh`
+  builds it all, with the engine's `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the
+  engine's task looks every minute whether it still runs, as a sandboxed program may not start it (the task's own
+  restart on failure does nothing for a killed process).
 - In the sign-in and lock screens and an administrator's prompt the text service does nothing (`win/tsf-win/src/secure.rs`):
   it is let in there by `GUID_TFCAT_TIPCAP_SECUREMODE`, and activates with no key sink, pipe, log or button where TSF says
   secure mode, the program is the system's, or the desktop is `Winlogon`. An older build

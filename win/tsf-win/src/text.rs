@@ -65,8 +65,8 @@ struct Due {
     spoken: bool,
     // `commit` has it, from this byte on
     piece: Option<(Piece, usize)>,
-    // the bytes of `commit` that were said and not typed
-    said: Vec<Range<usize>>,
+    // the bytes of `commit` that are not as typed, and the letters typed for them: none where it was said
+    made: Vec<(Range<usize>, String)>,
 }
 
 impl Due {
@@ -133,8 +133,11 @@ impl Text {
     /// `spoken`: what is typed is a talk's.
     pub fn add(&self, shown: &Shown, spoken: bool) {
         let mut due = self.due.borrow_mut();
-        due.commit.push_str(&shown.commit);
         if !shown.commit.is_empty() {
+            let at = due.commit.len();
+            let code = if due.spoken { String::new() } else { typed(&due.preedit.0) };
+            due.commit.push_str(&shown.commit);
+            due.made.push((at..at + shown.commit.len(), code));
             due.back = shown.cursor_back;
         }
         due.preedit = (shown.preedit.clone(), shown.preedit_cursor);
@@ -148,7 +151,7 @@ impl Text {
             let at = due.commit.len();
             due.piece = Some((piece.clone(), at));
             due.commit.push_str(&piece.text);
-            due.said.push(at..at + piece.text.len());
+            due.made.push((at..at + piece.text.len(), String::new()));
             due.back = 0;
         }
     }
@@ -194,7 +197,7 @@ impl Text {
             due.commit.push_str(&plain);
             due.back = 0;
             if due.spoken {
-                due.said.push(at..at + plain.len());
+                due.made.push((at..at + plain.len(), String::new()));
             }
         }
     }
@@ -209,17 +212,27 @@ impl Text {
         self.due.replace(Due { leave: self.composition.borrow().is_some(), ..Due::default() });
     }
 
-    /// No word said goes in any more, and what is there stays; what was typed is to go in still.
-    pub fn drop_said(&self) {
+    /// Of what is still to go in only what was typed does, once and as its letters; nothing said or chosen. What is there
+    /// stays.
+    pub fn only_typed(&self) {
         let mut due = self.due.borrow_mut();
         due.piece = None;
-        for said in std::mem::take(&mut due.said).into_iter().rev() {
-            due.commit.replace_range(said, "");
+        let made = std::mem::take(&mut due.made);
+        let dropped = !made.is_empty();
+        for (made, typed) in made.into_iter().rev() {
+            due.commit.replace_range(made, &typed);
+        }
+        if dropped {
+            due.back = 0;
         }
         if due.spoken {
             due.preedit = Default::default();
+        } else if due.preedit != *self.written.borrow() {
+            due.preedit.0 = typed(&due.preedit.0);
         }
-        due.leave |= (due.spoken || self.spoken.get()) && self.composition.borrow().is_some();
+        // letters that are to go in take the place of a code there, and not of words said
+        due.leave |= self.composition.borrow().is_some()
+            && (self.spoken.get() || due.commit.is_empty() && (dropped || due.spoken));
     }
 
     /// The program would have none of it.
@@ -315,7 +328,7 @@ impl Text {
     pub unsafe fn write(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
         let (leave, mut commit, back, mut piece) = {
             let mut due = self.due.borrow_mut();
-            due.said.clear();
+            due.made.clear();
             (std::mem::take(&mut due.leave), std::mem::take(&mut due.commit), due.back, due.piece.take())
         };
         // SAFETY: the caller's session.
@@ -483,6 +496,11 @@ impl Text {
             Ok(range)
         }
     }
+}
+
+// the letters of a code, without the words already chosen in it
+fn typed(preedit: &str) -> String {
+    letters(preedit).chars().filter(|c| *c < '\u{250}').collect()
 }
 
 fn name(piece: &Piece) -> (u32, u32) {
