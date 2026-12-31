@@ -2262,7 +2262,7 @@
     <string name="layout_import_more">……還有 %1$d 條</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
     <string name="layout_import_too_big">檔案超過 128 KB，佈局不會這麼大</string>
-    <string name="layout_import_not_text">這個檔案不是佈局（不是文字檔）</string>
+    <string name="layout_import_not_text">這個檔案不是佈局（不是 UTF-8 文字）</string>
     <string name="layout_import_too_many">已經有 %1$d 個自己的佈局，先刪掉一個再匯入</string>
     <string name="layout_import_commits">這個佈局裡有 %1$d 個鍵會直接打出寫好的文字：%2$s</string>
     <string name="layout_import_commits_more">%1$s，還有 %2$d 個</string>

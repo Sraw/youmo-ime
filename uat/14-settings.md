@@ -1048,7 +1048,7 @@
 ### ST-149 [P1] 导入不合格的布局：列出问题，什么都不留
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-qwerty-bad.layout`，再放一个不是文字的文件，改名 `uat-not-text.layout`。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选 `uat-qwerty-bad.layout`；再选 `uat-not-text.layout`。
-- **预期**：第一个对话框说布局不能导入，列出「第 N 行：键「…」显示的字太长：最多 16 个字符」一条；第二个提示「这个文件不是布局（不是文本文件）」。两次之后列表不变，手机上没有留下布局文件。
+- **预期**：第一个对话框说布局不能导入，列出「第 N 行：键「…」显示的字太长：最多 16 个字符」一条；第二个提示「这个文件不是布局（不是 UTF-8 文本）」。两次之后列表不变，手机上没有留下布局文件。
 - **JVM**：`LayoutImportTest.theUatsLayoutsAreJudgedAsItSays`、`CustomLayoutsTest.aFileTooBigOrNotTextOrWrongIsRefusedAndNothingKept`（超过 128 KB、不是文字、读不了、DOCTYPE、id 带 `../` 都拒且不留文件）、`LayoutTextsTest`（每种问题都有说法）。
 
 ### ST-150 [P1] 导入的布局：信息、导出、删除

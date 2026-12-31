@@ -85,6 +85,8 @@ struct Model {
     english: bool,
     // how long it takes over a question
     thinks: Duration,
+    // and that long over a key it is given
+    slow: Duration,
     tip: String,
     // offers words with nothing typed
     follows: bool,
@@ -274,6 +276,9 @@ impl Engine {
             model.heard.push(e.request.clone());
             if matches!(e.request, Request::WouldTake { .. }) {
                 std::thread::sleep(model.thinks);
+            }
+            if matches!(e.request, Request::Key { .. }) {
+                std::thread::sleep(model.slow);
             }
             if let Some(answer) = model.answer(&e.request) {
                 end.send(&Reply { seq: e.seq, engine_us: 0, answer }.frame(), FOREVER)?;

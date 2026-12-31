@@ -2300,7 +2300,7 @@
     <string name="layout_import_more">… and %1$d more</string>
     <string name="layout_import_line">Line %1$d: %2$s</string>
     <string name="layout_import_too_big">The file is over 128 KB: no layout is that big</string>
-    <string name="layout_import_not_text">This file is no layout (not a text file)</string>
+    <string name="layout_import_not_text">This file is no layout (not UTF-8 text)</string>
     <string name="layout_import_too_many">You have %1$d layouts of your own already: delete one first</string>
     <string name="layout_import_commits">Keys of this layout typing text written into it (%1$d): %2$s</string>
     <string name="layout_import_commits_more">%1$s, and %2$d more</string>

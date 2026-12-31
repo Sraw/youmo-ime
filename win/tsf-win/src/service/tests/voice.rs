@@ -547,6 +547,19 @@ fn a_key_asks_three_times_at_most_for_what_was_said() {
 }
 
 #[test]
+fn a_key_that_took_most_of_its_time_asks_for_no_more() {
+    let p = Program::talking("");
+    {
+        let mut model = p.engine.model();
+        (model.leaves, model.slow) = (Some('n' as i32), Duration::from_millis(2_600));
+        (model.talk, model.then) = (talk(Some((1, "a"))), talk(Some((2, "b"))).into_iter().collect());
+    }
+    let since = p.asks().len();
+    p.types("n");
+    assert_eq!((p.asks().len(), p.field.text().as_str()), (since, "an"));
+}
+
+#[test]
 fn the_voice_keys_own_press_asks_nothing_before_its_release() {
     let p = Program::talking("");
     p.engine.model().talk = talk(Some((1, "A B.")));
