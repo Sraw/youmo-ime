@@ -49,7 +49,12 @@ pub fn run(data: &Path, log: Option<PathBuf>, listens: bool) -> i32 {
         return 1;
     }
     let (to_engine, heard) = channel();
-    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs"), listens, wakes: Some(to_engine.clone()) };
+    let system = Windows {
+        log: RefCell::new(log.and_then(Log::open)),
+        packs: data.join("packs"),
+        listens,
+        wakes: Some(to_engine.clone()),
+    };
     let setup = setup(data);
     if let Ok(theirs) = manage::settings_exe() {
         let _ = managing.write(Door::Managing);

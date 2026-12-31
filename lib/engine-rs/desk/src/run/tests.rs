@@ -728,7 +728,7 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         let at = Instant::now();
         say(Request::Voice(VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 }));
         assert!(comes(|| lines().len() == so_far), "{:?}", lines());
-        // nothing else comes, and what listens waits 900 ms at most
+        // nothing else comes, so its question alone woke the engine, which looks by itself after longer
         assert!(at.elapsed() < Duration::from_millis(900), "{:?}", at.elapsed());
         say(Request::Key { context: 1, key: Key { up: true, ..key } });
     };

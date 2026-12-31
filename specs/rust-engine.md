@@ -972,7 +972,8 @@ function itself 7–300 ns.
   `Door::Vouched`) Windows opens to no app container and nothing below medium integrity, so who comes by it could open the
   microphone itself, and its voice key is taken at its word where it is in front. For the rest the engine looks whether the
   key is down (`System::holds`), which Windows tells it of no key while a program raised above it is in front. The text
-  service tries the closed one first.
+  service tries the closed one first. A tap whose messages are over a second old, as of a program that hung, it tells the
+  engine to be none (`is_late`).
 - `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry
   the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to
   write or to read; whoever connects must also be in the same session, no sandbox, and exactly `youmo-settings.exe` in the
