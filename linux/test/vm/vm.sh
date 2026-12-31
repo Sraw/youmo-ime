@@ -105,7 +105,8 @@ case ${1:-} in
   create)
     system "$2"
     alone
-    ! tart list | awk '{print $2}' | grep -qx $name || { echo "it is there already" >&2; exit 3; }
+    list=$(tart list)
+    ! awk '{print $2}' <<<"$list" | grep -qx $name || { echo "it is there already" >&2; exit 3; }
     free=$(df -g "$HOME" | awk 'END {print $4}')
     # it seldom takes all its file allows, and guard sees to the 20 that are to be left
     ((free >= ${ROOM:-40})) || { echo "$free GB free, ${ROOM:-40} are wanted" >&2; exit 3; }
@@ -209,7 +210,9 @@ END
     ! grep -q 'HostName 0.0.0.0' conf || { echo "its address is not known: by its screen" >&2; exit 3; }
     machine 'sudo systemctl poweroff' || true
     for _ in $(seq 60); do
-      tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running || exit 0
+      # one that Tart does not tell of is not down
+      list=$(tart list) || { sleep 2; continue; }
+      awk -v me=$name '$2 == me {print $NF}' <<<"$list" | grep -q running || exit 0
       sleep 2
     done
     echo "it still runs" >&2
