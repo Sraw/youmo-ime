@@ -2,7 +2,7 @@
 # One Linux machine on this Mac, by Tart, for sessions no container has: GNOME's and Plasma's, with systemd. ../../README.md
 # says in which order.
 #   vm.sh fetch <system>       its image into $IMAGES, checked against its makers' own list; <system>: a file of systems/
-#   vm.sh create <system>      of that image: as large as its file says at most
+#   vm.sh create <system>      of that image: as large as its file says at most; ROOM: with less than 40 GB free on the Mac
 #   vm.sh up | down | delete   up: with what the Mac has to spare, 4 to 6 cores and 4 to 8 GB, till
 #                              the Mac has less than 20 GB of disk
 #   vm.sh containers           docker in it, for ../box.sh (YOUMO_LINUX_HOST=vm)
@@ -107,7 +107,7 @@ case ${1:-} in
     ! tart list | awk '{print $2}' | grep -qx $name || { echo "it is there already" >&2; exit 3; }
     free=$(df -g "$HOME" | awk 'END {print $4}')
     # it seldom takes all its file allows, and guard sees to the 20 that are to be left
-    ((free >= 40)) || { echo "$free GB free, 40 are wanted" >&2; exit 3; }
+    ((free >= ${ROOM:-40})) || { echo "$free GB free, ${ROOM:-40} are wanted" >&2; exit 3; }
     checked
     [ -z "$files" ] || images 30 test -f "$IMAGES/$(basename "$files").sig" || { echo "vm.sh fetch $2 first" >&2; exit 3; }
     [ -f key ] || ssh-keygen -q -t ed25519 -N '' -f key
