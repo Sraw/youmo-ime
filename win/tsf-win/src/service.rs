@@ -201,6 +201,9 @@ static HELD: AtomicI64 = AtomicI64::new(0);
 // A key waits this long for the last words, and not [youmo_desk_ui::voice::LAST_MS]: a fairly quick computer took 1.15 s,
 // and a program is said not to answer only after five.
 const LAST_WORDS: Duration = Duration::from_millis(2_000);
+// And this long for the engine to hear that the words of a talk that is over are there: a program may fail to take them
+// each time, which looks the same.
+const TELLS: Duration = Duration::from_millis(200);
 
 // a sentence the field does not let in is given up after this, as the engine forgets one nobody asks for
 const OWED_MS: u64 = 10_000;
@@ -1203,9 +1206,10 @@ impl TextService_Impl {
         if self.waited.get() == Some((key.vk, key.time_ms)) {
             return false;
         }
+        let longest = if self.talk.borrow().lasts() { LAST_WORDS } else { TELLS };
         self.talk.borrow_mut().end();
         let since = Instant::now();
-        while since.elapsed() < LAST_WORDS {
+        while since.elapsed() < longest {
             let down = is_down(self.talk.borrow().key());
             if !self.speak_in(down, None) {
                 break;

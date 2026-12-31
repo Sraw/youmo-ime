@@ -799,6 +799,18 @@ fn a_key_just_after_the_last_sentence_has_the_engine_told_first_that_it_is_there
 }
 
 #[test]
+fn the_keys_after_a_sentence_a_program_fails_to_take_do_not_wait_for_it_as_for_words() {
+    let p = Program::talking("a b");
+    p.field.fails.set(u32::MAX);
+    p.hears(Some((1, "A B.")), "");
+    for key in [VK_TAB, VK_RETURN] {
+        let since = Instant::now();
+        assert!(!is_taken(&p, key));
+        assert!(since.elapsed() < LAST_WORDS / 2, "{key:?} {:?}", since.elapsed());
+    }
+}
+
+#[test]
 fn a_program_that_gives_a_key_without_asking_has_the_last_words_first() {
     let p = Program::ending(&["a b c"]);
     let keys: ITfKeyEventSink = p.service.to_interface();
