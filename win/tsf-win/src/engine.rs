@@ -47,6 +47,9 @@ impl Ports for Dialer {
     fn dial(&mut self, seq: u64) {
         self.dialled = Arc::default();
         let (client, dialled) = (self.client, self.dialled.clone());
+        // asked for here: by the time the thread runs, the next test may have its own
+        #[cfg(test)]
+        let name = crate::service::tests::engine();
         let started = module::spawn(move || {
             // told even where it panics, or no later key would dial again
             struct Told(Arc<Mutex<Option<Outcome>>>, Outcome);
@@ -57,7 +60,11 @@ impl Ports for Dialer {
             }
             let mut told = Told(dialled, None);
             let began = std::time::Instant::now();
-            let connected = connect(&|| Arc::strong_count(&told.0) > 1);
+            let waits = || Arc::strong_count(&told.0) > 1;
+            #[cfg(test)]
+            let connected = name.map_or_else(|| connect(&waits), |name| pipe::open(&name));
+            #[cfg(not(test))]
+            let connected = connect(&waits);
             if let Err(e) = &connected {
                 youmo_win_common::diag::note(|| format!("no engine: {e} after {} ms", began.elapsed().as_millis()));
             }
@@ -95,10 +102,6 @@ pub fn may_open() -> Option<Result<()>> {
 
 // The engine's pipe, started if there is none, while somebody `waits` for it.
 fn connect(waits: &dyn Fn() -> bool) -> Result<End> {
-    #[cfg(test)]
-    if let Some(name) = crate::service::tests::engine() {
-        return pipe::open(&name);
-    }
     let token = Token::own()?;
     let user = token.user()?;
     let sandboxed = token.sandboxed()?;
