@@ -47,6 +47,6 @@ packed fcitx5-youmo "Youmo input method for fcitx5" \
  幽默输入法接到 fcitx5 上的部分。
 END
 packed ibus-youmo "Youmo input method for IBus" \
-  "youmo (= $version), ibus (>= 1.5.27), libc6 (>= 2.36), libgcc-s1" <<'END'
+  "youmo (= $version), ibus (>= 1.5.27), libglib2.0-bin, libc6 (>= 2.36), libgcc-s1" <<'END'
  幽默输入法接到 IBus 上的部分。
 END

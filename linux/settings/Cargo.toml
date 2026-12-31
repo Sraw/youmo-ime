@@ -33,3 +33,6 @@ zbus = { version = "5.19.2", default-features = false, features = ["async-io", "
 gtk = "0.19"
 # no plugins: the page is given what `window.rs` has and nothing else
 tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry", "x11"] }
+
+[dev-dependencies]
+zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api", "p2p"] }

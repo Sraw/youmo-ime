@@ -14,6 +14,7 @@ from gi.repository import Gio, GLib
 import field as f
 import headless as h
 from headless import SHOWS, again, case, holds, place, same, starts, teach
+from settings import names, told
 
 h.CASES.clear()
 PROGRAM = "/usr/libexec/youmo/ibus-engine-youmo"
@@ -635,6 +636,29 @@ def an_ibus_that_runs_has_it_once_it_is_restarted_after_the_package_came(ib):
     finally:
         if not os.path.exists(file):
             os.rename("/tmp/youmo.xml", file)
+
+
+@case()
+def the_settings_first_page_says_whether_it_is_on_here(ib):
+    env = {**ib.where, "XDG_CURRENT_DESKTOP": "X", "GSETTINGS_BACKEND": "keyfile"}
+    general = ["org.freedesktop.ibus.general", "preload-engines"]
+
+    def page(engines, **more):
+        subprocess.run(["gsettings", "set", *general, engines], env={**os.environ, **env}, check=True)
+        said = told({**env, **more})
+        return said["ibus"], said["enabled"], names(said)
+    same(page("['xkb:us::eng']"), (True, False, ["off"]))
+    same(page("['xkb:us::eng', 'youmo']"), (True, True, []))
+    # one that hangs
+    os.kill(ib.process.pid, signal.SIGSTOP)
+    try:
+        began = time.monotonic()
+        same(page("['youmo']"), (True, False, ["silent"]))
+        holds(time.monotonic() - began < 6, "waited for too long")
+    finally:
+        os.kill(ib.process.pid, signal.SIGCONT)
+    ib.stop()
+    holds("stopped" in page("['youmo']")[2], "no IBus")
 
 
 @case()
