@@ -466,7 +466,7 @@ impl Text {
                 None => {
                     let range = self.start(cookie, sink);
                     self.refuses.set(range.is_err());
-                    let range = range?;
+                    let Some(range) = range? else { return Ok(()) };
                     // left by the program as the composition began: it is in already
                     if self.due.borrow().preedit != (preedit.clone(), cursor) {
                         return self.composition.take().map_or(Ok(()), |c| c.EndComposition(cookie));
@@ -481,7 +481,8 @@ impl Text {
             if before.0.0 != preedit {
                 let text: Vec<u16> = preedit.encode_utf16().collect();
                 let put = range.SetText(cookie, 0, &text);
-                if self.composition() != composition {
+                // nor is it to do more where a key came in meanwhile, whose letters are there by now
+                if self.composition() != composition || *self.written.borrow() != (preedit, cursor) {
                     return put;
                 }
                 if put.is_err() {
@@ -495,19 +496,25 @@ impl Text {
         }
     }
 
+    /// None: a key came in meanwhile, whose composition is there and has it all.
+    ///
     /// # Safety
     /// As of [Text::write].
-    unsafe fn start(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<ITfRange> {
+    unsafe fn start(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<Option<ITfRange>> {
         // SAFETY: the caller's session.
         unsafe {
             let insert: ITfInsertAtSelection = self.context.cast()?;
             let range = insert.InsertTextAtSelection(cookie, TF_IAS_QUERYONLY, &[])?;
             let started = self.context.cast::<ITfContextComposition>()?.StartComposition(cookie, &range, sink);
+            if self.composition().is_some() {
+                let _ = started.and_then(|c| c.EndComposition(cookie));
+                return Ok(None);
+            }
             // no composition and no failure either is how a program says no
             let composition = started.map_err(|e| if e.code().is_ok() { E_FAIL.into() } else { e })?;
             self.written.take();
             self.composition.replace(Some(composition));
-            Ok(range)
+            Ok(Some(range))
         }
     }
 }

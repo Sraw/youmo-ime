@@ -2152,6 +2152,32 @@ fn a_field_left_as_a_letter_goes_in_has_it_once() {
 }
 
 #[test]
+fn a_key_that_comes_in_as_another_is_written_goes_after_it_once() {
+    for as_it_begins in [false, true] {
+        let p = Program::new();
+        let (service, context) = (p.service.clone(), p.context.clone());
+        let hook = if as_it_begins { &p.field.on_start } else { &p.field.on_text };
+        *hook.borrow_mut() = Some(Box::new(move || {
+            let keys: ITfKeyEventSink = service.to_interface();
+            // SAFETY: on the service's thread.
+            unsafe {
+                assert!(keys.OnTestKeyDown(&context, WPARAM(key('b')), LPARAM(1)).unwrap().as_bool());
+                assert!(keys.OnKeyDown(&context, WPARAM(key('b')), LPARAM(1)).unwrap().as_bool());
+            }
+        }));
+        p.types("a");
+        assert!(hook.borrow().is_none());
+        assert_eq!((p.field.text().as_str(), p.field.selection.get()), ("ab", (2, 2)), "{as_it_begins}");
+        p.types("c");
+        assert_eq!((p.field.text().as_str(), p.service.composing()), ("abc", true), "{as_it_begins}");
+        // a composition nobody holds would go on after it
+        p.service.focus(None, false);
+        p.field.types("d");
+        assert_eq!(p.field.text(), "abcd", "{as_it_begins}");
+    }
+}
+
+#[test]
 fn a_click_may_end_the_window_it_is_on() {
     let p = Program::new();
     p.types("ni");
