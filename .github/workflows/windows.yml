@@ -170,7 +170,8 @@ jobs:
         working-directory: win
         run: cargo test --locked --release --no-run -p youmo-tip
 
-      # The ARM64 image signs in to Windows' page of privacy settings, which keeps the front and the keys from every test
+      # The ARM64 image signs in to Windows' page of privacy settings, which keeps the front and the keys from every test,
+      # and the search comes up behind it
       - name: Put Windows' first page out of the way
         if: ${{ !cancelled() && steps.tip.outcome == 'success' }}
         continue-on-error: true
@@ -186,8 +187,9 @@ jobs:
             [void] [Youmo.Front]::GetWindowThreadProcessId($window, [ref] $id)
             $title = [Text.StringBuilder]::new(256)
             [void] [Youmo.Front]::GetWindowText($window, $title, 256)
-            "in front: '$title' of $((Get-Process -Id $id -ErrorAction SilentlyContinue).Name)"
-            if ("$title" -ne 'Microsoft account') { break }
+            $name = (Get-Process -Id $id -ErrorAction SilentlyContinue).Name
+            "in front: '$title' of $name"
+            if ($name -notin 'WWAHost', 'SearchHost', 'StartMenuExperienceHost', 'ShellExperienceHost') { break }
             Stop-Process -Id $id -Force -ErrorAction Continue
             Start-Sleep 2
           }
@@ -196,6 +198,9 @@ jobs:
       - name: Run the text service's tests
         if: ${{ !cancelled() && steps.tip.outcome == 'success' }}
         timeout-minutes: 10
+        env:
+          # there the front may stay another's all the same: the tests that need it say so and pass over
+          YOUMO_NO_FRONT: ${{ matrix.arch == 'aarch64' && '1' || '' }}
         working-directory: win
         run: cargo test --locked --release --no-fail-fast -p youmo-tip -- --test-threads=1
 
