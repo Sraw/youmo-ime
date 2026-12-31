@@ -12,7 +12,7 @@
 
 两个版本都**完全离线**、不申请网络权限。语音输入鸿蒙版有（0.7.3 起），iPhone 版没有（见下面）。
 
-**电脑版**：[Windows 版](#windows-测试版)和 [Mac 版](macos.md)有公开测试版（beta），和手机用同一个输入引擎；[Linux 版](linux.md)还在做。网页的[主题制作页](theme-maker.md)和[键盘布局页](layout-maker.md)在电脑浏览器里也能用。
+**电脑版**：[Windows 版](#windows-测试版)、[Mac 版](macos.md)和 [Linux 版](linux.md)有公开测试版（beta），和手机用同一个输入引擎。网页的[主题制作页](theme-maker.md)和[键盘布局页](layout-maker.md)在电脑浏览器里也能用。
 
 ## 鸿蒙版：装好之后
 
