@@ -252,7 +252,8 @@ def said(window):
 
 
 def focused():
-    if guest("command -v fcitx5 || true"):
+    # asked, it would start, and end IBus
+    if guest("pgrep -x fcitx5 || { pgrep -x ibus-daemon >/dev/null || command -v fcitx5; } || true"):
         return inside("focused")
     # IBus tells nobody
     time.sleep(3)
