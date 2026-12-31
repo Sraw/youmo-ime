@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::mouse::saw;
-use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RCONTROL, VK_RETURN};
+use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RCONTROL, VK_RETURN, VK_TAB};
 use youmo_wire::message::VoiceAsk;
 
 const RIGHT_CTRL: i32 = 0xffe4;
@@ -742,6 +742,30 @@ fn a_character_that_waited_goes_in_where_the_program_types_none_it_was_told_is_t
         assert!(keys.OnKeyDown(&p.context, w, l).unwrap().as_bool());
     }
     assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.3", false));
+}
+
+#[test]
+fn a_tab_is_said_to_be_the_programs_after_the_words_went_in() {
+    let asks = |p: &Program| {
+        let keys: ITfKeyEventSink = p.service.to_interface();
+        // SAFETY: on the service's thread.
+        unsafe { keys.OnTestKeyDown(&p.context, WPARAM(VK_TAB.0.into()), LPARAM(1)).unwrap().as_bool() }
+    };
+    {
+        let p = Program::ending(&["a b c"]);
+        assert!(!asks(&p));
+        assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
+    }
+    // the words never come, and the program asks twice about the one key
+    let p = Program::ending(&[]);
+    p.engine.model().last = None;
+    SENT.set(Some(now_ms() as u32));
+    let since = Instant::now();
+    asks(&p);
+    asks(&p);
+    let took = since.elapsed();
+    SENT.take();
+    assert!(took >= LAST_WORDS && took < LAST_WORDS * 3 / 2, "{took:?}");
 }
 
 #[test]

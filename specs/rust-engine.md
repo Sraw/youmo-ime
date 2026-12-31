@@ -847,7 +847,8 @@ function itself 7–300 ns.
   number, given until the text service says it is in the field, and to that field alone, where it waits ten seconds for the
   user to come back; any key puts in what shows, Esc puts it away, a password field drops it all. So that a key does not
   cut off the last words, the text service first asks with `VoiceAsk::end`, which ends the listening, until
-  `Voice::lasts` is off and all is in the field, 1.5 s at most (2 s on Windows), and only then gives the engine the key.
+  `Voice::lasts` is off and all is in the field, 1.5 s at most (2 s on Windows), and only then gives the engine the key. On Windows a key that types nothing (Tab, Enter) waits at TSF's question already:
+  a window with many fields sees no Tab that was once said to be taken.
   `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.

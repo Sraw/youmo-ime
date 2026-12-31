@@ -244,6 +244,8 @@ pub struct State {
     unheard: Cell<bool>,
     // the last key, when it was pressed, and when it was last asked about
     asked: Cell<Option<(Pressed, i64, i64)>>,
+    // the key, and its message, that waited for the last words: a program may ask about it again
+    waited: Cell<Option<(u16, u32)>>,
     // the time of the message of the last key that went down
     pressed_at: Cell<u32>,
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
@@ -339,6 +341,7 @@ impl TextService {
             raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
+            waited: Cell::default(),
             pressed_at: Cell::new(0),
             was_read: Cell::new(false),
             rests: Cell::new(0),
@@ -831,6 +834,11 @@ fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
     Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms, vk: key, unseen: false, alt_gr })
 }
 
+// Whether it does something and types nothing: Tab, Enter, the arrows, all with Ctrl.
+fn only_acts(key: &Key) -> bool {
+    keys::acts(key.sym) && keys::types(key.sym, key.states).is_none()
+}
+
 // The character the keyboard's layout has on `key`.
 fn on_layout(key: u16, scan: u32, shift: bool, third: bool) -> Option<char> {
     const CHANGES_NOTHING: u32 = 1 << 2;
@@ -1196,6 +1204,10 @@ impl TextService_Impl {
             return false;
         }
         let Some(field) = self.field().filter(|f| f.text.context == *context) else { return false };
+        let this = Some((key.vk, message_time()));
+        if self.waited.replace(this) == this {
+            return false;
+        }
         self.talk.borrow_mut().end();
         let since = Instant::now();
         while since.elapsed() < LAST_WORDS {
@@ -1488,7 +1500,8 @@ impl TextService_Impl {
         key.map_or(w, |k| WPARAM(k.into()))
     }
 
-    // TSF's question: no more than a question, as a program may ask it and never give the key.
+    // TSF's question: no more than a question, as a program may ask it and never give the key. But for the key that ends a
+    // talk and types nothing.
     fn would_take(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
         let would = || {
             let field = context.ok()?;
@@ -1499,6 +1512,10 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
+            // A window with many fields sees no Tab once it was said to be taken, whatever is said later.
+            if only_acts(&key) {
+                self.hear_out(field, &key, up);
+            }
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, false) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
@@ -1533,7 +1550,7 @@ impl TextService_Impl {
             };
             // before the wait, in which it may go: the test before it said that the key is taken
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
-            let waited = self.hear_out(field, &key, up);
+            let waited = !only_acts(&key) && self.hear_out(field, &key, up);
             if waited {
                 // its release is timed after the wait too, and a Shift tapped is still a tap
                 key.time_ms = now_ms() as i64;
