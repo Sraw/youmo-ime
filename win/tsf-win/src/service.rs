@@ -1184,28 +1184,29 @@ impl TextService_Impl {
     }
 
     // The last words said go in ahead of the key that ends their talk. The program stands still meanwhile, so its next
-    // keys come after this one.
-    fn hear_out(&self, context: &ITfContext, key: &Key, up: bool) {
+    // keys come after this one. Whether there was a wait.
+    fn hear_out(&self, context: &ITfContext, key: &Key, up: bool) -> bool {
         const ESCAPE: i32 = 0xff1b;
         let ends = |talk: &Talk| talk.lasts() && key.sym != talk.key();
         if up || key.repeat || key.sym == ESCAPE || !ends(&self.talk.borrow()) {
-            return;
+            return false;
         }
-        let Some(field) = self.field().filter(|f| f.text.context == *context) else { return };
+        let Some(field) = self.field().filter(|f| f.text.context == *context) else { return false };
         self.talk.borrow_mut().end();
         let since = Instant::now();
         while since.elapsed() < Duration::from_millis(LAST_MS) {
             let down = is_down(self.talk.borrow().key());
             if !self.speak_in(down, None) {
-                return;
+                break;
             }
             let (lasts, owes) = (self.talk.borrow().lasts(), self.talk.borrow().owes());
             // a sentence the program puts off or refuses goes in no sooner for waiting
             if !lasts && !(owes && field.text.settled()) {
-                return;
+                break;
             }
             std::thread::sleep(Duration::from_millis(END_AGAIN_MS));
         }
+        true
     }
 
     // Nothing is known of the talk now: its words stay underlined for a while, and then as text.
@@ -1523,12 +1524,16 @@ impl TextService_Impl {
         let key = || {
             let field = context.ok()?;
             let w = self.page_key(w);
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+            let Some(mut key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
             // before the wait, in which it may go: the test before it said that the key is taken
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
-            self.hear_out(field, &key, up);
+            let waited = self.hear_out(field, &key, up);
+            if waited {
+                // its release is timed after the wait too, and a Shift tapped is still a tap
+                key.time_ms = now_ms() as i64;
+            }
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, true) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);
@@ -1553,10 +1558,14 @@ impl TextService_Impl {
             let answer = wait.and_then(|w| self.call_in(Request::Key { context, key }, w));
             if let (Some(Reply { answer: Answer::Shown(shown), .. }), Some(wait)) = (answer, wait) {
                 let (taken, piece) = (shown.taken, said(&shown));
-                let taken = self.apply(shown) && taken;
+                let mut taken = self.apply(shown) && taken;
                 // the voice key writes nothing, and an asking may find it up before the engine has heard that it went up
                 if !up && !taken && key.sym != self.talk.borrow().key() {
                     self.rest_of(piece, wait);
+                }
+                // It was said to be taken only for the talk, now over. Not every program types it then.
+                if waited && !taken {
+                    taken = keys::types(key.sym, key.states).is_some_and(|c| self.type_in(c));
                 }
                 if !up && keys::acts(key.sym) {
                     self.passes(!taken && keys::is_letter(&key));

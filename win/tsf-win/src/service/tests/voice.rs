@@ -705,6 +705,40 @@ fn the_keys_after_one_that_waited_keep_their_order_and_do_not_wait() {
 }
 
 #[test]
+fn a_character_that_waited_goes_in_where_the_program_types_none_it_was_told_is_taken() {
+    let p = Program::ending(&["a b c"]);
+    p.engine.model().leaves = Some('3' as i32);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (w, l) = (WPARAM('3' as usize), LPARAM(1));
+    // SAFETY: on the service's thread.
+    unsafe {
+        assert!(keys.OnTestKeyDown(&p.context, w, l).unwrap().as_bool());
+        assert!(keys.OnKeyDown(&p.context, w, l).unwrap().as_bool());
+    }
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.3", false));
+}
+
+#[test]
+fn a_shift_tapped_that_waited_is_still_a_tap() {
+    let p = Program::ending(&["a b c"; 12]);
+    p.engine.model().leaves = Some(0xffe1);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (w, up) = (WPARAM(VK_SHIFT.0.into()), LPARAM(0xc000_0001_u32 as isize));
+    let since = Instant::now();
+    // SAFETY: on the service's thread.
+    unsafe {
+        assert!(keys.OnTestKeyDown(&p.context, w, LPARAM(1)).unwrap().as_bool());
+        let _ = keys.OnKeyDown(&p.context, w, LPARAM(1)).unwrap();
+        assert!(since.elapsed() > Duration::from_millis(300), "it waited");
+        let _ = keys.OnTestKeyUp(&p.context, w, up).unwrap();
+        let _ = keys.OnKeyUp(&p.context, w, up).unwrap();
+    }
+    let time = |r: &Request| if let Request::Key { key, .. } = r { Some((key.sym, key.time_ms)) } else { None };
+    let times: Vec<_> = p.engine.model().heard.iter().filter_map(time).filter(|t| t.0 == 0xffe1).collect();
+    assert!(times.len() == 2 && times[1].1 - times[0].1 < 250, "{times:?}");
+}
+
+#[test]
 fn a_key_waits_no_longer_than_it_may() {
     let p = Program::ending(&[]);
     p.engine.model().last = None;
