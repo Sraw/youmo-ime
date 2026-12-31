@@ -30,9 +30,9 @@ null #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1006	｜中文	键\n
 null
 #youmo-quickphrase-v2\nk 一二三\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n【目录】新\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
 #youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n【目录】新\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
-Imported(added=0, duplicates=0, tooLong=0, badKey=0, keyless=0, overLimit=0)
-null
-#youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\na b\nwz｜注 "百度\n二"\nwz 百度\n【目录】工作\nwz｜注 👍\n【目录】旧\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
+Imported(added=1, duplicates=0, tooLong=0, badKey=0, keyless=0, overLimit=0)
+#youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\na b\nwz｜注 "百度\n二"\nwz 百度\nx 汉字\n【目录】工作\nwz｜注 👍\n【目录】新\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
+#youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\na b\nwz｜注 "百度\n二"\nwz 百度\nx 汉字\n【目录】工作\nwz｜注 👍\n【目录】旧\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n1007	wz｜注	"百度\n二"\n
 null
 null
 null
@@ -58,13 +58,13 @@ null
 #youmo-quickphrase-v2\nK 👍\nwz 👍\nwz 百度\nK "百度\n二"\n【目录】旧\n【目录】家\n【目录】工作\n #youmo-quickphrase-used-v2\n1001	K	👍\n1012	wz	👍\n1015	K	"百度\n二"\n
 null
 null
-61-260 5b43cd7376c4b415
-261-460 734e994e05531f03
-461-660 b5e9153fd1050b54
-661-860 a2531ad25e01fa61
-861-1060 9560bf0dd801fbaf
-1061-1260 229a98b6c596248c
-1261-1460 53ffcfc128985541
-1461-1660 32afa5e26e2bed65
-1661-1860 8309d4b8381e7072
-1861-1896 abcc4a3cdb5dacb2
+61-260 52407c50b4684ee3
+261-460 a39400df7922af80
+461-660 3554853f4ab9777e
+661-860 56ae9f2925cebe74
+861-1060 ca71582a294d5dd1
+1061-1260 736a6841efdfaa96
+1261-1460 6803145b66e484d6
+1461-1660 ec6b7d6e111a63b5
+1661-1860 3b244eb2ccf9ab1e
+1861-1897 7f8c522be00caf49
