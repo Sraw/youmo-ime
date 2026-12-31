@@ -297,8 +297,10 @@ they stay: a pack carries no code.
   password) it installs as docs/macos.md says, logs out and in, imports the pack in the settings window, turns the input method on, allows it and types nihao in
   TextEdit and Notes, by the screen, the mouse and the keys (Vision reads the screen), finds no error of ours in the system's log, then deletes the clone: four minutes. The self-tests type on
   fields of their own and passed a package that typed no Chinese in a real one.
-  Ad hoc by default; `--sign` and `--notarise` take the Developer ID identities and notarytool's profile from arguments or
-  the environment and print no name. The payload is the same bytes for the same tree; the archive around it has the time it was made.
+  Ad hoc by default; `--sign` signs each program from the inside out with the Developer ID identities, keeping its entitlements, and `check-package.py` wants every Mach-O with that
+  signature, the hardened runtime and a timestamp, and the microphone's entitlement on what listens alone. `--notarise <package>` is a step of its own, for the very file that was
+  tried: to Apple, its ticket stapled, asked of Gatekeeper; refused, it says Apple's reasons and leaves the file alone. Identities, notarytool's profile and its keychain come from arguments or
+  the environment, and no name is printed. The payload is the same bytes for the same tree; the archive around it has the time it was made.
 - **The App Store's build** is `ios/tools/release.sh`: pack, data and engine made, an archive in Release without the tests'
   hooks, then `release-check.py` on it (arm64 for iOS alone, the iPhone alone as device (`TARGETED_DEVICE_FAMILY` 1 on the app and
   keyboard targets: xcodegen's preset sets "1,2" per target, over the project's), version, icon, both privacy manifests against the symbols used and
