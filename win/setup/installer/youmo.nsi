@@ -226,7 +226,14 @@ Function before
     ; as win/tools/package.sh makes NUMBERS
     ${WordReplace} $Old "-test." "." "+" $1
     ${If} $1 == $Old
-      StrCpy $1 "$Old.1000"
+      ${WordFind} $Old "-beta." "+1" $1
+      ${If} $1 == $Old
+        StrCpy $1 "$Old.1000"
+      ${Else}
+        ${WordFind} $Old "-beta." "+2" $2
+        IntOp $2 $2 + 500
+        StrCpy $1 "$1.$2"
+      ${EndIf}
     ${EndIf}
     ${VersionCompare} "${NUMBERS}" $1 $2
     ${If} $2 == 0

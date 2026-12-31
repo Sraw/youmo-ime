@@ -427,6 +427,7 @@ mod tests {
     fn a_builds_version_is_its_folders() {
         for (name, version) in [
             ("0.8.1-test.10-01dc0a1b2c3d4e5f", Some("0.8.1-test.10")),
+            ("0.8.1-beta.1-01dc0a1b2c3d4e5f", Some("0.8.1-beta.1")),
             ("0.8.1-01DC0A1B2C3D4E5F", Some("0.8.1")),
             ("0.8.1-test.10", None),
             ("dev-01dc0a1b2c3d4e5f", None),
@@ -444,9 +445,14 @@ mod tests {
 
     #[test]
     fn a_build_is_let_into_the_sign_in_screen_only_where_it_does_nothing_there() {
-        for (version, secure) in
-            [("0.8.0", false), ("0.8.1-test.10", false), ("0.8.1-test.11", true), ("0.8.1", true), ("?", false)]
-        {
+        for (version, secure) in [
+            ("0.8.0", false),
+            ("0.8.1-test.10", false),
+            ("0.8.1-test.11", true),
+            ("0.8.1-beta.1", true),
+            ("0.8.1", true),
+            ("?", false),
+        ] {
             assert_eq!(is_secure(version), secure, "{version}");
         }
     }

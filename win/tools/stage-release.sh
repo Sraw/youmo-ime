@@ -2,7 +2,7 @@
 # What a release of the Windows port is made of: the text service for each kind of program, the engine, the settings
 # program, the installer's and what the engine reads beside itself, into a folder of their own, which is printed. No test
 # key (release_keys.py looks), no test programs, and in a release no log; all of it from the commit checked out, the
-# engine's data too. A test version's symbols are kept beside the folder, `<folder>-symbols`, to read its crash reports.
+# engine's data too. The symbols are kept beside the folder, `<folder>-symbols`, to read a report of a crash.
 # VOICE=real: with the process that listens (x64 alone) and the recognizers win/tools/build-voice.sh made for it. VOICE=fake:
 # with one that says made-up words; VOICE=wav: with the real one, which hears a recording. These two open no microphone and are
 # in test versions alone.
@@ -16,10 +16,11 @@ unset ENGINE_DATA
 (cd "$win/.." && ./gradlew -q :app:compile{EmojiData,ChaiziData,CharInfo,CharLevels,OpenccData,AuxCode}) >&2
 dir=$win/target/release-stage/$(git -C "$win" rev-parse --short HEAD)-$arch${VOICE:+-$VOICE-voice}
 programs=(-p youmo-engine-win -p youmo-settings-win -p youmo-setup -p youmo-start)
-# a test version's programs keep logs (common/src/diag.rs), with the line tables their crash reports are read by
+# a test version's programs keep logs (common/src/diag.rs); by the line tables a report of a crash is read
+export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only
 version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$win/Cargo.toml")
 case $version in
-    *-test.*) export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only; diag=(--features youmo-win-common/diag) ;;
+    *-test.*) diag=(--features youmo-win-common/diag) ;;
     *) diag=() ;;
 esac
 listens=() native=
@@ -92,13 +93,11 @@ PATH="/opt/homebrew/opt/rustup/bin:$PATH" python3 "$win/../app/licenses/licenses
 for name in LGPL-2.1-or-later "WebView2 loader" NSIS: "Rust 标准库" tauri: windows:; do
     grep -q "$name" "$dir/licenses.txt" || { echo "licenses.txt says nothing of $name" >&2; exit 1; }
 done
-if [ ${#diag[@]} -gt 0 ]; then
-    rm -rf "$dir-symbols" && mkdir -p "$dir-symbols"
-    for name in youmo_engine youmo_settings youmo_setup youmo_start youmo_tip; do cp "$own/$name.pdb" "$dir-symbols/"; done
-    cp "$x86/youmo_tip.pdb" "$dir-symbols/youmo_tip_x86.pdb"
-    if [ "$arch" = arm64 ]; then cp "$x64/youmo_tip.pdb" "$dir-symbols/youmo_tip_x64.pdb"; fi
-    if [ -n "${VOICE:-}" ]; then cp "$win/target/voice/x86_64-pc-windows-msvc/release/youmo_voice.pdb" "$dir-symbols/"; fi
-fi
+rm -rf "$dir-symbols" && mkdir -p "$dir-symbols"
+for name in youmo_engine youmo_settings youmo_setup youmo_start youmo_tip; do cp "$own/$name.pdb" "$dir-symbols/"; done
+cp "$x86/youmo_tip.pdb" "$dir-symbols/youmo_tip_x86.pdb"
+if [ "$arch" = arm64 ]; then cp "$x64/youmo_tip.pdb" "$dir-symbols/youmo_tip_x64.pdb"; fi
+if [ -n "${VOICE:-}" ]; then cp "$win/target/voice/x86_64-pc-windows-msvc/release/youmo_voice.pdb" "$dir-symbols/"; fi
 # what the installer puts in the folder the user chooses, and takes away there again
 (cd "$dir" && command ls | grep -v -x -e 'youmo_tip.*\.dll' -e youmo-setup.exe -e youmo-start.exe >"$dir-files" && mv "$dir-files" files.txt)
 echo "$dir"
