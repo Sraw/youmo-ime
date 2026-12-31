@@ -91,7 +91,7 @@ jobs:
           # the loop this runner's CPU is known to have (the kernel's bits.rs)
           YOUMO_EXPECT: ${{ matrix.kernel }}
         run: >-
-          cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
+          cargo test --locked --no-fail-fast -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
           -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
           -p youmo-replay -p youmo-voice -p youmo-os-file -p youmo-wire -p youmo-desk -p youmo-desk-ui
 
@@ -109,10 +109,14 @@ jobs:
       - name: Build the text service, the engine and the probes
         working-directory: win
         run: |
+          # of several programs PowerShell tells the last one's failure alone
           cargo build --locked --release
-          # the text service's tests share the foreground window and the keyboard's state: one at a time
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           cargo test --locked --release --workspace --exclude youmo-tip
+          $failed = $LASTEXITCODE
+          # the text service's tests share the foreground window and the keyboard's state: one at a time
           cargo test --locked --release -p youmo-tip -- --test-threads=1
+          if ($failed -ne 0) { exit 1 }
 
       # 32-bit programs load a DLL of their own kind; the engine stays one
       - name: Build the text service for 32-bit programs and load it
