@@ -122,10 +122,13 @@ class Field(f.Field):
         if self.commits and self.preedit:
             self._insert(self.preedit)
             self.preedit = ""
-        self.call("FocusOut")
-        # a click is both at once, and what we said of the one would go into the other
         if to:
+            # a click, which waits for neither: IBus drops what we say between the two, and gives what comes after to the other
+            self.fcitx.ibus.call("org.freedesktop.IBus", self.path, "org.freedesktop.IBus.InputContext", "FocusOut", None, None,
+                                 0, 20000, None, None)
             to.call("FocusIn")
+        else:
+            self.call("FocusOut")
         f.pump()
 
     def holds(self, text, cursor=None):
@@ -287,7 +290,7 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_ibus_between(ib):
     direct = [tuple(line.split("\t")) for line in told.stdout.split("\n")[len(first):-1]]
     same(len(direct), len(through))
     differ = [i for i, (a, b) in enumerate(zip(direct, through)) if a != b]
-    print(f"    {len(steps)} steps, {sum(d[2] != '' for d in direct)} with a composition, "
+    print(f"    {len(steps)} steps, {sum(s[3] for s in steps)} of them repeats, {sum(d[2] != '' for d in direct)} with a composition, "
           f"{sum(d[1] != '' for d in direct)} that put text in; {len(differ)} differ")
     holds(not differ, [(i, steps[i], direct[i], through[i]) for i in differ[:3]])
 
