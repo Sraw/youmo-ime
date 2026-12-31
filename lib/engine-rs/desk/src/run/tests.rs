@@ -710,7 +710,7 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
     let lines = || std::fs::read_to_string(&told).unwrap_or_default().lines().map(str::to_owned).collect::<Vec<_>>();
     let mut talks = |so_far: usize| {
         let key = Key { sym: 0xffe4, ..Key::default() };
-        say(Request::Key { context: 1, key: key.clone() });
+        say(Request::Key { context: 1, key });
         // held, it begins with the first asking after a while
         std::thread::sleep(Duration::from_millis(300));
         let field = Field::default();
