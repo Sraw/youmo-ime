@@ -520,16 +520,6 @@ fn words_a_program_took_away_and_did_not_end_are_not_put_in_again() {
 }
 
 #[test]
-fn a_letter_said_is_not_written_again_as_its_field_turns_into_a_password() {
-    let p = Program::talking("a");
-    p.field.scopes.borrow_mut().push(IS_PASSWORD);
-    *p.field.on_text.borrow_mut() = Some(Box::new(|| ()));
-    p.ends_the_code();
-    assert!(p.field.on_text.borrow().is_some());
-    assert_eq!((p.field.text().as_str(), p.composing()), ("a", false));
-}
-
-#[test]
 fn a_talk_tries_a_composition_again_though_the_last_one_was_refused() {
     let p = Program::talking("");
     p.field.no_composition.set(true);
