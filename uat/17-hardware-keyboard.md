@@ -1261,6 +1261,75 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：1 提示说在设置里下载（GitHub 或 123 云盘）、导入；首页有 **导入文字包**（强调色），下面是 **GitHub 下载** 和 **123 云盘下载**。2 默认浏览器依次打开 https://github.com/Sraw/youmo-ime/releases 和 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB# ，提取码已带上；设置窗口还在原来的页。3 三个按钮还在原来的位置，都能点，只是 **导入文字包** 不再是强调色。4 Windows 自己问用什么程序打开，也算通过；没有问的话，弹出窗口写着「浏览器没有打开」和完整网址，能选中复制，点 **知道了** 才关。
 - **Rust**：youmo-settings 的 `downloads::tests::the_two_pages_are_the_phones_and_nothing_else_is_opened`、`…::where_no_browser_opens_the_page_is_told_the_address`；网页部分在 `desktop/settings/test/pages.test.mjs`。
 
+### HK-W151 [P0] Windows：按住右 Ctrl 说话，松开后上屏
+- **前提**：B0-Windows；能听写的包（`VOICE=fake` 编的不用麦克风，自己造字：「今天天气不错，」「hello world，」「我们下午三点开会。」「记得带上电脑。」轮着来，每 0.15 秒一个字）；快捷键页「语音键」是默认的右 Ctrl。
+- **操作**：在记事本里按住右 Ctrl 约 3 秒，看着屏幕，松开。再按住 8 秒，松开。换到 Edge 的网页文本框、地址栏、Word、终端、VS Code 各做一次。
+- **预期**：按下约 0.25 秒后光标旁显示「正在听…」，听到的字带下划线，一直在变；松开约 1 秒内全部上屏，下划线和小窗都没有了，字和空格（`hello world`）不多不少，没有一句出现两遍，光标在最后。按住时没有重复的键打进框里，程序的菜单也没有打开。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_sentence_goes_in_once_ahead_of_the_words_after_it`、`…::a_talk_is_asked_after_by_itself_and_whether_the_key_is_held`（在 Windows 上 `cargo test`）、youmo-desk 的 `voice::tests::held_nothing_goes_in_before_the_lift_and_then_all_of_it_once`。
+
+### HK-W152 [P0] Windows：点一下右 Ctrl 开始说，再点一下结束
+- **前提**：同 HK-W151。
+- **操作**：
+  1. 在记事本里点一下右 Ctrl，等 6 秒，再点一下，等 2 秒。
+  2. 再点一下开始，句子说到一半时按 `a`。
+  3. 再点一下开始，句子说到一半时按 Enter；再来一次，按 Ctrl+C。
+  4. 点一下开始，句子说到一半时按 Esc。
+- **预期**：1 说完一句上屏一句，下一句接着带下划线；第二次点以后最后几个字也上屏，然后停止。2、3 带下划线的字先上屏，说话结束，按的键再照常起作用（`a` 按拼音打、换行、复制）。4 带下划线的字没有了，已经上屏的不动，Esc 没有给程序。
+- **Rust**：youmo-desk 的 `voice::tests::tapped_sentences_go_in_as_they_are_said_and_the_second_tap_waits_for_the_last_words`、`…::esc_drops_what_is_underlined_and_nothing_else`。
+
+### HK-W153 [P0] Windows：右 Ctrl 和别的键、鼠标一起用，不算语音
+- **前提**：同 HK-W151；记事本和 Edge 里各有几行字。
+- **操作**：用右 Ctrl 快速按 Ctrl+C、Ctrl+V、Ctrl+Z、Ctrl+Shift+左；右 Ctrl 按着在 Edge 里点一个链接、滚一下滚轮，都在 0.25 秒以内松开；再各做一次按得久的（按住 1 秒以上，中间点、滚、按 C）。
+- **预期**：快的那几次都不出「正在听…」，不出字，程序照常复制、粘贴、撤销、选词、在新标签打开、缩放。按得久的：按 C 和点鼠标时说话结束，已经显示的字上屏，复制和点击照常；滚轮不影响，接着听。
+- **Rust**：youmo-tip 的 `service::tests::voice::what_the_mouse_does_while_the_key_is_held_is_told_before_it_is_let_go`、youmo-desk 的 `voice::tests::with_another_key_or_a_click_it_is_no_voice_key`、`…::a_wheel_with_the_key_is_a_zoom_and_in_a_talk_it_is_nothing`。
+
+### HK-W154 [P0] Windows：离开输入框，带下划线的字留在原来的框里，不打第二遍
+- **前提**：同 HK-W151；点一下开始说，句子说到一半时做下面每一步。
+- **操作**：Alt+Tab 到另一个程序；点另一个输入框；点同一个框里别处；用 Shift+方向键以外的办法让程序结束下划线（在微信、Edge 的聊天网页里点发送按钮）；关掉这个窗口。前两步 2 秒后回到原来的框。
+- **预期**：带下划线的字留在原来的框里，`hello world` 的空格还在，说话结束；回来后不再多出字。点同一个框里别处的，后面听到的字从新位置接着写，前面的不重复。点发送的，发出去的字不再打第二遍。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_field_left_keeps_the_underlined_words_with_their_spaces`、`…::the_underlined_words_a_program_ends_stay_with_their_spaces_and_are_told_of`。
+
+### HK-W155 [P0] Windows：密码框、锁屏、管理员确认窗口里不听
+- **前提**：同 HK-W151；一个网页，点按钮后文本框变成密码框。
+- **操作**：在密码框里点一下、按住右 Ctrl。在文本框里开始说，切到密码框；再开始说，点按钮把它变成密码框。开始说，按 Win+L 锁屏，5 秒后登录回来。开始说，弹出管理员确认窗口，5 秒后点否。
+- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，之后没有字进去。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_field_that_turned_into_a_password_is_asked_for_no_more`、`…::a_talk_is_not_asked_after_while_the_screen_is_locked`、youmo-desk 的 `voice::tests::a_password_field_opens_no_microphone_even_for_a_moment`。
+
+### HK-W156 [P0] Windows：说到一半引擎或听写的进程没了，字不丢也不重复，键盘照用
+- **前提**：同 HK-W151；任务管理器打开。
+- **操作**：点一下开始说，句子说到一半时结束 `youmo-voice.exe`，等 3 秒，再点一下重新说。再开始说，结束 `youmo-engine.exe`，等 10 秒，打 nihao 空格，再说一次。引擎还在时看进程列表里有没有多余的 `youmo-voice.exe`。
+- **预期**：结束 youmo-voice 的，说话停下，已经显示的字不多不少地留在框里，下一次照常能说。结束引擎的，youmo-voice 跟着没了；带下划线的字最多 5 秒后变成普通的字，没有丢、没有第二遍；打字和说话都恢复。任何时候最多一个 youmo-voice，引擎没了它也不留下。
+- **Rust**：youmo-tip 的 `service::tests::voice::an_answer_that_does_not_come_leaves_the_words_underlined_for_a_while_and_then_as_they_are`、youmo-desk 的 `voice::tests::an_engine_gone_for_long_leaves_the_words_in_the_field_and_does_not_give_them_again`。
+
+### HK-W157 [P1] Windows：编码打到一半说话；英文状态下说话
+- **前提**：同 HK-W151。
+- **操作**：打 `nihao` 不选，点一下右 Ctrl，说一句，再点一下。切到英，再说一句。大写锁定开着，再说一句。
+- **预期**：编码按「单按 Shift 切换」设的办法收掉，再听；英文状态和大写锁定下说的字一样；说完中英状态没有变。
+- **Rust**：youmo-desk 的 `voice::tests::spaces_said_stay_and_what_was_typed_before_goes_in_as_letters`。
+
+### HK-W158 [P1] Windows：不让画下划线、写得慢、用管理员身份运行的程序里也能说
+- **前提**：同 HK-W151。
+- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里、管理员身份运行的记事本里各说两句；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
+- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次。只读的框里什么也不发生。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`。
+
+### HK-W159 [P1] Windows：读屏开着时，点一下不听，按住才听
+- **前提**：同 HK-W151；讲述人；有的话再加 NVDA。
+- **操作**：打开讲述人，在记事本里点一下右 Ctrl；按住 3 秒松开。关掉讲述人，再点一下。
+- **预期**：讲述人开着时点一下只让朗读停下，不出「正在听…」；按住照常能说。关掉以后点一下又能用。
+- **Rust**：youmo-desk 的 `voice::tests::a_screen_reader_leaves_only_the_held_key`。
+
+### HK-W160 [P1] Windows：换语音键，或者不用
+- **前提**：同 HK-W151；快捷键页。
+- **操作**：看「语音键」一行，选右 Alt，在记事本、Word、Edge 里点一下、按住各说一次；加装德语键盘布局，用它的右 Alt 打 `@`（AltGr+Q）。选「不用」，按右 Ctrl 和右 Alt。改回默认。
+- **预期**：改了马上起作用，不用重启程序。右 Alt 说话时不打开程序的菜单，焦点不离开输入框，德语布局照常打出 `@`、不听；有一处做不到就不给右 Alt 这一项。选「不用」后两个键都只是普通的键。
+- **Rust**：youmo-desk 的 `voice::tests::the_voice_key_is_the_one_set_or_none`、`…::with_another_key_set_that_one_begins_a_talk_and_with_none_nothing_does`。
+
+### HK-W161 [P1] Windows：说话时更新、卸载，不被占着文件
+- **前提**：同 HK-W151；同一个包再装一次用的安装程序。
+- **操作**：点一下开始说，说着时再装一次；装好后说一句。再开始说，说着时卸载；看安装位置和任务管理器。
+- **预期**：安装和卸载都不报文件被占用；已经显示的字留在框里；装好后照常能说。卸载以后没有 `youmo-voice.exe` 的进程，它的文件和版本文件夹也没有了。
+
 ## macOS
 
 用本机编出的包（`mac/tools/build.sh`）。**自测**写的是 `mac/tools/build.sh self <文字包>` 里的名字：真的引擎和文字包，框是假的，不装输入法。真的程序里要在虚拟机里装好再看，还没跑过。
