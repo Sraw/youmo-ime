@@ -873,7 +873,8 @@ function itself 7–300 ns.
   shared mode, a stream the system brings to 16 kHz) is opened only once the pack is there and has room; `--fake` makes
   words up. The engine runs the program once with no arguments, which ends at once, before anybody talks (`run_once`: as the engine
   starts or a pack is put in, where there are a voice pack and a voice key; once an engine, 10 s at most): a system looks through a program
-  that never ran before it lets it start, and what is said meanwhile is lost. The recognizers are linked into it, a static library made on a Mac for either system: `mac/tools/build-voice.sh`,
+  that never ran before it lets it start, and what is said meanwhile is lost. Till the
+  process tells its first status line the engine shows 准备中… itself. The recognizers are linked into it, a static library made on a Mac for either system: `mac/tools/build-voice.sh`,
   `win/tools/build-voice.sh` (x64 alone: clang-cl with cargo-xwin's Windows SDK, a finished onnxruntime taken by its checksum,
   and `win/tools/voice/unix` for the Unix calls the recognizers read files by, a path being UTF-8 there too;
   `win/tools/build-ort.sh` is how that onnxruntime is made, with UASM for its assembly and no event tracing). Windows takes no enhanced pack

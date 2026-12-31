@@ -21,6 +21,9 @@ mod process;
 pub(crate) use language::Alike;
 pub use process::{Limits, Process, run_once};
 
+// as the talk's own status line has it
+const PREPARES: &str = "准备中…";
+
 /// Held this long it is no tap, and only then is the microphone opened.
 const HOLD_MS: u64 = 250;
 /// Between two askings of the text service while there is a talk.
@@ -326,7 +329,8 @@ impl Voice {
             tail: String::new(),
             skip: 0,
             room: MOST,
-            status: String::new(),
+            // its process, till it says so itself: the user is not to speak yet, for as long as it takes to start
+            status: PREPARES.into(),
             numbered: 0,
             asked: now_ms,
         });
