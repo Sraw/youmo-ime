@@ -18,6 +18,16 @@ pub fn panics_say_where() {
     }));
 }
 
+/// No core dump of this process, whose memory has what was typed. Its `/proc/<pid>/exe`, `environ` and `root` are refused
+/// to the user's other programs from then on, too.
+pub fn leaves_no_core() {
+    #[cfg(target_os = "linux")]
+    // SAFETY: it takes a number and touches no memory
+    unsafe {
+        libc::prctl(libc::PR_SET_DUMPABLE, 0 as libc::c_ulong);
+    }
+}
+
 /// The user's folder: `$XDG_DATA_HOME/youmo`. None: there is no home to have one in.
 pub fn data() -> Option<PathBuf> {
     below(std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"))
@@ -33,6 +43,16 @@ fn below(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_process_that_is_to_leave_no_core_is_said_to_leave_none() {
+        // SAFETY: as above
+        let dumpable = || unsafe { libc::prctl(libc::PR_GET_DUMPABLE) };
+        assert_eq!(dumpable(), 1);
+        leaves_no_core();
+        assert_eq!(dumpable(), 0);
+    }
 
     #[test]
     fn the_folder_is_the_one_told_or_the_homes() {

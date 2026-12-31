@@ -13,5 +13,8 @@ fcitx5 = ["dep:zbus"]
 [dependencies]
 zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api"], optional = true }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api", "p2p"] }
