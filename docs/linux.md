@@ -8,7 +8,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 
 | | 要求 |
 |---|---|
-| 系统 | Debian 12、Ubuntu 24.04、Fedora 44 或更新的，以及 Arch 和 openSUSE Tumbleweed。Ubuntu 22.04 太旧，用不了；deepin 25 应该能用，还没在它的桌面上试过；Manjaro 没测过 |
+| 系统 | Debian 12、Ubuntu 24.04、deepin 25、Fedora 44 或更新的，以及 Arch 和 openSUSE Tumbleweed。Ubuntu 22.04 太旧，用不了；Manjaro 没测过 |
 | 处理器 | 64 位的 x86（amd64） |
 | fcitx5 | 系统自己的包，5.0.21 或更新。**Flatpak 版的 fcitx5 装不进输入法**，要换成系统的；用 Flatpak 装的*程序*里打字不受影响 |
 | 不能用的 | 系统目录只读的系统（SteamOS、Fedora Silverblue、开着磐石的 deepin） |
@@ -26,7 +26,7 @@ Linux 版还在做，没有可以下载的版本；这一页写测试包装好�
 | openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
 | Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
 
-还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian、deepin 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
+还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`；deepin 本来就用 fcitx5，不用这一步），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
 
 ```
 GTK_IM_MODULE=fcitx
