@@ -84,9 +84,11 @@
 
 **鸿蒙版**：已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机）。在应用市场搜「幽默输入法」，或打开[应用市场的页面](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo)安装；0.8.0 起文字包随应用一起装好，装完就能打字。Releases 里的 `youmo-harmony-…-unsigned.zip` 是没有签名的鸿蒙安装包，不能直接装到手机上，给会自己签名的人用。**iPhone 版**：iOS 15 以上，已在中国大陆以外的 App Store 上架，免费，用这些地区的 Apple ID 打开 [App Store 的页面](https://apps.apple.com/app/id6850463436)安装；中国大陆还没上架。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
+**电脑版**（公开测试版）：Windows 11（x64）、macOS（Apple 芯片）和 Linux，都在 [v0.8.1 的发布页](https://github.com/Sraw/youmo-ime/releases/tag/v0.8.1)下载，怎么装见[电脑版](docs/platforms.md)。
+
 ### 下一步计划
 
-- **电脑版**：Windows、macOS、Linux 的桌面输入法，和手机用同一个输入引擎，先做 Windows。
+- **电脑版**：Linux 上的语音输入。
 - **上架**：iPhone 版上中国大陆的 App Store。
 
 ### 许可与数据
@@ -180,9 +182,11 @@ Needs an arm64 phone on Android 10 or later. When no pack has a new version, an 
 
 **HarmonyOS**: on Huawei's AppGallery in mainland China, for phones on HarmonyOS 6.0 and later. Search AppGallery for 「幽默输入法」, or open [its page](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo). From 0.8.0 the text pack is installed with the app, so you can type right away. The `youmo-harmony-…-unsigned.zip` in Releases is the HarmonyOS package without a signature: a phone does not install it as it is, it is for those who sign it themselves. **iPhone**: iOS 15 and later, free on [the App Store](https://apps.apple.com/app/id6850463436) outside mainland China, not yet in it. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
+**Desktop** (public beta): Windows 11 (x64), macOS (Apple silicon) and Linux, in the [v0.8.1 release](https://github.com/Sraw/youmo-ime/releases/tag/v0.8.1); [how to install them](docs/platforms.md).
+
 ### Next
 
-- **Desktop**: an input method for Windows, macOS and Linux on the phones' engine, Windows first.
+- **Desktop**: voice input on Linux.
 - **Store**: the iPhone version on the App Store in mainland China.
 
 ### Licences and data
