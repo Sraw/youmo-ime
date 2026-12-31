@@ -374,7 +374,7 @@ impl<P: Ports> Typing<P> {
     // the key's own `wait`.
     fn rest_of(&mut self, mut last: Option<(u32, u32)>, mut done: MacShown, wait: Wait) -> MacShown {
         for _ in 0..3 {
-            let left = last.filter(|_| !self.link.is_over(wait));
+            let left = last.filter(|_| self.link.has_time(wait));
             let Some(more) = left.and_then(|_| self.speak_in(None, wait)) else { break };
             done = MacShown { taken: false, put: done.put + &more.put, same: false, ..more };
             let next = piece_of(&self.shown);
@@ -894,7 +894,7 @@ mod tests {
         // and the ones after it, the last for good
         then: VecDeque<Shown>,
         // ms to each answer
-        takes: u64,
+        takes: VecDeque<u64>,
     }
 
     #[derive(Clone, Default)]
@@ -950,7 +950,7 @@ mod tests {
         }
         fn receive(&mut self, most: u64) -> Option<Vec<u8>> {
             let mut m = self.0.borrow_mut();
-            let takes = m.takes;
+            let takes = m.takes.pop_front().unwrap_or(0);
             m.now += takes.min(most);
             m.answer.take().filter(|_| takes <= most)
         }
@@ -1472,17 +1472,20 @@ mod tests {
     }
 
     // the key that ends a talk, with `rest` said after the piece it is answered with
-    fn ended(rest: impl IntoIterator<Item = Shown>, takes: u64) -> (Desk, MacShown) {
+    fn ended(
+        rest: impl IntoIterator<Item = Shown>,
+        takes: impl IntoIterator<Item = u64>,
+    ) -> (Desk, Typing<Desk>, MacShown) {
         let (desk, mut t) = typing();
         talks(&desk, &mut t, talk("", None));
         talks(&desk, &mut t, talk("", Some((1, "A"))));
         {
             let mut m = desk.0.borrow_mut();
-            (m.then, m.takes, m.now) = (rest.into_iter().collect(), takes, 0);
+            (m.then, m.takes, m.now) = (rest.into_iter().collect(), takes.into_iter().collect(), 0);
             m.said.clear();
         }
         let shown = press(&mut t, 0xff0d);
-        (desk, shown)
+        (desk, t, shown)
     }
 
     fn asks(desk: &Desk) -> usize {
@@ -1491,7 +1494,7 @@ mod tests {
 
     #[test]
     fn a_key_asks_three_times_at_most_for_what_was_said() {
-        let (desk, shown) = ended([(2, "b"), (3, "c"), (4, "d"), (5, "e")].map(|p| talk("", Some(p))), 0);
+        let (desk, _, shown) = ended([(2, "b"), (3, "c"), (4, "d"), (5, "e")].map(|p| talk("", Some(p))), []);
         assert_eq!((shown.put.as_str(), asks(&desk)), ("bcd", 3));
     }
 
@@ -1499,13 +1502,14 @@ mod tests {
     fn a_key_and_what_it_asks_after_wait_no_longer_than_a_key() {
         let rest = || [(2, "b"), (3, "c"), (4, "d")].map(|p| talk("x y", Some(p)));
         // no answer to the second asking: what there is goes in, the underlined words behind it
-        let (desk, shown) = ended(rest(), FIRST_MS * 2 / 5);
+        let (desk, _, shown) = ended(rest(), [0, 100, 1_000]);
         assert_eq!((shown.put.as_str(), shown.preedit.as_str(), asks(&desk)), ("bx y", "", 2));
         assert_eq!(desk.0.borrow().now, FIRST_MS);
-        // nothing is asked where no time is left, which would cost the connection
-        let (desk, shown) = ended(rest(), FIRST_MS / 2);
-        assert_eq!((shown.put.as_str(), asks(&desk)), ("bx y", 1));
-        assert!(desk.0.borrow().said.iter().all(|r| !matches!(r, Request::Hello { .. })));
+        // an engine that answers slowly keeps its connection
+        for (each, asked) in [(130, 1), (250, 0)] {
+            let (desk, t, _) = ended(rest(), [each; 4]);
+            assert!(t.link.is_up() && asks(&desk) == asked, "{each}");
+        }
     }
 
     #[test]

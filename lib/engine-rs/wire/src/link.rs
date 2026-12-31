@@ -174,9 +174,10 @@ impl<P: Ports> Link<P> {
         Wait { since: self.ports.now_ms(), most: self.waits() }
     }
 
-    /// Whether a call made in `wait` would have no time left, and cost the connection for nothing.
-    pub fn is_over(&self, wait: Wait) -> bool {
-        self.ports.now_ms() >= wait.since + wait.most
+    /// Whether one more call in `wait` can be expected to be answered: a miss would cost the connection.
+    pub fn has_time(&self, wait: Wait) -> bool {
+        let took = self.ports.now_ms().saturating_sub(wait.since);
+        wait.most.saturating_sub(took) >= took.max(CALL_MS)
     }
 
     /// As [Link::call], for one of several asked at once.
@@ -446,6 +447,24 @@ mod tests {
         assert!(link.call(would(2)).is_none() && !link.is_up());
         let e = w.borrow().sent[0].clone();
         assert_eq!(e.expires_ms, FIRST_MS, "the engine is told when the key is given up");
+    }
+
+    #[test]
+    fn another_call_in_the_same_wait_has_time_only_while_an_answer_can_be_expected() {
+        for (took, has) in [(0, true), (200, true), (201, false), (400, false)] {
+            let (w, mut link) = up();
+            w.borrow_mut().script.push_back(Act::Late(took));
+            let wait = link.wait_from_now();
+            assert!(link.call_in(would(1), wait).is_some());
+            assert_eq!(link.has_time(wait), has, "{took}");
+        }
+        // just after a miss there is a short wait, and none of it for more
+        let (w, mut link) = up();
+        w.borrow_mut().script.extend([Act::Never, Act::Late(1)]);
+        w.borrow_mut().dialled.push_back(true);
+        assert!(link.call(would(1)).is_none() && link.settle().is_some());
+        let wait = link.wait_from_now();
+        assert!(link.call_in(would(2), wait).is_some() && !link.has_time(wait));
     }
 
     #[test]

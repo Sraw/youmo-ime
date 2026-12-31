@@ -1079,10 +1079,11 @@ impl TextService_Impl {
     // the key's own `wait`.
     fn rest_of(&self, mut piece: Option<(u32, u32)>, wait: Wait) {
         for _ in 0..3 {
-            if piece.is_none() || self.link.borrow().as_ref().is_none_or(|l| l.is_over(wait)) {
+            if piece.is_none() || !self.link.borrow().as_ref().is_some_and(|l| l.has_time(wait)) {
                 return;
             }
-            self.speak_in(is_down(self.talk.borrow().key()), Some(wait));
+            let down = is_down(self.talk.borrow().key());
+            self.speak_in(down, Some(wait));
             let next = said(&self.shown.borrow());
             piece = next.filter(|_| next != piece);
         }
