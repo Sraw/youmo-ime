@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use youmo_desk_ui::voice::Talk;
+use youmo_desk_ui::voice::{END_AGAIN_MS, LAST_MS, Talk};
 use youmo_desk_voice::fake::Fake;
 use youmo_wire::message::{Answer, Envelope, Field as Kind, Request};
 
@@ -28,6 +28,8 @@ struct Inside {
     begun: u32,
     // told in the next talk in place of any words, all at once
     instead: Vec<Said>,
+    // known only at the talk's end
+    last: &'static str,
 }
 
 #[derive(Clone, Default)]
@@ -65,7 +67,11 @@ impl Speech for Listens {
             (i.talk, i.mic) = (None, false);
             return instead.into_iter().map(|s| (talk, s)).collect();
         }
-        fake.said(now_ms).into_iter().map(|s| (talk, s)).collect()
+        let mut said = fake.said(now_ms);
+        if let (false, Some(at)) = (i.last.is_empty(), said.iter().position(|s| matches!(s, Said::Over(_)))) {
+            said.insert(at, Said::Piece(i.last.into()));
+        }
+        said.into_iter().map(|s| (talk, s)).collect()
     }
 }
 
@@ -195,6 +201,18 @@ impl Room {
         self.now = end;
     }
 
+    // a key as the shells give one, after the talk's last words
+    fn key_after(&mut self, sym: i32) -> bool {
+        let until = self.now + LAST_MS;
+        self.shell.end();
+        while self.shell.owes() && self.now < until {
+            let ask = self.shell.ask(self.kind, self.down);
+            self.show(Request::Voice(ask));
+            self.now += END_AGAIN_MS;
+        }
+        self.key(sym, false)
+    }
+
     fn tap(&mut self) {
         self.key(VOICE, false);
         self.pass(80);
@@ -263,6 +281,71 @@ fn any_key_while_the_last_words_are_waited_for_puts_in_what_shows() {
     assert_eq!((r.text(), r.marked.as_str()), (marked.as_str(), ""));
     r.pass(2_000);
     assert_eq!(r.text(), marked, "nothing after them");
+}
+
+#[test]
+fn a_key_that_waits_ends_the_talk_and_has_its_last_words_before_it() {
+    const RETURN: i32 = 0xff0d;
+    const LAST: &str = "再见。";
+    let whole = |name: &str, ends: &dyn Fn(&mut Room) -> bool| {
+        let mut r = Room::new(name);
+        r.listens.0.borrow_mut().last = LAST;
+        r.tap();
+        r.pass(3_200);
+        let shown = format!("{}{}", r.text(), r.marked);
+        assert!(!ends(&mut r), "Return is the program's");
+        let there = r.text().to_owned();
+        assert!(there.starts_with(&shown) && there.ends_with(LAST) && r.marked.is_empty() && !r.mic(), "{there}");
+        r.pass(2_000);
+        assert_eq!((r.text(), r.shell.again_ms()), (there.as_str(), None));
+    };
+    whole("voice-waits-going", &|r| r.key_after(RETURN));
+    let closed = |r: &mut Room| {
+        r.key(VOICE, false);
+        r.key(VOICE, true);
+        r.pass(100);
+        r.key_after(RETURN)
+    };
+    whole("voice-waits-closed", &closed);
+    // held down still, and let go after it
+    let mut r = Room::new("voice-waits-held");
+    r.listens.0.borrow_mut().last = LAST;
+    r.hold(3_200);
+    let shown = r.marked.clone();
+    assert!(!r.key_after(RETURN));
+    let there = r.text().to_owned();
+    assert!(there.starts_with(&shown) && there.ends_with(LAST) && !r.mic(), "{there}");
+    r.key(VOICE, true);
+    r.pass(1_000);
+    assert_eq!((r.text(), r.listens.0.borrow().begun), (there.as_str(), 1));
+}
+
+#[test]
+fn a_key_does_not_wait_for_longer_than_it_may_and_puts_in_what_shows() {
+    let mut r = Room::new("voice-waits-long");
+    r.tap();
+    r.pass(3_200);
+    let shown = format!("{}{}", r.text(), r.marked);
+    // it hangs
+    r.listens.0.borrow_mut().talk = None;
+    let before = r.now;
+    assert!(!r.key_after(0xff0d));
+    assert_eq!((r.text(), r.marked.as_str()), (shown.as_str(), ""));
+    assert!((LAST_MS..LAST_MS + END_AGAIN_MS).contains(&(r.now - before)));
+    assert!(!r.shell.lasts() && !r.mic());
+}
+
+#[test]
+fn a_field_that_turns_into_a_passwords_while_a_key_waits_gets_nothing() {
+    let mut r = Room::new("voice-waits-secret");
+    r.tap();
+    r.pass(3_200);
+    r.listens.0.borrow_mut().last = "再见。";
+    let there = r.text().to_owned();
+    r.kind.secret = true;
+    r.key_after(0xff0d);
+    r.pass(1_000);
+    assert_eq!((r.text(), r.mic()), (there.as_str(), false));
 }
 
 #[test]

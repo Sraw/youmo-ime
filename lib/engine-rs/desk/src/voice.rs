@@ -299,7 +299,14 @@ impl Voice {
     }
 
     fn lift(&mut self, field: Field, now_ms: u64) {
-        if let Some(talk) = self.talk.as_mut().filter(|t| t.field == field && t.held && !t.closed && !t.over) {
+        if self.talk.as_ref().is_some_and(|t| t.held) {
+            self.close(field, now_ms);
+        }
+    }
+
+    // nothing more is listened to, and the last words come
+    fn close(&mut self, field: Field, now_ms: u64) {
+        if let Some(talk) = self.talk.as_mut().filter(|t| t.field == field && !t.closed && !t.over) {
             talk.closed = true;
             self.speech.order(Order::Lift, now_ms);
         }
@@ -348,6 +355,9 @@ impl Voice {
                 self.begin(field, true, now_ms);
                 return (true, None);
             }
+        }
+        if ask.end {
+            self.close(field, now_ms);
         }
         self.pieces.iter_mut().filter(|w| w.field == field).for_each(|w| w.asked = now_ms);
         let first = self.pieces.iter().position(|w| w.field == field);
@@ -493,7 +503,7 @@ impl Voice {
         }
         let voice = shown.voice.get_or_insert_default();
         voice.key = self.key;
-        voice.spoken = lasts && !shown.preedit.is_empty();
+        (voice.spoken, voice.lasts) = (lasts && !shown.preedit.is_empty(), lasts);
         // one after another without a wait, but not to a program that takes none
         voice.again_ms = if piece.is_some() && acknowledged { 1 } else { AGAIN_MS };
         voice.piece = piece;

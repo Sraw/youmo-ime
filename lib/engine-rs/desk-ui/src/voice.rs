@@ -8,6 +8,10 @@ use youmo_wire::message::{Field, Piece, Shown, VoiceAsk};
 const MISSED_MS: u32 = 100;
 /// The underlined words wait this long for an engine that does not answer, then they stay in the field as text.
 const GIVE_UP_MS: u64 = 5_000;
+/// A key waits this long for the last words of the talk it ends, asking every [END_AGAIN_MS]: 0.3 s are listened to, and
+/// a slow computer takes another 0.7 s for them.
+pub const LAST_MS: u64 = 1_500;
+pub const END_AGAIN_MS: u64 = 30;
 
 #[derive(Debug, Default)]
 pub struct Talk {
@@ -28,6 +32,11 @@ pub struct Talk {
     // the voice key went down and no ask was answered since
     fresh: bool,
     clicked: bool,
+    // by the last answer, the talk is not over; and it is, but may have more to give
+    lasts: bool,
+    owes: bool,
+    // a key waits for the last words
+    ends: bool,
 }
 
 impl Talk {
@@ -40,6 +49,8 @@ impl Talk {
             self.enter(self.context);
             return None;
         };
+        (self.lasts, self.owes) = (voice.lasts, voice.lasts || voice.piece.is_some());
+        self.ends &= self.lasts;
         let (left, told) = self.left.entry(self.context).or_default();
         let asked = self.asked.take();
         if let Some(asked) = asked {
@@ -105,6 +116,22 @@ impl Talk {
         self.key
     }
 
+    /// A key that is not up, a repeat, the voice key or Esc is to have the last words go in first: [Talk::end] and
+    /// [Talk::ask] until [Talk::owes] says no, [LAST_MS] at most, and only then it goes to the engine.
+    pub fn lasts(&self) -> bool {
+        self.lasts
+    }
+
+    /// Whether words of the talk may still come, or one that went in is not told of yet.
+    pub fn owes(&self) -> bool {
+        self.owes
+    }
+
+    /// Every [Talk::ask] of this talk says from now on that a key waits.
+    pub fn end(&mut self) {
+        self.ends = self.lasts;
+    }
+
     /// Whether the composition is a talk's, whose spaces are its own and stay when it is left in the field.
     pub fn spoken(&self) -> bool {
         self.spoken > 0
@@ -144,6 +171,6 @@ impl Talk {
     pub fn ask(&mut self, field: Field, down: Option<bool>) -> VoiceAsk {
         let left = self.left.get(&self.context).map_or(0, |l| l.0);
         self.asked = Some(left);
-        VoiceAsk { context: self.context, field, put: self.put, down, clicked: self.clicked, left }
+        VoiceAsk { context: self.context, field, put: self.put, down, clicked: self.clicked, end: self.ends, left }
     }
 }

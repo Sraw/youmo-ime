@@ -9,7 +9,7 @@ const RIGHT_CTRL: i32 = 0xffe4;
 
 fn talk(piece: Option<(u32, &str)>) -> Option<Voice> {
     let piece = piece.map(|(number, text)| Piece { talk: 1, number, text: text.into() });
-    Some(Voice { again_ms: 60_000, key: RIGHT_CTRL, spoken: false, piece })
+    Some(Voice { again_ms: 60_000, key: RIGHT_CTRL, spoken: false, lasts: false, piece })
 }
 
 impl Program {

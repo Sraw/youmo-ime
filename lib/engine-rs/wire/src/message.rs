@@ -178,6 +178,8 @@ pub struct VoiceAsk {
     pub down: Option<bool>,
     /// The mouse was clicked since the last asking.
     pub clicked: bool,
+    /// A key waits for the last words, to go to the engine after them: nothing more is listened to.
+    pub end: bool,
     /// Characters of underlined words left in the field as text, or taken by the program, all of this field since the
     /// text service began: told again where an answer is lost, they count once.
     pub left: u32,
@@ -338,7 +340,7 @@ pub struct Shown {
 }
 
 /// The first messages' version with [Request::Voice].
-pub const VOICE_PROTO: u16 = 9;
+pub const VOICE_PROTO: u16 = 10;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Voice {
@@ -348,6 +350,8 @@ pub struct Voice {
     pub key: i32,
     /// [Shown::preedit] is words said, whose spaces are their own.
     pub spoken: bool,
+    /// The talk is not over: a key would cut its last words off, unless [VoiceAsk::end] has them come first.
+    pub lasts: bool,
     /// Goes into the field before `commit`, once, and is given again until [VoiceAsk::put] tells of it.
     pub piece: Option<Piece>,
 }
@@ -679,6 +683,7 @@ impl Envelope {
                 w.u32(number);
                 w.option(ask.down.map(u32::from));
                 w.bool(ask.clicked);
+                w.bool(ask.end);
                 w.u32(ask.left);
                 w.field(&ask.field);
             }
@@ -711,13 +716,14 @@ impl Envelope {
             14 => Request::Before { context: r.u32()?, text: r.text()?.into() },
             15 => {
                 let (context, some, talk, number) = (r.u32()?, r.bool()?, r.u32()?, r.u32()?);
-                let (down, clicked, left) = (r.option()?.map(|d| d != 0), r.bool()?, r.u32()?);
+                let (down, clicked) = (r.option()?.map(|d| d != 0), r.bool()?);
+                let (end, left) = (r.bool()?, r.u32()?);
                 let put = some.then_some((talk, number));
                 // whole: every text service that asks says all of it
                 if r.0.len() != FIELD_BYTES {
                     return None;
                 }
-                Request::Voice(VoiceAsk { context, field: r.field()?, put, down, clicked, left })
+                Request::Voice(VoiceAsk { context, field: r.field()?, put, down, clicked, end, left })
             }
             _ => return None,
         };
@@ -787,6 +793,7 @@ impl Reply {
                     w.u32(voice.again_ms);
                     w.u32(voice.key as u32);
                     w.bool(voice.spoken);
+                    w.bool(voice.lasts);
                     w.bool(voice.piece.is_some());
                     if let Some(piece) = &voice.piece {
                         w.u32(piece.talk);
@@ -846,10 +853,11 @@ impl Reply {
                     voice: if r.0.is_empty() {
                         None
                     } else {
-                        let (again_ms, key, spoken) = (r.u32()?, r.u32()? as i32, r.bool()?);
+                        let (again_ms, key) = (r.u32()?, r.u32()? as i32);
+                        let (spoken, lasts) = (r.bool()?, r.bool()?);
                         let piece = |r: &mut Reader| Some(Piece { talk: r.u32()?, number: r.u32()?, text: r.text()? });
                         let piece = if r.bool()? { Some(piece(&mut r)?) } else { None };
-                        Some(Box::new(Voice { again_ms, key, spoken, piece }))
+                        Some(Box::new(Voice { again_ms, key, spoken, lasts, piece }))
                     },
                 }),
                 4 => Answer::Menu(r.list(|r| {
@@ -908,6 +916,7 @@ mod tests {
                 put: Some((2, 3)),
                 down: Some(false),
                 clicked: true,
+                end: true,
                 left: 70_000,
             }),
         ]
@@ -968,6 +977,7 @@ mod tests {
                     again_ms: 100,
                     key: 0xffe4,
                     spoken: true,
+                    lasts: true,
                     piece: Some(Piece { talk: 2, number: 3, text: "你好，".into() }),
                 })),
                 ..Shown::default()

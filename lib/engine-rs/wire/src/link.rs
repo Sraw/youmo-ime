@@ -50,6 +50,10 @@ pub trait Ports {
     fn refused(&self) -> bool {
         false
     }
+    /// Between two askings of one key ([crate::message::VoiceAsk::end]).
+    fn pause(&self, ms: u64) {
+        std::thread::sleep(std::time::Duration::from_millis(ms));
+    }
     /// How long a key of an engine that keeps up may wait: more than [FIRST_MS] only where a test's own engine may be
     /// held up by the machine for longer.
     fn first_ms(&self) -> u64 {

@@ -738,7 +738,7 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         std::thread::sleep(Duration::from_millis(300));
         let field = Field::default();
         let at = Instant::now();
-        say(Request::Voice(VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 }));
+        say(Request::Voice(VoiceAsk { context: 1, field, ..VoiceAsk::default() }));
         assert!(comes(|| lines().len() == so_far), "{:?}", lines());
         // nothing else comes, so its question alone woke the engine, which looks by itself after longer
         assert!(at.elapsed() < Duration::from_millis(900), "{:?}", at.elapsed());
@@ -759,7 +759,7 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
 #[test]
 fn no_program_of_windows_says_itself_what_it_is() {
     let field = Field { program: Program::Ordinary, private: true, ..Field::default() };
-    let ask = VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 };
+    let ask = VoiceAsk { context: 1, field, ..VoiceAsk::default() };
     for mut request in [Request::Focus { context: Some(1), field }, Request::Voice(ask)] {
         by_its_process(&mut request);
         let (Request::Focus { field: told, .. } | Request::Voice(VoiceAsk { field: told, .. })) = request else {
