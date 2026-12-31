@@ -812,6 +812,19 @@ def the_engine_leaves_no_core_and_shows_its_memory_to_nobody(fc):
 
 
 @case()
+def right_control_is_the_programs_alone_and_held(fc):
+    # where a computer can listen it is the key to speak by
+    t = fc.field(SHOWS)
+    for held in 0, 1.5:
+        down = t.key(f.CONTROL_R)
+        f.pump(held)
+        up = t.key(f.CONTROL_R, f.CONTROL, up=True)
+        same((down, up, t.above, t.preedit, t.text), (False, False, "", "", ""), f"{held} s")
+    t.type("nihao ")
+    same(t.text, "你好")
+
+
+@case()
 def a_terminal_has_the_marks_of_a_shell(fc):
     t = fc.field(f.PREEDIT, "org.kde.konsole")
     t.type("ni ,")

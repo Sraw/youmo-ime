@@ -17,6 +17,7 @@ PREEDIT, PASSWORD, SURROUNDING, EMAIL, URL = 1 << 1, 1 << 3, 1 << 6, 1 << 7, 1 <
 CLIENT_UNFOCUS_COMMIT, TERMINAL, SENSITIVE, CLIENT_SIDE = 1 << 5, 1 << 32, 1 << 36, 1 << 39
 SHIFT, CONTROL, ALT = 1, 4, 8
 SHIFT_L, SHIFT_R, CONTROL_L, BACKSPACE, LEFT, ESCAPE, DELETE = 0xFFE1, 0xFFE2, 0xFFE3, 0xFF08, 0xFF51, 0xFF1B, 0xFFFF
+CONTROL_R = 0xFFE4
 UP, DOWN, TAB = 0xFF52, 0xFF54, 0xFF09
 
 # another of fcitx5's, such as pinyin, to see whose doing something is
@@ -26,7 +27,7 @@ IM = os.environ.get("IM", "youmo")
 _ROWS = {10: "1234567890-=", 24: "qwertyuiop[]", 38: "asdfghjkl;'", 52: "zxcvbnm,./"}
 _CODES = {ord(c): first + i for first, row in _ROWS.items() for i, c in enumerate(row)}
 _CODES |= {ord(" "): 65, ord("`"): 49, ord("\\"): 51, ord("|"): 51, ord("("): 18, ord('"'): 48, ord("_"): 20,
-           ord("F"): 41, ord("U"): 30, SHIFT_L: 50, SHIFT_R: 62, CONTROL_L: 37, BACKSPACE: 22, ESCAPE: 9, DELETE: 119,
+           ord("F"): 41, ord("U"): 30, SHIFT_L: 50, SHIFT_R: 62, CONTROL_L: 37, CONTROL_R: 105, BACKSPACE: 22, ESCAPE: 9, DELETE: 119,
            LEFT: 113, UP: 111, DOWN: 116, TAB: 23, ord("A"): 38}
 
 ENGINE = "/usr/libexec/youmo/youmo-engine"

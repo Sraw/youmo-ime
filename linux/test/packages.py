@@ -140,6 +140,7 @@ def nothing_is_missing_and_everything_is_in_its_place(_fc):
     same(len(programs), len(OURS) + 1, programs)
     for at in programs:
         holds("not found" not in said("ldd", at), said("ldd", at))
+    holds(not [at for at in all_ if "voice" in at], "this version does not listen")
     entry = configparser.ConfigParser(interpolation=None)
     entry.optionxform = str
     entry.read(next(at for at in all_ if at.endswith(".desktop")), "utf-8")

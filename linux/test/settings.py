@@ -396,6 +396,17 @@ def a_bad_pack_is_refused_and_a_good_one_types(fc):
     same(t.text, "你好")
 
 
+@case(pack=False)
+def a_voice_pack_is_refused_and_nothing_is_said_of_a_voice(fc):
+    one = Program(fc.where)
+    before = one.ok(do="state")
+    same((before.get("voice", False), before.get("voice_pack")), (False, None))
+    # what a real one begins with, its list and our signature: more is not read of one that cannot be used
+    said = one.ask(do="pack.file", file=os.path.abspath("voice-pack-head.youmopack"))
+    same((said.get("error"), "token" in said, one.ok(do="state") == before), ("pack.voice", False, True))
+    one.close()
+
+
 # ---- backups
 
 
