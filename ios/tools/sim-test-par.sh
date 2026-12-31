@@ -50,9 +50,10 @@ N=$(( free_gb / ${SIM_GB:-2} ))
 [ "$N" -ge 1 ] || N=1
 [ -n "$RETRY" ] || echo "$N simulators (${free_gb} GB free)"
 
-# the tests: TypingUITests' own and its extensions' (UatLoop is uat.py's)
+# the tests: TypingUITests' own and its extensions' (UatLoop is uat.py's), not those compiled for a phone alone: asked
+# for here they run nothing
 ALL=$(grep -lE '^(final )?(class|extension) TypingUITests\b' "$IOS"/UITests/*.swift |
-  xargs sed -nE 's/^[[:space:]]*(@[A-Za-z]+[[:space:]]+)?func (test[A-Za-z0-9_]*)\(.*/\2/p' | sort -u)
+  xargs sed -nE -e '/^ *#if !targetEnvironment\(simulator\)/,/^ *#endif/d' -e 's/^[[:space:]]*(@[A-Za-z]+[[:space:]]+)?func (test[A-Za-z0-9_]*)\(.*/\2/p' | sort -u)
 UNIT=unit
 if [ -n "${ONLY:-}" ]; then
   for t in ${ONLY//,/ }; do grep -qx "$t" <<<"$ALL" || { echo "no such UI test: $t" >&2; exit 1; }; done

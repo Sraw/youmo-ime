@@ -62,6 +62,31 @@ extension TypingUITests {
         Thread.sleep(forTimeInterval: 0.5)
     }
 
+    /// A page's cursor goes by characters, and not at all where there are fewer: FakeProxy's page and the look back over the
+    /// last character count on it. (Other fields go by UTF-16 units: ProxyCases.)
+    func testWebMoves() throws {
+        try proxyOn()
+        launch(["-webField", encoded("page <input size=12 value='seen'>")], methods: "keyboard-us,engine-pinyin")
+        let web = app.webViews.textFields.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 10))
+        for x in [0.1, 0.97] {
+            web.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
+            sleep(1)
+        }
+        for c in ["😀", "👨‍👩‍👧", "🇨🇳", "e\u{301}"] {
+            proxy(["op": "delete", "times": 12])
+            proxy(["op": "insert", "text": "ab" + c])
+            for (by, before, after) in [(-1, "ab", c), (-3, "ab", c), (1, "ab" + c, "")] {
+                usleep(300_000)
+                proxy(["op": "move", "by": by])
+                usleep(500_000)
+                let now = proxy(["op": "read"])
+                XCTAssertEqual([now["before"] as? String ?? "", now["after"] as? String ?? ""], [before, after], "\(c) \(by)")
+            }
+            XCTAssertEqual(web.value as? String, "ab" + c)
+        }
+    }
+
     /// What UIKit tells the keyboard (textWillChange, textDidChange, selectionDidChange, counted by the keyboard's
     /// probe) after its own letters and after the app's own change, in each kind of field: a field that tells of
     /// neither leaves English unable to see a chat's send. Then each cell of FieldNewsTable, how much of a long text each

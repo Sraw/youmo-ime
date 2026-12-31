@@ -135,8 +135,23 @@ final class TypingUITests: XCTestCase {
 
     var preedit: String { app.staticTexts["preedit"].label }
 
+    #if !targetEnvironment(simulator)
+    // made anew by each run: the last one's answers are of the same names
+    private static let phoneSteps: String = {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("steps")
+        try? FileManager.default.removeItem(at: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.path
+    }()
+    #endif
+
     func step(_ name: String) {
-        guard let dir = env["SHOTS_DIR"], !dir.isEmpty else { return }
+        guard var dir = env["SHOTS_DIR"], !dir.isEmpty else { return }
+        #if !targetEnvironment(simulator)
+        // the Mac reads the step in the log, and puts its answer here with devicectl
+        dir = Self.phoneSteps
+        print("DEVICE step \(name)")
+        #endif
         let ready = URL(fileURLWithPath: dir).appendingPathComponent("\(name).ready")
         let done = URL(fileURLWithPath: dir).appendingPathComponent("\(name).done")
         FileManager.default.createFile(atPath: ready.path, contents: nil)
@@ -144,6 +159,16 @@ final class TypingUITests: XCTestCase {
         while !FileManager.default.fileExists(atPath: done.path) && Date() < until {
             Thread.sleep(forTimeInterval: 0.2)
         }
+    }
+
+    /// What the Mac answered to a step with; nil on a simulator, whose steps are answered with nothing.
+    func answer(_ name: String) -> String? {
+        #if targetEnvironment(simulator)
+        return nil
+        #else
+        step(name)
+        return try? String(contentsOfFile: "\(Self.phoneSteps)/\(name).done", encoding: .utf8)
+        #endif
     }
 
     /// [step]'s screenshot and footprint taken while [action] runs (a key held down).
@@ -238,10 +263,17 @@ final class TypingUITests: XCTestCase {
     /// The page scrolled till [e] is there and on screen: a List makes rows below the screen only once scrolled to.
     func reveal(_ e: XCUIElement, up: Bool = false) {
         // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
-        // one scrolled past is there above the screen, or under the page's bar, which takes its tap
-        let above = { e.frame.midY < self.app.frame.height * 0.12 }
-        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && !above()) {
-            let up = e.exists ? above() : up
+        // XCTest calls a row under the navigation bar hittable, and a tap on it there is the bar's
+        let bar = app.navigationBars.firstMatch
+        // and one as high as half the screen (Dynamic Type) with its middle, where a tap goes, under the keyboard: that
+        // begins its bar's height above the first key
+        let key = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'key-'")).firstMatch
+        func clear() -> Bool {
+            !(bar.exists && e.frame.midY < bar.frame.maxY) && !(key.exists && e.frame.midY > key.frame.minY - 50)
+        }
+        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && clear()) {
+            // one scrolled past is there above the screen, or under the bar
+            let up = e.exists ? e.frame.midY < max(app.frame.height * 0.15, bar.exists ? bar.frame.maxY : 0) : up
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.6 : 0.2)))
         }
@@ -1263,15 +1295,21 @@ final class TypingUITests: XCTestCase {
         for _ in 0..<3 where !field.waitForExistence(timeout: 2) { app.swipeDown() }
     }
 
-    /// What [slip], then each of [keys] (Space and ⌫) make of a web field with [older] and [limit], each step's text. A
-    /// slip no other test takes back: that teaches the engine to leave it.
-    private func webTyped(_ slip: String, _ limit: String, older: String = "olderwords12", keys: [String] = ["key-space", "key-backspace"]) -> [String] {
-        launch(["-webField", "page <input \(limit) value='\(older)'>"], methods: "keyboard-us,engine-pinyin")
-        let web = app.webViews.textFields.firstMatch
+    func encoded(_ html: String) -> String { html.addingPercentEncoding(withAllowedCharacters: .alphanumerics)! }
+
+    /// What [slip], then each of [keys] (Space and ⌫) make of the web field [html], each step's text. A slip no other test
+    /// takes back: that teaches the engine to leave it. [shown]: tapped twice, which makes the page tell the keyboard its
+    /// older text; come to from another field with the keyboard up it may not.
+    private func webTyped(_ slip: String, _ html: String, shown: Bool = true, keys: [String] = ["key-space", "key-backspace"]) -> [String] {
+        app?.terminate()
+        launch(["-webField", encoded("page \(html)")], methods: "keyboard-us,engine-pinyin")
+        let web = (html.hasPrefix("<textarea") ? app.webViews.textViews : app.webViews.textFields).firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 10))
-        web.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-        XCTAssertTrue(app.buttons["key-t"].waitForExistence(timeout: 5))
-        sleep(1)
+        for x in shown ? [0.1, 0.97] : [0.97] {
+            web.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
+            XCTAssertTrue(app.buttons["key-t"].waitForExistence(timeout: 5))
+            sleep(1)
+        }
         type(slip)
         return ([""] + keys).map { key in
             if !key.isEmpty { app.buttons[key].tap() }
@@ -1280,26 +1318,53 @@ final class TypingUITests: XCTestCase {
         }
     }
 
-    /// A web field corrects as any other; a full one (`<input maxlength>`) refuses the word and tells the keyboard nothing:
-    /// what is left of the older text then.
+    /// A web field corrects as any other. A full one (`<input maxlength>`, `<textarea maxlength>`) refuses the word and
+    /// tells the keyboard nothing: its older text stays, but for the one character ⌫ is pressed for.
+    // @Uat("EN-63")
     func testEnglishFullWebField() {
         // another test's 句首自动大写 off is gone at the next launch
         start(["-fieldCaps", "never"])
-        app.terminate()
-        XCTAssertEqual(webTyped("recieve", "", older: "", keys: []), ["Recieve"], "an empty one starts a sentence")
-        app.terminate()
-        // iOS tells a web field's older text or does not, by its own timing: the slip starts small after it, else as a
-        // sentence does (KeptUatHarnessTests has each); what is corrected and taken back keeps the first letter typed
-        let typed = webTyped("recieve", "")
-        let r = typed[0].hasSuffix("Recieve") ? "R" : "r"
-        XCTAssertEqual(typed, ["olderwords12\(r)ecieve", "olderwords12\(r)eceive ", "olderwords12\(r)ecieve"])
-        app.terminate()
-        let full = webTyped("adn", "maxlength=12")
+        XCTAssertEqual(webTyped("recieve", "<input value=''>", keys: []), ["Recieve"], "an empty one starts a sentence")
+        XCTAssertEqual(webTyped("recieve", "<input value='older words '>"),
+                       ["older words recieve", "older words receive ", "older words recieve"])
+        XCTAssertEqual(webTyped("beleive", "<textarea rows=1>older words </textarea>"),
+                       ["older words beleive", "older words believe ", "older words beleive"])
+        for shown in [true, false] {
+            XCTAssertEqual(webTyped("adn", "<input maxlength=12 value='older words '>", shown: shown),
+                           ["older words ", "older words ", "older words"], "\(shown)")
+            XCTAssertEqual(webTyped("adn", "<textarea rows=1 maxlength=12>older words </textarea>", shown: shown),
+                           ["older words ", "older words ", "older words"], "\(shown)")
+        }
+        // an emoji last: the page's cursor goes over it in one step
+        XCTAssertEqual(webTyped("adn", "<input maxlength=8 value='older 😀'>"), ["older 😀", "older 😀", "older "])
+        // cut by the page's own script instead
+        XCTAssertEqual(webTyped("adn", "<input value='older words ' oninput='this.value=this.value.slice(0,12)'>"),
+                       ["older words ", "older words ", "older words"])
         step("42-web-full")
-        XCTAssertEqual(full[0], "olderwords12")
-        XCTAssertNotEqual(full[1], "olderwords12", "corrected")
-        XCTAssertTrue(full.allSatisfy { $0.hasPrefix("olderwor") }, "\(full)")
-        print("full web field: \(full)")
+        // room for a part of it
+        XCTAssertEqual(webTyped("adn", "<input maxlength=14 value='older words '>"),
+                       ["older words ad", "older words ad", "older words a"])
+    }
+
+    /// An app's own field that refuses what is too long, and one whose app keeps the cursor at the end, which answers no
+    /// look: what is typed there stays as typed.
+    // @Uat("EN-63")
+    func testEnglishFieldsOfTheAppsOwn() {
+        launch(["-ownFields", "YES"], methods: "keyboard-us,engine-pinyin")
+        for (id, texts) in [("fullField", ["older words ", "older words ", "older words"]),
+                            ("pinnedField", ["older adn", "older adn ", "older adn"])] {
+            let f = app.textFields[id]
+            reach(f)
+            f.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+            sleep(1)
+            type("adn")
+            let seen = ["", "key-space", "key-backspace"].map { key in
+                if !key.isEmpty { app.buttons[key].tap() }
+                usleep(900_000)
+                return "\(f.value ?? "")"
+            }
+            XCTAssertEqual(seen, texts, id)
+        }
     }
 
     /// A web page's number field, the keyboard coming up for it: the number board first, the letters a key away. (Tapped
@@ -1370,29 +1435,24 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: sent, object: nil)], timeout: 5), .completed)
     }
 
-    /// A chat page whose script clears its field after a word, telling the keyboard nothing: the next word as typed,
-    /// not joined to the last. What the page did is printed (on the simulator its scripts have not run so far).
-    func testEnglishWebSent() throws {
-        let clear = "if(!window.n&&this.value.toLowerCase()=='ok'){window.n=1;setTimeout(()=>{this.value=''},1000)}"
-        launch(["-webField", "chat <input id=f size=8 oninput=\"\(clear)\">"], methods: "keyboard-us,engine-pinyin")
+    /// A chat page whose script clears its field after a word: the next word as typed, not joined to the last.
+    // @Uat("EN-40")
+    func testEnglishWebSent() {
+        let clear = "if(!window.n&&this.value=='ok'){window.n=1;setTimeout(()=>{this.value=''},1000)}"
+        launch(["-webField", encoded("chat <input id=f size=8 oninput=\"\(clear)\">")], methods: "keyboard-us,engine-pinyin",
+               options: "english_auto_caps=false")
         let web = app.webViews.textFields.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 10))
         web.tap()
         XCTAssertTrue(app.buttons["key-y"].waitForExistence(timeout: 5))
         type("ok")
+        XCTAssertEqual(web.value as? String, "ok")
         sleep(2)
-        let sent = "\(web.value ?? "")"
+        XCTAssertEqual("\(web.value ?? "")", "", "the page's script clears it")
         type("yes")
         app.buttons["key-space"].tap()
         usleep(700_000)
-        let next = "\(web.value ?? "")"
-        print("web sent: [\(sent)] then [\(next)]")
-        XCTAssertTrue(next.lowercased().contains("ye"), next)
-        // without the page's script there is no send to test: a pass would say nothing
-        guard sent.isEmpty else {
-            throw XCTSkip("the page's script did not clear the field: [\(sent)]; the send is checked by hand in uat 08-english")
-        }
-        XCTAssertEqual(next, "yes ", "the word sent is not taken for the start of the next")
+        XCTAssertEqual(web.value as? String, "yes ", "the word sent is not taken for the start of the next")
     }
 
     /// The app's page: one added, put first, its keyboard; then the picker of 🌐 held.

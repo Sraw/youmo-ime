@@ -159,6 +159,282 @@ final class EditingHarnessTests: HarnessCase {
         wait("Teh is. A 你好")
     }
 
+    /// A web page's field that is full tells nothing of the letters it refuses: what the keyboard then takes back by itself
+    /// (a correction, its undo, a glide's other word, a pair's space, 重输) was never there, and the user's text stays.
+    // @Uat("EN-63")
+    func testFullPage() throws {
+        let old = "older words "
+        try launch(methods: "keyboard-us,engine-pinyin", options: "double_space=FullStop,key_drawing=Glide")
+        for (text, room) in [(old, old.count), (old, old.count + 1)] {
+            let full = { (typed: String) in String((text + typed).prefix(room)) }
+            for (typed, keys) in [("teh", ["space"]), ("teh", ["comma"]), ("teh", ["lang", "lang"]), ("", ["space", "space"])]
+                where room == text.count || !typed.isEmpty {
+                page(text, room: room)
+                type(typed)
+                h.settle()
+                for k in keys { app.buttons["key-\(k)"].tap() }
+                h.settle()
+                XCTAssertEqual(fieldText(), full(typed + " "), "\(typed) \(keys)")
+            }
+            page(text, room: room)
+            type("hel")
+            XCTAssertTrue(candidate("help").waitForExistence(timeout: 5))
+            candidate("help").tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), full("h"), "a candidate")
+        }
+    }
+
+    /// The same page with room: corrected and taken back as in any other field, the cursor where it was after each look.
+    // @Uat("EN-63")
+    func testPageWithRoom() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "double_space=FullStop")
+        page("older words ", room: 99)
+        type("teh")
+        app.buttons["key-space"].tap()
+        wait("older words the ")
+        app.buttons["key-backspace"].tap()
+        wait("older words teh")
+        app.buttons["key-space"].tap()
+        h.advance(1)
+        app.buttons["key-comma"].tap()
+        wait("older words teh, ")
+        type("ok")
+        for _ in 0..<2 { app.buttons["key-space"].tap() }
+        wait("older words teh, ok. ")
+    }
+
+    /// A page's cursor goes over an emoji in one step: back where it was after each look, and ⌫ takes the emoji.
+    // @Uat("EN-63")
+    func testPageEndingInAnEmoji() throws {
+        try launch(methods: "keyboard-us,engine-pinyin")
+        for last in ["😀", "👨‍👩‍👧", "🇨🇳"] {
+            let text = "older " + last
+            page(text, room: text.utf16.count)
+            type("teh")
+            app.buttons["key-space"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), text)
+            app.buttons["key-backspace"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), "older ", last)
+        }
+    }
+
+    /// An app that lets the cursor nowhere: nothing is deleted there, and after two looks in vain no key waits for a third.
+    // @Uat("EN-63")
+    func testAnAppThatHoldsTheCursor() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "double_space=FullStop,english_auto_caps=false")
+        h.otherField { $0.holdsCursor = true }
+        h.advance(1)
+        for word in ["teh ", "teh teh "] {
+            type("teh")
+            app.buttons["key-space"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), String(word.dropLast()), "the space waits for the look")
+            h.advance(0.5)
+            XCTAssertEqual(fieldText(), word)
+        }
+        h.advance(1)
+        let moves = h.proxy.calls.filter { $0.hasPrefix("move") }.count
+        type("teh")
+        for _ in 0..<2 { app.buttons["key-space"].tap() }
+        h.settle()
+        XCTAssertEqual(fieldText(), "teh teh teh  ")
+        XCTAssertEqual(h.proxy.calls.filter { $0.hasPrefix("move") }.count, moves)
+        type("teh")
+        XCTAssertTrue(candidate("the").waitForExistence(timeout: 5))
+        candidate("the").tap()
+        h.settle()
+        XCTAssertEqual(fieldText(), "teh teh teh  teh")
+        XCTAssertFalse(candidate("the").exists, "nothing to tap in vain")
+    }
+
+    /// The keyboard goes in the middle of a look: the cursor back where it was, but not while UIKit is at the proxy.
+    func testGoneDuringALook() throws {
+        for telling in [false, true] {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("teh")
+            let c = try XCTUnwrap(h.controller), before = h.proxy.calls.count
+            let moves = { Array(self.h.proxy.calls.dropFirst(before)) }
+            // the look begun, nothing told yet
+            c.gesture(.method("engine-pinyin"))
+            XCTAssertEqual(moves(), ["move -1"])
+            if telling { c.textWillChange(nil) }
+            c.viewWillDisappear(false)
+            c.viewDidDisappear(false)
+            if telling {
+                XCTAssertEqual(moves(), ["move -1"], "between textWillChange and textDidChange")
+                c.textDidChange(nil)
+            }
+            XCTAssertEqual(moves(), ["move -1", "move 1"], "\(telling)")
+        }
+    }
+
+    /// Control Centre or an alert comes over the keyboard in the middle of a look: the space goes in once, the cursor after
+    /// it. The app gone to the background: not at all, the cursor back.
+    // @Uat("LC-42")
+    func testCoveredDuringALook() throws {
+        for background in [false, true] {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("teh")
+            let before = h.proxy.calls.count
+            h.controller.press(KeyPress(name: "space", plain: "space"))
+            XCTAssertEqual(Array(h.proxy.calls.dropFirst(before)), ["move -1"])
+            NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
+            if background { NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil) }
+            h.settle()
+            h.uncovered()
+            h.advance(1)
+            XCTAssertEqual(fieldText(), background ? "teh" : "the ")
+            XCTAssertEqual(h.proxy.documentContextAfterInput ?? "", "")
+        }
+    }
+
+    /// The cursor goes to another field in the middle of a look, the keyboard not told yet as it leaves or as the wait is
+    /// over: nothing of the look is done there.
+    func testAnotherFieldDuringALook() throws {
+        for leaves in [true, false] {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("teh")
+            h.proxy.holdsCursor = true
+            h.controller.press(KeyPress(name: "space", plain: "space"))
+            h.proxy.another(text: "别的")
+            let before = h.proxy.calls.count
+            if leaves { h.controller.viewWillDisappear(false) } else { h.advance(0.5) }
+            XCTAssertEqual(Array(h.proxy.calls.dropFirst(before)), [], "leaves \(leaves)")
+            XCTAssertEqual(fieldText(), "别的")
+        }
+    }
+
+    /// A lone i goes in as I, whichever way the input method is switched.
+    func testALoneISwitchedAway() throws {
+        let ways: [(String, () -> Void)] = [
+            ("🌐", { self.app.buttons["key-lang"].tap() }),
+            ("a gesture", { self.h.controller.gesture(.method("engine-pinyin")) }),
+            ("the picker", {
+                self.h.controller.gesture(.command("choose_input_method"))
+                self.app.buttons["pick-engine-pinyin"].tap()
+            }),
+            ("中英切换", { self.h.controller.gesture(.command("switch_language")) }),
+            ("切到拼音", { self.h.controller.gesture(.command("im_pinyin")) }),
+            ("the space bar held, the next", { self.h.controller.gesture(.spaceHeld("Enumerate")) }),
+            ("the space bar held, the first", { self.h.controller.gesture(.spaceHeld("ToggleActivate")) }),
+        ]
+        for (name, act) in ways {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("i")
+            act()
+            // what the app tells of the look, before the wait for it is over
+            h.settle()
+            XCTAssertEqual(fieldText(), "I", name)
+        }
+    }
+
+    /// 删除前一个词 and 清除 on a full page count what it has, not the letters it refused.
+    // @Uat("EN-63")
+    func testCommandsOnAFullPage() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+        let old = "older words "
+        page(old, room: old.count)
+        h.controller.gesture(.command("delete_word"))
+        h.advance(1)
+        XCTAssertEqual(fieldText(), "older ")
+        for (command, left) in [("delete_word", "older "), ("clear", old)] {
+            page(old, room: old.count)
+            type("teh")
+            h.settle()
+            h.controller.gesture(.command(command))
+            // what the app tells of the look, before the wait for it is over
+            h.settle()
+            XCTAssertEqual(fieldText(), left, command)
+        }
+        // an app that answers no look: the word stays, and is not typed again
+        h.otherField { $0.holdsCursor = true }
+        h.advance(1)
+        type("teh")
+        for command in ["clear", "restore"] {
+            h.controller.gesture(.command(command))
+            h.advance(1)
+            XCTAssertEqual(fieldText(), "teh", command)
+        }
+    }
+
+    /// A word picked from the whole list takes the typed one's place as from the bar: after a look, where the app has it.
+    // @Uat("EN-63")
+    func testAWordPickedFromTheWholeList() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+        let old = "older words "
+        for room in [nil, 99, old.count] {
+            if let room { page(old, room: room) } else { h.otherField() }
+            h.advance(1)
+            type("teh")
+            app.buttons["expand"].tap()
+            let first = app.cells["expanded-0"]
+            XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
+            let word = first.label
+            XCTAssertFalse(word.hasPrefix("teh"), word)
+            first.tap()
+            h.settle()
+            let there = room == nil ? word + " " : room == old.count ? old : old + word + " "
+            XCTAssertEqual(fieldText(), there, "\(word) \(room ?? 0)")
+        }
+    }
+
+    /// What replaces text in the field has no 上屏 in its menu when held: only the bar and the whole list pick it.
+    func testWhatReplacesTextIsNotPickedFromAMenu() throws {
+        try launch(methods: "keyboard-us,engine-wubi", options: "english_auto_caps=false")
+        type("teh")
+        candidate("the").press(forDuration: 1)
+        XCTAssertFalse(app.buttons["card-commit"].exists || app.buttons["card-open"].exists, app.debugDescription)
+        h.otherField()
+        app.buttons["key-lang"].tap()
+        for held in [true, false] {
+            h.otherField()
+            h.advance(1)
+            // alone at its code, 基督 goes in by itself
+            type("adhi")
+            XCTAssertTrue(candidate("⛪").waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertEqual(fieldText(), "基督")
+            if held {
+                candidate("⛪").press(forDuration: 1)
+                XCTAssertFalse(app.buttons["card-commit"].exists || app.buttons["card-open"].exists, app.debugDescription)
+            } else {
+                candidate("⛪").tap()
+                h.settle()
+                XCTAssertEqual(fieldText(), "⛪")
+            }
+        }
+    }
+
+    /// The nine keys' 1 on a page: another mark picked takes its place only where the page took it, and the rest is offered
+    /// after the look.
+    // @Uat("EN-63")
+    func testAMarkPickedOnAPage() throws {
+        try launch(nine: true)
+        for (room, texts) in [(99, ["older words ：", "older words ～"]), (12, ["older words ", "older words "])] {
+            page("older words ", room: room)
+            app.buttons["key-1"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), texts[0])
+            candidate("～").tap()
+            h.advance(0.5)
+            XCTAssertEqual(fieldText(), texts[1])
+            XCTAssertEqual(Array(KeyboardViewController.barMarks.words.prefix(2)), ["：", "；"])
+        }
+    }
+
+    /// Another field, a web page's: it has [text] and holds [room].
+    private func page(_ text: String, room: Int) {
+        h.otherField(text: text) { $0.room = room }
+        // the field's start over
+        h.advance(1)
+    }
+
     /// The word typed in English is in the field when another takes the cursor. There the app's page that hid the
     /// keyboard was opened; here the keyboard is put away and shown again, the tap on the field putting the cursor.
     // @From("testEnglishLeft")

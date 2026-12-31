@@ -20,7 +20,8 @@ final class KeyboardViewController: UIInputViewController {
             self?.apply(r, key: nil)
         },
         mark: { [weak self] i in self?.pickMark(i) == true }, endMarks: { [weak self] in self?.endMarks() == true },
-        stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
+        stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go },
+        take: { [weak self] text, ask in self?.take(text, ask) }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
         habits: { [weak self] in self?.habitsFlipped() }, picked: { [weak self] in self?.turn.run { self?.keyboardPicked() } },
@@ -322,6 +323,7 @@ final class KeyboardViewController: UIInputViewController {
         // the proxy may be asked nothing now ([ProxyTurn])
         turn.run { [weak self] in
             guard let self else { return }
+            self.endLook()
             self.gestures.stop(moved: !self.fieldLeft)
         }
         if Typing.shared.owned(by: self) {
@@ -440,6 +442,8 @@ final class KeyboardViewController: UIInputViewController {
         life("viewWillDisappear")
         debugProxy.stop()
         #endif
+        // UIKit at the proxy now ([ProxyTurn]): as it is done
+        if turn.telling { lookLeft = true } else { endLook() }
         if hostAway, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), true) }
         hostAway = false
         keys.leaves()
@@ -454,6 +458,7 @@ final class KeyboardViewController: UIInputViewController {
         life("viewDidDisappear")
         // a start would take the field from the controller showing now
         turn.drop([.upkeep, .key, .backspace])
+        if !lookLeft { looking = nil }
         askingAt = nil
         fieldLeft = false
         if Typing.shared.owned(by: self) {
@@ -476,6 +481,7 @@ final class KeyboardViewController: UIInputViewController {
         life("textDidChange")
         newsProbe.count(.did)
         turn.didChange()
+        if lookLeft { endLook() }
         // told as the keyboard writes it is its own guess, no answer
         if !writing { news &+= 1 }
         textChanged()
@@ -510,6 +516,10 @@ final class KeyboardViewController: UIInputViewController {
     private func told(_ news: FieldNews) {
         // the session is the showing controller's
         guard !writing, Typing.shared.owned(by: self) else { return }
+        if looking != nil {
+            if news == .text { lookNews = around }
+            return
+        }
         seeSecret()
         panels.fieldMoved(in: proxy)
         // a password not told of yet is not the address before it
@@ -682,11 +692,15 @@ final class KeyboardViewController: UIInputViewController {
         return true
     }
 
-    func choose(_ im: String) {
-        guard im != Typing.shared.im else { return }
-        switchMethod {
-            Typing.shared.choose(im)
-            return true
+    func choose(_ im: String, then: @escaping () -> Void = {}) {
+        guard im != Typing.shared.im else { return then() }
+        // a lone i goes in as I
+        withWord { [weak self] in
+            self?.switchMethod {
+                Typing.shared.choose(im)
+                return true
+            }
+            then()
         }
     }
 
@@ -835,11 +849,60 @@ final class KeyboardViewController: UIInputViewController {
         return ready
     }
 
-    func write(_ edits: [FieldEdit]) {
-        if !deleting, !edits.isEmpty { forget() }
-        // a run on one nine key goes on only over its own last letter
-        if !boardTyping { keys.letterKeys?.reset() }
-        if !edits.isEmpty { endMarks() }
+    /// The moves of a look under way that are to be taken back, and the field it is in.
+    private var looking: (moved: Int, in: Field)?
+    /// What the app told since it began, not looked at yet.
+    private var lookNews: Around?
+
+    /// [act] once the app has told, for a move of the cursor and back, what text it really has: the proxy shows also what
+    /// the app refused. Asked before a deletion the user did not ask for ([FieldReady.look]); the keys wait meanwhile.
+    func look(_ act: @escaping () -> Void) {
+        let edits = fieldLook(seen: around)
+        looking = (edits.reduce(0) { if case .move(let n) = $1 { $0 + Int(n) } else { $0 } }, shownField)
+        lookNews = nil
+        make(edits)
+        lookOn(board: boardTyping, act)
+    }
+
+    private func lookOn(board: Bool, _ act: @escaping () -> Void) {
+        // a key: another app over this one does not drop what it is for
+        turn.next(within: Double(max(fieldLookMs(), 1)) / 1000, as: .key) { [weak self] in
+            guard let self, let looking = self.looking else { return }
+            // the keyboard on another field, not told of it yet
+            guard looking.in == self.shownField else {
+                self.looking = nil
+                _ = self.anotherField()
+                return
+            }
+            let told = self.lookNews
+            self.lookNews = nil
+            guard let edits = fieldLooked(told: told) else { return self.lookOn(board: board, act) }
+            self.looking = nil
+            // in one turn with what follows: the app shows nothing between
+            self.make(edits)
+            self.boardTyping = board
+            act()
+            self.boardTyping = false
+        }
+    }
+
+    /// The keyboard went with a look under way, while the app told its text: [endLook] is still to come.
+    private var lookLeft = false
+
+    /// The keyboard goes with a look under way: the cursor back where it was, but another field's stays.
+    private func endLook() {
+        lookLeft = false
+        guard let was = looking else { return }
+        looking = nil
+        if was.in == shownField { make([.move(units: Int32(-was.moved))]) }
+    }
+
+    /// [act], which takes out English's word being typed, after a look where the app has not told of it.
+    func withWord(_ act: @escaping () -> Void) {
+        if Typing.shared.english, keys.composing, case .look = fieldSure(units: nil, seen: around) { look(act) } else { act() }
+    }
+
+    private func make(_ edits: [FieldEdit]) {
         writing = true
         defer { writing = false }
         for e in edits {
@@ -852,6 +915,14 @@ final class KeyboardViewController: UIInputViewController {
             case .move(let units): proxy.adjustTextPosition(byCharacterOffset: Int(units))
             }
         }
+    }
+
+    func write(_ edits: [FieldEdit]) {
+        if !deleting, !edits.isEmpty { forget() }
+        // a run on one nine key goes on only over its own last letter
+        if !boardTyping { keys.letterKeys?.reset() }
+        if !edits.isEmpty { endMarks() }
+        make(edits)
         panels.wrote(edits, in: proxy, password: keys.touches.password || seenSecret)
         if !seenSecret { addresses.seen(around) }
     }
@@ -887,6 +958,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldLeft = false
         lastSpace = nil
         endMarks()
+        endLook()
         if Shared.tellAccess(full: fullAccess) { Typing.shared.accessChanged() }
         // a key held in the last field is not acted on in this one
         keys.letGo()
@@ -1066,12 +1138,16 @@ final class KeyboardViewController: UIInputViewController {
         switch name {
         case "space" where secondSpace(spaceBefore): return
         case "lang":
-            if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
-            lettersForSwitch()
+            // a lone i goes in as I
+            withWord { [weak self] in
+                guard let self else { return }
+                if !self.switchMethod(goesOn: true, Typing.shared.nextMethod) { self.showPicker() }
+                self.lettersForSwitch()
+            }
         // a held ⌫'s repeat for pinyin all deleted while it waited: none into the field's text
         case "backspace-bar": if keys.composing { keyTapped("backspace", touch) }
         // 重输: what is typed dropped
-        case "retype", "sym:Clear", "sym:Escape": apply(Typing.shared.reset(), key: nil)
+        case "retype", "sym:Clear", "sym:Escape": withWord { [weak self] in self?.reset() }
         case _ where name == "lookup" || name.hasPrefix("code:"):
             guard case let .code(key, plain)? = layoutTap(action: name) else { return }
             press(KeyPress(name: key, plain: plain))
@@ -1103,11 +1179,27 @@ final class KeyboardViewController: UIInputViewController {
         let before = proxy.documentContextBeforeInput?.utf16.last.map(Int32.init) ?? -1
         switch doubleSpaceSecond(composing: keys.composing, before: before) {
         case .space: return false
-        case .replace: write([.delete])
-        case .type: break
+        case .replace:
+            let act = { [weak self] in
+                guard let self else { return }
+                // not there, so far as the app tells: the second is a space too
+                if fieldFound() { self.replaceText(text, replacing: " ") } else { self.press(KeyPress(name: "space", plain: "space")) }
+            }
+            if case .look = fieldSure(units: 1, seen: around) { look(act) } else { act() }
+        case .type: typeText(text)
         }
-        typeText(text)
         return true
+    }
+
+    /// [text] past the engine in place of the keyboard's own [replacing] just before the cursor.
+    private func replaceText(_ text: String, replacing: String, then: @escaping () -> Void = {}) {
+        guard let edits = fieldReplace(text: text, replacing: replacing, seen: around) else {
+            return look { [weak self] in self?.replaceText(text, replacing: replacing, then: then) }
+        }
+        write(edits)
+        wentIn(text)
+        if reground(key: text) == .go, !keys.composing { tell(started: false) }
+        then()
     }
 
     func press(_ key: KeyPress, _ touch: KeyTouch? = nil) {
@@ -1115,7 +1207,9 @@ final class KeyboardViewController: UIInputViewController {
         if let text = asIs(key) { return typeText(text) }
         // asked first: with the bar dropped no key would be for it
         let forBar = isForBar(key)
-        if reground(key: key.name, wanted: key.plain == nil) == .reset, forBar { return }
+        let ready = reground(key: key.name, wanted: key.plain == nil)
+        if ready == .look { return look { [weak self] in self?.press(key, touch) } }
+        if ready == .reset, forBar { return }
         send(key, touch)
     }
 
@@ -1149,6 +1243,13 @@ final class KeyboardViewController: UIInputViewController {
         // a deletion the field did not allow: the engine, reset, is asked again and has nothing to delete
         for _ in 0..<2 {
             guard let reply = Typing.shared.key((key.picked ? KeyPopups.picked : "") + key.name, touch: touch, learning: learning) else { break }
+            // 九键英文's guess, another word at this key; a digit held takes another of its words
+            if Typing.shared.english, !reply.quick, reply.aux.isEmpty,
+               fieldRewrites(typed: reply.commit.isEmpty ? reply.preedit : reply.commit, seen: around) {
+                return look { [weak self] in
+                    if let self, !self.apply(reply, key: key.name) { self.send(key, touch) }
+                }
+            }
             if apply(reply, key: key.name) || forBar { return }
         }
         plain(key.plain)
@@ -1158,8 +1259,8 @@ final class KeyboardViewController: UIInputViewController {
     private var boardTyping = false
 
     /// A press of a letter keyboard past the full one: its code through the engine, or text past it in place of the run's
-    /// last letter.
-    private func typeSent(_ sent: BoardSent, _ touch: KeyTouch?) {
+    /// last letter. [then]: once a text is in, which may be after a look.
+    private func typeSent(_ sent: BoardSent, _ touch: KeyTouch?, then: @escaping () -> Void = {}) {
         lastSpace = nil
         boardTyping = true
         defer { boardTyping = false }
@@ -1171,17 +1272,17 @@ final class KeyboardViewController: UIInputViewController {
         commitPending()
         guard !sent.replacing.isEmpty else {
             typeText(sent.text)
-            return
+            return then()
         }
-        write(fieldReplace(text: sent.text, replacing: sent.replacing, seen: around))
-        wentIn(sent.text)
-        if reground(key: sent.text) == .go, !keys.composing { tell(started: false) }
+        replaceText(sent.text, replacing: sent.replacing, then: then)
     }
 
     /// The nine keys' 1: its mark, the rest of its list then offered.
     private func typeOne(_ sent: BoardSent) {
-        typeSent(sent, nil)
-        offerMarks(sent.text, punctuation: keys.punctuation)
+        typeSent(sent, nil) { [weak self] in
+            guard let self else { return }
+            self.offerMarks(sent.text, punctuation: self.keys.punctuation)
+        }
     }
 
     private func offerMarks(_ mark: String, punctuation: [String: String]) {
@@ -1203,9 +1304,10 @@ final class KeyboardViewController: UIInputViewController {
     private func pickMark(_ index: Int) -> Bool {
         let marks = Self.barMarks
         guard let picked = marks.pick(index) else { return false }
-        typeSent(BoardSent(key: "", plain: "", text: picked.text, replacing: picked.replacing, started: false), nil)
-        keys.letterKeys?.reset()
-        offerMarks(picked.text, punctuation: marks.punctuation)
+        typeSent(BoardSent(key: "", plain: "", text: picked.text, replacing: picked.replacing, started: false), nil) { [weak self] in
+            self?.keys.letterKeys?.reset()
+            self?.offerMarks(picked.text, punctuation: marks.punctuation)
+        }
         return true
     }
 
@@ -1266,8 +1368,16 @@ final class KeyboardViewController: UIInputViewController {
     private func pick(_ index: Int, _ text: String) {
         lastSpace = nil
         if pickMark(index) { return }
-        guard reground(key: nil, picked: text, wanted: true) == .go else { return }
-        if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }
+        take(text) { [weak self] in Typing.shared.pick(index, text, learning: self?.learning == true) }
+    }
+
+    /// The candidate [text] picked, wherever it is shown: [ask] has the engine's reply, once the field may be written to.
+    private func take(_ text: String, _ ask: @escaping () -> Typing.Shown?) {
+        lastSpace = nil
+        let ready = reground(key: nil, picked: text, wanted: true)
+        if ready == .look { return look { [weak self] in self?.take(text, ask) } }
+        guard ready == .go else { return }
+        if let reply = ask() { apply(reply, key: nil) }
     }
 
     /// No engine (no pack, or it failed): keys type themselves ([KeyPress.plain]), and nothing is being typed.

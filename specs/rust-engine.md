@@ -1114,7 +1114,11 @@ function itself 7–300 ns.
   `replayCheck` from Swift on this Mac.
   `methods_door.rs` has the user's input methods (`InputMethods`), each one's keyboard, the tap's place and the words to
   remember. `editing.rs` (through `field_door.rs`) is the field behind `UITextDocumentProxy`: what the engine may delete
-  there, and English's word, typed into the field letter by letter; its rules are at the top of the file, held by the
+  there, and English's word, typed into the field letter by letter. The proxy shows what was written also where the app
+  refused it (a full `<input maxlength>`), and an app says nothing of either, so nothing is deleted for the engine but after
+  a look (`FieldReady.look`, the controller's `look`): the cursor goes back by one (a page counts
+  characters, other fields UTF-16 units, so never over an emoji the proxy shows), the app's textDidChange tells what
+  is really there, and it goes on again with the correction, in one turn. Its rules are at the top of the file, held by the
   random fields of `editing/typed_fields.rs` and `editing/typed_words.rs` (`YOUMO_FIELD_RUNS=<n>` for more).
   A panic in a door without `throws` traps in Swift and ends the keyboard, so every one the keyboard's Swift calls runs
   under `panics::calm`, which counts it, keeps its line for Swift's log and answers "nothing happened", but those
@@ -1127,6 +1131,12 @@ function itself 7–300 ns.
   group's, by the defaults system or else its plist; a change held in memory), the marks of `themes::guard` are in the
   extension's own directory until the group takes them (`guard::marks`), the pasteboard is not asked, and `FullAccess` has
   the sentences said. The simulator's sandbox does not enforce this; the tests make the directory read-only.
+  The app's restore writes the settings through the App Group's `UserDefaults` and believes what it reads back, never
+  `synchronize()`: on a phone that is false for any App Group (its any-user part is refused; a simulator allows it), and true
+  for a value the system then drops. What is read back is this process's own view; the file follows within some 10 s, and
+  is waited for only with under 1 MB free or after an attempt that ended for want of room (`Restores.write`). Else a gap
+  remains: the crate's journal is on the disk at once with the step done, so a power cut (not the app's end) before the
+  file is written, or a file the system cannot write with room free, leaves the old settings and no restore to go on with.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:

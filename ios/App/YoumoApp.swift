@@ -230,6 +230,7 @@ struct HomeView: View {
                     #if DEBUG
                     if UserDefaults.standard.bool(forKey: "nativeFields") { TestNativeFields() }
                     if UserDefaults.standard.bool(forKey: "chatField") { TestChatField().frame(height: 90) }
+                    if UserDefaults.standard.bool(forKey: "ownFields") { TestOwnFields() }
                     if UserDefaults.standard.bool(forKey: "testPanels") { TestPanelFields() }
                     if let html = UserDefaults.standard.string(forKey: "webField") { TestWebField(html: html).frame(height: 90) }
                     // the tests' stand-in for the word page beside the keyboard (iPad split view): the store taken

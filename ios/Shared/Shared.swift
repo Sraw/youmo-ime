@@ -98,6 +98,9 @@ enum Shared {
     /// The settings, each under the shared schema's key with its value (lib/engine-rs/settings), as on Android.
     static var settings: UserDefaults? { readOnlyNow ?? writtenSettings }
 
+    /// Where the system keeps them, some seconds late.
+    static var settingsFile: URL? { container?.appendingPathComponent("Library/Preferences/\(group).plist") }
+
     private static var writtenSettings: UserDefaults? {
         #if DEBUG
         if let testSettings { return testSettings }
@@ -120,8 +123,7 @@ enum Shared {
             readOnlyNow?.reread()
             return false
         }
-        let now = full ? nil : ReadOnlySettings(over: writtenSettings,
-                                                file: container?.appendingPathComponent("Library/Preferences/\(group).plist"))
+        let now = full ? nil : ReadOnlySettings(over: writtenSettings, file: settingsFile)
         accessLock.withLock { readOnlySettings = now }
         return true
     }
