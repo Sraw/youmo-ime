@@ -4,12 +4,14 @@
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/option.h>
 #include <fcitx-utils/dbus/bus.h>
+#include <fcitx-utils/dbus/message.h>
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/trackableobject.h>
 #include <fcitx-utils/utf8.h>
 #include <fcitx/action.h>
 #include <fcitx/addonfactory.h>
+#include <fcitx/addoninstance.h>
 #include <fcitx/addonmanager.h>
 #include <fcitx/candidatelist.h>
 #include <fcitx/globalconfig.h>
@@ -27,8 +29,12 @@
 #include <algorithm>
 #include <exception>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
+
+// fcitx5's own header of it is in a package that nothing else here needs
+FCITX_ADDON_DECLARE_FUNCTION(DBusModule, bus, fcitx::dbus::Bus *());
 
 using namespace fcitx;
 
@@ -131,6 +137,59 @@ bool startEngine() {
         return false;
     }
 }
+
+// GNOME's Wayland session has fcitx5 for its IBus. Qt says there by a hint alone that a field is a password's, and fcitx5
+// (5.1.22 still) passes that hint over: the field is made a password's here, before anything more is said of it.
+class Hidden {
+public:
+    explicit Hidden(Instance *instance) : instance_(instance) {
+        if (auto *dbus = instance->addonManager().addon("dbus", true)) {
+            heard_ = dbus->call<IDBusModule::bus>()->addFilter([this](dbus::Message &message) {
+                hear(message);
+                return false;
+            });
+        }
+    }
+
+private:
+    void hear(dbus::Message &message) {
+        const auto path = message.path();
+        if (message.type() != dbus::MessageType::MethodCall || path.rfind("/org/freedesktop/IBus/InputContext_", 0) != 0) {
+            return;
+        }
+        const auto method = message.member();
+        if (method == "Set") {
+            constexpr uint32_t HIDDEN_TEXT = 1 << 12;
+            std::string interface, property;
+            dbus::DBusStruct<uint32_t, uint32_t> kind;
+            message >> interface >> property;
+            if (property == "ContentType") {
+                message >> dbus::Container(dbus::Container::Type::Variant, dbus::Signature("(uu)")) >> kind >>
+                    dbus::ContainerEnd();
+                if (message && (std::get<1>(kind) & HIDDEN_TEXT) != 0) {
+                    hidden_.insert(path);
+                } else {
+                    hidden_.erase(path);
+                }
+            }
+            message.rewind();
+            return;
+        }
+        if (method == "FocusIn" || method == "FocusInId" || (method == "ProcessKeyEvent" && focused_.empty())) {
+            focused_ = path;
+        }
+        auto *ic = instance_->lastFocusedInputContext();
+        if (method.rfind("FocusIn", 0) != 0 && path == focused_ && hidden_.count(path) != 0 && ic != nullptr &&
+            ic->frontend() == std::string("ibus")) {
+            ic->setCapabilityFlags(ic->capabilityFlags() | CapabilityFlag::Password);
+        }
+    }
+
+    Instance *const instance_;
+    std::set<std::string> hidden_;
+    std::string focused_;
+    std::unique_ptr<dbus::Slot> heard_;
+};
 
 // A line of the menu under fcitx5's icon in the tray.
 struct Line : Action {
@@ -466,6 +525,7 @@ private:
     std::unique_ptr<EventSourceTime> gone_;
     FactoryFor<Context> contexts_;
     std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;
+    Hidden passwords_{instance_};
 };
 
 Word::Word(Page *page, uint32_t index, const YoumoCandidate &candidate) : page(page), index(index) {

@@ -659,6 +659,38 @@ def a_password_the_user_lets_us_have_is_said_to_be_one(fc):
     same((t.text, t.preedit), ("nihao ", ""))
 
 
+@case(tap=True)
+def a_password_by_ibuss_hint_alone_is_one(fc):
+    HIDDEN = 1 << 12
+    fc.field().call("FocusOut")
+    t = f.ThroughIBus(fc)
+    t.call("FocusIn")
+    fc.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
+    same(t.type("ni"), "ni")
+    fc.calls()
+    # GNOME's shell leaves its one context and comes back to it, or stays in it
+    for back in True, False:
+        if back:
+            t.call("FocusOut")
+            t.call("FocusIn")
+        t.kind(0, HIDDEN)
+        same(t.type("nihao3"), "")
+        same([c for c in fc.calls() if c.startswith("key")], [])
+        t.kind()
+        same(t.type("ni"), "ni")
+        holds([c for c in fc.calls() if c.startswith("key")], "an ordinary one again")
+    # told before it has the focus
+    t.call("FocusOut")
+    t.kind(0, HIDDEN)
+    t.call("FocusIn")
+    same(t.type("ni"), "")
+    t.kind()
+    same(t.type("ni"), "ni")
+    # one that is not in front makes no password of the one that is
+    f.ThroughIBus(fc).kind(0, HIDDEN)
+    same(t.type("h"), "h")
+
+
 # ---- the text before the cursor
 
 READS = SHOWS | f.SURROUNDING

@@ -385,3 +385,34 @@ class Tray:
         self._call("/MenuBar", "com.canonical.dbusmenu", "Event",
                    GLib.Variant("(isvu)", (self.menu()[words][1], "clicked", GLib.Variant("s", ""), 0)))
         pump(0.3)
+
+
+class ThroughIBus:
+    """A field as GNOME's shell tells fcitx5 of it on Wayland, in the place of IBus: an application's own words come by the
+    shell, whose one context changes its kind."""
+
+    def __init__(self, fcitx):
+        self.fcitx = fcitx
+        self.path = self._ask("/org/freedesktop/IBus", "org.freedesktop.IBus", "CreateInputContext",
+                              GLib.Variant("(s)", ("gnome-shell",)))[0]
+        self.call("SetCapabilities", GLib.Variant("(u)", (1 | 8,)))
+
+    def _ask(self, path, interface, method, args=None):
+        return self.fcitx.bus.call_sync("org.fcitx.Fcitx5", path, interface, method, args, None, 0, 5000)
+
+    def call(self, method, args=None):
+        return self._ask(self.path, "org.freedesktop.IBus.InputContext", method, args)
+
+    def kind(self, purpose=0, hints=0):
+        self._ask(self.path, "org.freedesktop.DBus.Properties", "Set",
+                  GLib.Variant("(ssv)", ("org.freedesktop.IBus.InputContext", "ContentType", GLib.Variant("(uu)", (purpose, hints)))))
+
+    def type(self, text):
+        """Which of them were taken."""
+        taken = ""
+        for c in text:
+            for up in 0, 1 << 30:
+                if self.call("ProcessKeyEvent", GLib.Variant("(uuu)", (ord(c), _CODES[ord(c)] - 8, up)))[0] and not up:
+                    taken += c
+            pump(0.01)
+        return taken
