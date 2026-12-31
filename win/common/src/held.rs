@@ -71,6 +71,12 @@ impl Held {
     }
 }
 
+/// Whether nobody but an administrator may so much as open `file`, and hold it so.
+pub fn administrators_alone(file: &File) -> Result<bool> {
+    let (owner, entries) = rights_of(file)?;
+    Ok(rights::is_administrators_alone(&owner, entries.as_deref()))
+}
+
 /// A program of an installed build, held with its folder and found to be the administrators', where that is not the folder
 /// under Program Files.
 pub struct Program {

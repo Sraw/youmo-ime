@@ -8,17 +8,22 @@ use crate::{folders, installed_name};
 use std::fs::{self, File};
 use std::io::ErrorKind;
 use std::os::windows::fs::OpenOptionsExt;
-use std::os::windows::io::AsRawHandle;
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use windows::Win32::Foundation::{E_FAIL, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, HANDLE, LocalFree};
+use windows::Win32::Foundation::{
+    E_FAIL, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, GENERIC_WRITE, HANDLE, LocalFree,
+};
 use windows::Win32::Security::Authorization::{ConvertStringSidToSidW, SE_FILE_OBJECT, SetSecurityInfo};
 use windows::Win32::Security::{
     DACL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION, PROTECTED_DACL_SECURITY_INFORMATION, PSID,
-    SetKernelObjectSecurity,
+    SECURITY_ATTRIBUTES, SetKernelObjectSecurity,
 };
-use windows::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_READ, WRITE_DAC, WRITE_OWNER};
-use windows::core::{Error, Result, w};
+use windows::Win32::Storage::FileSystem::{
+    CREATE_NEW, CreateFileW, FILE_ATTRIBUTE_NORMAL, FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_MODE, FILE_SHARE_READ,
+    WRITE_DAC, WRITE_OWNER,
+};
+use windows::core::{Error, HSTRING, Result, w};
 use youmo_pack::built::checker;
 use youmo_pack::manifest::{Manifest, PackKind};
 use youmo_win_common::engine::{ENGINE, refused};
@@ -87,8 +92,32 @@ fn locked(path: &Path, share: u32) -> Result<File> {
     Ok(file)
 }
 
+const ALONE: &str = "O:BAG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)";
+
+// An empty file that is the administrators' alone from the start: a user who could open it for a moment could hold it.
+fn made_alone(path: &Path) -> Result<()> {
+    let with = SECURITY_ATTRIBUTES {
+        nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+        lpSecurityDescriptor: descriptor(ALONE)?.0,
+        bInheritHandle: false.into(),
+    };
+    let (path, none) = (HSTRING::from(path), FILE_SHARE_MODE::default());
+    // SAFETY: a string and a structure that outlive the call; the handle is nobody else's.
+    unsafe {
+        let file = CreateFileW(&path, GENERIC_WRITE.0, none, Some(&with), CREATE_NEW, FILE_ATTRIBUTE_NORMAL, None)?;
+        drop(OwnedHandle::from_raw_handle(file.0));
+    }
+    Ok(())
+}
+
+// Whether an installer has it open: it lets others read, which no user may.
+fn is_held(path: &Path) -> bool {
+    let to_write = File::options().write(true).open(path);
+    to_write.is_err_and(|e| e.raw_os_error() == Some(ERROR_SHARING_VIOLATION.0 as i32))
+}
+
 fn administrators_only(path: &Path) -> Result<()> {
-    let rights = descriptor("D:P(A;;FA;;;SY)(A;;FA;;;BA)")?;
+    let rights = descriptor(ALONE)?;
     let file = File::options().access_mode(WRITE_DAC.0).open(path)?;
     let what = DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION;
     // SAFETY: an open file, and a descriptor the system made, freed once used.
@@ -210,7 +239,7 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
             flushed(&folder.join(LIST))?;
         }
         // made while the place is held: the installer, which has its path alone, only opens it
-        File::options().write(true).create_new(true).open(folder.join(OPEN))?;
+        made_alone(&folder.join(OPEN))?;
         flushed(&own.join(LIST))
     };
     let record = |top: String| {
@@ -236,12 +265,12 @@ pub fn check() -> Result<()> {
     }
     // the file first: while it is open nothing above it is renamed, and what is looked at after stays so
     let open = File::open(folder.join(OPEN))?;
-    if !same(&held::true_path(&open)?, &folder.join(OPEN)) {
+    if !same(&held::true_path(&open)?, &folder.join(OPEN)) || !held::administrators_alone(&open)? {
         return Err(refused());
     }
     let held = Held::folder(&folder)?.administrators()?;
-    let installers = || File::options().write(true).open(folder.join(OPEN)).is_err();
-    if held.is_on(installed::volume_of(&build).as_deref())? && installers() { Ok(()) } else { Err(refused()) }
+    let on = held.is_on(installed::volume_of(&build).as_deref())?;
+    if on && is_held(&folder.join(OPEN)) { Ok(()) } else { Err(refused()) }
 }
 
 /// Everything the installer has written is on the disk and the administrators', the starter would start it, and the build's
@@ -527,6 +556,16 @@ mod tests {
         for name in ["engine", CAME, PART, OLD, "photo"] {
             fs::write(folder.join(name), "x").unwrap();
         }
+        let open = folder.join(OPEN);
+        made_alone(&open).unwrap();
+        assert!(made_alone(&open).is_err(), "there is one");
+        let alone = |path: &Path| held::administrators_alone(&File::open(path).unwrap()).unwrap();
+        assert!(alone(&open) && !alone(&folder.join("engine")), "every user reads what else is there");
+        assert!(!is_held(&open) && !is_held(&folder.join("none")));
+        // as NSIS opens it
+        let installers = File::options().read(true).share_mode(FILE_SHARE_READ.0).open(&open).unwrap();
+        assert!(is_held(&open) && alone(&open));
+        drop(installers);
         fs::write(folder.join(LIST), "engine\r\n..\\up\nC:\\x\n.hidden\n\ngone").unwrap();
         fs::write(place.path.join("up"), "x").unwrap();
         assert_eq!(listed(&folder), ["engine", "gone"]);
