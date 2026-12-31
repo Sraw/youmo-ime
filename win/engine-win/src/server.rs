@@ -238,7 +238,9 @@ mod tests {
     use ed25519_dalek::{Signer, SigningKey};
     use serde_json::{Value as Json, json};
     use sha2::{Digest, Sha256};
+    use std::os::windows::process::CommandExt;
     use std::process::{Command, Stdio};
+    use windows::Win32::System::Threading::CREATE_NO_WINDOW;
     use youmo_desk::manage::Answered;
     use youmo_pack::built::TEXT_MIN_VERSION;
     use youmo_pack::testing::{scratch, stored_zip, test_seed};
@@ -277,7 +279,10 @@ mod tests {
         let mut programs = ["putty.exe", "notes.exe"].map(|name| {
             let exe = data.join(name);
             std::fs::copy(r"C:\Windows\System32\ping.exe", &exe).unwrap();
-            Command::new(exe).args(["-n", "120", "127.0.0.1"]).stdout(Stdio::null()).spawn().unwrap()
+            // no part of the console the test is run in, which may be in front
+            let mut ping = Command::new(exe);
+            ping.args(["-n", "120", "127.0.0.1"]).stdout(Stdio::null()).creation_flags(CREATE_NO_WINDOW.0);
+            ping.spawn().unwrap()
         });
         let (to, heard) = channel();
         let folder = data.clone();

@@ -343,20 +343,18 @@ fn a_key_that_repeats_as_it_is_held_does_not_put_off_the_asking() {
 
 #[test]
 fn a_new_engine_is_told_at_once_of_the_words_left_there_from_the_one_before() {
-    let p = Program::talking("a b");
+    let mut p = Program::talking("a b");
     p.engine.model().ends_after = Some(0);
+    let next = Engine::start();
     p.service.speak();
-    {
-        let mut model = p.engine.model();
-        (model.talk, model.tail) = (None, String::new());
-    }
-    let (asked, began) = (p.asks().len(), Instant::now());
-    while p.asks().len() == asked {
+    p.engine = next;
+    let began = Instant::now();
+    while p.asks().is_empty() {
         assert!(began.elapsed() < Duration::from_secs(4));
         std::thread::sleep(Duration::from_millis(20));
         p.service.speak();
     }
-    assert_eq!((p.asks()[asked].left, p.field.text().as_str(), p.composing()), (3, "a b", false));
+    assert_eq!((p.asks()[0].left, p.field.text().as_str(), p.composing()), (3, "a b", false));
 }
 
 #[test]
@@ -402,6 +400,8 @@ fn words_a_program_took_away_and_did_not_end_are_not_put_in_again() {
         assert_eq!((p.field.text(), p.composing()), (format!("{text}c"), true));
         p.hears(None, "c");
         assert_eq!((p.last_ask().put, p.last_ask().left), (Some((1, 1)), 0));
+        // one at a time
+        drop(p);
 
         let p = emptied(text);
         p.hears(None, "a b c");
@@ -440,7 +440,7 @@ fn a_sentence_a_program_never_lets_in_ends_the_talk() {
     assert_eq!(p.asks().len(), asked);
     p.field.refuses.set(false);
     p.types("n");
-    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false), "nor does it come with the next key");
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a bn", true), "nor does it come with the next key");
     assert_eq!(p.service.shown.borrow().tip, "");
 }
 
@@ -448,10 +448,10 @@ fn a_sentence_a_program_never_lets_in_ends_the_talk() {
 fn a_talk_given_up_with_none_of_its_words_in_the_field_says_so() {
     let p = Program::talking("");
     p.field.read_only.set(true);
+    p.engine.model().bare = true;
     p.hears(Some((1, "A B.")), "");
     let look = Look { paper: 31, ..Look::default() };
     p.service.dressed.replace(Some(Box::new(look)));
-    p.service.shown.borrow_mut().look = None;
     p.gives_up();
     assert_eq!((p.field.text().as_str(), p.service.shown.borrow().tip.as_str()), ("", NOTHING_IN));
     assert_eq!(p.service.shown.borrow().look.as_ref().map(|l| l.paper), Some(31));

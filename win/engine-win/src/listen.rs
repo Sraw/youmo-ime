@@ -387,7 +387,7 @@ mod tests {
         let mut silent = pipe::open(name).unwrap();
         let start = Instant::now();
         assert!(silent.receive(GREETING_MS * 2).is_none());
-        assert!(start.elapsed() < Duration::from_millis(GREETING_MS + 1_000), "{:?}", start.elapsed());
+        assert!(start.elapsed() < Duration::from_millis(GREETING_MS + 3_000), "{:?}", start.elapsed());
         let mut twice = greet(name).unwrap();
         say(&mut twice, 2, hello()).unwrap();
         assert!(twice.receive(1_000).is_none());

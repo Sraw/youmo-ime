@@ -1003,7 +1003,8 @@ function itself 7–300 ns.
   are written down in `HKLM\SOFTWARE\Youmo\Builds\<build>` (`Place`, `Pack`) before anything is put there. The text service
   takes an engine beside its own build or in the place written down for the engine's (`engine.rs`).
   `win/setup/installer/youmo.nsi`
-  (`win/tools/package.sh` builds it, from a commit) writes the files and has no plug-in, which would be a DLL unpacked where
+  (`win/tools/package.sh` builds it, from a commit; Windows compares `x.y.z-test.N` as x.y.z.N, `-beta.N` as x.y.z.(500 + N)
+  and a release as x.y.z.1000, `win/setup`'s `version.rs`, and a beta is made as a release is, with no log) writes the files and has no plug-in, which would be a DLL unpacked where
   the user can write and loaded with an administrator's rights. `win/setup` (`youmo-setup.exe`, an administrator's) does the
   machine's part from that folder: the registration (`common`'s `tip.rs`, which `DllRegisterServer` shares), the system's
   list of programs, every user's task pointed to the new engine (`task.rs`), then `HKLM\SOFTWARE\Youmo`'s `Folder`, the

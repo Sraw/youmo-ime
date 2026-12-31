@@ -79,6 +79,8 @@ unsafe fn fill(menu: HMENU, lines: &[MenuLine]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::service::tests::ONE_AT_A_TIME;
+    use std::sync::PoisonError;
     use std::sync::atomic::{AtomicIsize, Ordering};
     use windows::Win32::UI::Input::KeyboardAndMouse::{KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, keybd_event};
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -124,6 +126,8 @@ mod tests {
 
     #[test]
     fn the_window_clicked_while_the_menu_is_up_stays_in_front() {
+        // no other test moves the front meanwhile
+        let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
         let line = MenuLine { id: "a".into(), label: "A".into(), ..MenuLine::default() };
         // SAFETY: windows and timers of this thread's own.
         unsafe {
@@ -166,6 +170,8 @@ mod tests {
     // else the engine hears it from a program behind
     #[test]
     fn a_line_is_acted_on_with_the_program_in_front_though_it_has_no_window_to_go_back_to() {
+        // no other test moves the front meanwhile
+        let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
         let line = MenuLine { id: "a".into(), label: "A".into(), ..MenuLine::default() };
         // SAFETY: a window and a timer of this thread's own; an out parameter.
         unsafe {
