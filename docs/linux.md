@@ -23,7 +23,7 @@ Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支�
 - **GNOME**（Ubuntu、Fedora、Debian 默认的桌面）：装 **IBus** 的。系统自带 IBus，不用换框架，也不用装扩展。
 - **KDE、sway、Hyprland、Xfce 和 deepin**，以及已经在用 fcitx5 的：装 **fcitx5** 的。
 
-两个都装也可以，学到的词和设置是同一份。
+两个都装也可以，学到的词和设置是同一份；这时三个包的版本都要一样，升级时三个文件写在同一条命令里。
 
 ## 安装
 
@@ -94,7 +94,7 @@ XMODIFIERS=@im=fcitx
 
 ## 升级
 
-删掉以前下载的，再像第一次那样装新的两个包，不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销），用 IBus 的运行 `ibus restart`。开着的设置窗口关掉再开一次。
+删掉以前下载的，再像第一次那样装新的两个包（fcitx5 和 IBus 的都装了的，在命令后面加上第三个包的文件：三个只能一起升），不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销），用 IBus 的运行 `ibus restart`。开着的设置窗口关掉再开一次。
 
 ## 卸载
 
@@ -105,7 +105,7 @@ XMODIFIERS=@im=fcitx
 
 用 IBus 的，先在系统的键盘设置里把「幽默输入法」从输入源里删掉。
 
-再卸载这两个包（用 IBus 的把 `fcitx5-youmo` 换成 `ibus-youmo`）：
+再卸载这两个包（用 IBus 的把 `fcitx5-youmo` 换成 `ibus-youmo`；两个都装了、只想去掉一个的，命令里不写最后的 `youmo`，Arch 上是 `youmo-bin`）：
 
 | 系统 | 命令 |
 |---|---|
@@ -113,6 +113,8 @@ XMODIFIERS=@im=fcitx
 | Fedora | `sudo dnf remove fcitx5-youmo youmo` |
 | openSUSE | `sudo zypper remove fcitx5-youmo youmo` |
 | Arch | `sudo pacman -R fcitx5-youmo-bin youmo-bin` |
+
+以后也不用 fcitx5 了，把安装时为它做的也改回来，做过哪项改哪项：删掉 `im-config` 写的 `~/.xinputrc`，删掉 `~/.config/autostart/org.fcitx.Fcitx5.desktop`，去掉 `/etc/environment` 里加的三行，KDE 的「虚拟键盘」选回「无」，然后注销再登录。
 
 学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹，用过内部测试版（版本号带 `test`）的还有 `~/.local/state/youmo`；同一台电脑上每个用户各有一份。
 

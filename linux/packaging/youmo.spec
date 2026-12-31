@@ -1,5 +1,5 @@
 # The packages of Fedora, of what lay.sh laid: the same programs as Debian's. rpmbuild -bb --define 'laid <folder>'
-# --define 'made <version, ~ before a test's>'. No scripts, for the reasons in deb.sh.
+# --define 'made <version, ~ before test or beta>'. No scripts, for the reasons in deb.sh.
 %global debug_package %{nil}
 %global __os_install_post %{nil}
 # built where it is not compiled
