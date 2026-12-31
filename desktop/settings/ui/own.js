@@ -113,7 +113,7 @@ export const OWN = {
   licenses: ['开源软件许可', 'Open-source licences'],
   licenses_about: ['用到的开源软件和数据，以及它们的许可，都在这个文件里：%s', 'The open-source software and data in it, and their licences, are in this file: %s'],
   licenses_open: ['打开', 'Open'],
-  version_line: ['Windows 测试版 %1$s（引擎 %2$s）', 'Windows test version %1$s (engine %2$s)'],
+  version_line: ['Windows 版 %1$s（引擎 %2$s）', 'Windows version %1$s (engine %2$s)'],
 
   methods_lead: ['开着的按从上到下的顺序切换，第一个是默认的。', 'Those that are on are gone round in this order; the first is the one to begin with.'],
   methods_on: ['启用的', 'On'],
@@ -408,7 +408,7 @@ export const COMPUTER = {
     service_enabled: ['已启用。点菜单栏上的输入法图标，切换到幽默输入法', 'It is on now: switch to it from the input menu in the menu bar'],
     service_by_hand: ['系统问的时候点「允许」，这里会变成「已启用」。没有问，就照页面上的几步做', 'Click Allow when macOS asks, and this page will say it is on. If it asks nothing, do as the page says'],
     e_no_process: ['连不上输入法。先切换到幽默输入法，再回来试一次', 'The input method cannot be reached. Switch to Youmo IME, then come back and try again'],
-    version_line: ['Mac 测试版 %1$s（引擎 %2$s）', 'Mac test version %1$s (engine %2$s)'],
+    version_line: ['Mac 版 %1$s（引擎 %2$s）', 'Mac version %1$s (engine %2$s)'],
   },
   linux: {
     ...elsewhere,
@@ -420,6 +420,6 @@ export const COMPUTER = {
     e_not_installed: ['输入法的引擎没有装好，设置要靠它才能用：重新装一次 youmo 包', 'The engine of the input method is not installed right, and the settings need it: install the youmo package again'],
     e_not_started: ['输入法的引擎没能启动：%s', 'The engine of the input method did not start: %s'],
     e_mute: ['输入法的引擎在运行，但设置连不上它。再试一次；还不行就注销再登录', 'The engine of the input method runs, but the settings cannot reach it. Try again; if that does not help, log out and in again'],
-    version_line: ['Linux 测试版 %1$s（引擎 %2$s）', 'Linux test version %1$s (engine %2$s)'],
+    version_line: ['Linux 版 %1$s（引擎 %2$s）', 'Linux version %1$s (engine %2$s)'],
   },
 };
