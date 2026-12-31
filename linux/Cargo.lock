@@ -4859,7 +4859,7 @@ dependencies = [
 
 [[package]]
 name = "youmo-settings-win"
-version = "0.8.1-test.58"
+version = "0.8.1-beta.1"
 dependencies = [
  "libc",
  "objc2",
