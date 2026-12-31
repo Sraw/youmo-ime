@@ -136,6 +136,8 @@ mod driver {
 const LOOK: Duration = Duration::from_millis(20);
 // less than the talk waits for the language itself
 const ANSWERS: Duration = Duration::from_millis(900);
+// after one unanswered, till another is asked
+const SILENT: Duration = Duration::from_secs(5);
 /// The models are given up this long after the last talk, and the process with them, as only that gives all the memory
 /// back.
 const KEEP: Duration = Duration::from_secs(120);
@@ -245,8 +247,11 @@ fn device(_recording: Option<&str>) -> Option<Box<dyn Device>> {
     if let Some(file) = _recording {
         return Some(Box::new(wav::Recording(file.into())));
     }
+    // the installed one alone: any other would have macOS ask for the microphone of whoever builds it
     #[cfg(target_os = "macos")]
-    return Some(Box::new(apple::Microphone));
+    return std::env::current_exe()
+        .is_ok_and(|own| own.starts_with("/Library/Input Methods"))
+        .then(|| Box::new(apple::Microphone) as Box<dyn Device>);
     #[cfg(windows)]
     return Some(Box::new(wasapi::Microphone));
     #[cfg(not(any(target_os = "macos", windows)))]
@@ -281,23 +286,23 @@ fn now_ms() -> u64 {
 struct Engine {
     next: u64,
     answers: mpsc::Receiver<(u64, serde_json::Value)>,
-    // it left one unanswered in this talk: several waits in a row, and this process is taken for one that hangs
-    silent: bool,
+    // it left one unanswered then: several waits in a row, and this process is taken for one that hangs
+    silent: Option<Instant>,
 }
 
 impl Engine {
     fn new(answers: mpsc::Receiver<(u64, serde_json::Value)>) -> Engine {
-        Engine { next: 0, answers, silent: false }
+        Engine { next: 0, answers, silent: None }
     }
 
     /// Another talk begins.
     fn again(&mut self) {
-        self.silent = false;
+        self.silent = None;
     }
 
     /// None: it did not answer in time.
     fn ask(&mut self, ask: &Ask) -> Option<serde_json::Value> {
-        if self.silent {
+        if self.silent.is_some_and(|at| at.elapsed() < SILENT) {
             return None;
         }
         self.next += 1;
@@ -305,7 +310,7 @@ impl Engine {
         let until = Instant::now() + ANSWERS;
         loop {
             let Ok((id, said)) = self.answers.recv_timeout(until.saturating_duration_since(Instant::now())) else {
-                self.silent = true;
+                self.silent = Some(Instant::now());
                 return None;
             };
             // a late one is of a question given up on

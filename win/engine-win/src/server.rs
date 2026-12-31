@@ -3,7 +3,7 @@
 use crate::{clipboard, front, job, listen, manage};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Sender, channel};
 use std::time::Duration;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
@@ -46,7 +46,7 @@ pub fn run(data: &Path, log: Option<PathBuf>, listens: bool) -> i32 {
         return 1;
     }
     let (to_engine, heard) = channel();
-    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs"), listens };
+    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs"), listens, wakes: Some(to_engine.clone()) };
     let setup = setup(data);
     if let Ok(theirs) = manage::settings_exe() {
         let _ = managing.write(Door::Managing);
@@ -94,6 +94,7 @@ struct Windows {
     // the user's
     packs: PathBuf,
     listens: bool,
+    wakes: Option<Sender<Heard>>,
 }
 
 impl System for Windows {
@@ -160,8 +161,9 @@ impl System for Windows {
         if cfg!(feature = "wav-voice") {
             args.push(format!("--wav={}", self.packs.with_file_name("say.wav").display()));
         }
+        let wakes = self.wakes.clone()?;
         // there is none for ARM
-        program.is_file().then_some(Listener { program, args, runs: job::ends_with_us })
+        program.is_file().then_some(Listener { program, args, runs: job::ends_with_us, wakes })
     }
 
     fn holds(&self) -> Option<fn(i32) -> bool> {

@@ -878,9 +878,10 @@ function itself 7–300 ns.
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
   replaced goes at the next talk, by `youmo-voice`, which alone has its files open. How a talk is written (`line::Manner`:
   the voice settings and whether the field is an address's or a search's) comes with the order to begin. The user's words
-  and the language are the engine's: the process asks (`ask`) and the engine there is then answers on its own thread, which looks for questions every
-  5 ms while there is a talk (`desk`'s `voice::language`); the microphone is open by then, and once one is unanswered in 0.9 s the
-  talk goes on and asks no more. The enhanced
+  and the language are the engine's: the process asks (`ask`) and the engine there is then answers on its own thread, which the
+  question wakes (`Heard::Voice`; `desk`'s `voice::language`); the microphone is open by then, and once one is unanswered in 0.9 s the
+  talk goes on and asks nothing for 5 s; the words, asked for once a talk, it then goes without. On macOS only the `youmo-voice` that is
+  installed opens the microphone: any other would have macOS ask whoever builds it. The enhanced
   recognizer has half the computer's cores, four at most, and one on x86: its threads spin at every step till the last is
   there, and with more of them than cores that are free the words come seconds late. For the same reason they are ahead of
   other work while the voice is waited for (macOS: USER_INITIATED; Windows: ABOVE_NORMAL).
