@@ -50,7 +50,7 @@ pub fn report_no_heap() {
     let _ = unsafe { WerSetFlags(WER_FAULT_REPORTING_FLAG_NOHEAP) };
 }
 
-/// A security descriptor kept for the life of the process.
+/// A security descriptor, the caller's to `LocalFree` where it is not kept for the life of the process.
 #[cfg(windows)]
 pub fn descriptor(sddl: &str) -> Result<PSECURITY_DESCRIPTOR> {
     let sddl = wide(sddl);
