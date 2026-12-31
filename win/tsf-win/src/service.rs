@@ -244,8 +244,8 @@ pub struct State {
     unheard: Cell<bool>,
     // the last key, when it was pressed, and when it was last asked about
     asked: Cell<Option<(Pressed, i64, i64)>>,
-    // the key, and its message, that waited for the last words: a program may ask about it again
-    waited: Cell<Option<(u16, u32)>>,
+    // the key that waited for the last words, and its time: a program may ask about it again
+    waited: Cell<Option<(u16, i64)>>,
     // the time of the message of the last key that went down
     pressed_at: Cell<u32>,
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
@@ -834,11 +834,6 @@ fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
     Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms, vk: key, unseen: false, alt_gr })
 }
 
-// Whether it does something and types nothing: Tab, Enter, the arrows, all with Ctrl.
-fn only_acts(key: &Key) -> bool {
-    keys::acts(key.sym) && keys::types(key.sym, key.states).is_none()
-}
-
 // The character the keyboard's layout has on `key`.
 fn on_layout(key: u16, scan: u32, shift: bool, third: bool) -> Option<char> {
     const CHANGES_NOTHING: u32 = 1 << 2;
@@ -1196,16 +1191,16 @@ impl TextService_Impl {
     }
 
     // The last words said go in ahead of the key that ends their talk. The program stands still meanwhile, so its next
-    // keys come after this one. Whether there was a wait.
-    fn hear_out(&self, context: &ITfContext, key: &Key, up: bool) -> bool {
+    // keys come after this one. Of a talk that is over the engine may still have to hear that its words are there, or it
+    // claims the key for them. Whether there was a wait, by which the key is of a later time.
+    fn hear_out(&self, context: &ITfContext, key: &mut Key, up: bool) -> bool {
         const ESCAPE: i32 = 0xff1b;
-        let ends = |talk: &Talk| talk.lasts() && key.sym != talk.key();
-        if up || key.repeat || key.sym == ESCAPE || !ends(&self.talk.borrow()) {
+        let ends = |talk: &Talk| if talk.lasts() { key.sym != ESCAPE } else { talk.owes() };
+        if up || key.repeat || key.sym == self.talk.borrow().key() || !ends(&self.talk.borrow()) {
             return false;
         }
         let Some(field) = self.field().filter(|f| f.text.context == *context) else { return false };
-        let this = Some((key.vk, message_time()));
-        if self.waited.replace(this) == this {
+        if self.waited.get() == Some((key.vk, key.time_ms)) {
             return false;
         }
         self.talk.borrow_mut().end();
@@ -1222,6 +1217,10 @@ impl TextService_Impl {
             }
             std::thread::sleep(Duration::from_millis(END_AGAIN_MS));
         }
+        // its release is timed after the wait too, and a Shift tapped is still a tap
+        key.time_ms = now_ms() as i64;
+        self.asked.set(self.asked.get().map(|(pressed, _, last)| (pressed, key.time_ms, last)));
+        self.waited.set(Some((key.vk, key.time_ms)));
         true
     }
 
@@ -1509,12 +1508,13 @@ impl TextService_Impl {
             if w.0 == usize::from(VK_PACKET.0) && !up {
                 self.give_up();
             }
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+            let Some(mut key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
-            // A window with many fields sees no Tab once it was said to be taken, whatever is said later.
-            if only_acts(&key) {
-                self.hear_out(field, &key, up);
+            // A window with many fields sees no Tab once it was said to be taken, whatever is said later. What types a
+            // character can wait: it is typed for the program.
+            if keys::types(key.sym, key.states).is_none() {
+                self.hear_out(field, &mut key, up);
             }
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, false) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
@@ -1550,11 +1550,7 @@ impl TextService_Impl {
             };
             // before the wait, in which it may go: the test before it said that the key is taken
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
-            let waited = !only_acts(&key) && self.hear_out(field, &key, up);
-            if waited {
-                // its release is timed after the wait too, and a Shift tapped is still a tap
-                key.time_ms = now_ms() as i64;
-            }
+            let waited = self.hear_out(field, &mut key, up);
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, true) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);

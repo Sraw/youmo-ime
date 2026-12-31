@@ -2,7 +2,9 @@
 
 use super::*;
 use crate::mouse::saw;
-use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RCONTROL, VK_RETURN, VK_TAB};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    VIRTUAL_KEY, VK_ESCAPE, VK_MENU, VK_RCONTROL, VK_RETURN, VK_SHIFT, VK_TAB,
+};
 use youmo_wire::message::VoiceAsk;
 
 const RIGHT_CTRL: i32 = 0xffe4;
@@ -744,28 +746,80 @@ fn a_character_that_waited_goes_in_where_the_program_types_none_it_was_told_is_t
     assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.3", false));
 }
 
+// whether the key is said to be taken
+fn is_taken(p: &Program, key: VIRTUAL_KEY) -> bool {
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    unsafe { keys.OnTestKeyDown(&p.context, WPARAM(key.0.into()), LPARAM(1)).unwrap().as_bool() }
+}
+
 #[test]
-fn a_tab_is_said_to_be_the_programs_after_the_words_went_in() {
-    let asks = |p: &Program| {
-        let keys: ITfKeyEventSink = p.service.to_interface();
-        // SAFETY: on the service's thread.
-        unsafe { keys.OnTestKeyDown(&p.context, WPARAM(VK_TAB.0.into()), LPARAM(1)).unwrap().as_bool() }
-    };
-    {
+fn a_key_that_types_nothing_is_said_to_be_the_programs_after_the_words_went_in() {
+    // Alt and Shift: a letter or a Tab is to come with them
+    for key in [VK_TAB, VK_MENU, VK_SHIFT] {
         let p = Program::ending(&["a b c"]);
-        assert!(!asks(&p));
-        assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
+        assert!(!is_taken(&p, key), "{key:?}");
+        assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false), "{key:?}");
     }
     // the words never come, and the program asks twice about the one key
     let p = Program::ending(&[]);
     p.engine.model().last = None;
-    SENT.set(Some(now_ms() as u32));
     let since = Instant::now();
-    asks(&p);
-    asks(&p);
+    is_taken(&p, VK_TAB);
+    is_taken(&p, VK_TAB);
     let took = since.elapsed();
-    SENT.take();
     assert!(took >= LAST_WORDS && took < LAST_WORDS * 3 / 2, "{took:?}");
+}
+
+#[test]
+fn a_key_just_after_the_last_sentence_has_the_engine_told_first_that_it_is_there() {
+    // a sentence that is in the field, which the engine has not heard yet
+    let over = || {
+        let p = Program::talking("a b");
+        p.engine.model().over = true;
+        p.hears(Some((1, "A B.")), "");
+        assert_eq!((p.field.text().as_str(), p.last_ask().put), ("A B.", None));
+        p
+    };
+    {
+        let p = over();
+        assert!(!is_taken(&p, VK_TAB));
+        let heard = p.engine.model().heard.clone();
+        let told = heard.iter().position(|r| matches!(r, Request::Voice(ask) if ask.put == Some((1, 1))));
+        let asked = heard.iter().position(|r| matches!(r, Request::WouldTake { key, .. } if key.vk == VK_TAB.0));
+        assert!(told.is_some() && told < asked, "{told:?} {asked:?}");
+    }
+    let p = over();
+    p.engine.model().leaves = Some('3' as i32);
+    assert!(is_taken(&p, VIRTUAL_KEY('3' as u16)));
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    let taken = unsafe { keys.OnKeyDown(&p.context, WPARAM('3' as usize), LPARAM(1)) };
+    assert_eq!((taken.unwrap().as_bool(), p.field.text().as_str()), (true, "A B.3"), "not every program types it");
+}
+
+#[test]
+fn a_program_that_gives_a_key_without_asking_has_the_last_words_first() {
+    let p = Program::ending(&["a b c"]);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    let taken = unsafe { keys.OnKeyDown(&p.context, WPARAM(VK_RETURN.0.into()), LPARAM(1)) };
+    assert!(!taken.unwrap().as_bool());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
+}
+
+#[test]
+fn the_engine_hears_of_a_key_the_program_has_while_the_voice_key_is_down() {
+    let p = Program::new();
+    p.engine.model().leaves = Some(RIGHT_CTRL);
+    p.engine.model().talk = talk(None);
+    p.voice_key(true);
+    assert!(!is_taken(&p, VK_TAB));
+    pump();
+    // told and not asked, so a question after it has it heard
+    p.service.speak();
+    let heard = p.engine.model().heard.clone();
+    assert!(heard.iter().any(|r| matches!(r, Request::Seen { key, .. } if key.vk == VK_TAB.0)), "{heard:?}");
 }
 
 #[test]
