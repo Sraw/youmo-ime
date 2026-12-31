@@ -35,10 +35,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  windows:
-    name: ${{ matrix.name }}
+  engine:
+    name: ${{ matrix.name }}, the engine
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -82,7 +82,6 @@ jobs:
         with:
           workspaces: |
             lib/engine-rs
-            win
 
       # The crates a Windows engine is made of: the bindings for other platforms, the web build and the CLI are not
       - name: Run the Rust engine's tests
@@ -106,22 +105,79 @@ jobs:
           cargo bench --locked -p youmo-engine-kernel | Tee-Object -Variable out
           "### Kernels on ${{ matrix.name }}, $cpu`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
 
-      - name: Build the text service, the engine and the probes
-        if: success() || failure()
-        working-directory: win
+  # beside the engine's, whose tests alone take 40 minutes
+  win:
+    name: ${{ matrix.name }}, the text service
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            arch: x86_64
+          - name: Windows ARM64
+            os: windows-11-arm
+            arch: aarch64
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # rustup for the runner's own architecture where the image has none (an x64 rustup on ARM64 would build x64),
+      # then rust-toolchain.toml's Rust
+      - name: Set up Rust
         run: |
-          # of several programs PowerShell tells the last one's failure alone
-          cargo build --locked --release
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          cargo test --locked --release --no-fail-fast --workspace --exclude youmo-tip
-          $failed = $LASTEXITCODE
-          # the text service's tests share the foreground window and the keyboard's state: one at a time
-          cargo test --locked --release --no-fail-fast -p youmo-tip -- --test-threads=1
-          if ($failed -ne 0) { exit 1 }
+          if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
+            $init = "$env:RUNNER_TEMP\rustup-init.exe"
+            Invoke-WebRequest "https://static.rust-lang.org/rustup/dist/${{ matrix.arch }}-pc-windows-msvc/rustup-init.exe" -OutFile $init
+            & $init -y --profile minimal --default-toolchain none
+            "$env:USERPROFILE\.cargo\bin" >> $env:GITHUB_PATH
+            $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+          }
+          $rust = (Select-String -Path lib/engine-rs/rust-toolchain.toml -Pattern '^channel *= *"([^"]*)"').Matches[0].Groups[1].Value
+          rustup toolchain install $rust --profile minimal
+          rustup default $rust
+          rustc -vV
+          "CARGO_INCREMENTAL=0" >> $env:GITHUB_ENV
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            win
+
+      - name: Build the text service, the engine and the probes
+        id: build
+        working-directory: win
+        run: cargo build --locked --release
+
+      # what comes after these runs though they fail: each step says what it has
+      - name: Run the tests of all but the text service
+        working-directory: win
+        run: cargo test --locked --release --no-fail-fast --workspace --exclude youmo-tip
+
+      - name: Build the text service's tests
+        id: tip
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: win
+        run: cargo test --locked --release --no-run -p youmo-tip
+
+      # They share the foreground window and the keyboard's state: one at a time. One that hangs is the last named here
+      - name: Run the text service's tests
+        if: ${{ !cancelled() && steps.tip.outcome == 'success' }}
+        timeout-minutes: 10
+        working-directory: win
+        run: cargo test --locked --release --no-fail-fast -p youmo-tip -- --test-threads=1
 
       # 32-bit programs load a DLL of their own kind; the engine stays one
       - name: Build the text service for 32-bit programs and load it
-        if: matrix.arch == 'x86_64'
+        if: ${{ matrix.arch == 'x86_64' && !cancelled() && steps.build.outcome == 'success' }}
         working-directory: win
         run: |
           cargo build --locked --release --target i686-pc-windows-msvc -p youmo-tip
@@ -131,7 +187,7 @@ jobs:
 
       # On ARM one file is registered for ARM64 and x64 programs, and each is to get the DLL of its own kind from it
       - name: Load the text service from ARM64 and x64 programs through the one file
-        if: matrix.arch == 'aarch64'
+        if: ${{ matrix.arch == 'aarch64' && !cancelled() && steps.build.outcome == 'success' }}
         working-directory: win
         run: |
           cargo build --locked --release --target x86_64-pc-windows-msvc -p youmo-tip
@@ -152,6 +208,7 @@ jobs:
           & tools/load.ps1 $x64 '' 'x86_64 64' youmo_tip_x64.dll
 
       - name: Probe file semantics
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: win
         run: |
           target/release/youmo-fileprobe.exe "$env:RUNNER_TEMP" | Tee-Object -Variable out
@@ -160,6 +217,7 @@ jobs:
       # Is there an interactive desktop: which session the job runs in, whether SendInput reaches Notepad and comes back
       # through WM_GETTEXT, and whether a background process may bring a window to the front
       - name: Probe the desktop session
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: true
         working-directory: win
         run: |
