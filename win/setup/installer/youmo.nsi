@@ -542,11 +542,11 @@ Section
   ${EndIf}
 SectionEnd
 
-; nothing more is written in the place
+; Nothing more is written in the place. The file stays for youmo-setup, which deletes it with the place held: closed, its
+; path may lead elsewhere.
 Function placeDone
   FileClose $Open
   StrCpy $Open ""
-  Delete "$Place\installing"
   Delete "$INSTDIR\said"
 FunctionEnd
 

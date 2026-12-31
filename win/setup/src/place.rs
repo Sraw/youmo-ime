@@ -82,15 +82,18 @@ pub use win::{Place, made, true_place};
 mod win {
     use super::{OPEN, Refused, is_in, is_left_open};
     use std::fs::{self, File};
-    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
     use std::os::windows::io::AsRawHandle;
     use std::path::{Path, PathBuf};
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
     use windows::Win32::Storage::FileSystem::{
-        BusTypeFileBackedVirtual, BusTypeUsb, BusTypeVirtual, CreateDirectoryW, FILE_FLAG_BACKUP_SEMANTICS,
-        FILE_FLAG_DELETE_ON_CLOSE, FILE_SHARE_READ, FILE_SHARE_WRITE, GetDiskFreeSpaceExW, GetDriveTypeW,
-        GetVolumeInformationW,
+        BusTypeFileBackedVirtual, BusTypeUsb, BusTypeVirtual, CreateDirectoryW, DELETE, FILE_ATTRIBUTE_REPARSE_POINT,
+        FILE_DISPOSITION_FLAG_DELETE, FILE_DISPOSITION_FLAG_POSIX_SEMANTICS, FILE_DISPOSITION_INFO,
+        FILE_DISPOSITION_INFO_EX, FILE_DISPOSITION_INFO_EX_FLAGS, FILE_FLAG_BACKUP_SEMANTICS,
+        FILE_FLAG_DELETE_ON_CLOSE, FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE,
+        FILE_SHARE_READ, FILE_SHARE_WRITE, FileDispositionInfo, FileDispositionInfoEx, GetDiskFreeSpaceExW,
+        GetDriveTypeW, GetVolumeInformationW, SetFileInformationByHandle,
     };
     use windows::Win32::System::IO::DeviceIoControl;
     use windows::Win32::System::Ioctl::{
@@ -221,15 +224,18 @@ mod win {
             let above: Vec<PathBuf> =
                 path.ancestors().skip(1).take_while(|p| !p.exists()).map(Path::to_owned).collect();
             let made = || {
-                if let Some(above) = path.parent() {
-                    fs::create_dir_all(above).map_err(|_| Refused::Other)?;
+                // each held before the next is made in it, or a user could have that made elsewhere
+                let mut held = Vec::new();
+                let parents: Vec<&Path> = path.ancestors().skip(1).take(above.len() + 1).collect();
+                for folder in parents.into_iter().rev() {
+                    if above.iter().any(|a| a == folder) {
+                        fs::create_dir(folder).map_err(|_| Refused::Other)?;
+                    }
+                    held.push(Held::folder(folder).map_err(|_| Refused::Other)?);
                 }
-                // removed, a disk mounted here would be mounted no more
-                if path.is_symlink() {
-                    return Err(Refused::Taken);
-                }
-                if path.exists() {
-                    fs::remove_dir(path).map_err(|_| Refused::Taken)?;
+                // a link too, or a disk mounted here
+                if fs::symlink_metadata(path).is_ok() {
+                    gone_if_empty(path).map_err(|_| Refused::Taken)?;
                 }
                 made(path).map_err(|_| Refused::Other)?;
                 Place::open(path).map_err(|_| Refused::Other)
@@ -271,15 +277,43 @@ mod win {
         pub fn leave(self) {
             let Place { path, held, file, above } = self;
             drop((held, file));
-            // one put in its place meanwhile is no folder of ours, and an empty one is all this takes
-            let _ = fs::remove_dir(&path);
+            let _ = gone_if_empty(&path);
             gone(&above);
         }
     }
 
     // the innermost first; what has something in it stays
     fn gone(folders: &[PathBuf]) {
-        folders.iter().for_each(|f| drop(fs::remove_dir(f)));
+        folders.iter().for_each(|f| drop(gone_if_empty(f)));
+    }
+
+    // The folder truly at `path`, by its handle: by its path a user who has one above could have another's deleted.
+    fn gone_if_empty(path: &Path) -> Result<()> {
+        let folder = File::options()
+            .access_mode(DELETE.0 | FILE_READ_ATTRIBUTES.0)
+            .share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE).0)
+            .custom_flags((FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT).0)
+            .open(path)?;
+        let kind = folder.metadata()?;
+        let link = kind.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0;
+        let there = true_path(&folder)?;
+        if link || !kind.is_dir() || !there.as_os_str().eq_ignore_ascii_case(path.as_os_str()) {
+            return Err(refused());
+        }
+        let handle = HANDLE(folder.as_raw_handle());
+        // its name is free at once, though a window of Explorer has it open
+        let flags = FILE_DISPOSITION_FLAG_DELETE.0 | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS.0;
+        let now = FILE_DISPOSITION_INFO_EX { Flags: FILE_DISPOSITION_INFO_EX_FLAGS(flags) };
+        let last = FILE_DISPOSITION_INFO { DeleteFile: true.into() };
+        // SAFETY: an open folder, and the structure each asks for with its size.
+        unsafe {
+            SetFileInformationByHandle(handle, FileDispositionInfoEx, (&raw const now).cast(), size_of_val(&now) as u32)
+                // not every file system knows that
+                .or_else(|_| {
+                    let size = size_of_val(&last) as u32;
+                    SetFileInformationByHandle(handle, FileDispositionInfo, (&raw const last).cast(), size)
+                })
+        }
     }
 
     /// A folder with its rights from the start, whatever those above have; fails where there is one.
@@ -297,6 +331,29 @@ mod win {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[test]
+        fn only_an_empty_folder_truly_there_goes_and_its_name_is_free_at_once() {
+            let root = std::env::temp_dir().join(format!("youmo-gone-{}", std::process::id()));
+            fs::create_dir_all(root.join(r"real\b")).unwrap();
+            let open = |path: &Path| File::options().read(true).custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0).open(path);
+            let root = true_path(&open(&root).unwrap()).unwrap();
+            let (real, link) = (root.join("real"), root.join("link"));
+            let made = std::process::Command::new("cmd.exe").args(["/c", "mklink", "/J"]).args([&link, &real]).output();
+            assert!(made.unwrap().status.success());
+            assert!(gone_if_empty(&link.join("b")).is_err() && real.join("b").is_dir(), "through a link");
+            assert!(gone_if_empty(&link).is_err() && link.is_symlink(), "a link");
+            assert!(gone_if_empty(&real).is_err() && real.join("b").is_dir(), "not empty");
+            fs::write(real.join("f"), "").unwrap();
+            assert!(gone_if_empty(&real.join("f")).is_err() && real.join("f").is_file(), "a file");
+            let window = open(&real.join("b")).unwrap();
+            gone_if_empty(&real.join("b")).unwrap();
+            fs::create_dir(real.join("b")).unwrap();
+            drop(window);
+            assert!(real.join("b").is_dir(), "the new one");
+            fs::remove_dir(&link).unwrap();
+            fs::remove_dir_all(&root).unwrap();
+        }
 
         // in the temporary folder, whose drive is this computer's own; administrators alone may make one
         #[test]

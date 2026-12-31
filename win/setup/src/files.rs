@@ -409,8 +409,10 @@ pub fn sweep(all: bool) -> Result<(Vec<PathBuf>, bool)> {
     });
     places.into_iter().filter_map(|(_, place)| place).for_each(left);
     if let Some((_place, build)) = keeps.and_then(|k| Some((open_of(k).ok()?, k))) {
-        // the engine that had it open has ended by now
-        let _ = installed::place_of(build).is_some_and(|f| removed(&f.join(OLD), Instant::now() + ENDS));
+        // the engine that had the one open has ended by now, and the installer has closed the other
+        for name in [OLD, OPEN] {
+            let _ = installed::place_of(build).is_some_and(|f| removed(&f.join(name), Instant::now() + ENDS));
+        }
     }
     packs_gone(&Place::fixed(&root)?);
     let mut full: Vec<PathBuf> = stay.iter().filter_map(|b| top_of(b)).map(|t| t.0).collect();
