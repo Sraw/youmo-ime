@@ -17,7 +17,7 @@ use youmo_desk_socket::folder;
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::now_ms;
 use youmo_linux_common::ended;
-use youmo_wire::message::{Field, MenuLine, Shown};
+use youmo_wire::message::{Field, MenuLine, Shown, TELLS_MS};
 
 #[repr(C)]
 pub struct CKey {
@@ -61,6 +61,8 @@ pub struct CShown {
     has_next: bool,
     vertical: bool,
     turned: bool,
+    // a notice and nothing else
+    tells: bool,
 }
 
 /// A line of the tray's menu, picked by `id`, or of a candidate's, by `row`.
@@ -120,7 +122,7 @@ impl YoumoDoor {
 
     fn trouble(&mut self) -> Option<&'static str> {
         if self.door.is_none() {
-            return self.told.says(self.field.map(|(_, field)| field), true, now_ms()).then_some(BROKEN);
+            return self.told.says(self.field, true, now_ms()).then_some(BROKEN);
         }
         self.with(None, |d| d.trouble())
     }
@@ -138,6 +140,7 @@ impl YoumoDoor {
         // a notice stays over several keys
         let turned = !s.tip.is_empty() && s.tip != self.tip;
         self.tip.clone_from(&s.tip);
+        let tells = !s.tip.is_empty() && s.aux.is_empty() && s.preedit.is_empty() && s.candidates.is_empty();
         let joined = |parts: [&str; 2], by| parts.into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(by);
         for c in &s.candidates {
             // there is no room over the characters
@@ -161,6 +164,7 @@ impl YoumoDoor {
             has_next: s.has_next,
             vertical: s.vertical,
             turned,
+            tells,
         };
         self.shown.insert(shown)
     }
@@ -198,6 +202,8 @@ fn ports(start: Start, starts: &Starts) -> Dialler<Socket> {
 #[unsafe(no_mangle)]
 pub extern "C" fn youmo_open(start: Start) -> *mut YoumoDoor {
     let starts = Starts::default();
+    // the user has just turned to it
+    starts.want(false);
     let door = catch_unwind(AssertUnwindSafe(|| Door::new(ports(start, &starts), starts.clone()))).ok();
     Box::into_raw(Box::new(YoumoDoor {
         start,
@@ -376,6 +382,12 @@ pub unsafe extern "C" fn youmo_before(door: *mut YoumoDoor, context: u32, text: 
 pub unsafe extern "C" fn youmo_reset(door: *mut YoumoDoor, context: u32) {
     // SAFETY: as said.
     unsafe { &mut *door }.with((), |d| d.reset(context));
+}
+
+/// How long a notice is said.
+#[unsafe(no_mangle)]
+pub extern "C" fn youmo_tells_ms() -> u64 {
+    TELLS_MS as u64
 }
 
 /// # Safety

@@ -21,18 +21,19 @@ const SHUT: u32 = u32::MAX;
 
 const REFUSED: &str = "打不了中文：幽默输入法更新过，请注销再登录";
 
-/// When each program was told why no Chinese is typed, by [Field::of]: once, for as long as any notice.
+/// When each program was told why no Chinese is typed, by [Field::once]: for as long as any notice.
 #[derive(Default)]
-pub struct Told(HashMap<u64, u64>);
+pub struct Told(HashMap<(u64, u32), u64>);
 
 impl Told {
     /// Whether it is said now in this field; `begins`: a word was begun, over which it may be said first.
-    pub fn says(&mut self, field: Option<Field>, begins: bool, now: u64) -> bool {
-        let Some(Field { secret: false, of, .. }) = field else { return false };
+    pub fn says(&mut self, field: Option<(u32, Field)>, begins: bool, now: u64) -> bool {
+        let Some((context, field)) = field.filter(|(_, f)| !f.secret) else { return false };
+        let program = field.once(context);
         if begins {
-            self.0.entry(of).or_insert(now);
+            self.0.entry(program).or_insert(now);
         }
-        self.0.get(&of).is_some_and(|at| now < at + TELLS_MS as u64)
+        self.0.get(&program).is_some_and(|at| now < at + TELLS_MS as u64)
     }
 }
 
@@ -97,6 +98,9 @@ impl<P: Ports> Door<P> {
 
     /// None, as of all that answer here: the key is the program's, and so is what was composed.
     pub fn key(&mut self, context: u32, key: Key) -> Option<Shown> {
+        if !key.up {
+            self.starts.want(true);
+        }
         if !key.up && !is_letter(&key) && acts(key.sym) {
             self.unheard = false;
         }
@@ -194,6 +198,7 @@ impl<P: Ports> Door<P> {
     }
 
     pub fn menu_pick(&mut self, context: Option<u32>, id: &str) -> Option<Shown> {
+        self.starts.want(true);
         let shown = self.ask(Request::MenuPick { context, id: id.to_owned() });
         self.listed(shown)
     }
@@ -260,11 +265,11 @@ impl<P: Ports> Door<P> {
         let refused = self.refused.is_some_and(|since| self.link.ports.now_ms() >= since + REFUSED_MS);
         let why = if refused { Some(REFUSED) } else { self.starts.trouble() }?;
         let now = self.link.ports.now_ms();
-        self.told.says(self.field.map(|(_, field)| field), self.unheard, now).then_some(why)
+        self.told.says(self.field, self.unheard, now).then_some(why)
     }
 
     fn settled(&mut self, tells_field: bool) {
-        self.starts.want();
+        self.starts.want(false);
         self.settles(tells_field);
     }
 
@@ -465,7 +470,7 @@ mod tests {
         }
     }
 
-    const PLAIN: Field = Field { secret: false, private: false, address: false, program: Program::Ordinary, of: 0 };
+    const PLAIN: Field = Field { secret: false, private: false, address: false, program: Program::Ordinary, of: 1 };
 
     fn door(up: bool) -> (Shared, Door<Ours>, Starts) {
         let (world, starts) = (Shared::default(), Starts::default());
@@ -477,7 +482,7 @@ mod tests {
     // whether another engine is started for a user who asks
     fn wanted(starts: &Starts) -> bool {
         let mut tried = false;
-        starts.want();
+        starts.want(true);
         starts.try_one(|| !std::mem::replace(&mut tried, true), || None);
         tried
     }
@@ -556,6 +561,13 @@ mod tests {
         assert!(!said(&mut door, 'n'));
         door.focus(4, Field { of: 5, ..PLAIN });
         assert!(!said(&mut door, ' ') && said(&mut door, 'n'), "another program");
+        let unknown = Field { program: Program::Unknown, of: 0, ..PLAIN };
+        door.focus(5, unknown);
+        assert!(said(&mut door, 'n'));
+        world.borrow_mut().now += TELLS_MS as u64;
+        assert!(!said(&mut door, 'i'));
+        door.focus(6, unknown);
+        assert!(said(&mut door, 'n'), "it may be another program");
         *world.borrow_mut() = World { up: true, now: 60_000, ..World::default() };
         // a key looks for it, and one after that has it
         letter(&mut door, ' ');
@@ -753,15 +765,12 @@ mod tests {
     #[test]
     fn a_menu_asked_for_by_the_clock_has_no_engine_started() {
         let (_, mut door, starts) = door(false);
-        let tried = |starts: &Starts| {
-            let mut tried = false;
-            starts.try_one(|| std::mem::replace(&mut tried, true), || None);
-            tried
-        };
+        let (to, tried) = std::sync::mpsc::channel();
+        std::thread::spawn(move || starts.try_one(|| to.send(()).is_ok(), || None));
         assert!(door.menu(true).is_none());
-        assert!(!tried(&starts));
+        assert!(tried.recv_timeout(std::time::Duration::from_millis(50)).is_err());
         assert!(door.menu(false).is_none());
-        assert!(tried(&starts) && !tried(&starts));
+        tried.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
     }
 
     #[test]

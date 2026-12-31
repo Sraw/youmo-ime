@@ -6,6 +6,7 @@
 #include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/key.h>
+#include <fcitx-utils/trackableobject.h>
 #include <fcitx-utils/utf8.h>
 #include <fcitx/action.h>
 #include <fcitx/addonfactory.h>
@@ -196,6 +197,7 @@ public:
             if (why != nullptr) {
                 ic->inputPanel().setAuxUp(Text(why));
                 ic->updateUserInterface(UserInterfaceComponent::InputPanel);
+                tells(ic);
             }
             return;
         }
@@ -335,6 +337,11 @@ private:
         }
         ic->updatePreedit();
         ic->updateUserInterface(UserInterfaceComponent::InputPanel);
+        if (shown.tells) {
+            tells(ic);
+        } else {
+            told(ic);
+        }
         // a key turned something the menu tells of, or it is not known yet
         if (youmo_chinese(door_) != chinese_ || shown.turned || !known_) {
             tray(ic);
@@ -395,8 +402,33 @@ private:
         return true;
     }
 
+    // What is on show now is a notice alone, and is taken off by the clock where nobody types on.
+    void tells(InputContext *ic) {
+        notice_ = ic->watch();
+        const uint64_t us = youmo_tells_ms() * 1000;
+        if (gone_) {
+            gone_->setNextInterval(us);
+            gone_->setOneShot();
+            return;
+        }
+        gone_ = instance_->eventLoop().addTimeEvent(CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + us, 0,
+                                                    [this](EventSourceTime *, uint64_t) {
+                                                        if (auto *there = notice_.get(); there != nullptr) {
+                                                            leave(there, false);
+                                                        }
+                                                        return true;
+                                                    });
+    }
+
+    void told(InputContext *ic) {
+        if (notice_.get() == ic) {
+            notice_.unwatch();
+        }
+    }
+
     // Takes the composition off the field; with `keep` its letters go in.
     void leave(InputContext *ic, bool keep) {
+        told(ic);
         auto &panel = ic->inputPanel();
         const auto letters = panel.clientPreedit().toStringForCommit() + panel.preedit().toStringForCommit();
         panel.reset();
@@ -420,6 +452,9 @@ private:
     size_t told_ = 0;
     int asked_ = 0;
     std::unique_ptr<EventSourceTime> again_;
+    // the field a notice alone is on show in
+    TrackableObjectReference<InputContext> notice_;
+    std::unique_ptr<EventSourceTime> gone_;
     FactoryFor<Context> contexts_;
     std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;
 };

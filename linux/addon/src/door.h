@@ -56,6 +56,8 @@ typedef struct {
     bool vertical;
     // it says what a key turned: the tray's menu may be another
     bool turned;
+    // a notice and nothing else: it goes after youmo_tells_ms
+    bool tells;
 } YoumoShown;
 
 typedef struct {
@@ -91,7 +93,8 @@ bool youmo_focus(YoumoDoor *, uint32_t context, const YoumoField *field);
 void youmo_before(YoumoDoor *, uint32_t context, const char *text, uint32_t cursor);
 void youmo_left(YoumoDoor *, uint32_t context);
 void youmo_reset(YoumoDoor *, uint32_t context);
-// After a key no engine answered: what the user is to be told; null: nothing.
+uint64_t youmo_tells_ms(void);
+// After a key no engine answered: what the user is to be told, for as long; null: nothing.
 const char *youmo_trouble(YoumoDoor *);
 
 #ifdef __cplusplus
