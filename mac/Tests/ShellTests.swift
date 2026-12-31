@@ -822,6 +822,15 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.suffix(2), ["clicked", "key 65514"])
     }
 
+    func testAVoiceKeyTheSystemDoesNotHaveDownIsNone() {
+        voiceKey(down: true)
+        voiceKey(down: false)
+        XCTAssertEqual(engine.said.filter { $0.hasPrefix("key") }, ["key 16777215", "key 65514"], "made up by the program")
+        around.modifiers = 0x80040
+        voiceKey(down: true)
+        XCTAssertEqual(engine.said.filter { $0.hasPrefix("key") }.last, "key 65514")
+    }
+
     func testTheModifiersHeldAreToldWithEveryAsking() {
         engine.spoken = Array(repeating: says(), count: 3)
         voiceKey(down: true)
