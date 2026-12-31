@@ -71,6 +71,10 @@ fn main() {
                 youmo_win_common::diag::note(|| "the tasks' folder is another user's".into());
                 std::process::exit(5)
             }
+            Err(install::Failed::Full) => {
+                youmo_win_common::diag::note(|| "the disk is full".into());
+                std::process::exit(7)
+            }
             Err(install::Failed::Other(e)) => Err(e),
         },
         ["done", how] => user::done(how, false),
@@ -98,11 +102,21 @@ fn failure(code: windows::core::HRESULT) -> i32 {
 
 #[cfg(all(test, windows))]
 mod tests {
-    use windows::Win32::Foundation::{E_ACCESSDENIED, E_FAIL};
+    use crate::install::Failed;
+    use windows::Win32::Foundation::{E_ACCESSDENIED, E_FAIL, ERROR_DISK_FULL};
+    use windows::core::Error;
 
     #[test]
     fn a_failure_never_ends_as_a_success() {
         assert_eq!(super::failure(windows::core::Error::empty().code()), E_FAIL.0);
         assert_eq!(super::failure(E_ACCESSDENIED), E_ACCESSDENIED.0);
+    }
+
+    #[test]
+    fn a_full_disk_is_told_from_other_failures() {
+        let full = std::io::Error::from_raw_os_error(ERROR_DISK_FULL.0 as i32);
+        assert!(matches!(Failed::from(Error::from(full)), Failed::Full));
+        assert!(matches!(Failed::from(Error::from(ERROR_DISK_FULL)), Failed::Full));
+        assert!(matches!(Failed::from(Error::from(E_FAIL)), Failed::Other(_)));
     }
 }

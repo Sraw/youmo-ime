@@ -3,6 +3,7 @@
 use crate::order::{self, Build, FLOOR};
 use crate::{files, folders, installed_name, version};
 use std::path::Path;
+use windows::Win32::Foundation::{ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL};
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
 use windows::core::{Error, Result};
 use youmo_win_common::engine::ENGINE;
@@ -26,12 +27,15 @@ pub enum Failed {
     BelowFloor,
     /// The tasks' folder is another user's, and stays so.
     Taken,
+    /// The disk is full.
+    Full,
     Other(Error),
 }
 
 impl From<Error> for Failed {
     fn from(e: Error) -> Failed {
-        Failed::Other(e)
+        let full = [ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL].iter().any(|f| f.to_hresult() == e.code());
+        if full { Failed::Full } else { Failed::Other(e) }
     }
 }
 

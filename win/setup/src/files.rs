@@ -12,7 +12,7 @@ use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{
-    E_FAIL, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, GENERIC_WRITE, HANDLE, LocalFree,
+    E_FAIL, ERROR_ACCESS_DENIED, ERROR_DISK_FULL, ERROR_SHARING_VIOLATION, GENERIC_WRITE, HANDLE, LocalFree,
 };
 use windows::Win32::Security::Authorization::{ConvertStringSidToSidW, SE_FILE_OBJECT, SetSecurityInfo};
 use windows::Win32::Security::{
@@ -336,11 +336,14 @@ fn put(place: &Place, build: &str, from: &Path, name: &str) -> Result<PathBuf> {
         return Ok(to);
     }
     let begun = checker().begin(from).ok().filter(|c| c.manifest().kind == PackKind::Text);
+    let need = begun.as_ref().map_or(0, |c| c.manifest().size());
     let written = begun.map(|c| c.write_to(&part));
     if !matches!(&written, Some(Ok(m)) if order::pack_name(&m.content_sha256()) == name) {
         diag::note(|| format!("the text pack that came: {written:?}"));
         let _ = fs::remove_file(&part);
-        return Err(E_FAIL.into());
+        // the refusal has no code, only the system's words
+        let full = matches!(&written, Some(Err(_))) && place.free() < need;
+        return Err(if full { ERROR_DISK_FULL.into() } else { E_FAIL.into() });
     }
     owned(&part)?;
     flushed(&part)?;
