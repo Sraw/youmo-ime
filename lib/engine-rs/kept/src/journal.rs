@@ -3,11 +3,12 @@
 //! numbers, a file for each process in the data group. Never a message, as one may quote what was typed or name a file:
 //! only the [class] the system's log has in public, which is no text of the user's. The engine's panics are counted here too.
 
-use std::fs::{File, Metadata, OpenOptions};
+use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, Once, PoisonError};
+use youmo_os_file::FileId;
 use youmo_typist::typist::Level;
 
 /// The process a journal is of: the app's or the keyboard's.
@@ -43,19 +44,9 @@ struct Open {
     dir: PathBuf,
     process: Process,
     file: File,
-    // which file it is: one cleared and made anew by another process is not this one
-    id: u64,
+    // one cleared and made anew by another process is not this one
+    id: FileId,
     long: u64,
-}
-
-#[cfg(unix)]
-fn id(m: &Metadata) -> u64 {
-    std::os::unix::fs::MetadataExt::ino(m)
-}
-
-#[cfg(not(unix))]
-fn id(_: &Metadata) -> u64 {
-    0
 }
 
 static OPEN: Mutex<Option<Open>> = Mutex::new(None);
@@ -72,14 +63,14 @@ fn appended(path: &Path) -> std::io::Result<File> {
 impl Open {
     fn at(dir: &Path, process: Process) -> std::io::Result<Open> {
         let file = appended(&dir.join(process.file()))?;
-        let m = file.metadata()?;
-        Ok(Open { dir: dir.to_path_buf(), process, file, id: id(&m), long: m.len() })
+        let (id, long) = (FileId::of(&file)?, file.metadata()?.len());
+        Ok(Open { dir: dir.to_path_buf(), process, file, id, long })
     }
 
     fn write(&mut self, line: &str) -> std::io::Result<()> {
         let path = self.dir.join(self.process.file());
         // the app cleared it, or the data was put back from a backup: into the file that is there now
-        if self.long >= HALF || std::fs::metadata(&path).map_or(true, |m| id(&m) != self.id) {
+        if self.long >= HALF || FileId::at(&path).map_or(true, |id| id != self.id) {
             if self.long >= HALF {
                 match std::fs::rename(&path, older(&path)) {
                     // cleared by the other process since: only a new file to open

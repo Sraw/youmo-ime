@@ -135,7 +135,8 @@ impl Kept {
         match fs::read(self.path(name)) {
             Ok(bytes) => Ok(Some(bytes)),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
-            Err(e) if e.kind() == ErrorKind::IsADirectory => Err(io::Error::new(ErrorKind::InvalidData, e)),
+            // Windows' own error for one is that of a file it does not give
+            Err(e) if self.path(name).is_dir() => Err(io::Error::new(ErrorKind::InvalidData, e)),
             Err(e) => Err(e),
         }
     }
