@@ -111,6 +111,7 @@ pub fn sweep(root: &Path, keeps: Option<&str>, stay: &[String]) -> bool {
 
 /// Deleted with all in it, what is in a folder before it: now, or what a program holds as Windows starts next.
 /// Of a link the link alone, wherever it leads.
+/// For what is under Program Files alone: where a user can write, a folder could be swapped for a link meanwhile.
 pub fn later(path: &Path) {
     if fs::symlink_metadata(path).is_ok_and(|m| m.is_dir()) {
         fs::read_dir(path).into_iter().flatten().flatten().for_each(|f| later(&f.path()));
