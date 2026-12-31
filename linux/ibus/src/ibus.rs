@@ -401,20 +401,24 @@ mod tests {
         // whether it was taken, and each signal told by then, as its name and its values
         fn key(&self, sym: char) -> (bool, Vec<(String, String)>) {
             let taken = self.call("ProcessKeyEvent", &(sym as u32, 0u32, 0u32)).unwrap();
-            let mut said = Vec::new();
-            while let Ok(m) = self.heard.recv_timeout(Duration::from_secs(5)) {
-                if m.message_type() != Type::Signal {
-                    // the answer: nothing of this key comes after it
-                    if m.primary_header().serial_num() == taken.primary_header().serial_num() {
-                        break;
-                    }
-                    continue;
-                }
+            let said = self.till(&taken).into_iter().map(|m| {
                 let name = m.header().member().unwrap().to_string();
-                let body = m.body();
-                said.push((name, body.deserialize::<Structure>().unwrap().to_string()));
+                (name, m.body().deserialize::<Structure>().unwrap().to_string())
+            });
+            (taken.body().deserialize().unwrap(), said.collect())
+        }
+
+        // the signals before that answer, which `heard` may have later than the call has it
+        fn till(&self, answer: &Message) -> Vec<Message> {
+            let mut said = Vec::new();
+            loop {
+                let m = self.heard.recv_timeout(Duration::from_secs(5)).unwrap();
+                if m.message_type() == Type::Signal {
+                    said.push(m);
+                } else if m.primary_header().serial_num() == answer.primary_header().serial_num() {
+                    return said;
+                }
             }
-            (taken.body().deserialize().unwrap(), said)
         }
     }
 
@@ -455,19 +459,17 @@ mod tests {
         let ibus = Daemon::new();
         let field = ("/org/freedesktop/IBus/InputContext_3", "gtk3-im:gedit");
         let told = |keys: &str, then: &str| {
-            ibus.call("FocusInId", &field).unwrap();
+            ibus.till(&ibus.call("FocusInId", &field).unwrap());
             // the last of them is answered late
             let (last, first) = keys.as_bytes().split_last().unwrap();
             first.iter().for_each(|k| _ = ibus.key(char::from(*k)));
-            while ibus.heard.try_recv().is_ok() {}
             let call = |what: &str| Message::method_call(&*ibus.engine, what.to_owned()).unwrap();
             ibus.bus.send(&call("ProcessKeyEvent").build(&(u32::from(*last), 0u32, 0u32)).unwrap()).unwrap();
             let secret = (ENGINE, "ContentType", Value::from((8u32, 0u32)));
             let then = if then == "Set" { call(then).build(&secret) } else { call(then).build(&()) };
             ibus.bus.send(&then.unwrap()).unwrap();
-            ibus.call("Ping", &()).unwrap();
-            let names = ibus.heard.try_iter().filter(|m| m.message_type() == Type::Signal);
-            names
+            ibus.till(&ibus.call("Ping", &()).unwrap())
+                .iter()
                 .map(|m| m.header().member().unwrap().to_string())
                 .filter(|n| n != "RegisterProperties")
                 .collect::<Vec<_>>()
