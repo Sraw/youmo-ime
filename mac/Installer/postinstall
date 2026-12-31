@@ -10,17 +10,18 @@ settings=幽默输入法设置.app input=幽默输入法.app
 programs="$root/Applications" methods="$root/Library/Input Methods"
 
 /bin/mkdir -p "$methods"
+# macOS starts no input method that was not there as the login began: the settings program says so in the logins there are now.
+# Asked in $new, which only root writes: any program of an administrator's may change what lies in $programs.
+first=$(/usr/bin/xattr -p io.github.sraw.youmo.first "$methods/$input" 2>/dev/null)
+user=$(/usr/bin/stat -f %u /dev/console)
+if [ ! -e "$methods/$input" ]; then
+  first=$("$new/$settings/Contents/MacOS/youmo-settings" logins)
+  [ -n "$first" ] || if [ "$user" = 0 ]; then first=none; else first=unknown; fi
+fi
 # the settings program first: an old one still open sees that it is old, and does not ask the new engine to leave
 if ! ./place "$new" || ! ./place "$new/$settings" "$programs/$settings"; then
   /bin/rm -rf "$ours"
   exit 1
-fi
-# macOS starts no input method that was not there as the login began: the settings program says so in the logins there are now
-first=$(/usr/bin/xattr -p io.github.sraw.youmo.first "$methods/$input" 2>/dev/null)
-user=$(/usr/bin/stat -f %u /dev/console)
-if [ ! -e "$methods/$input" ]; then
-  first=$("$programs/$settings/Contents/MacOS/youmo-settings" logins)
-  [ -n "$first" ] || if [ "$user" = 0 ]; then first=none; else first=unknown; fi
 fi
 [ -z "$first" ] || /usr/bin/xattr -w io.github.sraw.youmo.first "$first" "$new/$input"
 if ! ./place "$new/$input" "$methods/$input"; then
