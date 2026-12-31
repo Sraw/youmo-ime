@@ -191,7 +191,8 @@ fn a_pack_put_in_that_is_as_new_as_the_shared_one_is_used_after_a_restart_too() 
     std::fs::write(&shared, pack(TEXT_MIN_VERSION + 1, b"shared")).unwrap();
     h.shared = Some(shared.clone());
     h.start(0, WAIT).unwrap().close(1_000).unwrap();
-    put_in(&root, &pack(TEXT_MIN_VERSION, b"old"));
+    // of another length: two written within one tick of the clock are told apart by that alone
+    put_in(&root, &pack(TEXT_MIN_VERSION, b"an old one"));
     assert!(h.dropped().unwrap()().unwrap_err().contains("older"));
     put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"own"));
     let own = h.dropped().unwrap()().unwrap();
