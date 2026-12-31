@@ -114,7 +114,7 @@ XMODIFIERS=@im=fcitx
 | openSUSE | `sudo zypper remove fcitx5-youmo youmo` |
 | Arch | `sudo pacman -R fcitx5-youmo-bin youmo-bin` |
 
-以后也不用 fcitx5 了，把安装时为它做的也改回来，做过哪项改哪项：删掉 `im-config` 写的 `~/.xinputrc`，删掉 `~/.config/autostart/org.fcitx.Fcitx5.desktop`，去掉 `/etc/environment` 里加的三行，KDE 的「虚拟键盘」选回「无」，然后注销再登录。
+以后也不用 fcitx5 了，把安装时为它做的也改回来，做过哪项改哪项：删掉 `im-config` 写的 `~/.xinputrc`，删掉 `~/.config/autostart/org.fcitx.Fcitx5.desktop`，去掉 `/etc/environment` 里加的三行，Fedora 上卸载 `fcitx5-autostart`，KDE 的「虚拟键盘」选回「无」，然后注销再登录。
 
 学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹，用过内部测试版（版本号带 `test`）的还有 `~/.local/state/youmo`；同一台电脑上每个用户各有一份。
 

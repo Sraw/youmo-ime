@@ -169,7 +169,8 @@ END
     [ ! -f installer ] || also=(--disk "$(cat installer):ro")
     # Its screen listens on every address, under a password Tart makes anew each time. From another machine the port took
     # the connection and gave no byte, where from this one it greets at once; to be tried again once Tart or macOS changed.
-    if ! tart list | awk -v me=$name '$2 == me {print $NF}' | grep -q running; then
+    list=$(tart list)
+    if ! awk -v me=$name '$2 == me {print $NF}' <<<"$list" | grep -q running; then
       cores=$(($(sysctl -n hw.ncpu) - $(sysctl -n vm.loadavg | awk '{print int($3)}')))
       spare=$(vm_stat | awk '/page size/ {size = $8} /^Pages (free|inactive|speculative|purgeable)/ {n += $NF} END {print int(n * size / 1048576)}')
       # 4 GB are the Mac's
@@ -211,7 +212,7 @@ END
     machine 'sudo systemctl poweroff' || true
     for _ in $(seq 60); do
       # one that Tart does not tell of is not down
-      list=$(tart list) || { sleep 2; continue; }
+      list=$(tart list) && grep -q '^Source' <<<"$list" || { sleep 2; continue; }
       awk -v me=$name '$2 == me {print $NF}' <<<"$list" | grep -q running || exit 0
       sleep 2
     done
