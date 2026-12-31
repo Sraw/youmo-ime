@@ -272,7 +272,7 @@ fn tell(bus: &Connection, says: Vec<(u32, Say)>) -> zbus::Result<()> {
                 send(signal("RegisterProperties")?.build(&(menu(chinese, &lines),)))?;
             }
             Say::Key(sym, code) => {
-                for released in [0, 1 << 30] {
+                for released in [0u32, 1 << 30] {
                     send(signal("ForwardKeyEvent")?.build(&(sym, code, released)))?;
                 }
             }
@@ -402,6 +402,15 @@ mod tests {
             loop {
                 let m = self.heard.recv_timeout(Duration::from_secs(5)).unwrap();
                 if m.message_type() == Type::Signal {
+                    // IBus reads another type as nothing, or as noughts
+                    let wanted = match m.header().member().unwrap().as_str() {
+                        "CommitText" | "RegisterProperties" => "v",
+                        "UpdatePreeditText" => "vubu",
+                        "UpdateAuxiliaryText" | "UpdateLookupTable" => "vb",
+                        "ForwardKeyEvent" => "uuu",
+                        other => panic!("{other}"),
+                    };
+                    assert_eq!(m.body().signature().to_string_no_parens(), wanted, "{m:?}");
                     said.push(m);
                 } else if m.primary_header().serial_num() == answer.primary_header().serial_num() {
                     return said;
@@ -423,6 +432,8 @@ mod tests {
         let (_, said) = ibus.key(' ');
         assert_eq!(names(&said), ["CommitText", "UpdatePreeditText", "UpdateLookupTable"]);
         assert!(said[0].1.contains("你"), "{said:?}");
+        let (_, said) = ibus.key('"');
+        assert_eq!(names(&said), ["CommitText", "ForwardKeyEvent", "ForwardKeyEvent"]);
         kind((8, 0)).unwrap();
         assert_eq!(ibus.key('n'), (false, Vec::new()), "a password's");
         assert!(ibus.call("NoSuchCall", &()).is_err());

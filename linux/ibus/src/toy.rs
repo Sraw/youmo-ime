@@ -100,6 +100,14 @@ impl World {
                     std::thread::sleep(SLOW);
                     (commit, taken) = (if self.typed.is_empty() { "，".into() } else { self.word() }, true);
                 }
+                // a pair, and the cursor between
+                Ok(b'"') => {
+                    let shown =
+                        Shown {
+                            taken: true, commit: "“”".into(), cursor_back: 1, chinese: true, ..Shown::default()
+                        };
+                    return Answer::Shown(shown);
+                }
                 Ok(b' ') if !self.typed.is_empty() => (commit, taken) = (self.word(), true),
                 Err(_) if key.sym == 0xffe1 => {
                     self.english = !self.english;
