@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 const LAST: &str = "Youmo";
+const OPEN: &str = "open-";
 // a build's folder and the longest name in it still fit what Windows allows a path
 const LONGEST: usize = 150;
 
@@ -68,12 +69,18 @@ fn is_in(path: &Path, folder: &Path) -> bool {
     lower(path).starts_with(lower(folder))
 }
 
+/// Whether this is what [Place::open] had open as the power went: Windows deletes it with its handle, and only then.
+fn is_left_open(name: &str, bytes: u64) -> bool {
+    let number = name.strip_prefix(OPEN).unwrap_or_default();
+    bytes == 0 && !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())
+}
+
 #[cfg(windows)]
 pub use win::{Place, made, true_place};
 
 #[cfg(windows)]
 mod win {
-    use super::{Refused, is_in};
+    use super::{OPEN, Refused, is_in, is_left_open};
     use std::fs::{self, File};
     use std::os::windows::fs::OpenOptionsExt;
     use std::os::windows::io::AsRawHandle;
@@ -183,14 +190,22 @@ mod win {
             // before anything is put into it, and again once nothing above it is renamed any more
             let ours = || Held::folder(path)?.administrators();
             drop(ours()?);
-            let name = path.join(format!("open-{}", std::process::id()));
+            let name = path.join(format!("{OPEN}{}", std::process::id()));
             let mut open = File::options();
             open.write(true).create_new(true).share_mode(0).custom_flags(FILE_FLAG_DELETE_ON_CLOSE.0);
             let file = open.open(&name)?;
             if !true_path(&file)?.as_os_str().eq_ignore_ascii_case(name.as_os_str()) {
                 return Err(refused());
             }
-            Ok(Place { path: path.to_owned(), held: ours()?, file: Some(file), above: Vec::new() })
+            let held = ours()?;
+            for left in fs::read_dir(path).into_iter().flatten().flatten() {
+                let bytes = left.metadata().ok().filter(|m| m.is_file()).map(|m| m.len());
+                // one in use stays: it is shared with nobody
+                if bytes.is_some_and(|bytes| is_left_open(&left.file_name().to_string_lossy(), bytes)) {
+                    let _ = fs::remove_file(left.path());
+                }
+            }
+            Ok(Place { path: path.to_owned(), held, file: Some(file), above: Vec::new() })
         }
 
         /// The one under Program Files, where the folders above are Windows' own.
@@ -226,6 +241,17 @@ mod win {
                     Err(why)
                 }
             }
+        }
+
+        /// How many folders above it were made with it.
+        pub fn above(&self) -> u32 {
+            self.above.len() as u32
+        }
+
+        /// So many above it were made with it, by an installer that ended since.
+        pub fn made_with(self, above: u32) -> Place {
+            let above = self.path.ancestors().skip(1).take(above as usize).map(Path::to_owned).collect();
+            Place { above, ..self }
         }
 
         /// By the volume's own name.
@@ -291,7 +317,15 @@ mod win {
             assert!(fs::rename(root.join("new"), root.join("old")).is_err());
             place.leave();
             assert!(path.join("in").is_file(), "it is not empty");
+            // the power went while two had it, and one has it now
+            fs::write(path.join("open-1"), "").unwrap();
+            fs::write(path.join("open-2"), "x").unwrap();
+            let other = File::options().write(true).create_new(true).share_mode(0).open(path.join("open-3")).unwrap();
             assert!(Place::make(&path).is_ok(), "ours");
+            let there = ["open-1", "open-2", "open-3"].map(|n| path.join(n).exists());
+            assert_eq!(there, [false, true, true]);
+            drop(other);
+            assert_eq!(fs::read_dir(&path).unwrap().count(), 3, "its own went with it");
             let theirs = root.join(r"theirs\Youmo");
             fs::create_dir_all(&theirs).unwrap();
             fs::write(theirs.join("photo"), "x").unwrap();
@@ -301,6 +335,16 @@ mod win {
             fs::remove_file(theirs.join("photo")).unwrap();
             Place::make(&theirs).unwrap_or_else(|e| panic!("{e:?}")).leave();
             assert!(!theirs.exists());
+            // an installer that fails is another process than the one that made the place
+            let deep = root.join(r"a\b\Youmo");
+            let above = Place::make(&deep).unwrap_or_else(|e| panic!("{e:?}")).above();
+            assert_eq!(above, 2);
+            Place::open(&deep).unwrap().made_with(above).leave();
+            assert!(!root.join("a").exists() && root.exists());
+            fs::create_dir(root.join("a")).unwrap();
+            let above = Place::make(&deep).unwrap_or_else(|e| panic!("{e:?}")).above();
+            Place::open(&deep).unwrap().made_with(above).leave();
+            assert!(root.join("a").exists() && !root.join(r"a\b").exists(), "it was there before");
             fs::remove_dir_all(&root).unwrap();
         }
     }
@@ -327,6 +371,16 @@ mod tests {
             ["", "Youmo", r"\\nas\share", r"\\?\D:\a", "D:a", r"D:\a\..\b", r"D:\a?", r"D:\a\\b", r"DD:\a", &long]
         {
             assert_eq!(chosen(text), Err(Refused::Path), "{text}");
+        }
+    }
+
+    #[test]
+    fn only_an_empty_file_of_that_name_was_left_open() {
+        assert!(is_left_open("open-3668", 0));
+        for (name, bytes) in
+            [("open-3668", 1), ("open-", 0), ("open-3668.txt", 0), ("open-x", 0), ("reopen-1", 0), ("3668", 0)]
+        {
+            assert!(!is_left_open(name, bytes), "{name}");
         }
     }
 

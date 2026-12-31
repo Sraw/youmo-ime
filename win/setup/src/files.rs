@@ -201,7 +201,7 @@ fn ready(own: &Path, files: u64, pack: Option<(&str, u64)>, text: &str) -> std::
         }
         flushed(&own.join(LIST))
     };
-    let record = |top: String| installed::record(&build, &folder, &format!(r"{top}\{build}"));
+    let record = |top: String| installed::record(&build, &folder, &format!(r"{top}\{build}"), place.above());
     if place.on_volume().and_then(record).and_then(|()| made()).is_err() {
         taken(&place, &build, &listed(own));
         place.leave();
@@ -345,7 +345,9 @@ pub fn drop_this() -> Result<()> {
     if installed::folder().is_some_and(|f| same(&f, &own)) {
         return Ok(());
     }
-    let place = open_of(&build)?;
+    // asked before its record goes
+    let above = installed::above_of(&build);
+    let place = open_of(&build)?.made_with(above);
     let gone = taken(&place, &build, &listed(&own));
     diag::note(|| format!("not installed; all of it gone: {gone}"));
     if is_fixed(&place) {

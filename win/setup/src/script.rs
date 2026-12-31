@@ -39,6 +39,12 @@ fn misused(script: &str) -> Vec<String> {
 }
 
 #[test]
+fn a_place_that_will_not_do_is_said_and_not_greyed_out() {
+    let page = SCRIPT.split("!insertmacro MUI_PAGE_DIRECTORY").next().unwrap();
+    assert!(page.lines().any(|l| l.trim() == "!define MUI_DIRECTORYPAGE_VERIFYONLEAVE"));
+}
+
+#[test]
 fn what_the_page_writes_into_is_read_only_to_ask_for_the_place() {
     assert_eq!(misused(SCRIPT), Vec::<String>::new());
     let page = "!define MUI_DIRECTORYPAGE_VARIABLE $Chosen\n";

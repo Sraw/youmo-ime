@@ -18,6 +18,7 @@ const BUILDS: &str = r"SOFTWARE\Youmo\Builds";
 const PLACE: &str = "Place";
 const VOLUME: &str = "Volume";
 const PACK: &str = "Pack";
+const ABOVE: &str = "Above";
 const FOLDER: &str = "Folder";
 // the installer reads them too
 const FLOOR: &str = "Floor";
@@ -55,12 +56,18 @@ pub fn volume_of(build: &str) -> Option<String> {
 
 /// The installer's, before anything points to the build: its engine and settings program will be in `place`, which is
 /// `volume` by the volume's own name. On the disk before the first file is: after a power cut a build that is not written
-/// down is taken for another Windows'.
-pub fn record(build: &str, place: &Path, volume: &str) -> Result<()> {
+/// down is taken for another Windows'. `above`: how many folders above the place it made for it.
+pub fn record(build: &str, place: &Path, volume: &str, above: u32) -> Result<()> {
     let key = of_build_to_change(build)?;
     key.set_text(VOLUME, volume)?;
     key.set_text(PLACE, &place.to_string_lossy())?;
+    key.set_number(ABOVE, above)?;
     key.flush()
+}
+
+pub fn above_of(build: &str) -> u32 {
+    let key = Key::open(HKEY_LOCAL_MACHINE, &format!(r"{BUILDS}\{build}"), View::Bits64);
+    key.ok().and_then(|k| k.number(ABOVE)).unwrap_or(0)
 }
 
 pub fn set_pack(build: &str, pack: &Path) -> Result<()> {

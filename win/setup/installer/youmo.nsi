@@ -42,6 +42,9 @@ Var Open
 ; 1: the build there is knows only of engines under Program Files
 Var Reopen
 Var Lock
+; the megabytes of the text pack that goes to another place with it, and what is said of them
+Var Moves
+Var Along
 
 !define MUI_ICON "../../tsf-win/icon.ico"
 !define MUI_PAGE_HEADER_TEXT "$(Title)"
@@ -55,7 +58,9 @@ Var Lock
 
 !define MUI_PAGE_HEADER_TEXT "$(Where)"
 !define MUI_PAGE_HEADER_SUBTEXT "$(Nothing)"
-!define MUI_DIRECTORYPAGE_TEXT_TOP "$(WhereText)"
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(WhereText)$Along"
+; else NSIS greys the button out for a place it does not like, and does not say why
+!define MUI_DIRECTORYPAGE_VERIFYONLEAVE
 !define MUI_DIRECTORYPAGE_TEXT_DESTINATION "$(Folder)"
 !define MUI_DIRECTORYPAGE_VARIABLE $Chosen
 !define MUI_PAGE_CUSTOMFUNCTION_PRE place
@@ -121,8 +126,17 @@ LangString DoBack ${ZH} "换回(&G)"
 LangString DoBack ${EN} "&Go back"
 LangString Where ${ZH} "装在哪里"
 LangString Where ${EN} "Where to install"
+!ifdef PACK
+; as youmo-setup counts it: the text pack is there twice for a while
+!define /math ROOMMB ${FILESMB} + ${PACKMB}
+LangString WhereText ${ZH} "输入法和文字包放在这个文件夹里的 Youmo 中，占 ${MEGABYTES} MB，装的时候要有 ${ROOMMB} MB 空位。另有几 MB 固定放在 C:\Program Files\Youmo：每个程序都要加载它，不能放别处。"
+LangString WhereText ${EN} "The input method and its text pack go into Youmo in this folder: ${MEGABYTES} MB, with ${ROOMMB} MB free while installing. A few MB always go to C:\Program Files\Youmo, as every program loads them from there."
+!else
 LangString WhereText ${ZH} "输入法和文字包放在这个文件夹里的 Youmo 中，需要 ${MEGABYTES} MB。另有几 MB 固定放在 C:\Program Files\Youmo：每个程序都要加载它，不能放别处。"
 LangString WhereText ${EN} "The input method and its text pack go into Youmo in this folder (${MEGABYTES} MB). A few MB always go to C:\Program Files\Youmo, as every program loads them from there."
+!endif
+LangString MovesAlong ${ZH} "换到别的文件夹时，现在的文字包一起搬过去，再要 $Moves MB。"
+LangString MovesAlong ${EN} " In another folder the text pack there is now moves along: $Moves MB more."
 LangString Folder ${ZH} "位置"
 LangString Folder ${EN} "Folder"
 LangString Nothing ${ZH} " "
@@ -206,6 +220,7 @@ FunctionEnd
 Function before
   StrCpy $Root "$PROGRAMFILES64\Youmo"
   StrCpy $Chosen $Root
+  StrCpy $Moves ""
   StrCpy $How "new"
   StrCpy $Asks 1
   ReadRegStr $0 HKLM "SOFTWARE\Youmo" "Folder"
@@ -231,6 +246,17 @@ Function before
     ${If} $2 != ""
       StrCpy $Reopen 0
       ${WordFind} $2 "\" "-2{*" $Chosen
+!ifndef PACK
+      ClearErrors
+      ReadRegStr $2 HKLM "SOFTWARE\Youmo\Builds\$1" "Pack"
+      FileOpen $4 $2 r
+      ${IfNot} ${Errors}
+        FileSeek $4 0 END $Moves
+        FileClose $4
+        IntOp $Moves $Moves / 1048576
+        IntOp $Moves $Moves + 1
+      ${EndIf}
+!endif
       ${If} $How != "again"
         StrCpy $Asks 0
       ${EndIf}
@@ -282,6 +308,9 @@ FunctionEnd
 Function place
   ${If} $Asks == 0
     Abort
+  ${EndIf}
+  ${If} $Moves != ""
+    StrCpy $Along "$(MovesAlong)"
   ${EndIf}
 FunctionEnd
 
