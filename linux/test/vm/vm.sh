@@ -7,10 +7,11 @@
 #                              the Mac has less than 20 GB of disk
 #   vm.sh containers           docker in it, for ../box.sh (YOUMO_LINUX_HOST=vm)
 #   vm.sh ssh <command>        as its user, who may do all by sudo
-# The state (keys, the password, the address of its screen) is in $YOUMO_VM, by default ~/.cache/youmo-linux-vm.
+# The state (keys, the password, the address of its screen) is in $YOUMO_VM, by default ~/.cache/youmo-linux-vm; a machine
+# of another name, $YOUMO_NAME, has another.
 set -euo pipefail
 export YOUMO_VM=${YOUMO_VM:-$HOME/.cache/youmo-linux-vm}
-name=youmo-linux
+name=${YOUMO_NAME:-youmo-linux}
 here=$(cd "$(dirname "$0")" && pwd)
 umask 077
 mkdir -p "$YOUMO_VM"
@@ -176,7 +177,8 @@ END
         --vnc-experimental --no-audio --no-clipboard --disk "$YOUMO_VM/seed.iso:ro" ${also[@]+"${also[@]}"} $name >log 2>&1 &)
       rm -f stopped
     fi
-    pgrep -f '[v]m\.sh guard' >/dev/null || (nohup "$here/vm.sh" guard >guard.log 2>&1 </dev/null &)
+    # the one of a machine that was before still runs for two minutes
+    pgrep -f "[v]m\.sh guard $name\$" >/dev/null || (nohup "$here/vm.sh" guard "$name" >guard.log 2>&1 </dev/null &)
     if [ -f installer ]; then
       sleep 5
       grep -o 'vnc://[^ ]*' log | tail -1 >screen
