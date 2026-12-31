@@ -84,7 +84,9 @@ hears() {
 quietly() { hears "$@" || refuse "$said"; }
 
 [ -n "$built" ] || for part in rust app settings; do "$MAC/tools/build.sh" $part >&2; done
-[ -n "$untried" ] || [ ! -e "$MAC/build/幽默输入法.app/Contents/MacOS/youmo-voice" ] || refuse "built with VOICE: --untried alone"
+# made-up words; one that recognizes has what tells speech from silence
+[ -n "$untried" ] || [ ! -e "$MAC/build/幽默输入法.app/Contents/MacOS/youmo-voice" ] ||
+  [ -e "$MAC/build/幽默输入法.app/Contents/Resources/silero_vad.ort" ] || refuse "built with VOICE=fake: --untried alone"
 . "$MAC/tools/version.sh"
 
 # all but the packages of other runs

@@ -198,15 +198,21 @@ class Script(unittest.TestCase):
         self.assertIn("not tried", out)
         self.assertNotIn("try-package", said)
 
-    def test_made_up_words_or_the_microphones_trial_are_for_nobody_else(self):
+    def test_made_up_words_are_for_nobody_else(self):
         (self.tree / "mac/build/幽默输入法.app/Contents/MacOS/youmo-voice").write_text("1")
         (self.dir / "pack").write_text("1")
         (self.dir / "guest.pw").write_text("1")
         code, out, said = self.package(tried=f"--try {self.dir}/pack", YOUMO_VM=str(self.dir))
         self.assertNotEqual(code, 0)
-        self.assertIn("built with VOICE", out)
+        self.assertIn("built with VOICE=fake", out)
         code, out, said = self.package()
         self.assertEqual(code, 0, out)
+        resources = self.tree / "mac/build/幽默输入法.app/Contents/Resources"
+        resources.mkdir(exist_ok=True)
+        (resources / "silero_vad.ort").write_text("1")
+        code, out, said = self.package(tried=f"--try {self.dir}/pack", YOUMO_VM=str(self.dir))
+        self.assertEqual(code, 0, out)
+        self.assertIn("try-package.py", said)
 
     def test_signed_with_the_two_given_and_sent_to_apple_where_asked(self):
         given = ["--sign", "--app-identity", f"Developer ID Application: {WHO}", "--installer-identity", "C" * 40]
