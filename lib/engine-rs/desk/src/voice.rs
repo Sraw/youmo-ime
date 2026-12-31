@@ -40,7 +40,7 @@ pub fn key(computer: Computer, set: &str) -> i32 {
     match set {
         "None" => 0,
         "RightCtrl" => CTRL_R,
-        // in Windows' programs an Alt alone is their menu's and never comes to the text service
+        // in Windows' programs an Alt alone opens the menu, and no talk began with it
         "RightAlt" if computer != Computer::Windows => ALT_R,
         // no Mac has a right Control; this is its right Option
         _ if mac => ALT_R,
