@@ -395,7 +395,7 @@ class ThroughIBus:
         self.fcitx = fcitx
         self.path = self._ask("/org/freedesktop/IBus", "org.freedesktop.IBus", "CreateInputContext",
                               GLib.Variant("(s)", ("gnome-shell",)))[0]
-        self.call("SetCapabilities", GLib.Variant("(u)", (1 | 8,)))
+        self.call("SetCapabilities", GLib.Variant("(u)", (1 | 8 | 32,)))
 
     def _ask(self, path, interface, method, args=None):
         return self.fcitx.bus.call_sync("org.fcitx.Fcitx5", path, interface, method, args, None, 0, 5000)
@@ -406,6 +406,12 @@ class ThroughIBus:
     def kind(self, purpose=0, hints=0):
         self._ask(self.path, "org.freedesktop.DBus.Properties", "Set",
                   GLib.Variant("(ssv)", ("org.freedesktop.IBus.InputContext", "ContentType", GLib.Variant("(uu)", (purpose, hints)))))
+        # which GNOME's shell tells of again and again
+        self.call("SetCursorLocation", GLib.Variant("(iiii)", (10, 10, 1, 20)))
+
+    def holds(self, text):
+        said = GLib.Variant("(sa{sv}sv)", ("IBusText", {}, text, GLib.Variant("(sa{sv}av)", ("IBusAttrList", {}, []))))
+        self.call("SetSurroundingText", GLib.Variant("(vuu)", (said, len(text), len(text))))
 
     def type(self, text):
         """Which of them were taken."""
@@ -416,3 +422,27 @@ class ThroughIBus:
                     taken += c
             pump(0.01)
         return taken
+
+
+_SHELL = """<node><interface name="org.gnome.Shell"><property name="OverviewActive" type="b" access="read"/></interface>
+<interface name="org.gnome.Shell.Introspect"><method name="GetRunningApplications"><arg type="a{sa{sv}}" direction="out"/>
+</method></interface></node>"""
+
+
+def shell_with(program):
+    """This process as GNOME's shell and its portal, which says to the shell's question that `program` is in front: from
+    5.1.22 on fcitx5 has a context of its own for it then. Before the Fcitx."""
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    node = Gio.DBusNodeInfo.new_for_xml(_SHELL)
+    running = GLib.Variant("(a{sa{sv}})", ({program: {"active-on-seats": GLib.Variant("as", ["seat0"])}},))
+    for path, interface in zip(("/org/gnome/Shell", "/org/gnome/Shell/Introspect"), node.interfaces):
+        bus.register_object(path, interface, lambda *call: call[-1].return_value(running), lambda *_: GLib.Variant("b", False), None)
+    for name in "org.gnome.Shell", "org.gnome.Shell.Introspect", "org.freedesktop.impl.portal.desktop.gnome":
+        bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+                      GLib.Variant("(su)", (name, 4)), None, 0, 2000)
+
+    def asks():
+        bus.call("org.gnome.Shell.Introspect", "/org/gnome/Shell/Introspect", "org.gnome.Shell.Introspect",
+                 "GetRunningApplications", None, None, 0, 2000, None, None)
+        pump(0.1)
+    return asks

@@ -5,6 +5,7 @@
 #include <fcitx-config/option.h>
 #include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/dbus/message.h>
+#include <fcitx-utils/dbus/servicewatcher.h>
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/trackableobject.h>
@@ -28,9 +29,10 @@
 
 #include <algorithm>
 #include <exception>
+#include <functional>
 #include <memory>
-#include <set>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 // fcitx5's own header of it is in a package that nothing else here needs
@@ -138,55 +140,108 @@ bool startEngine() {
     }
 }
 
-// GNOME's Wayland session has fcitx5 for its IBus. Qt says there by a hint alone that a field is a password's, and fcitx5
-// (5.1.22 still) passes that hint over: the field is made a password's here, before anything more is said of it.
-class Hidden {
+// What a program says through IBus of the kind of its field, heard here as well. GNOME's Wayland session has fcitx5 for its
+// IBus, Qt says there by a hint alone that a field is a password's, and fcitx5 (5.1.25 still) passes over that hint and
+// over the private one. It is kept here, not in fcitx5's own flags, which it writes anew at each key.
+class Kinds {
 public:
-    explicit Hidden(Instance *instance) : instance_(instance) {
-        if (auto *dbus = instance->addonManager().addon("dbus", true)) {
-            heard_ = dbus->call<IDBusModule::bus>()->addFilter([this](dbus::Message &message) {
-                hear(message);
-                return false;
-            });
+    // `changed`: what is said of the field in front is another now
+    Kinds(Instance *instance, std::function<void()> changed) : changed_(std::move(changed)) {
+        auto *dbus = instance->addonManager().addon("dbus", true);
+        auto *bus = dbus == nullptr ? nullptr : dbus->call<IDBusModule::bus>();
+        if (bus == nullptr) {
+            return;
         }
+        watcher_ = std::make_unique<dbus::ServiceWatcher>(*bus);
+        heard_ = bus->addFilter([this](dbus::Message &message) {
+            try {
+                hear(message);
+            } catch (const std::exception &) {
+                // fcitx5 goes on without what this one said
+            }
+            return false;
+        });
     }
 
+    bool secret(const InputContext *ic) const { return of(ic).secret; }
+    bool isPrivate(const InputContext *ic) const { return of(ic).isPrivate; }
+
 private:
+    struct Kind {
+        bool secret = false, isPrivate = false;
+        std::shared_ptr<dbus::ServiceWatcherEntry> gone;
+    };
+
+    const Kind &of(const InputContext *ic) const {
+        static const Kind ordinary;
+        const auto kind = ic->frontend() == std::string("ibus") ? kinds_.find(focused_) : kinds_.end();
+        return kind == kinds_.end() ? ordinary : kind->second;
+    }
+
     void hear(dbus::Message &message) {
         const auto path = message.path();
         if (message.type() != dbus::MessageType::MethodCall || path.rfind("/org/freedesktop/IBus/InputContext_", 0) != 0) {
             return;
         }
         const auto method = message.member();
-        if (method == "Set") {
-            constexpr uint32_t HIDDEN_TEXT = 1 << 12;
+        if (method == "FocusIn" || method == "ProcessKeyEvent") {
+            // fcitx5 gives the focus to one that has a key without it
+            focused_ = path;
+        } else if (method == "FocusOut" && focused_ == path) {
+            focused_.clear();
+        } else if (method == "Destroy") {
+            kinds_.erase(path);
+        } else if (method == "Set") {
             std::string interface, property;
-            dbus::DBusStruct<uint32_t, uint32_t> kind;
             message >> interface >> property;
             if (property == "ContentType") {
-                message >> dbus::Container(dbus::Container::Type::Variant, dbus::Signature("(uu)")) >> kind >>
-                    dbus::ContainerEnd();
-                if (message && (std::get<1>(kind) & HIDDEN_TEXT) != 0) {
-                    hidden_.insert(path);
-                } else {
-                    hidden_.erase(path);
-                }
+                told(path, message);
             }
             message.rewind();
-            return;
-        }
-        if (method == "FocusIn" || method == "FocusInId" || (method == "ProcessKeyEvent" && focused_.empty())) {
-            focused_ = path;
-        }
-        auto *ic = instance_->lastFocusedInputContext();
-        if (method.rfind("FocusIn", 0) != 0 && path == focused_ && hidden_.count(path) != 0 && ic != nullptr &&
-            ic->frontend() == std::string("ibus")) {
-            ic->setCapabilityFlags(ic->capabilityFlags() | CapabilityFlag::Password);
         }
     }
 
-    Instance *const instance_;
-    std::set<std::string> hidden_;
+    void told(const std::string &path, dbus::Message &message) {
+        // IBus's: PASSWORD and PIN of the purposes, PRIVATE and HIDDEN_TEXT of the hints
+        constexpr uint32_t PASSWORD = 8, PIN = 9, PRIVATE = 1 << 11, HIDDEN_TEXT = 1 << 12;
+        dbus::DBusStruct<uint32_t, uint32_t> said;
+        message >> dbus::Container(dbus::Container::Type::Variant, dbus::Signature("(uu)")) >> said >> dbus::ContainerEnd();
+        if (!message) {
+            return;
+        }
+        const auto purpose = std::get<0>(said), hints = std::get<1>(said);
+        const bool secret = purpose == PASSWORD || purpose == PIN || (hints & HIDDEN_TEXT) != 0;
+        const bool isPrivate = (hints & PRIVATE) != 0;
+        const auto known = kinds_.find(path);
+        const bool was = known != kinds_.end();
+        if (was ? known->second.secret == secret && known->second.isPrivate == isPrivate : !secret && !isPrivate) {
+            return;
+        }
+        if (!secret && !isPrivate) {
+            kinds_.erase(known);
+        } else {
+            auto &kind = kinds_[path];
+            kind.secret = secret;
+            kind.isPrivate = isPrivate;
+            if (!was) {
+                // a program that ends says nothing more of its fields
+                kind.gone = watcher_->watchService(
+                    message.sender(), [this, path](const std::string &, const std::string &, const std::string &now) {
+                        if (now.empty()) {
+                            kinds_.erase(std::string(path));
+                        }
+                    });
+            }
+        }
+        if (path == focused_) {
+            changed_();
+        }
+    }
+
+    const std::function<void()> changed_;
+    std::unique_ptr<dbus::ServiceWatcher> watcher_;
+    // of those that are not ordinary, by their path
+    std::unordered_map<std::string, Kind> kinds_;
     std::string focused_;
     std::unique_ptr<dbus::Slot> heard_;
 };
@@ -231,6 +286,9 @@ public:
 
     void keyEvent(const InputMethodEntry &, KeyEvent &event) override {
         auto *ic = event.inputContext();
+        if (kinds_.secret(ic)) {
+            return;
+        }
         const Key raw = event.rawKey();
         if ((raw.sym() == FcitxKey_Shift_L || raw.sym() == FcitxKey_Shift_R) && fcitxSwitchesByShift()) {
             return;
@@ -346,7 +404,8 @@ private:
         const CapabilityFlags address{CapabilityFlag::Url, CapabilityFlag::Email, CapabilityFlag::Digit,
                                       CapabilityFlag::Number, CapabilityFlag::Dialable};
         const auto program = ic->program();
-        const YoumoField field{is.test(CapabilityFlag::Password), is.test(CapabilityFlag::Sensitive),
+        const YoumoField field{is.test(CapabilityFlag::Password) || kinds_.secret(ic),
+                               is.test(CapabilityFlag::Sensitive) || kinds_.isPrivate(ic),
                                is.testAny(address), is.test(CapabilityFlag::Terminal), program.c_str()};
         focused_ = idOf(ic);
         if (youmo_focus(door_, focused_, &field)) {
@@ -359,7 +418,8 @@ private:
         const auto is = ic->capabilityFlags();
         const CapabilityFlags unread{CapabilityFlag::Password, CapabilityFlag::Sensitive, CapabilityFlag::Terminal};
         const auto &text = ic->surroundingText();
-        if (is.test(CapabilityFlag::SurroundingText) && !is.testAny(unread) && text.isValid()) {
+        if (is.test(CapabilityFlag::SurroundingText) && !is.testAny(unread) && !kinds_.secret(ic) && !kinds_.isPrivate(ic) &&
+            text.isValid()) {
             // what is selected goes as the word is put in
             youmo_before(door_, idOf(ic), text.text().c_str(), std::min(text.cursor(), text.anchor()));
         }
@@ -524,8 +584,13 @@ private:
     std::string words_;
     std::unique_ptr<EventSourceTime> gone_;
     FactoryFor<Context> contexts_;
+    Kinds kinds_{instance_, [this] {
+        auto *ic = instance_->lastFocusedInputContext();
+        if (ic != nullptr && focused_ == idOf(ic)) {
+            focus(ic);
+        }
+    }};
     std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;
-    Hidden passwords_{instance_};
 };
 
 Word::Word(Page *page, uint32_t index, const YoumoCandidate &candidate) : page(page), index(index) {

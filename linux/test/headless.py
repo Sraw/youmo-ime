@@ -659,36 +659,70 @@ def a_password_the_user_lets_us_have_is_said_to_be_one(fc):
     same((t.text, t.preedit), ("nihao ", ""))
 
 
-@case(tap=True)
-def a_password_by_ibuss_hint_alone_is_one(fc):
-    HIDDEN = 1 << 12
+PRIVATE, HIDDEN = 1 << 11, 1 << 12
+
+
+def by_ibus(fc):
     fc.field().call("FocusOut")
     t = f.ThroughIBus(fc)
     t.call("FocusIn")
     fc.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
-    same(t.type("ni"), "ni")
+    same(t.type("shishi3"), "shishi3")
     fc.calls()
+    return t
+
+
+def kinds_by_ibus(fc, t, keys):
     # GNOME's shell leaves its one context and comes back to it, or stays in it
     for back in True, False:
+        same(t.type("ni"), "ni")
         if back:
             t.call("FocusOut")
             t.call("FocusIn")
+        fc.calls()
         t.kind(0, HIDDEN)
+        t.holds("secret")
         same(t.type("nihao3"), "")
-        same([c for c in fc.calls() if c.startswith("key")], [])
+        t.holds("secretnihao3")
+        heard = fc.calls()
+        same([c for c in heard if c.startswith(keys)], [])
+        same([c.split(" ", 2)[2] for c in heard if c.startswith("focus") and "none" not in c][-1].split()[1:], ["secret"])
         t.kind()
         same(t.type("ni"), "ni")
         holds([c for c in fc.calls() if c.startswith("key")], "an ordinary one again")
-    # told before it has the focus
+        t.type(" ")
+
+
+@case(tap=True)
+def a_password_by_ibuss_hint_alone_is_one(fc):
+    t = by_ibus(fc)
+    kinds_by_ibus(fc, t, ("key", "before"))
+    # told before it has the focus, which is given it by a key as well
     t.call("FocusOut")
     t.kind(0, HIDDEN)
-    t.call("FocusIn")
     same(t.type("ni"), "")
     t.kind()
     same(t.type("ni"), "ni")
     # one that is not in front makes no password of the one that is
-    f.ThroughIBus(fc).kind(0, HIDDEN)
+    other = f.ThroughIBus(fc)
+    other.kind(0, HIDDEN)
     same(t.type("h"), "h")
+    other.call("Destroy")
+
+
+@case()
+def nothing_is_kept_of_what_ibus_says_is_private_or_hidden(fc):
+    t = by_ibus(fc)
+    f.pump(4)
+    was = fc.learned()
+    for hints, taken in (PRIVATE, "nihao3shishi3"), (HIDDEN, ""), (PRIVATE | HIDDEN, ""):
+        t.kind(0, hints)
+        same(t.type("nihao3shishi3"), taken)
+    f.pump(4)
+    holds(was and fc.learned() == was, "nothing more")
+    t.kind()
+    t.type("nihao3")
+    holds(f.wait(lambda: fc.learned() != was, 8), "learned in an ordinary one")
 
 
 # ---- the text before the cursor
@@ -1228,7 +1262,24 @@ def the_list_stands_or_lies_and_a_reading_is_beside_its_candidate(fc):
     same((t.layout, t.candidates[0]), (horizontal, ("1 ", "你好")))
 
 
+def a_password_with_the_shells_program_in_front():
+    """Last: this process is GNOME's shell from then on."""
+    asks = f.shell_with("a.program")
+    fc = f.Fcitx(tap=True, env={"XDG_CURRENT_DESKTOP": "GNOME", "XDG_SESSION_TYPE": "wayland", "FCITX_LOG": "ibus=5"})
+    try:
+        asks()
+        t = by_ibus(fc)
+        there = f.wait(lambda: asks() or "program:a.program" in fc.control("DebugInfo")[0], 5)
+        if not there:
+            raise NotHere("fcitx5 has no context for each of the shell's programs: older than 5.1.22")
+        kinds_by_ibus(fc, t, ("key", "before"))
+    finally:
+        fc.close()
+
+
 def run(one, fcitx):
+    if one is a_password_with_the_shells_program_in_front:
+        return one()
     fc = f.Fcitx(**fcitx)
     try:
         one(fc)
@@ -1244,6 +1295,7 @@ def run(one, fcitx):
 
 
 def main(names):
+    CASES.append((a_password_with_the_shells_program_in_front, {}))
     chosen = [c for c in CASES if not names or any(a in c[0].__name__ for a in names)]
     failed = away = 0
     for one, fcitx in chosen:
