@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::mouse::saw;
-use windows::Win32::UI::Input::KeyboardAndMouse::VK_RCONTROL;
+use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RCONTROL, VK_RETURN};
 use youmo_wire::message::VoiceAsk;
 
 const RIGHT_CTRL: i32 = 0xffe4;
@@ -647,4 +647,150 @@ fn edits_put_off_do_not_pile_up() {
     assert_eq!(p.field.waiting.borrow().len(), waiting);
     p.field.lets_in();
     assert_eq!(p.field.text(), "A B.c d e");
+}
+
+const RETURN: i32 = 0xff0d;
+const LAST: Duration = Duration::from_millis(youmo_desk_ui::voice::LAST_MS);
+
+impl Program {
+    // A talk with "a b" underlined, which a key ends: `tails` is what is underlined then, one after another, before the
+    // last sentence, "A B C.", is known. The keys that type nothing here are left to the program.
+    fn ending(tails: &[&'static str]) -> Program {
+        let p = Program::talking("a b");
+        let going = talk(None).map(|v| Voice { lasts: true, ..v });
+        {
+            let mut model = p.engine.model();
+            model.talk = going;
+            model.leaves = Some(RETURN);
+            model.last = talk(Some((1, "A B C."))).map(|v| (tails.iter().copied().collect(), v));
+        }
+        p.service.speak();
+        p
+    }
+
+    // the keys the engine was given going down, and the askings before each that said that it waits
+    fn waited(&self) -> Vec<(i32, usize)> {
+        let mut asks = 0;
+        let mut keys = Vec::new();
+        for r in &self.engine.model().heard {
+            match r {
+                Request::Voice(ask) if ask.end => asks += 1,
+                Request::Key { key, .. } if !key.up && key.sym != RIGHT_CTRL => {
+                    keys.push((key.sym, std::mem::take(&mut asks)));
+                }
+                _ => {}
+            }
+        }
+        keys
+    }
+}
+
+#[test]
+fn a_key_that_ends_a_talk_has_the_last_words_go_in_first() {
+    let p = Program::ending(&["a b c", "a b c d"]);
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)), "it is the program's");
+    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("A B C.", false));
+    assert_eq!(p.waited(), [(RETURN, 3)]);
+    assert_eq!(p.last_ask().put, Some((1, 1)));
+}
+
+#[test]
+fn the_keys_after_one_that_waited_keep_their_order_and_do_not_wait() {
+    let p = Program::ending(&["a b c"]);
+    p.types("ni");
+    assert_eq!(p.field.text(), "A B C.ni");
+    assert_eq!(p.waited(), [(i32::from(b'n'), 2), (i32::from(b'i'), 0)]);
+}
+
+#[test]
+fn a_key_waits_no_longer_than_it_may() {
+    let p = Program::ending(&[]);
+    p.engine.model().last = None;
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)));
+    let took = since.elapsed();
+    assert!(took >= LAST && took < LAST * 2, "{took:?}");
+    assert_eq!(p.field.text(), "a b");
+    assert!(matches!(p.waited()[..], [(RETURN, 2..)]), "and then the engine has it: {:?}", p.waited());
+}
+
+#[test]
+fn a_letter_goes_in_after_the_words_where_the_engine_goes_as_it_waits() {
+    let p = Program::ending(&["a b c", "a b c", "a b c", "a b c"]);
+    // the question, and two askings
+    p.engine.model().ends_after = Some(3);
+    let since = Instant::now();
+    p.types("n");
+    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b cn", false));
+}
+
+#[test]
+fn a_field_that_turns_into_a_password_as_a_key_waits_gets_no_more_words() {
+    let p = Program::ending(&["a b c", "a b c d"]);
+    let field = p.field.clone();
+    *p.field.on_text.borrow_mut() = Some(Box::new(move || field.scopes.borrow_mut().push(IS_PASSWORD)));
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)));
+    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    p.service.speak();
+    let there = p.field.text();
+    assert!(["a b", "a b c"].contains(&there.as_str()) && !p.composing(), "{there}");
+    assert!(p.engine.fields().last().unwrap().1.secret);
+}
+
+#[test]
+fn a_field_left_as_a_key_waits_keeps_its_words_and_gets_no_more() {
+    let p = Program::ending(&["a b c", "a b c d"]);
+    let (service, model) = (p.service.clone(), p.engine.0.clone());
+    *p.field.on_text.borrow_mut() = Some(Box::new(move || {
+        // the engine ends the talk of a field left
+        {
+            let mut model = model.lock().unwrap();
+            (model.talk, model.last) = (None, None);
+            model.tail.clear();
+        }
+        service.focus(None, false);
+    }));
+    let since = Instant::now();
+    assert!(!p.press(usize::from(VK_RETURN.0)));
+    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b c", false));
+}
+
+#[test]
+fn a_key_does_not_wait_for_a_sentence_the_program_does_not_let_in() {
+    let p = Program::ending(&[]);
+    p.field.read_only.set(true);
+    let since = Instant::now();
+    p.press(usize::from(VK_RETURN.0));
+    assert!(since.elapsed() < LAST, "{:?}", since.elapsed());
+    assert!(matches!(p.waited()[..], [(RETURN, 1..)]), "{:?}", p.waited());
+}
+
+#[test]
+fn neither_esc_nor_a_repeat_nor_a_release_waits() {
+    let p = Program::ending(&["a b c"]);
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let press = |key: u16, l: u32| {
+        let (w, l) = (WPARAM(key.into()), LPARAM(l as isize));
+        // SAFETY: on the service's thread.
+        unsafe {
+            if l.0 as u32 >> 31 == 0 {
+                let _ = keys.OnTestKeyDown(&p.context, w, l).unwrap();
+                let _ = keys.OnKeyDown(&p.context, w, l).unwrap();
+            } else {
+                let _ = keys.OnTestKeyUp(&p.context, w, l).unwrap();
+                let _ = keys.OnKeyUp(&p.context, w, l).unwrap();
+            }
+        }
+    };
+    press(VK_RETURN.0, 1 | 1 << 30);
+    press(VK_RETURN.0, 1 | 0b11 << 30);
+    press(VK_ESCAPE.0, 1);
+    assert!(p.asks().iter().all(|a| !a.end));
+    assert_eq!(p.waited().iter().map(|k| k.0).collect::<Vec<_>>(), [RETURN, 0xff1b]);
 }

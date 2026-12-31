@@ -102,6 +102,9 @@ struct Model {
     // once the sentence it has is known to be in the field
     then: VecDeque<Voice>,
     tail: String,
+    // what is underlined after each asking that says a key waits, and the last sentence, known after those
+    last: Option<(VecDeque<&'static str>, Voice)>,
+    over: bool,
     // what is shown of it has no look
     bare: bool,
     // answers so many more requests, then is gone
@@ -228,8 +231,18 @@ impl Model {
             Request::Menu => Answer::Menu(Vec::new()),
             Request::Voice(ask) => {
                 let piece = self.talk.as_ref().and_then(|t| t.piece.as_ref()).map(|p| (p.talk, p.number));
-                if piece.is_some() && ask.put == piece && !self.then.is_empty() {
+                if piece.is_some() && ask.put == piece && (self.over || !self.then.is_empty()) {
                     self.talk = self.then.pop_front();
+                }
+                if ask.end
+                    && let Some((tails, _)) = &mut self.last
+                {
+                    if let Some(tail) = tails.pop_front() {
+                        self.tail = tail.into();
+                    } else if let Some((_, voice)) = self.last.take() {
+                        (self.talk, self.over) = (Some(voice), true);
+                        self.tail.clear();
+                    }
                 }
                 Answer::Shown(self.shown())
             }

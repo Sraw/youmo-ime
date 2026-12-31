@@ -50,7 +50,7 @@ use youmo_desk_ui::clicks::Clicks;
 use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
-use youmo_desk_ui::voice::Talk;
+use youmo_desk_ui::voice::{END_AGAIN_MS, LAST_MS, Talk};
 use youmo_win_common::diag;
 #[cfg(not(test))]
 use youmo_win_common::held_keys;
@@ -1140,24 +1140,32 @@ impl TextService_Impl {
         self.speak_in(down, None);
     }
 
-    // `wait`: what is left of a key's
-    fn speak_in(&self, down: Option<bool>, wait: Option<Wait>) {
+    // `wait`: what is left of a key's. Whether the engine answered.
+    fn speak_in(&self, down: Option<bool>, wait: Option<Wait>) -> bool {
         if self.putting.get() {
-            return;
+            return false;
         }
-        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
+        let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else {
+            self.wait();
+            return false;
+        };
         // not asked after, the microphone closes within a second
         if is_away() {
-            return self.unanswered(&field);
+            self.unanswered(&field);
+            return false;
         }
         // it may have become one that cannot be typed in, or a password's, since
         if !takes_keys(&field.text.context) {
-            return self.focus(None, false);
+            self.focus(None, false);
+            return false;
         }
         if self.read_kind(&field, None) {
             self.turned_into(&field);
         }
-        let Some(kind) = field.kind.get().filter(|_| field.ours()) else { return self.wait() };
+        let Some(kind) = field.kind.get().filter(|_| field.ours()) else {
+            self.wait();
+            return false;
+        };
         self.meet(true, false);
         self.moused();
         let ask = self.talk.borrow_mut().ask(kind, down);
@@ -1169,9 +1177,35 @@ impl TextService_Impl {
                 self.unsaid();
                 self.place(&field.text);
             }
-            return;
+            return true;
         }
         self.unanswered(&field);
+        false
+    }
+
+    // The last words said go in ahead of the key that ends their talk. The program stands still meanwhile, so its next
+    // keys come after this one.
+    fn hear_out(&self, context: &ITfContext, key: &Key, up: bool) {
+        const ESCAPE: i32 = 0xff1b;
+        let ends = |talk: &Talk| talk.lasts() && key.sym != talk.key();
+        if up || key.repeat || key.sym == ESCAPE || !ends(&self.talk.borrow()) {
+            return;
+        }
+        let Some(field) = self.field().filter(|f| f.text.context == *context) else { return };
+        self.talk.borrow_mut().end();
+        let since = Instant::now();
+        while since.elapsed() < Duration::from_millis(LAST_MS) {
+            let down = is_down(self.talk.borrow().key());
+            if !self.speak_in(down, None) {
+                return;
+            }
+            let (lasts, owes) = (self.talk.borrow().lasts(), self.talk.borrow().owes());
+            // a sentence the program puts off or refuses goes in no sooner for waiting
+            if !lasts && !(owes && field.text.settled()) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(END_AGAIN_MS));
+        }
     }
 
     // Nothing is known of the talk now: its words stay underlined for a while, and then as text.
@@ -1492,6 +1526,9 @@ impl TextService_Impl {
             let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
                 return Ok(false);
             };
+            // before the wait, in which it may go: the test before it said that the key is taken
+            let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
+            self.hear_out(field, &key, up);
             let Some(Field { number: context, .. }) = self.typed_in(field, &key, true) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);
@@ -1507,7 +1544,6 @@ impl TextService_Impl {
             if !up {
                 self.pressed_at.set(message_time());
             }
-            let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
                 let leave = engine::may_open();
                 self.note(|| format!("the engine's leave to the front: {leave:?}"));
