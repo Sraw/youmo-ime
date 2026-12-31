@@ -1,7 +1,7 @@
 #!/bin/bash
 # The onnxruntime of Windows' youmo-voice, into the folder given: of the same source and operators as HarmonyOS's
 # (harmony/tools/build-ort.sh), static, without its event tracing. Run only where it has to be made anew: build-voice.sh
-# takes the finished one by its checksum, which is then to be written there.
+# takes the finished one by its checksums, which are then to be written there. From committed sources only.
 #   win/tools/build-ort.sh <folder>    LLVM, XWIN, CMAKE, JOBS: as build-voice.sh has them
 set -euo pipefail
 [ $# = 1 ] || { sed -n '2,5p' "$0" >&2; exit 2; }
@@ -12,6 +12,7 @@ python=$(command -v python3)
 
 pin() { sed -n "s/^$1=//p" "$repo/harmony/tools/build-ort.sh"; }
 version=$(pin version)
+voice_sources >/dev/null
 
 # Microsoft's assembler runs on Windows alone, and LLVM's does not know all of onnxruntime's assembly. What this one makes
 # of it was held against ml64's own objects of the same files.
@@ -59,4 +60,4 @@ mkdir -p "$to/include"
 cp "$source"/include/onnxruntime/core/session/onnxruntime_*.h "$to/include/"
 find "$work/ort" -name '*.lib' | sort >"$work/ort.rsp"
 "$LLVM/llvm-lib" /nologo "/out:$to/onnxruntime.lib" "@$work/ort.rsp"
-shasum -a 256 "$to/onnxruntime.lib"
+echo "to write into build-voice.sh: $(ort_sources); $(ort_sums "$to")"
