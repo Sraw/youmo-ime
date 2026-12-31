@@ -4,7 +4,7 @@ use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::AsRawHandle;
 use std::process::Child;
 use std::sync::OnceLock;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
 use windows::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
@@ -51,16 +51,22 @@ pub fn run_once(listener: &Listener, most: Duration) {
     let mut made = PROCESS_INFORMATION::default();
     // no window, and behind what the user does
     let how = CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS;
+    let began = Instant::now();
     // SAFETY: both strings end in a 0 and outlive the call, nothing is inherited, and the handles are this function's.
     unsafe {
         let (name, line) = (PCWSTR(name.as_ptr()), PWSTR(line.as_mut_ptr()));
-        if CreateProcessW(name, Some(line), None, None, false, how, None, None, &start, &mut made).is_err() {
-            return;
+        if let Err(e) = CreateProcessW(name, Some(line), None, None, false, how, None, None, &start, &mut made) {
+            let took = began.elapsed().as_millis();
+            return diag::note(|| format!("the program that listens did not run ahead: {e}, after {took} ms"));
         }
+        let started = began.elapsed().as_millis();
         put(made.hProcess);
-        if WaitForSingleObject(made.hProcess, most.as_millis() as u32) != WAIT_OBJECT_0 {
+        let ended = WaitForSingleObject(made.hProcess, most.as_millis() as u32) == WAIT_OBJECT_0;
+        if !ended {
             let _ = TerminateProcess(made.hProcess, 1);
         }
+        let (took, how) = (began.elapsed().as_millis(), if ended { "gone by itself" } else { "hung and ended" });
+        diag::note(|| format!("the program that listens ran ahead: started in {started} ms, {how} after {took} ms"));
         let _ = CloseHandle(made.hThread);
         let _ = CloseHandle(made.hProcess);
     }
@@ -82,7 +88,6 @@ fn made() -> Result<Job> {
 mod tests {
     use super::*;
     use std::process::{Command, Stdio};
-    use std::time::Instant;
 
     // the test program again, as the engine: it starts a ping, says its number and is killed
     const ENGINE: &str = "YOUMO_JOB_TEST_ENGINE";
