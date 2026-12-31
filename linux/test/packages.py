@@ -21,7 +21,7 @@ from settings import Program, told
 h.CASES.clear()
 HERE = "../extra/packages"
 # IBus's where that is
-OURS = ("youmo", "fcitx5-youmo") + (("ibus-youmo",) if shutil.which("ibus-daemon") else ())
+OURS = ("youmo-ime", "youmo-ime-fcitx5") + (("youmo-ime-ibus",) if shutil.which("ibus-daemon") else ())
 WEBKIT, GTK = r"webkit2gtk-?4\.1", r"gtk-?3"
 # as many Tabs as there are pages at the left, and one
 TO_THE_PACK = 11
@@ -90,7 +90,7 @@ system = Fedora() if shutil.which("rpm") and not shutil.which("dpkg") else Arch(
 
 def files(of):
     """Youmo's own, then fcitx5's part and IBus's."""
-    all_ = sorted(glob.glob(f"{HERE}/{of}/*{system.ends}"), key=lambda at: ("fcitx5-" in at) + 2 * ("ibus-" in at))
+    all_ = sorted(glob.glob(f"{HERE}/{of}/*{system.ends}"), key=lambda at: ("-fcitx5" in at) + 2 * ("-ibus" in at))
     same(len(all_), 3, of)
     return all_
 
@@ -150,7 +150,7 @@ def nothing_is_missing_and_everything_is_in_its_place(_fc):
     holds(f"/usr/share/applications/{entry['Exec']}.desktop" in all_, all_)
     holds(any(at.endswith(f"/apps/{entry['Icon']}.png") for at in all_), entry["Icon"])
     # its folder is the package's name, which Arch's has more of
-    notices = open(next(at for at in all_ if re.search(r"/youmo(-bin)?/copyright$", at)), encoding="utf-8").read()
+    notices = open(next(at for at in all_ if re.search(r"/youmo-ime(-bin)?/copyright$", at)), encoding="utf-8").read()
     holds(all(name in notices for name in ("GNU LESSER GENERAL PUBLIC LICENSE", "tauri:", "zbus:", "Permission is hereby granted")), "the licences")
 
 
@@ -225,6 +225,24 @@ def each_framework_is_needed_by_its_own_package_alone(_fc):
     holds("fcitx" not in mine and "ibus" not in mine, mine)
     holds("fcitx5" in fcitx5s and "youmo" in fcitx5s and "ibus" not in fcitx5s, fcitx5s)
     holds("ibus" in ibuss and "youmo" in ibuss and "fcitx" not in ibuss, ibuss)
+
+
+@case()
+def the_docs_commands_name_the_packages_meant_and_no_other(_fc):
+    page = open("../extra/packages/linux.md", encoding="utf-8").read()
+    own, by_fcitx5, by_ibus = (os.path.basename(at) for at in files("first"))
+    rows = {"Debian": ["Debian"], "Fedora": ["Fedora", "openSUSE"], "Arch": ["Arch"]}[type(system).__name__]
+
+    def named(chapter, row):
+        line = re.search(rf"^\| {row}.*$", page[page.index(chapter):], re.M)[0]
+        return re.findall(r"`sudo ([^`]+)`", line)[-1].split()
+
+    for row in rows:
+        for chapter, part in ("### 用 IBus", by_ibus), ("### 用 fcitx5", by_fcitx5):
+            globs = " ".join(word for word in named(chapter, row) if "*" in word)
+            there = said("bash", "-c", f"cd {HERE}/first && ls -d {globs}").split()
+            same(sorted(map(os.path.basename, there)), sorted([own, part]), f"{chapter} {row}")
+        same(named("## 卸载", row)[-2:], [system.names[1], system.names[0]], row)
 
 
 @case()
@@ -323,12 +341,12 @@ def refused_without_what_it_needs():
         raise AssertionError("put in without WebKitGTK")
     if isinstance(system, Debian):
         # there, but not set up
-        said("dpkg", "--purge", "--force-all", "youmo")
+        said("dpkg", "--purge", "--force-all", "youmo-ime")
 
 
 def main(names):
     if len(OURS) < 3:
-        print("not tried: ibus-youmo put in, as this system has no IBus", flush=True)
+        print("not tried: youmo-ime-ibus put in, as this system has no IBus", flush=True)
     if not TOLD:
         refused_without_what_it_needs()
         subprocess.run(["./webkit.sh", "run"], check=True)

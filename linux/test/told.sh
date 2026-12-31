@@ -63,6 +63,7 @@ if [ "$framework" = ibus ]; then
   ! command -v fcitx5 || { echo "fcitx5 came with it"; exit 1; }
 else
   command -v fcitx5 youmo-settings
+  ! ls /usr/share/ibus/component/youmo.xml 2>/dev/null || { echo "the part for IBus came with it"; exit 1; }
 fi
 
 # the tests' own, only now

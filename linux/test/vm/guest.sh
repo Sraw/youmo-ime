@@ -187,14 +187,14 @@ END
     chown -R test:test $home/.config
     ;;
   put)
-    # youmo and what joins it to the framework told, of the files there
+    # ours and what joins it to the framework told, of the files there; $of: what is between a package's name and its version
     case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in
-      *fedora* | *suse*) ends=rpm how='rpm -U --nosignature --oldpackage --replacepkgs' ;;
-      *arch*) ends='pkg.tar.*' how='pacman -U --noconfirm' ;;
-      *) ends=deb how='apt-get install -y --allow-downgrades' ;;
+      *fedora* | *suse*) ends=rpm of='-[0-9]' how='rpm -U --nosignature --oldpackage --replacepkgs' ;;
+      *arch*) ends='pkg.tar.*' of=-bin- how='pacman -U --noconfirm' ;;
+      *) ends=deb of=_ how='apt-get install -y --allow-downgrades' ;;
     esac
     # shellcheck disable=SC2086
-    quiet $how "$2"/{youmo,"${3:-fcitx5}"-youmo}[-_]*.$ends
+    quiet $how "$2"/youmo-ime{,-"${3:-fcitx5}"}$of*.$ends
     ;;
   session)
     case $2 in

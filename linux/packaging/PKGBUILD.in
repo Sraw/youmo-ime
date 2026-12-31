@@ -1,7 +1,7 @@
 # Maintainer: Sraw <15711730+Sraw@users.noreply.github.com>
 # The packages of the release, put where Arch has them; what is between @ signs is filled in by packages.sh
-pkgbase=youmo-bin
-pkgname=(youmo-bin fcitx5-youmo-bin ibus-youmo-bin)
+pkgbase=youmo-ime-bin
+pkgname=(youmo-ime-bin youmo-ime-fcitx5-bin youmo-ime-ibus-bin)
 pkgver=@PKGVER@
 pkgrel=1
 _deb=@VERSION@
@@ -12,10 +12,10 @@ license=(LGPL-2.1-or-later)
 options=(!strip !debug)
 # a beta is among the files of the release it is before
 _from=$url/releases/download/v${_deb%%-*}
-source=("youmo_${_deb}_${_of}.deb::$_from/youmo_${_deb}_${_of}.deb"
-        "fcitx5-youmo_${_deb}_${_of}.deb::$_from/fcitx5-youmo_${_deb}_${_of}.deb"
-        "ibus-youmo_${_deb}_${_of}.deb::$_from/ibus-youmo_${_deb}_${_of}.deb")
-noextract=("youmo_${_deb}_${_of}.deb" "fcitx5-youmo_${_deb}_${_of}.deb" "ibus-youmo_${_deb}_${_of}.deb")
+source=("youmo-ime_${_deb}_${_of}.deb::$_from/youmo-ime_${_deb}_${_of}.deb"
+        "youmo-ime-fcitx5_${_deb}_${_of}.deb::$_from/youmo-ime-fcitx5_${_deb}_${_of}.deb"
+        "youmo-ime-ibus_${_deb}_${_of}.deb::$_from/youmo-ime-ibus_${_deb}_${_of}.deb")
+noextract=("youmo-ime_${_deb}_${_of}.deb" "youmo-ime-fcitx5_${_deb}_${_of}.deb" "youmo-ime-ibus_${_deb}_${_of}.deb")
 sha256sums=(@SUM_YOUMO@
             @SUM_FCITX5@
             @SUM_IBUS@)
@@ -27,28 +27,28 @@ _put() {
   rmdir "$pkgdir/usr/share/doc"
 }
 
-package_youmo-bin() {
+package_youmo-ime-bin() {
   pkgdesc="Youmo input method: the engine and the settings"
   depends=(gtk3 webkit2gtk-4.1)
-  provides=("youmo=$pkgver")
-  conflicts=(youmo)
-  _put youmo
+  provides=("youmo-ime=$pkgver")
+  conflicts=(youmo-ime)
+  _put youmo-ime
 }
 
-package_fcitx5-youmo-bin() {
+package_youmo-ime-fcitx5-bin() {
   pkgdesc="Youmo input method for fcitx5"
-  depends=("youmo-bin=$pkgver-$pkgrel" "fcitx5>=5.0.21")
-  provides=("fcitx5-youmo=$pkgver")
-  conflicts=(fcitx5-youmo)
-  _put fcitx5-youmo
+  depends=("youmo-ime-bin=$pkgver-$pkgrel" "fcitx5>=5.0.21")
+  provides=("youmo-ime-fcitx5=$pkgver")
+  conflicts=(youmo-ime-fcitx5)
+  _put youmo-ime-fcitx5
   mv "$pkgdir/usr/lib/@ARCH@-linux-gnu/fcitx5" "$pkgdir/usr/lib/fcitx5"
   rmdir "$pkgdir/usr/lib/@ARCH@-linux-gnu"
 }
 
-package_ibus-youmo-bin() {
+package_youmo-ime-ibus-bin() {
   pkgdesc="Youmo input method for IBus"
-  depends=("youmo-bin=$pkgver-$pkgrel" "ibus>=1.5.27")
-  provides=("ibus-youmo=$pkgver")
-  conflicts=(ibus-youmo)
-  _put ibus-youmo
+  depends=("youmo-ime-bin=$pkgver-$pkgrel" "ibus>=1.5.27")
+  provides=("youmo-ime-ibus=$pkgver")
+  conflicts=(youmo-ime-ibus)
+  _put youmo-ime-ibus
 }

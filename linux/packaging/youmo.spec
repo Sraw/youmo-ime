@@ -5,7 +5,7 @@
 # built where it is not compiled
 %global _build_id_links none
 
-Name:           youmo
+Name:           youmo-ime
 Version:        %{made}
 Release:        1
 Summary:        Youmo input method: the engine and the settings
@@ -14,26 +14,26 @@ URL:            https://github.com/Sraw/youmo-ime
 
 %description
 幽默输入法的引擎和设置程序：拼音、双拼、五笔等码表和英文，完全离线。
-To type with it, install fcitx5-youmo or ibus-youmo as well.
+To type with it, install youmo-ime-fcitx5 or youmo-ime-ibus as well.
 
-%package -n fcitx5-youmo
+%package -n youmo-ime-fcitx5
 Summary:        Youmo input method for fcitx5
-Requires:       youmo%{?_isa} = %{version}-%{release}
+Requires:       youmo-ime%{?_isa} = %{version}-%{release}
 Requires:       fcitx5%{?_isa} >= 5.0.21
 
-%description -n fcitx5-youmo
+%description -n youmo-ime-fcitx5
 幽默输入法接到 fcitx5 上的部分。
 
-%package -n ibus-youmo
+%package -n youmo-ime-ibus
 Summary:        Youmo input method for IBus
-Requires:       youmo%{?_isa} = %{version}-%{release}
+Requires:       youmo-ime%{?_isa} = %{version}-%{release}
 Requires:       ibus%{?_isa} >= 1.5.27
 
-%description -n ibus-youmo
+%description -n youmo-ime-ibus
 幽默输入法接到 IBus 上的部分。
 
 %install
-cp -a %{laid}/youmo/. %{laid}/fcitx5-youmo/. %{laid}/ibus-youmo/. %{buildroot}
+cp -a %{laid}/youmo-ime/. %{laid}/youmo-ime-fcitx5/. %{laid}/youmo-ime-ibus/. %{buildroot}
 mkdir -p %{buildroot}%{_libdir}/fcitx5
 mv %{buildroot}/addon/youmo.so %{buildroot}%{_libdir}/fcitx5/
 rmdir %{buildroot}/addon
@@ -52,20 +52,20 @@ chmod -R u=rwX,go=rX %{buildroot}
 %{_datadir}/dbus-1/services/io.github.sraw.youmo.Engine.service
 %{_datadir}/icons/hicolor/*/apps/youmo.png
 %{_prefix}/lib/systemd/user/youmo-engine.service
-%dir %{_licensedir}/youmo
-%license %{_licensedir}/youmo/copyright
+%dir %{_licensedir}/youmo-ime
+%license %{_licensedir}/youmo-ime/copyright
 
-%files -n fcitx5-youmo
+%files -n youmo-ime-fcitx5
 # what it needs is looked for in programs alone
 %attr(0755,root,root) %{_libdir}/fcitx5/youmo.so
 %{_datadir}/fcitx5/addon/youmo.conf
 %{_datadir}/fcitx5/inputmethod/youmo.conf
 %{_datadir}/icons/hicolor/scalable/apps/youmo-*.svg
-%dir %{_licensedir}/fcitx5-youmo
-%license %{_licensedir}/fcitx5-youmo/copyright
+%dir %{_licensedir}/youmo-ime-fcitx5
+%license %{_licensedir}/youmo-ime-fcitx5/copyright
 
-%files -n ibus-youmo
+%files -n youmo-ime-ibus
 %{_libexecdir}/youmo/ibus-engine-youmo
 %{_datadir}/ibus/component/youmo.xml
-%dir %{_licensedir}/ibus-youmo
-%license %{_licensedir}/ibus-youmo/copyright
+%dir %{_licensedir}/youmo-ime-ibus
+%license %{_licensedir}/youmo-ime-ibus/copyright
