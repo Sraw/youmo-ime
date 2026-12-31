@@ -1,6 +1,6 @@
 //! Windows' microphone: the system's input device in shared mode, brought to the recognizers' format by the system.
 
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::channel;
 use std::thread::JoinHandle;
 
 use windows::Win32::Foundation::{CloseHandle, E_ACCESSDENIED, HANDLE, WAIT_OBJECT_0};
@@ -70,11 +70,17 @@ impl Device for Microphone {
         let thread = std::thread::spawn(move || {
             // SAFETY: this thread's own, let go as it ends
             let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-            if let Err(e) = record(&to, &stops, &opened) {
+            let was = std::cell::Cell::new(false);
+            let opens = || {
+                was.set(true);
+                let _ = opened.send(Ok(()));
+            };
+            if let Err(e) = record(&to, &stops, opens) {
                 eprintln!("the microphone: {e}");
-                // the first is for who waits for it to open, who is gone once it was
-                if opened.send(Err(why(&e))).is_err() {
+                if was.get() {
                     lost(why(&e));
+                } else {
+                    let _ = opened.send(Err(why(&e)));
                 }
             }
             if com.is_ok() {
@@ -95,7 +101,7 @@ fn why(e: &Error) -> &'static str {
     }
 }
 
-fn record(to: &Sink, stop: &Event, opened: &Sender<Result<(), &'static str>>) -> Windows<()> {
+fn record(to: &Sink, stop: &Event, opened: impl FnOnce()) -> Windows<()> {
     let format = WAVEFORMATEX {
         wFormatTag: WAVE_FORMAT_PCM as u16,
         nChannels: 1,
@@ -117,7 +123,7 @@ fn record(to: &Sink, stop: &Event, opened: &Sender<Result<(), &'static str>>) ->
         client.SetEventHandle(sound.0)?;
         let captured: IAudioCaptureClient = client.GetService()?;
         client.Start()?;
-        let _ = opened.send(Ok(()));
+        opened();
         // it ends with an error where the device is gone, and the sound with it, which is what is watched for
         let ended = loop {
             if WaitForMultipleObjects(&[stop.0, sound.0], false, LOOK_MS) == WAIT_OBJECT_0 {

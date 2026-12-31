@@ -282,7 +282,7 @@ fn to_front(window: &WebviewWindow) {
     });
 }
 
-// Windows 10 may lack WebView2. This program connects to nothing, so the user's own browser fetches it.
+// WebView2 may have been removed. This program connects to nothing, so the user's own browser fetches it.
 fn no_browser() {
     let get = "设置窗口要用微软的 Edge WebView2 运行时，这台电脑上没有。输入法本身不需要它，只是导入文字包和改设置要用这个窗口。\n\n点「确定」打开微软的下载页，下载安装后再打开一次设置。\n\nThe settings window needs Microsoft's Edge WebView2 Runtime, which is not on this computer. Choose OK to open Microsoft's page for it, install it, then open the settings again.";
     if say(get, MB_OKCANCEL | MB_ICONINFORMATION) == IDOK {

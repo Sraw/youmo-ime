@@ -873,7 +873,7 @@ function itself 7–300 ns.
   `win/tools/build-voice.sh` (x64 alone: clang-cl with cargo-xwin's Windows SDK, a finished onnxruntime taken by its checksum,
   and `win/tools/voice/unix` for the Unix calls the recognizers read files by, a path being UTF-8 there too;
   `win/tools/build-ort.sh` is how that onnxruntime is made, with UASM for its assembly and no event tracing). Windows takes no enhanced pack
-  (`About::enhanced`). `VOICE=wav` is Windows' real one hearing `%LOCALAPPDATA%\Youmo\say.wav` (16 kHz, one channel, 16 bits), as the
+  (`youmo_pack::built::FUN_REFUSED`, the one place that says so). `VOICE=wav` is Windows' real one hearing `%LOCALAPPDATA%\Youmo\say.wav` (16 kHz, one channel, 16 bits), as the
   test machine has no microphone. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
   replaced goes at the next talk, by `youmo-voice`, which alone has its files open.

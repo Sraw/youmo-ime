@@ -96,7 +96,19 @@ impl Mic {
 
     /// `why`: by itself, for that.
     pub fn close(&self, why: Option<Close>) {
-        let Some(Open { talk, .. }) = self.state().open.take() else { return };
+        self.close_if(|_| Some(why));
+    }
+
+    // Where `why` says so of the talk it is open for, and for what: under one lock, or another talk's could be closed.
+    fn close_if(&self, why: impl FnOnce(&mut Open) -> Option<Option<Close>>) {
+        let (talk, why) = {
+            let mut state = self.state();
+            let Some(open) = state.open.as_mut() else { return };
+            let Some(why) = why(open) else { return };
+            let talk = open.talk;
+            state.open = None;
+            (talk, why)
+        };
         self.shared.1.notify_all();
         let _ = self.to.send(Heard::Closed(talk, why));
     }
@@ -136,10 +148,7 @@ impl Mic {
     pub fn watch(&self) {
         loop {
             std::thread::sleep(LOOK);
-            let why = self.state().open.as_mut().and_then(|o| o.guard.look(now_ms()));
-            if why.is_some() {
-                self.close(why);
-            }
+            self.close_if(|o| o.guard.look(now_ms()).map(Some));
         }
     }
 
@@ -175,10 +184,9 @@ impl Mic {
         });
         let (to, mic) = (self.to.clone(), self.clone());
         let lost = Box::new(move |why| {
-            if mic.wanted(talk) {
-                let _ = to.send(Heard::Lost(talk, why));
-                mic.close(Some(Close::Gone));
-            }
+            // before the closing is told; of a talk that is over it is not looked at
+            let _ = to.send(Heard::Lost(talk, why));
+            mic.close_if(|o| (o.talk == talk).then_some(Some(Close::Gone)));
         });
         match device.open(sink, lost, &|| self.wanted(talk)) {
             Ok(open) => {
@@ -198,5 +206,21 @@ impl Mic {
                 let _ = self.to.send(Heard::Failed(talk, why));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_microphone_lost_in_a_talk_that_is_over_does_not_close_the_next_ones() {
+        let (to, heard) = std::sync::mpsc::channel();
+        let mic = Mic::new(Limits::default(), to);
+        mic.open(2);
+        mic.close_if(|o| (o.talk == 1).then_some(Some(Close::Gone)));
+        assert!(mic.wanted(2) && heard.try_recv().is_err());
+        mic.close_if(|o| (o.talk == 2).then_some(Some(Close::Gone)));
+        assert!(!mic.wanted(2) && matches!(heard.try_recv(), Ok(Heard::Closed(2, Some(Close::Gone)))));
     }
 }

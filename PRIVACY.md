@@ -107,6 +107,7 @@
 - **带走你的数据**：用「备份与恢复 → 备份全部」（各个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
+  - Windows：设置 → 隐私和安全性 → 麦克风，关掉「让桌面应用访问你的麦克风」（对所有桌面程序一起关），或在设置的「快捷键」页把语音键选成「不用」。
   - Mac：系统设置 → 隐私与安全性 → 麦克风，关掉「幽默输入法」。
   - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「麦克风」「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
   - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后照样能打字，只是不再学词、不能用剪贴板、没有振动和按键音）；或在应用里关掉「记录剪贴板历史」。
@@ -221,6 +222,7 @@ All Youmo IME keeps on your phone or computer is: the settings (with how keys an
 - **Take your data along**: “Backup and restore → Back up everything” (the same on every platform) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
+  - Windows: Settings → Privacy & security → Microphone, turn off “Let desktop apps access your microphone” (for all desktop programs at once), or set the voice key to “Off” on the settings' Shortcuts page.
   - Mac: System Settings → Privacy & Security → Microphone, turn off “幽默输入法”.
   - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Microphone” or “Read pasteboard”; or turn off “Record clipboard history” in the app.
   - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard still types, but learns no more words, cannot use the clipboard and has no vibration or key sounds); or turn off “Record clipboard history” in the app.
