@@ -5,6 +5,7 @@ pub mod ended;
 pub mod fcitx5;
 
 use std::ffi::OsString;
+use std::io::Write as _;
 use std::path::PathBuf;
 
 /// The engine's name on the session's D-Bus, which starts it by this (`engine/data`).
@@ -13,7 +14,12 @@ pub const NAME: &str = "io.github.sraw.youmo.Engine";
 /// Where it panicked is said on standard error, which the journal keeps, and not why: that may have in it what was typed.
 pub fn panics_say_where() {
     std::panic::set_hook(Box::new(|panic| {
-        eprintln!("panicked at {}", panic.location().map_or_else(String::new, ToString::to_string));
+        // eprintln! would panic in its turn where the terminal is gone, and end fcitx5 with the addon in it
+        let _ = writeln!(
+            std::io::stderr(),
+            "panicked at {}",
+            panic.location().map_or_else(String::new, ToString::to_string)
+        );
     }));
 }
 
@@ -57,6 +63,29 @@ fn below(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_panic_with_nobody_to_tell_is_still_caught() {
+        const AGAIN: &str = "YOUMO_TEST_PANICS";
+        if std::env::var_os(AGAIN).is_some() {
+            std::io::stdin().read_line(&mut String::new()).unwrap();
+            panics_say_where();
+            assert!(std::panic::catch_unwind(|| panic!("caught")).is_err());
+            std::process::exit(7);
+        }
+        let mut one = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "--nocapture", "tests::a_panic_with_nobody_to_tell_is_still_caught"])
+            .env(AGAIN, "1")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        drop(one.stderr.take());
+        // closed before it goes on
+        drop(one.stdin.take());
+        assert_eq!(one.wait().unwrap().code(), Some(7));
+    }
 
     #[cfg(target_os = "linux")]
     #[test]
