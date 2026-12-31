@@ -38,6 +38,8 @@ Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支�
 | openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-ime-[0-9]*.rpm ./youmo-ime-ibus-*.rpm` |
 | Arch | `sudo pacman -U youmo-ime-bin-*.pkg.tar.zst youmo-ime-ibus-bin-*.pkg.tar.zst` |
 
+用 fish 的，Fedora 和 openSUSE 的命令要写两个 rpm 文件的完整名字：fish 不认 `[0-9]` 这种写法。
+
 然后**注销再登录**，从应用菜单打开 **幽默输入法设置**：
 
 1. 首页说现在缺什么，照着做就行。
@@ -53,6 +55,8 @@ Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支�
 | Fedora | `sudo dnf install ./youmo-ime-[0-9]*.rpm ./youmo-ime-fcitx5-*.rpm` |
 | openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-ime-[0-9]*.rpm ./youmo-ime-fcitx5-*.rpm` |
 | Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-ime-bin-*.pkg.tar.zst youmo-ime-fcitx5-bin-*.pkg.tar.zst` |
+
+用 fish 的，Fedora 和 openSUSE 的命令要写两个 rpm 文件的完整名字：fish 不认 `[0-9]` 这种写法。
 
 还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`；deepin 本来就用 fcitx5，不用这一步），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
 
@@ -126,6 +130,8 @@ XMODIFIERS=@im=fcitx
 - **让候选窗用幽默的主题**（在「候选窗」页，默认关）：候选窗是 fcitx5 画的，主题和字体所有输入法共用，打开后都换成幽默的颜色和字号，关掉就换回原来的。
 
 ## 和 Windows 版不一样的
+
+打错的拼音，带下划线的那段显示的是纠正后的（打 `nih` 显示 `niu`）。这时不选词就点到别处或换到别的框，留下的也是纠正后的；想留下自己打的字母，按回车。这一点和 Windows 版一样，用 IBus、fcitx5 都是。
 
 用 IBus 的：
 
