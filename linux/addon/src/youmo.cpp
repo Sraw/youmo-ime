@@ -197,7 +197,7 @@ public:
             if (why != nullptr) {
                 ic->inputPanel().setAuxUp(Text(why));
                 ic->updateUserInterface(UserInterfaceComponent::InputPanel);
-                tells(ic);
+                tells(ic, why);
             }
             return;
         }
@@ -338,7 +338,7 @@ private:
         ic->updatePreedit();
         ic->updateUserInterface(UserInterfaceComponent::InputPanel);
         if (shown.tells) {
-            tells(ic);
+            tells(ic, shown.aux);
         } else {
             told(ic);
         }
@@ -403,8 +403,9 @@ private:
     }
 
     // What is on show now is a notice alone, and is taken off by the clock where nobody types on.
-    void tells(InputContext *ic) {
+    void tells(InputContext *ic, const char *words) {
         notice_ = ic->watch();
+        words_ = words;
         const uint64_t us = youmo_tells_ms() * 1000;
         if (gone_) {
             gone_->setNextInterval(us);
@@ -413,11 +414,18 @@ private:
         }
         gone_ = instance_->eventLoop().addTimeEvent(CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + us, 0,
                                                     [this](EventSourceTime *, uint64_t) {
-                                                        if (auto *there = notice_.get(); there != nullptr) {
+                                                        if (auto *there = notice_.get(); there != nullptr && stillTells(there)) {
                                                             leave(there, false);
                                                         }
                                                         return true;
                                                     });
+    }
+
+    // fcitx5's own clipboard or quick phrases may be on show in its place, told to nobody
+    bool stillTells(InputContext *ic) const {
+        const auto &panel = ic->inputPanel();
+        const auto &list = panel.candidateList();
+        return panel.auxUp().toString() == words_ && (!list || list->empty());
     }
 
     void told(InputContext *ic) {
@@ -454,6 +462,7 @@ private:
     std::unique_ptr<EventSourceTime> again_;
     // the field a notice alone is on show in
     TrackableObjectReference<InputContext> notice_;
+    std::string words_;
     std::unique_ptr<EventSourceTime> gone_;
     FactoryFor<Context> contexts_;
     std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;

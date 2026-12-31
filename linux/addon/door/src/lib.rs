@@ -351,7 +351,9 @@ pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: 
     // its page says that nothing typed there is learned
     let private = f.private || programs::is_ours(&name);
     let field = Field { secret: f.secret, private, address: f.address, program, of: programs::number(&name) };
-    door.field = Some((context, field));
+    if let Some((left, _)) = door.field.replace((context, field)).filter(|f| f.0 != context) {
+        door.told.left(left);
+    }
     door.with(false, |d| d.focus(context, field))
 }
 
@@ -362,6 +364,7 @@ pub unsafe extern "C" fn youmo_left(door: *mut YoumoDoor, context: u32) {
     // SAFETY: as said.
     let door = unsafe { &mut *door };
     door.field.take_if(|f| f.0 == context);
+    door.told.left(context);
     door.with((), |d| d.left(context));
 }
 

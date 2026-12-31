@@ -35,6 +35,10 @@ impl Told {
         }
         self.0.get(&program).is_some_and(|at| now < at + TELLS_MS as u64)
     }
+
+    pub fn left(&mut self, context: u32) {
+        self.0.remove(&(0, context));
+    }
 }
 
 pub struct Door<P: Ports> {
@@ -229,6 +233,9 @@ impl<P: Ports> Door<P> {
             return false;
         }
         let same = was.is_some_and(|w| w.0 == context);
+        if let Some((left, _)) = was.filter(|_| !same) {
+            self.told.left(left);
+        }
         self.unheard &= same;
         self.composing &= same;
         self.before = None;
@@ -240,6 +247,7 @@ impl<P: Ports> Door<P> {
     pub fn left(&mut self, context: u32) {
         if self.field.take_if(|f| f.0 == context).is_some() {
             (self.unheard, self.before) = (false, None);
+            self.told.left(context);
             self.ask(Request::Focus { context: None, field: Field::default() });
         }
     }
@@ -568,6 +576,11 @@ mod tests {
         assert!(!said(&mut door, 'i'));
         door.focus(6, unknown);
         assert!(said(&mut door, 'n'), "it may be another program");
+        world.borrow_mut().now += TELLS_MS as u64;
+        assert!(!said(&mut door, 'i'));
+        door.left(6);
+        door.focus(6, unknown);
+        assert!(said(&mut door, 'n'), "GNOME Shell has one field for all");
         *world.borrow_mut() = World { up: true, now: 60_000, ..World::default() };
         // a key looks for it, and one after that has it
         letter(&mut door, ' ');

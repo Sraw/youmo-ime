@@ -935,6 +935,17 @@ def without_the_text_pack_why_is_said_once_in_each_program(fc):
         t = fc.field(SHOWS, program)
         t.type("ni ")
         same((t.above, t.text), ("", "ni "), "in another field of the same program")
+    # one field for all programs
+    t = fc.field(SHOWS, "gnome-shell")
+    t.type("n")
+    holds("还没有文字包" in t.above, t.above)
+    f.pump(8.5)
+    t.type("i")
+    same(t.above, "")
+    t.call("FocusOut")
+    t.call("FocusIn")
+    t.type("n")
+    holds("还没有文字包" in t.above, "come to anew")
 
 
 @case()
