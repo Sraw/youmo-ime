@@ -136,6 +136,16 @@ fn is_down(voice: i32) -> Option<bool> {
     Some(unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(key.0.into()) } < 0)
 }
 
+// Whether the user is at no program: the screen is locked, or an administrator's prompt is over it, which tell the field
+// nothing.
+fn is_away() -> bool {
+    #[cfg(test)]
+    return tests::AWAY.get();
+    // SAFETY: a plain question.
+    #[cfg(not(test))]
+    unsafe { GetForegroundWindow() }.is_invalid()
+}
+
 // `shown` for a field that has no words underlined
 fn untail(shown: &mut Shown) {
     if let Some(voice) = shown.voice.as_mut().filter(|v| v.spoken) {
@@ -952,6 +962,10 @@ impl TextService_Impl {
     // How the talk goes: asked again and again while there is one, and at once where the mouse did something.
     fn speak(&self) {
         let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
+        // not asked after, the microphone closes within a second, and what it heard till then is given later
+        if is_away() {
+            return;
+        }
         // it may have become one that cannot be typed in, or a password's, since
         if !takes_keys(&field.text.context) {
             return self.focus(None, false);

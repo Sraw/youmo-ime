@@ -848,7 +848,7 @@ function itself 7–300 ns.
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
   On Windows (`tsf-win`'s `service.rs`) the asking is a timer of the hidden window that hears the taskbar (`mode.rs`'s
-  `Ear`), and what the field is is read anew at each. A sentence is told of once the edit session that put it in has run,
+  `Ear`), and what the field is is read anew at each; there is none while the screen is locked. A sentence is told of once the edit session that put it in has run,
   which may be later; one the program refuses stays due and is tried again,
   in the place of the words that were underlined, which are plain text by then (`text.rs`'s `Kept`); where those are not
   found any more it is not tried again, as nothing said may be there twice. A program that allows no composition gets the

@@ -252,6 +252,18 @@ fn a_field_that_turned_into_a_password_is_asked_for_no_more() {
 }
 
 #[test]
+fn a_talk_is_not_asked_after_while_the_screen_is_locked() {
+    let p = Program::talking("a b");
+    let asked = p.asks().len();
+    AWAY.set(true);
+    p.service.speak();
+    AWAY.set(false);
+    assert_eq!((p.asks().len(), p.field.text().as_str(), p.composing()), (asked, "a b", true));
+    p.service.speak();
+    assert_eq!(p.asks().len(), asked + 1);
+}
+
+#[test]
 fn a_field_that_takes_no_keys_any_more_is_left() {
     let p = Program::talking("a b");
     p.field.says_read_only.set(true);
