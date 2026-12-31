@@ -1,4 +1,5 @@
 //! An engine for the tests, in the socket's place: letters are composed, a space puts 你好 or 你 in, Shift turns to English.
+//! z is a space it takes long over, or with nothing composed a mark that goes in.
 
 use crate::shell::Shell;
 use std::cell::RefCell;
@@ -85,9 +86,13 @@ impl World {
             Request::Mode { chinese, .. } => self.english = !chinese,
             Request::Pick { .. } => commit = self.word(),
             Request::Key { key, .. } if !key.up && !self.field.secret => match u8::try_from(key.sym) {
-                Ok(c) if c.is_ascii_lowercase() && !self.english => {
+                Ok(c) if c.is_ascii_lowercase() && c != b'z' && !self.english => {
                     self.typed.push(c.into());
                     taken = true;
+                }
+                Ok(b'z') => {
+                    std::thread::sleep(std::time::Duration::from_millis(200));
+                    (commit, taken) = (if self.typed.is_empty() { "，".into() } else { self.word() }, true);
                 }
                 Ok(b' ') if !self.typed.is_empty() => (commit, taken) = (self.word(), true),
                 Err(_) if key.sym == 0xffe1 => {

@@ -424,6 +424,63 @@ def the_engine_is_told_what_the_field_is_and_the_text_before_the_cursor(ib):
         t.leave()
 
 
+@case()
+def another_program_on_ibuss_bus_makes_no_ordinary_field_of_a_passwords(ib):
+    t = ib.field()
+    t.type("ni ")
+    f.pump(1.5)
+    t.leave()
+    before = ib.learned()
+    t = ib.field((PASSWORD, 0))
+    other = Gio.DBusConnection.new_for_address_sync(
+        ib._address(), Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+    refused = 0
+    # each of the engines there may be
+    for number in range(1, 9):
+        try:
+            other.call_sync("io.github.sraw.youmo.IBus", f"/org/freedesktop/IBus/Engine/{number}",
+                            "org.freedesktop.DBus.Properties", "Set",
+                            GLib.Variant("(ssv)", ("org.freedesktop.IBus.Engine", "ContentType", GLib.Variant("(uu)", (0, 0)))),
+                            None, 0, 5000)
+        except GLib.Error as e:
+            refused += "AccessDenied" in e.message
+    t.type("shishi3shishi3")
+    f.pump(2.5)
+    same((refused, t.text, t.preedit, ib.learned() == before), (8, "shishi3shishi3", "", True))
+
+
+@case()
+def a_field_that_turns_into_a_passwords_has_the_letters_taken_off_at_once(ib):
+    t = ib.field()
+    t.type("nihao")
+    t.kind((PASSWORD, 0))
+    f.pump(0.3)
+    same(t.preedit, "")
+    t.call("Reset")
+    f.pump()
+    same((t.text, t.events), ("", []))
+
+
+@case()
+def what_a_slow_engine_answers_does_not_go_into_the_next_field(ib):
+    t, other = ib.field(), ib.field((PASSWORD, 0), "gtk3-im:kate")
+    t.call("FocusIn")
+    t.type("nihao")
+    engines = f.pids()
+    for pid in engines:
+        os.kill(pid, signal.SIGSTOP)
+    # asked for and not waited for, as a program does
+    ib.ibus.call("org.freedesktop.IBus", t.path, "org.freedesktop.IBus.InputContext", "ProcessKeyEvent",
+                 GLib.Variant("(uuu)", (ord(" "), 57, 0)), None, 0, 20000, None, None)
+    f.pump(0.05)
+    t.call("FocusOut")
+    other.call("FocusIn")
+    for pid in engines:
+        os.kill(pid, signal.SIGCONT)
+    f.pump(1)
+    same((t.text, other.text, other.preedit, other.candidates), ("ni hao", "", "", []))
+
+
 # ---- an engine in trouble
 
 

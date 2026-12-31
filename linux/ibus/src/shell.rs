@@ -129,6 +129,10 @@ impl<P: Ports> Shell<P> {
         }
     }
 
+    pub fn composing(&self) -> bool {
+        !self.on.composition.0.is_empty()
+    }
+
     /// What is to be said since the last time, and by which engine.
     pub fn says(&mut self) -> Vec<(u32, Say)> {
         std::mem::take(&mut self.says)
@@ -182,7 +186,13 @@ impl<P: Ports> Shell<P> {
     pub fn kind(&mut self, engine: u32, purpose: u32, hints: u32) {
         let known = self.engines.entry(engine).or_default();
         (known.purpose, known.hints) = (purpose, hints);
-        self.untold |= self.at.as_ref().is_some_and(|at| at.engine == engine);
+        if self.at.as_ref().is_some_and(|at| at.engine == engine) {
+            self.untold = true;
+            if is_secret(purpose, hints) {
+                // IBus would put the letters in as the field is left
+                self.put_away(false);
+            }
+        }
     }
 
     pub fn can(&mut self, engine: u32, caps: u32) {
@@ -417,12 +427,15 @@ impl<P: Ports> Shell<P> {
     }
 }
 
+fn is_secret(purpose: u32, hints: u32) -> bool {
+    const HIDDEN: u32 = 1 << 12;
+    matches!(purpose, 8 | 9) || hints & HIDDEN != 0
+}
+
 fn field(purpose: u32, hints: u32, client: &str) -> Field {
     const PRIVATE: u32 = 1 << 11;
-    const HIDDEN: u32 = 1 << 12;
     // digits, a number, a phone's, an address of the web or of mail, a date and a time
     let address = matches!(purpose, 2..=6 | 11..=13);
-    let secret = matches!(purpose, 8 | 9) || hints & HIDDEN != 0;
     // the same for all of Qt's and Wayland's programs, a terminal's too that does not say so
     let many = ["QIBusInputContext", "wayland"].contains(&client);
     let name = match client.split_once(':') {
@@ -434,7 +447,7 @@ fn field(purpose: u32, hints: u32, client: &str) -> Field {
     };
     let program = if many && purpose != 10 { Program::Ordinary } else { programs::kind(name, purpose == 10) };
     Field {
-        secret,
+        secret: is_secret(purpose, hints),
         private: hints & PRIVATE != 0 || programs::is_ours(name),
         address,
         program,
@@ -522,8 +535,9 @@ mod tests {
         types(&mut shell, "ni");
         shell.says();
         shell.kind(1, 8, 0);
+        assert_eq!(text(&mut shell), (String::new(), some("")), "with no key");
         assert_eq!(types(&mut shell, "n"), [false]);
-        assert_eq!(text(&mut shell), (String::new(), some("")));
+        assert_eq!(text(&mut shell), (String::new(), None));
         // the next field, of which IBus says nothing, as it is a password's as well
         shell.focus_out(1);
         shell.focus_in(1, "/org/freedesktop/IBus/InputContext_9", "gtk3-im:kate");

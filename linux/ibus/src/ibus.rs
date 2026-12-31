@@ -2,7 +2,7 @@
 //! reads them, which are the ones its library writes.
 
 use crate::shell::{List, MODE, Say, Shell};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError, channel};
 use std::time::Duration;
 use youmo_wire::link::Ports;
@@ -25,28 +25,25 @@ pub fn serve<P: Ports>(
     mut shell: Shell<P>,
     ready: impl FnOnce() -> zbus::Result<()>,
 ) -> zbus::Result<()> {
-    let (to, calls) = channel();
-    let heard = MessageIterator::from(bus);
-    std::thread::spawn(move || heard.map_while(Result::ok).try_for_each(|m| to.send(m)));
+    let mut calls = Calls { heard: ibuss(bus), waiting: VecDeque::new() };
     ready()?;
     let mut made = 0;
-    while let Some(message) = next(&calls, || {
+    while let Some(message) = calls.next(|| {
         shell.rest();
-        tell(bus, &mut shell).map(|()| shell.wait_ms())
+        tell(bus, shell.says()).map(|()| shell.wait_ms())
     })? {
-        if message.message_type() != Type::MethodCall {
-            continue;
-        }
+        let to = addressed(&message);
+        let composing = shell.composing();
         let answer = match message.header().path().map(|p| p.as_str()) {
             Some(FACTORY) => factory(&message, &mut shell, &mut made),
-            Some(path) => match path.strip_prefix(ENGINES).and_then(|n| n.parse().ok()) {
-                Some(engine) => asked(&message, &mut shell, engine),
-                None => None,
-            },
-            None => None,
+            _ => to.and_then(|engine| asked(&message, &mut shell, engine)),
         };
         // what a key did is there before the program knows whose the key is
-        tell(bus, &mut shell)?;
+        let mut says = shell.says();
+        if !says.is_empty() {
+            calls.outrun(&mut says, composing);
+        }
+        tell(bus, says)?;
         if message.primary_header().flags().contains(Flags::NoReplyExpected) {
             continue;
         }
@@ -58,25 +55,74 @@ pub fn serve<P: Ports>(
     Ok(())
 }
 
-// The next message. `rests` is called where none is there for now, and gives how long to wait at most.
-fn next(
-    calls: &Receiver<Message>,
-    mut rests: impl FnMut() -> zbus::Result<Option<u64>>,
-) -> zbus::Result<Option<Message>> {
-    loop {
-        match calls.try_recv() {
-            Ok(message) => return Ok(Some(message)),
-            Err(TryRecvError::Disconnected) => return Ok(None),
-            Err(TryRecvError::Empty) => {}
+// Its calls alone. IBus names no destination; what it passes on of another program on its bus has one, and says as its
+// sender whatever that likes. By such a call a password's field would be made an ordinary one.
+fn ibuss(bus: &Connection) -> Receiver<Message> {
+    let (to, calls) = channel();
+    let heard = MessageIterator::from(bus);
+    let bus = bus.clone();
+    std::thread::spawn(move || {
+        for message in heard.map_while(Result::ok).filter(|m| m.message_type() == Type::MethodCall) {
+            if message.header().destination().is_none() {
+                if to.send(message).is_err() {
+                    break;
+                }
+            } else if !message.primary_header().flags().contains(Flags::NoReplyExpected) {
+                let _ = bus.reply_error(&message.header(), "org.freedesktop.DBus.Error.AccessDenied", &"IBus alone");
+            }
         }
-        let heard = match rests()? {
-            Some(ms) => calls.recv_timeout(Duration::from_millis(ms)),
-            None => calls.recv().map_err(|_| RecvTimeoutError::Disconnected),
-        };
-        match heard {
-            Ok(message) => return Ok(Some(message)),
-            Err(RecvTimeoutError::Disconnected) => return Ok(None),
-            Err(RecvTimeoutError::Timeout) => {}
+    });
+    calls
+}
+
+fn addressed(message: &Message) -> Option<u32> {
+    message.header().path()?.as_str().strip_prefix(ENGINES)?.parse().ok()
+}
+
+struct Calls {
+    heard: Receiver<Message>,
+    waiting: VecDeque<Message>,
+}
+
+impl Calls {
+    // `rests` is called where none is there for now, and gives how long to wait at most.
+    fn next(&mut self, mut rests: impl FnMut() -> zbus::Result<Option<u64>>) -> zbus::Result<Option<Message>> {
+        loop {
+            if let Some(message) = self.waiting.pop_front() {
+                return Ok(Some(message));
+            }
+            match self.heard.try_recv() {
+                Ok(message) => return Ok(Some(message)),
+                Err(TryRecvError::Disconnected) => return Ok(None),
+                Err(TryRecvError::Empty) => {}
+            }
+            let heard = match rests()? {
+                Some(ms) => self.heard.recv_timeout(Duration::from_millis(ms)),
+                None => self.heard.recv().map_err(|_| RecvTimeoutError::Disconnected),
+            };
+            match heard {
+                Ok(message) => return Ok(Some(message)),
+                Err(RecvTimeoutError::Disconnected) => return Ok(None),
+                Err(RecvTimeoutError::Timeout) => {}
+            }
+        }
+    }
+
+    // While the engine was waited for the user may have gone on. What is told now goes to the field they are in, and the
+    // letters that were on show are in the one they left.
+    fn outrun(&mut self, says: &mut Vec<(u32, Say)>, composing: bool) {
+        self.waiting.extend(self.heard.try_iter());
+        for message in &self.waiting {
+            let (engine, header) = (addressed(message), message.header());
+            match header.member().map(|m| m.as_str()) {
+                Some("FocusOut" | "FocusOutId" | "Disable" | "Destroy") => {
+                    says.retain(|(of, say)| Some(*of) != engine || matches!(say, Say::Menu { .. }));
+                }
+                Some("Reset") if composing => says.retain(|(of, say)| {
+                    Some(*of) != engine || !matches!(say, Say::Commit(_) | Say::Composition(..) | Say::Key(..))
+                }),
+                _ => {}
+            }
         }
     }
 }
@@ -185,8 +231,8 @@ fn words<'a>(text: &'a Value) -> Option<&'a str> {
     text.fields().get(2)?.downcast_ref().ok()
 }
 
-fn tell<P: Ports>(bus: &Connection, shell: &mut Shell<P>) -> zbus::Result<()> {
-    for (engine, say) in shell.says() {
+fn tell(bus: &Connection, says: Vec<(u32, Say)>) -> zbus::Result<()> {
+    for (engine, say) in says {
         let signal = |name: &str| Message::signal(format!("{ENGINES}{engine}"), ENGINE, name.to_owned());
         let send = |message: zbus::Result<Message>| message.and_then(|m| bus.send(&m));
         match say {
@@ -370,6 +416,48 @@ mod tests {
         kind((8, 0)).unwrap();
         assert_eq!(ibus.key('n'), (false, Vec::new()), "a password's");
         assert!(ibus.call("NoSuchCall", &()).is_err());
+    }
+
+    #[test]
+    fn another_program_on_the_bus_is_refused_and_makes_no_ordinary_field_of_a_passwords() {
+        let ibus = Daemon::new();
+        ibus.call("FocusInId", &("/org/freedesktop/IBus/InputContext_3", "gtk3-im:gedit")).unwrap();
+        ibus.call("Set", &(ENGINE, "ContentType", Value::from((8u32, 0u32)))).unwrap();
+        // as IBus passes it on
+        let kind = (ENGINE, "ContentType", Value::from((0u32, 0u32)));
+        let refused =
+            ibus.bus.call_method(Some("io.github.sraw.youmo.IBus"), &*ibus.engine, None::<&str>, "Set", &kind);
+        assert!(refused.is_err_and(|e| e.to_string().contains("AccessDenied")));
+        let (taken, said) = ibus.key('n');
+        assert!(!taken && !said.iter().any(|s| s.0 == "UpdatePreeditText"), "{said:?}");
+    }
+
+    #[test]
+    fn what_a_slow_engine_answers_goes_in_nowhere_once_the_field_is_left_or_the_letters_were_put_in() {
+        let ibus = Daemon::new();
+        let field = ("/org/freedesktop/IBus/InputContext_3", "gtk3-im:gedit");
+        let told = |keys: &str, then: &str| {
+            ibus.call("FocusInId", &field).unwrap();
+            // the last of them is answered late
+            let (last, first) = keys.as_bytes().split_last().unwrap();
+            first.iter().for_each(|k| _ = ibus.key(char::from(*k)));
+            while ibus.heard.try_recv().is_ok() {}
+            let call = |what: &str| Message::method_call(&*ibus.engine, what.to_owned()).unwrap();
+            ibus.bus.send(&call("ProcessKeyEvent").build(&(u32::from(*last), 0u32, 0u32)).unwrap()).unwrap();
+            ibus.bus.send(&call(then).build(&()).unwrap()).unwrap();
+            ibus.call("Ping", &()).unwrap();
+            let names = ibus.heard.try_iter().filter(|m| m.message_type() == Type::Signal);
+            names
+                .map(|m| m.header().member().unwrap().to_string())
+                .filter(|n| n != "RegisterProperties")
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(told("niz", "FocusOut"), [""; 0]);
+        assert_eq!(told("niz", "Reset"), ["UpdateLookupTable"]);
+        assert_eq!(told("niz", "Enable"), ["CommitText", "UpdatePreeditText", "UpdateLookupTable"]);
+        // no letters were on show: a mark goes in all the same
+        assert_eq!(told("z", "Reset"), ["CommitText"]);
+        assert_eq!(told("z", "FocusOut"), [""; 0]);
     }
 
     #[test]
