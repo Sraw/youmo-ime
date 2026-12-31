@@ -13,8 +13,8 @@ use youmo_wire::link::Ports;
 use youmo_wire::message::Field;
 
 // doors opened in all
-const DOORS: u32 = 3;
-const BROKEN: &str = "打不了中文：幽默输入法的插件出错了，请注销再登录";
+pub(crate) const DOORS: u32 = 3;
+pub(crate) const BROKEN: &str = "打不了中文：幽默输入法的插件出错了，请注销再登录";
 
 pub struct Doors<P: Ports> {
     ports: Box<dyn Fn(&Starts) -> P>,

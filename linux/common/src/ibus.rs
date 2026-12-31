@@ -17,7 +17,7 @@ fn folder() -> Option<PathBuf> {
 /// For a program that IBus itself started.
 pub fn address() -> Option<String> {
     if let Some(address) = var("IBUS_ADDRESS") {
-        return address.into_string().ok();
+        return address.into_string().ok().filter(|a| is_a_socket(a));
     }
     if let Some(file) = var("IBUS_ADDRESS_FILE") {
         return read(Path::new(&file)).map(|said| said.0);
@@ -48,7 +48,13 @@ fn find(folder: &Path, starter: u32, runs: impl Fn(u32) -> bool) -> Option<Strin
 fn read(file: &Path) -> Option<(String, u32)> {
     let text = std::fs::read_to_string(file).ok()?;
     let of = |key: &str| text.lines().filter_map(|l| l.strip_prefix(key)).next_back();
-    Some((of("IBUS_ADDRESS=")?.to_owned(), of("IBUS_DAEMON_PID=")?.trim().parse().ok()?))
+    let address = of("IBUS_ADDRESS=").filter(|a| is_a_socket(a))?;
+    Some((address.to_owned(), of("IBUS_DAEMON_PID=")?.trim().parse().ok()?))
+}
+
+// One, and here: D-Bus has addresses too that run a program or lead to another computer.
+fn is_a_socket(address: &str) -> bool {
+    address.starts_with("unix:") && !address.contains(';')
 }
 
 #[cfg(test)]
@@ -66,6 +72,11 @@ mod tests {
         put("m-unix-0", 7);
         put("m-unix-wayland-0", 8);
         std::fs::write(folder.join("m-unix-1"), "IBUS_ADDRESS=half\n").unwrap();
+        for (at, other) in ["unixexec:path=/x", "tcp:host=x,port=1", "unix:path=/x;unixexec:path=/x"].iter().enumerate()
+        {
+            let text = format!("IBUS_ADDRESS={other}\nIBUS_DAEMON_PID=7\n");
+            std::fs::write(folder.join(format!("m-unix-9{at}")), text).unwrap();
+        }
         let all = [find(&folder, 7, |_| true), find(&folder, 1, |pid| pid == 8), find(&folder, 1, |_| false)];
         std::fs::remove_dir_all(&folder).unwrap();
         assert_eq!(all, [Some("unix:path=/run/7,guid=a".into()), Some("unix:path=/run/8,guid=a".into()), None]);

@@ -366,4 +366,25 @@ mod tests {
         assert_eq!((text(all[1].text), text(all[1].comment)), ("ab".into(), String::new()));
         assert_eq!((text(c.aux), text(c.preedit), c.highlighted), ("拆字  繁體".into(), String::new(), 1));
     }
+
+    #[test]
+    fn the_shell_is_told_once_every_door_has_panicked_and_in_each_field() {
+        // SAFETY: just opened.
+        let door = unsafe { &mut *youmo_open(start) };
+        for (context, name) in [(1, "gedit"), (2, "kate")] {
+            let name = CString::new(name).unwrap();
+            let field =
+                CField { secret: false, private: false, address: false, terminal: false, program: name.as_ptr() };
+            // SAFETY: open, and the name lives on.
+            unsafe { youmo_focus(door, context, &field) };
+            for _ in 0..doors::DOORS {
+                assert_eq!(door.doors.with(7, |_| panic!("on purpose")), 7);
+            }
+            // SAFETY: open, and what it gives is read before the next call.
+            let why = unsafe { CStr::from_ptr(youmo_trouble(door)) };
+            assert_eq!(why.to_str().unwrap(), doors::BROKEN);
+        }
+        // SAFETY: not used after.
+        unsafe { youmo_close(door) };
+    }
 }

@@ -189,8 +189,8 @@ impl<P: Ports> Shell<P> {
         if self.at.as_ref().is_some_and(|at| at.engine == engine) {
             self.untold = true;
             if is_secret(purpose, hints) {
-                // IBus would put the letters in as the field is left
-                self.put_away(false);
+                // with no key: IBus would put the letters in as the field is left
+                self.here(engine);
             }
         }
     }
@@ -235,9 +235,14 @@ impl<P: Ports> Shell<P> {
 
     /// Whether the program does not get it.
     pub fn key(&mut self, engine: u32, sym: u32, code: u32, state: u32) -> bool {
-        let Some(context) = self.here(engine) else { return false };
         let up = state & RELEASED != 0;
         let repeat = self.repeats(code, up);
+        self.typed(engine, sym, code, state, repeat)
+    }
+
+    fn typed(&mut self, engine: u32, sym: u32, code: u32, state: u32, repeat: bool) -> bool {
+        let Some(context) = self.here(engine) else { return false };
+        let up = state & RELEASED != 0;
         let of_x11 = if code == 0 { 0 } else { code.saturating_add(FIRST) };
         let now = (self.now_ms)();
         let key = door::key(sym as i32, (state & !RELEASED) as i32, of_x11, 0, now, up, repeat);
@@ -286,8 +291,9 @@ impl<P: Ports> Shell<P> {
     pub fn wheel(&mut self, engine: u32, down: bool) {
         if self.on.list.is_some() {
             let (sym, code) = if down { DOWN } else { UP };
-            self.key(engine, sym, code, 0);
-            self.key(engine, sym, code, RELEASED);
+            // no key of the user's, by which repeats are told
+            self.typed(engine, sym, code, 0, false);
+            self.typed(engine, sym, code, RELEASED, false);
         }
     }
 
@@ -320,9 +326,6 @@ impl<P: Ports> Shell<P> {
         if !shown.commit.is_empty() {
             self.say(Say::Commit(shown.commit.clone()));
         }
-        for _ in 0..shown.cursor_back {
-            self.say(Say::Key(LEFT.0, LEFT.1));
-        }
         let cursor = characters(&shown.preedit, shown.preedit_cursor);
         let now = (self.now_ms)();
         self.gone_at = door::tells(&shown).then(|| now + TELLS_MS as u64);
@@ -343,6 +346,8 @@ impl<P: Ports> Shell<P> {
         });
         self.on.page = shown.page;
         self.composition(shown.preedit, cursor);
+        // a program may end a composition that is still there on an arrow
+        (0..shown.cursor_back).for_each(|_| self.say(Say::Key(LEFT.0, LEFT.1)));
         self.above(above);
         self.list(list);
         if shown.chinese != self.menu.chinese || turned || !self.menu.known {
@@ -536,6 +541,12 @@ mod tests {
         shell.says();
         shell.kind(1, 8, 0);
         assert_eq!(text(&mut shell), (String::new(), some("")), "with no key");
+        // and turned back before a key: the letters are gone from the engine too
+        shell.kind(1, 0, 0);
+        types(&mut shell, "h");
+        assert_eq!(text(&mut shell), (String::new(), some("h")));
+        shell.kind(1, 8, 0);
+        shell.says();
         assert_eq!(types(&mut shell, "n"), [false]);
         assert_eq!(text(&mut shell), (String::new(), None));
         // the next field, of which IBus says nothing, as it is a password's as well
@@ -643,6 +654,18 @@ mod tests {
         let repeat = |r: &Request| if let Request::Key { key, .. } = r { Some(key.repeat) } else { None };
         let all: Vec<_> = world.borrow().heard.iter().filter_map(repeat).collect();
         assert_eq!(all, [false, false, false, false, true, false, false]);
+    }
+
+    #[test]
+    fn the_wheel_makes_no_repeat_of_a_key_typed_twice() {
+        let (mut shell, world) = shell();
+        shell.key(1, u32::from(b'n'), 49, 0);
+        shell.wheel(1, true);
+        shell.key(1, u32::from(b'n'), 49, 0);
+        let repeats = |r: &Request| matches!(r, Request::Key { key, .. } if key.repeat);
+        assert!(!world.borrow().heard.iter().any(repeats));
+        let arrows = |r: &&Request| matches!(r, Request::Key { key, .. } if key.sym == DOWN.0 as i32);
+        assert_eq!(world.borrow().heard.iter().filter(arrows).count(), 2);
     }
 
     #[test]

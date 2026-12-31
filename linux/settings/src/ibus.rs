@@ -1,12 +1,15 @@
 //! IBus and the desktop's own list of input sources, asked by the programs they come with.
 
-use crate::checks::Ibus;
 use crate::fcitx5::program;
 use serde_json::Value as Json;
 use std::process::{Command, Stdio};
+use std::sync::mpsc::channel;
+use std::time::Duration;
 use youmo_linux_common::ibus::running;
+use zbus::blocking::{Proxy, connection::Builder};
+use zbus::zvariant::OwnedValue;
 
-const OURS: &str = "youmo";
+const WAIT: Duration = Duration::from_secs(3);
 
 // Where the user's input methods are: the schema, the key and ours as it is written there.
 const GNOME: [&str; 3] = ["org.gnome.desktop.input-sources", "sources", "('ibus', 'youmo')"];
@@ -21,20 +24,23 @@ fn said(command: &mut Command) -> Option<String> {
     done.status.success().then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
 }
 
-pub(crate) fn now(component: bool) -> Ibus {
-    let address = running();
-    let known = address.as_ref().filter(|_| component).and_then(|address| {
-        Some(lists_us(&said(Command::new("ibus").arg("list-engine").env("IBUS_ADDRESS", address))?))
-    });
+/// Whether the IBus that runs has read our component, and whether the user has us on; not asked of one that is hung.
+pub(crate) fn asked() -> (Option<bool>, Option<bool>) {
+    let Some(address) = running() else { return (None, None) };
+    let (to, answer) = channel();
+    // it may not get past the greeting, for which zbus waits as long as it takes
+    std::thread::spawn(move || to.send(knows_us(&address).ok()));
+    let known = answer.recv_timeout(WAIT).ok().flatten();
     let [schema, key, ours] = if gnome() { GNOME } else { OTHERS };
-    let on =
-        known.and_then(|_| said(Command::new("gsettings").args(["get", schema, key]))).map(|all| all.contains(ours));
-    Ibus { component, runs: address.is_some(), known, on }
+    let list = known.and_then(|_| said(Command::new("gsettings").args(["get", schema, key])));
+    (known, list.map(|all| all.contains(ours)))
 }
 
-// "  youmo - 幽默输入法" under its language's name
-fn lists_us(engines: &str) -> bool {
-    engines.lines().any(|line| line.split_whitespace().next() == Some(OURS))
+fn knows_us(address: &str) -> zbus::Result<bool> {
+    let bus = Builder::address(address)?.method_timeout(WAIT).build()?;
+    let ibus = Proxy::new(&bus, "org.freedesktop.IBus", "/org/freedesktop/IBus", "org.freedesktop.IBus")?;
+    let ours: Vec<OwnedValue> = ibus.call("GetEnginesByNames", &(["youmo"],))?;
+    Ok(!ours.is_empty())
 }
 
 /// The desktop's own settings of its input sources, opened; false where there are none.
@@ -46,15 +52,4 @@ pub fn configure() -> Json {
         Some(())
     };
     Json::Bool(all.iter().skip(usize::from(!gnome())).find_map(open).is_some())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn ibus_lists_us_by_our_name_alone() {
-        assert!(lists_us("language: Chinese\n  libpinyin - Intelligent Pinyin\n  youmo - 幽默输入法\n"));
-        assert!(!lists_us("language: Chinese\n  youmo-old - 幽默输入法\n  rime - youmo\n"));
-    }
 }
