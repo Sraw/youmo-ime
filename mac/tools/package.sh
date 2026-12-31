@@ -7,7 +7,7 @@
 # --try: the package made is tried in a virtual Mac with that pack (try-package.py, which has what it needs), and one that
 #   fails is not left. --untried: it is not, is for nobody else, and has that in its name.
 # --test: <version>-test.<n>; --beta: <version>-beta.<n>, for users as a release is; neither: a release. n is under 500
-#   (version.sh).
+#   (version.sh). The two for users have the voice (VOICE=real), and are signed or else --untried.
 # --built: the two apps as mac/build has them already, which have to be of the same version.
 # --sign: with the user's Developer ID certificates, for giving away; without it ad hoc, which macOS refuses once downloaded
 #   by a browser. Which they are: --app-identity and --installer-identity, or YOUMO_APP_IDENTITY and
@@ -108,6 +108,12 @@ if [ -n "$pack" ]; then
   [ -f "${YOUMO_VM:-}/guest.pw" ] || refuse "--try needs YOUMO_VM: see mac/tools/try-package.py"
 fi
 
+for_users="for users, with the voice: VOICE=real"
+if [ -z "$TEST" ]; then
+  [ -n "$sign" ] || [ -n "$untried" ] || refuse "for users, signed: --sign, or --untried"
+  [ -n "$built" ] || [ "${VOICE:-}" = real ] || refuse "$for_users"
+fi
+
 # <kind> <name or hash> <option> <variable>: sets hash and name to the certificate's
 certificate() {
   local line found=0 of
@@ -135,7 +141,7 @@ fi
 [ -n "$untried" ] || [ ! -e "$MAC/build/幽默输入法.app/Contents/MacOS/youmo-voice" ] ||
   [ -e "$MAC/build/幽默输入法.app/Contents/Resources/silero_vad.ort" ] || refuse "built with VOICE=fake: --untried alone"
 . "$MAC/tools/version.sh"
-[ -z "$BETA" ] || [ -e "$MAC/build/幽默输入法.app/Contents/Resources/silero_vad.ort" ] || refuse "a beta is for users: VOICE=real"
+[ -n "$TEST" ] || [ -e "$MAC/build/幽默输入法.app/Contents/Resources/silero_vad.ort" ] || refuse "$for_users"
 
 # all but the packages of other runs
 clean() { rm -rf "$OUT/new" "$OUT/scripts" "$OUT/pages" "$OUT/parts" "$OUT/parts.plist" "$OUT/distribution.xml" "$OUT/unchecked"; }

@@ -250,9 +250,14 @@ class Script(unittest.TestCase):
         for name in cp.APPS:
             info = self.tree / "mac/build" / name / "Contents/Info.plist"
             info.write_text(info.read_text().replace(self.version, shown))
-        code, out, said = self.package("--built", "--untried", "--beta", "1", tried=None)
-        self.assertNotEqual(code, 0)
-        self.assertIn("a beta is for users: VOICE=real", out)
+        (self.dir / "pack").write_text("1")
+        (self.dir / "guest.pw").write_text("1")
+        for version in [["--beta", "1"], []]:
+            for how, part in [(["--untried"], "VOICE=real"), (["--built", "--untried"], "VOICE=real"),
+                              (["--built", "--try", f"{self.dir}/pack"], "signed: --sign")]:
+                code, out, said = self.package(*how, *version, tried=None, YOUMO_VM=str(self.dir))
+                self.assertNotEqual(code, 0)
+                self.assertIn(part, out)
         resources = self.tree / "mac/build/幽默输入法.app/Contents/Resources"
         resources.mkdir()
         (resources / "silero_vad.ort").write_text("1")
