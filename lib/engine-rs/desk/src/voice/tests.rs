@@ -839,6 +839,13 @@ fn where_the_system_tells_of_keys_no_talk_begins_on_a_text_services_word() {
     assert!(!tries(true, false, true));
     assert!(!tries(true, true, false));
     assert!(tries(true, true, true));
+
+    let mut r = Room::new("voice-holds-tap");
+    r.desk.set_holds(Some(|_| true));
+    r.key(VOICE, false);
+    r.front = false;
+    r.key(VOICE, true);
+    assert_eq!(r.listens.0.borrow().begun, 0, "a tap let go in another program");
 }
 
 #[test]

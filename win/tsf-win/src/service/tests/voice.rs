@@ -434,6 +434,30 @@ fn a_sentence_a_program_never_lets_in_ends_the_talk() {
     p.field.refuses.set(false);
     p.types("n");
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false), "nor does it come with the next key");
+    assert_eq!(p.service.shown.borrow().tip, "");
+}
+
+#[test]
+fn a_talk_given_up_with_none_of_its_words_in_the_field_says_so() {
+    let p = Program::talking("");
+    p.field.refuses.set(true);
+    p.hears(Some((1, "A B.")), "");
+    let (name, _) = p.service.owed.get().unwrap();
+    p.service.owed.set(Some((name, 0)));
+    p.hears(Some((1, "A B.")), "");
+    assert_eq!((p.field.text().as_str(), p.service.shown.borrow().tip.as_str()), ("", NOTHING_IN));
+}
+
+#[test]
+fn a_letter_typed_as_a_sentence_is_given_up_goes_in() {
+    let p = Program::talking("");
+    p.field.refuses.set(true);
+    p.hears(Some((1, "A B.")), "");
+    let (name, _) = p.service.owed.get().unwrap();
+    p.service.owed.set(Some((name, 0)));
+    p.field.refuses.set(false);
+    p.types("n");
+    assert!(p.field.text().ends_with('n'), "{}", p.field.text());
 }
 
 #[test]

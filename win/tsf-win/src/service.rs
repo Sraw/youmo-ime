@@ -189,6 +189,7 @@ static HELD: AtomicI64 = AtomicI64::new(0);
 
 // a sentence the field does not let in is given up after this, as the engine forgets one nobody asks for
 const OWED_MS: u64 = 10_000;
+const NOTHING_IN: &str = "这个框不让写字，刚才说的没有写上";
 
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
@@ -973,10 +974,12 @@ impl TextService_Impl {
                 untail(&mut shown);
             }
         }
-        let piece = self.talk.borrow_mut().heard(&mut shown);
+        // while an edit is on, the one it puts in may not be told of yet
+        let piece = self.talk.borrow_mut().heard(&mut shown).filter(|_| !self.putting.get());
         self.wait();
         if let (Some(field), Some(piece)) = (&field, &piece) {
-            if self.is_owed(piece) {
+            // not with a key's answer, whose letters are to go in
+            if self.is_owed(piece) && !shown.taken && shown.commit.is_empty() {
                 self.gives_up(field, piece);
                 return true;
             }
@@ -1019,10 +1022,10 @@ impl TextService_Impl {
     }
 
     // No more is asked of the talk, which closes the microphone and has the engine forget it. The words underlined for
-    // `piece` stay, so it is never to come again.
+    // `piece` stay, so it is never to come again; where there are none the user is told that nothing went in.
     fn gives_up(&self, field: &Field, piece: &Piece) {
         self.owed.take();
-        self.shown.take();
+        let (before, stays) = (self.shown.take(), field.text.composing());
         self.hide();
         {
             let mut talk = self.talk.borrow_mut();
@@ -1031,7 +1034,13 @@ impl TextService_Impl {
         }
         self.wait();
         field.text.stop();
-        self.put(&field.text);
+        if stays {
+            self.put(&field.text);
+            return;
+        }
+        let (chinese, look) = (before.chinese, before.look);
+        self.shown.replace(Shown { chinese, look, tip: NOTHING_IN.to_owned(), ..Shown::default() });
+        self.place(&field.text);
     }
 
     // How the talk goes: asked again and again while there is one, and at once where the mouse did something.

@@ -138,7 +138,6 @@ pub struct Voice {
     left: HashMap<Field, u32>,
 }
 
-// The first `n` characters of `text` are gone, and that many fewer are still to go.
 // What a model wrote is not to act on the field: a line's end is Enter in a terminal, and a mark that turns the text
 // shows it as another. One for one, as the characters in the field are counted.
 fn plain(text: &str, most: usize) -> String {
@@ -146,6 +145,7 @@ fn plain(text: &str, most: usize) -> String {
     text.chars().take(most).map(|c| if acts(c) { ' ' } else { c }).collect()
 }
 
+// The first `n` characters of `text` are gone, and that many fewer are still to go.
 fn cut(text: &mut String, n: &mut usize) {
     let gone = text.chars().count().min(*n);
     *text = text.chars().skip(gone).collect();
@@ -191,6 +191,10 @@ impl Voice {
 
     fn is_held(&self) -> bool {
         self.holds.is_none_or(|holds| self.front && holds(self.key))
+    }
+
+    fn is_there(&self) -> bool {
+        self.holds.is_none() || self.front
     }
 
     /// Whether it is listened to, or words are on their way into a field.
@@ -251,7 +255,7 @@ impl Voice {
         }
         if let Some(pressed) = self.pressed.take() {
             let tap = key.time_ms.saturating_sub(pressed.key_ms) < HOLD_MS as i64 && pressed.field == field;
-            if tap && self.taps {
+            if tap && self.taps && self.is_there() {
                 self.begin(field, false, now_ms);
                 return Went::Began;
             }
@@ -319,10 +323,11 @@ impl Voice {
         self.put = put.is_some();
         let left = ask.left.wrapping_sub(self.left.insert(field, ask.left).unwrap_or(ask.left));
         self.trim(field, left as usize);
+        let there = self.is_there();
         let Some(talk) = self.talk.as_mut().filter(|t| t.field == field) else { return (false, put) };
         talk.asked = now_ms;
         if !talk.over {
-            if self.holds.is_none() || self.front {
+            if there {
                 self.speech.order(Order::Asked, now_ms);
             }
             if ask.clicked && talk.held {
