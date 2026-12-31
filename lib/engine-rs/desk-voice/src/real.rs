@@ -61,6 +61,10 @@ impl Talker for Real {
             }
             .into());
         };
+        // one put in by a test version that took it
+        if let Some(why) = youmo_pack::built::FUN_REFUSED.filter(|_| at.engine == Engine::Fun) {
+            return Err(why.into());
+        }
         // no talk has the files of one replaced open now
         if self.fits.as_ref().is_none_or(|(before, _)| *before != at) {
             pack::sweep(checker(), &self.packs);

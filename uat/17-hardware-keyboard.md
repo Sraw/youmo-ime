@@ -804,10 +804,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：在一个用户里装新版本；切到另一个用户打字。
 - **预期**：两个用户各自的旧引擎自己结束，各自用新版本接着打字，词都在；没有谁的进程被另一个用户结束。
 
-### HK-W80 [P1] Windows：Windows 10 21H2 上装好、打字
-- **前提**：干净的 Windows 10 21H2（x64）。
-- **操作**：照 HK-W65 装好、导入文字包、打字；没有 WebView2 时按 HK-W71。
-- **预期**：和 Windows 11 一样；arm64 的安装包在 Windows 10 上说要 Windows 11，什么都不改。
+### HK-W80 [P1] Windows：Windows 10 和 ARM 处理器的电脑上不装，说清为什么
+- **前提**：Windows 10（x64），或把注册表 `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` 的 `CurrentBuildNumber` 临时改成 `19045`；ARM 处理器的 Windows 11（没有就只看脚本的检查）。
+- **操作**：双击 x64 的安装包；再用 `/S` 装一次。
+- **预期**：Windows 10 上说「需要 64 位的 Windows 11。没有改动任何东西。」，ARM 上说「这个安装包不支持这台电脑的处理器。没有改动任何东西。」；`/S` 不出窗口，退出码不是 0。`Program Files` 里没有 `Youmo`，注册表里没有 `SOFTWARE\Youmo`。
 
 ### HK-W81 [P1] Windows：测试版导出诊断信息
 - **前提**：测试版（版本号带 `test`），打过一些字。
@@ -1334,12 +1334,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：`VOICE=real` 编的包，基础语音包已导入；一个能拔的麦克风。
 - **操作**：① 系统设置 → 隐私和安全性 → 麦克风，关掉「让桌面应用访问你的麦克风」，按住语音键说话。② 打开它，拔掉（或在声音设置里停用）所有麦克风，再说。③ 插回去，说到一半拔掉。④ 说到一半换默认麦克风。⑤ 每一步之后插好、打开，再说一句。
 - **预期**：① 光标旁写「麦克风被系统关着：设置 → 隐私和安全性 → 麦克风」。② 写「没有找到麦克风」。③ 已经听到的字上屏，写「没有找到麦克风」。④ 接着听原来那个，或者像 ③ 那样结束。哪一步都不卡住、不丢已经显示的字，键盘照用；⑤ 都能说。任务栏的麦克风图标只在说话时有。
-- **Rust**：youmo-desk-voice 的 `process::a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told`（假的麦克风）。
+- **Rust**：youmo-desk-voice 的 `process::a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told`、`…::a_microphone_whose_driver_says_it_is_gone_closes_at_once_with_the_reason`（假的麦克风）。
 
 ### HK-W163 [P0] Windows：导入基础语音包后能听写；增强语音包说清用不了
 - **前提**：`VOICE=real` 或 `VOICE=wav` 编的包（后者听 `%LOCALAPPDATA%\Youmo\say.wav`，不用麦克风）；基础、增强两个语音包的文件；一个用户名是中文的 Windows 用户。
-- **操作**：没有语音包时按住语音键。在设置首页「语音包」一行导入基础包，再按住说一句。导入增强包。在中文用户名的用户里把基础包导入，再说一句。
-- **预期**：先写「还没有语音包：在设置的首页导入」；导入后不用重启就能说，字和标点对得上录音，松开后约 1 秒内上屏。增强包说「Windows 版暂时用不了增强语音包，请换用基础语音包。没有改动任何东西」，基础包还在用。中文用户名下一样能说。
+- **操作**：没有语音包时按住语音键。在设置首页「语音包」一行导入基础包，再按住说一句。导入增强包。装过更早的语音测试版、那时导入了增强包的，升级后直接说一句。在中文用户名的用户里把基础包导入，再说一句。
+- **预期**：先写「还没有语音包：在设置的首页导入」；导入后不用重启就能说，字和标点对得上录音，松开后约 1 秒内上屏。增强包说「Windows 版用的是基础语音包，这个是增强语音包。请导入基础语音包。没有改动任何东西」，基础包还在用。以前导入的增强包在，说话时写「Windows 版用的是基础语音包，请导入基础语音包」，导入基础包后就能说。中文用户名下一样能说。
 - **Rust**：youmo-desk 的 `manage::tests::a_voice_pack_is_put_in_beside_the_text_pack_and_asks_before_it_takes_the_place_of_another`。
 
 ### HK-W164 [P1] Windows：引擎被结束时，听写的进程也没了
@@ -1347,6 +1347,11 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：点一下开始说，说着时结束 `youmo-engine.exe`。
 - **预期**：`youmo-voice.exe` 随即也没了，任务栏的麦克风图标消失。
 - **Rust**：youmo-engine-win 的 `job::tests::a_child_ends_with_an_engine_that_was_killed`（在 Windows 上 `cargo test`）。
+
+### HK-W165 [P0] Windows：装到一半磁盘写满，退回原来的样子
+- **前提**：已装着旧的一个版本、能打字；一个小的 NTFS 盘，或用大文件把盘占到刚过安装程序要的空位；带文字包的安装包。
+- **操作**：选这个盘，点「安装」；位置页过了以后马上再写一个大文件把盘占满。清出空间，再装一次。
+- **预期**：说没有装好，关掉以后旧版本照常打字，词和设置都在；新位置没有留下这一版的文件夹，`HKLM\SOFTWARE\Youmo\Builds` 里没有它的记录。清出空间后能装上。
 
 ## macOS
 

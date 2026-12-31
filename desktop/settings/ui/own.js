@@ -11,7 +11,7 @@ export const OWN = {
 
   home_lead: ['离线使用，不联网。设置改了马上生效，不用重启。', 'Works offline and never goes online. What you change here works at the next key.'],
   home_state: ['现在', 'Now'],
-  pack_text_use: ['拼音、英文和形码都要用它。没有它不能打中文。文件名像 youmo-text-v3.youmopack，在 GitHub 和 123 云盘都能下载。', 'Pinyin, English and the shape codes need it: without it no Chinese can be typed. Its name is like youmo-text-v3.youmopack, and both GitHub and 123pan have it.'],
+  pack_text_use: ['拼音、英文和形码都要用它。没有它不能打中文。文件名以 youmo-text 开头，在 GitHub 和 123 云盘都能下载。', 'Pinyin, English and the shape codes need it: without it no Chinese can be typed. Its name begins with youmo-text, and both GitHub and 123pan have it.'],
   pack_ready_not_open: ['已导入 v%d，但打不开：重新导入一次', 'v%d is imported but does not open: import it again'],
   pack_ready_shared: ['随输入法装的 v%d，%s', 'Installed with Youmo IME: v%d, %s'],
   pack_shared_not_open: ['随输入法装的 v%d 打不开：导入一次', 'The v%d installed with Youmo IME does not open: import a text pack'],
@@ -349,7 +349,7 @@ export const OWN = {
   'e_pack.installed': ['这就是随输入法装的文字包 v%d，不用再导入：在首页点「改用」', 'This is text pack v%d, which was installed with Youmo IME. There is no need to import it: choose Use it on the first page'],
   'e_pack.older_voice': ['这个语音包（v%d）太旧，这个版本的输入法用不了。请下载新的', 'This voice pack (v%d) is too old for this version of the input method: download a newer one'],
   'e_pack.newer_voice': ['这个语音包（v%d）是给更新版输入法用的：请先更新幽默输入法', 'This voice pack (v%d) is made for a newer version: update Youmo IME first'],
-  'e_pack.enhanced': ['Windows 版暂时用不了增强语音包，请换用基础语音包。没有改动任何东西', 'The enhanced voice pack cannot be used on Windows yet: use the basic one. Nothing was changed'],
+  'e_pack.enhanced': ['Windows 版用的是基础语音包，这个是增强语音包。请导入基础语音包。没有改动任何东西', 'The Windows version uses the basic voice pack, and this is the enhanced one. Import the basic one. Nothing was changed'],
   'e_pack.cpu': ['这台电脑的处理器用不了增强语音包，请换用基础语音包。没有改动任何东西', 'This computer’s processor cannot run the enhanced voice pack: use the basic one. Nothing was changed'],
   'e_pack.same': ['文字包 v%d 已经在用了，没有变化', 'Text pack v%d is in use already: nothing changed'],
   'e_pack.no_room': ['磁盘空间不够：需要 %1$s，现在只有 %2$s。没有改动任何东西', 'Not enough space on the disk: it needs %1$s, %2$s is free. Nothing was changed'],

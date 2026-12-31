@@ -5,7 +5,7 @@ use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use crate::mic::{Device, Sink};
+use crate::mic::{Device, Lost, Sink};
 
 type Id = *mut c_void;
 
@@ -176,7 +176,7 @@ impl Drop for Recording {
 }
 
 impl Device for Microphone {
-    fn open(&self, to: Sink, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, _: Lost, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         allowed(on)?;
         const RATE: u32 = 16_000;
         let format = Format {

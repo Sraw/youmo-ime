@@ -115,8 +115,7 @@ impl<'a> Work<'a> {
             notes: system.notes(),
             which: Shortcuts::Shift,
             voice: system.listener().is_some(),
-            // there it gives no text on more than one thread, and on one it may not keep up
-            enhanced: computer != Computer::Windows,
+            enhanced: youmo_pack::built::FUN_REFUSED.is_none(),
             free: system.free(),
         };
         let mut work = Work {

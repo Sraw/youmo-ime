@@ -22,6 +22,8 @@ const AGAIN_MS: u32 = 100;
 const FORGET_MS: u64 = 10_000;
 /// Characters of one talk; the ten minutes it may last have fewer than half as many.
 const MOST: usize = 20_000;
+/// Characters of a line above the candidates.
+const LINE: usize = 200;
 
 /// The voice key by `desk_voice_key`, a keysym; 0: none. The defaults are written here alone.
 pub fn key(computer: Computer, set: &str) -> i32 {
@@ -371,7 +373,7 @@ impl Voice {
             match said {
                 Said::Here | Said::Mic(true) => {}
                 Said::Mic(false) => talk.closed = true,
-                Said::Status(status) => talk.status = status,
+                Said::Status(status) => talk.status = plain(&status, LINE),
                 Said::Tail(tail) => {
                     talk.tail = plain(&tail, talk.room);
                     let mut there = talk.skip;
@@ -392,7 +394,7 @@ impl Voice {
                     let kept = std::mem::take(&mut talk.kept);
                     self.pieces.extend(talk.piece(kept));
                     talk.tail.clear();
-                    (talk.over, talk.notice) = (true, notice);
+                    (talk.over, talk.notice) = (true, plain(&notice, LINE));
                 }
             }
         }

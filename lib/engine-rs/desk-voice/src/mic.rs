@@ -14,10 +14,13 @@ const LOOK: Duration = Duration::from_millis(20);
 /// Takes 16-bit samples at 16 kHz, from whichever thread.
 pub type Sink = Box<dyn Fn(&[i16]) + Send>;
 
+/// Told, from whichever thread, that an open device gives no more, and what the user is told of it.
+pub type Lost = Box<dyn Fn(&'static str) + Send>;
+
 /// Where the sound is from.
 pub trait Device: Send {
     /// Open till what is returned is dropped; `on`: still wanted. What the user is told where it cannot be.
-    fn open(&self, to: Sink, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String>;
+    fn open(&self, to: Sink, lost: Lost, on: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String>;
 
     /// Silence is sound too, so that one with none for a while is gone.
     fn sounds(&self) -> bool {
@@ -25,14 +28,16 @@ pub trait Device: Send {
     }
 }
 
-/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged after its first sound.
+/// None: words are made up. `stuck`: as one whose driver never returns. `gone`: as one unplugged after its first sound; `lost`:
+/// whose driver says so.
 pub struct Silence {
     pub stuck: bool,
     pub gone: bool,
+    pub lost: bool,
 }
 
 impl Device for Silence {
-    fn open(&self, to: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, lost: Lost, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         if self.stuck {
             loop {
                 std::thread::park();
@@ -40,6 +45,12 @@ impl Device for Silence {
         }
         if self.gone {
             to(&[0; 160]);
+        }
+        if self.lost {
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(500));
+                lost("麦克风没有了");
+            });
         }
         Ok(Box::new(()))
     }
@@ -162,7 +173,14 @@ impl Mic {
             mic.sound(talk);
             let _ = to.send(Heard::Sound(talk, samples.to_vec()));
         });
-        match device.open(sink, &|| self.wanted(talk)) {
+        let (to, mic) = (self.to.clone(), self.clone());
+        let lost = Box::new(move |why| {
+            if mic.wanted(talk) {
+                let _ = to.send(Heard::Lost(talk, why));
+                mic.close(Some(Close::Gone));
+            }
+        });
+        match device.open(sink, lost, &|| self.wanted(talk)) {
             Ok(open) => {
                 if device.sounds() {
                     self.state().open.iter_mut().filter(|o| o.talk == talk).for_each(|o| o.guard.open(now_ms()));

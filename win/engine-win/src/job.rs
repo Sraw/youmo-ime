@@ -59,6 +59,7 @@ mod tests {
             ends_with_us(&child);
             std::fs::write(std::env::var_os(ENGINE).unwrap(), child.id().to_string()).unwrap();
             child.wait().unwrap();
+            return;
         }
         let file = std::env::temp_dir().join(format!("youmo-job-{}", std::process::id()));
         let mut engine = Command::new(std::env::current_exe().unwrap())

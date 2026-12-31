@@ -13,7 +13,7 @@ use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInst
 use windows::Win32::System::Threading::{CreateEventW, SetEvent, WaitForMultipleObjects};
 use windows::core::{Error, Result as Windows};
 
-use crate::mic::{Device, Sink};
+use crate::mic::{Device, Lost, Sink};
 
 const DENIED: &str = "麦克风被系统关着：设置 → 隐私和安全性 → 麦克风";
 const TAKEN: &str = "麦克风被别的程序占着";
@@ -63,7 +63,7 @@ impl Drop for Recording {
 }
 
 impl Device for Microphone {
-    fn open(&self, to: Sink, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
+    fn open(&self, to: Sink, lost: Lost, _: &dyn Fn() -> bool) -> Result<Box<dyn Send>, String> {
         let stop = std::sync::Arc::new(Event::new().map_err(|e| why(&e))?);
         let (opened, answer) = channel();
         let stops = stop.clone();
@@ -72,8 +72,10 @@ impl Device for Microphone {
             let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
             if let Err(e) = record(&to, &stops, &opened) {
                 eprintln!("the microphone: {e}");
-                // nobody waits for it where it was open already
-                let _ = opened.send(Err(why(&e)));
+                // the first is for who waits for it to open, who is gone once it was
+                if opened.send(Err(why(&e))).is_err() {
+                    lost(why(&e));
+                }
             }
             if com.is_ok() {
                 // SAFETY: what was made with it is gone
@@ -81,20 +83,19 @@ impl Device for Microphone {
             }
         });
         let recording = Recording { stop, thread: Some(thread) };
-        answer.recv().unwrap_or_else(|_| Err(NONE.into())).map(|()| Box::new(recording) as Box<dyn Send>)
+        answer.recv().unwrap_or(Err(NONE)).map(|()| Box::new(recording) as Box<dyn Send>).map_err(str::to_owned)
     }
 }
 
-fn why(e: &Error) -> String {
+fn why(e: &Error) -> &'static str {
     match e.code() {
         E_ACCESSDENIED => DENIED,
         AUDCLNT_E_DEVICE_IN_USE => TAKEN,
         _ => NONE,
     }
-    .into()
 }
 
-fn record(to: &Sink, stop: &Event, opened: &Sender<Result<(), String>>) -> Windows<()> {
+fn record(to: &Sink, stop: &Event, opened: &Sender<Result<(), &'static str>>) -> Windows<()> {
     let format = WAVEFORMATEX {
         wFormatTag: WAVE_FORMAT_PCM as u16,
         nChannels: 1,
