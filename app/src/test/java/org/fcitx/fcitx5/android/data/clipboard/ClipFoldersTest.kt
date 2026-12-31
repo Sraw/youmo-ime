@@ -9,7 +9,11 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteFullException
 import android.os.Looper
 import androidx.room.Room
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
@@ -38,6 +42,8 @@ import java.io.File
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** 收藏's folders as they are kept: every act of one, and the clipboard's own that touch them. */
 @RunWith(RobolectricTestRunner::class)
@@ -225,29 +231,57 @@ class ClipFoldersTest {
         assertEquals(listOf("一"), folders())
     }
 
-    // the write is done by then: said to have failed, it would be tried again
-    @Test
-    fun aCountThatDoesNotReadDoesNotSayTheWriteFailed() = runBlocking {
-        val a = copy("甲")
+    /** [act] with the favourites counted by [count], which has the store's own. */
+    private suspend fun <T> counted(count: (suspend () -> Int) -> Int, act: suspend () -> T): T {
         val real = kept<ClipboardDao>("clbDao")
         val field = ClipboardManager::class.java.getDeclaredField("clbDao").apply { isAccessible = true }
         field.set(ClipboardManager, Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ClipboardDao::class.java)) { _, m, args ->
-            if (m.name == "favoriteCount") throw SQLiteFullException()
+            if (m.name == "favoriteCount") return@newProxyInstance count(real::favoriteCount)
             try {
                 m.invoke(real, *args.orEmpty())
             } catch (e: InvocationTargetException) {
                 throw e.targetException
             }
         })
-        val came = try {
+        return try {
+            act()
+        } finally {
+            field.set(ClipboardManager, real)
+        }
+    }
+
+    @Test
+    fun aCountReadBeforeAClearingIsNotSetAfterItsOwn() = runBlocking {
+        val a = copy("甲")
+        val read = CompletableDeferred<Int>()
+        val cleared = CountDownLatch(1)
+        counted({ own ->
+            // the first is slow: it has read, and the clearing goes on if it can
+            runBlocking { own() }.also { if (read.complete(it)) cleared.await(500, TimeUnit.MILLISECONDS) }
+        }) {
+            coroutineScope {
+                launch(Dispatchers.Default) { ClipboardManager.favorite(a) }
+                assertEquals(1, read.await())
+                launch(Dispatchers.Default) {
+                    ClipboardManager.nukeTable()
+                    cleared.countDown()
+                }
+            }
+        }
+        assertEquals(0, ClipboardManager.favoriteCount)
+    }
+
+    // the write is done by then: said to have failed, it would be tried again
+    @Test
+    fun aCountThatDoesNotReadDoesNotSayTheWriteFailed() = runBlocking {
+        val a = copy("甲")
+        val came = counted({ throw SQLiteFullException() }) {
             val filed = ClipboardManager.newFolder("工作").said to ClipboardManager.favoriteTo(a, "工作")
             // its undo is all that keeps one marked deleted
             val u = ClipboardManager.unfavorite(favoriteId("甲"))
             assertNotNull(u)
             ClipboardManager.undoUnfavorite(u!!)
             filed
-        } finally {
-            field.set(ClipboardManager, real)
         }
         assertEquals(Said.Done to Favorited.Added, came)
         assertEquals(mapOf("甲" to "工作"), filed())

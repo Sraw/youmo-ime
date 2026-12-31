@@ -108,11 +108,17 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     var countedTheFile = false
         private set
 
-    // the flag after the counts: whoever reads it true reads them as counted
-    private suspend fun updateItemCount() {
-        recentCount = clbDao.recentCount()
-        favoriteCount = clbDao.favoriteCount()
-        countedTheFile = clbDb.openHelper.databaseName != null
+    // one count at a time, or one read before a clearing and set after its own would stay; always the last lock taken
+    private val counting = Mutex()
+
+    // off the main thread: one there waiting for the lock would keep its holder from going on.
+    // The flag after the counts: whoever reads it true reads them as counted
+    private suspend fun updateItemCount() = withContext(Dispatchers.Default) {
+        counting.withLock {
+            recentCount = clbDao.recentCount()
+            favoriteCount = clbDao.favoriteCount()
+            countedTheFile = clbDb.openHelper.databaseName != null
+        }
     }
 
     /** Clips taken this run, a copy of the same text again too: the panel opens on 最近 after one. */
