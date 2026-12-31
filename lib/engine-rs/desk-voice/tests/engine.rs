@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::mpsc::channel;
 use std::time::{Duration, Instant};
-use youmo_desk::voice::{Limits, Listener, Process, Speech};
+use youmo_desk::voice::{Limits, Listener, Process, Speech, run_once};
 use youmo_desk_voice::ask::Ask;
 use youmo_desk_voice::line::{Manner, Order, Said};
 
@@ -39,6 +39,22 @@ fn words_come_and_a_talk_after_another_has_the_same_process() {
         assert!(all.iter().any(|(t, said)| *t == talk && matches!(said, Said::Piece(_))), "{all:?}");
         assert!(all.contains(&(talk, Said::Over(String::new()))), "{all:?}");
     }
+}
+
+#[test]
+fn run_once_it_ends_by_itself_whatever_a_talk_would_run_it_with() {
+    let began = Instant::now();
+    run_once(&real(), Duration::from_secs(20));
+    assert!(began.elapsed() < Duration::from_secs(10), "{:?}", began.elapsed());
+}
+
+#[test]
+#[cfg(unix)]
+fn run_once_one_that_hangs_is_ended() {
+    let hangs = Listener::new("/usr/bin/yes".into(), Vec::new(), channel().0);
+    let began = Instant::now();
+    run_once(&hangs, Duration::from_millis(300));
+    near(began.elapsed(), Duration::from_millis(300));
 }
 
 #[test]

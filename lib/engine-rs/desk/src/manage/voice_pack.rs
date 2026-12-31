@@ -53,6 +53,11 @@ fn of(m: &Manifest) -> Json {
     json!({"version": m.version, "enhanced": m.engine == FUN, "bytes": m.size()})
 }
 
+/// Whether there is one a talk can use.
+pub(crate) fn ready(checker: &Checker, dir: &Path) -> bool {
+    matches!(shelf(checker, dir, None).status(PackKind::Voice), Status::Ready(_))
+}
+
 /// The voice pack in use, as a page tells of it.
 pub(super) fn state(checker: &Checker, dir: &Path) -> Json {
     let (is, m) = match shelf(checker, dir, None).status(PackKind::Voice) {

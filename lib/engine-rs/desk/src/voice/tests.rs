@@ -30,6 +30,8 @@ struct Inside {
     instead: Vec<Said>,
     // known only at the talk's end
     last: &'static str,
+    // it has not started yet
+    starts: bool,
 }
 
 #[derive(Clone, Default)]
@@ -57,7 +59,7 @@ impl Speech for Listens {
             i.mic = false;
             i.talk.iter_mut().for_each(|t| t.1.lift(unasked));
         }
-        if i.talk.is_none() {
+        if i.talk.is_none() || i.starts {
             return Vec::new();
         }
         let instead = std::mem::take(&mut i.instead);
@@ -94,6 +96,7 @@ struct Room {
     refuses: bool,
     // answers are lost on the way
     deaf: bool,
+    aux: String,
     tip: String,
 }
 
@@ -117,6 +120,7 @@ impl Room {
             marked: String::new(),
             refuses: false,
             deaf: false,
+            aux: String::new(),
             tip: String::new(),
         };
         r.greet(youmo_wire::PROTO);
@@ -162,6 +166,7 @@ impl Room {
         }
         self.fields[at] += &shown.commit;
         self.marked.clone_from(&shown.preedit);
+        self.aux.clone_from(&shown.aux);
         self.tip.clone_from(&shown.tip);
         Some(shown)
     }
@@ -228,6 +233,67 @@ impl Room {
     fn text(&self) -> &str {
         &self.fields[0]
     }
+}
+
+#[test]
+fn a_talk_says_from_its_first_moment_that_it_is_not_ready_and_till_its_process_says_more() {
+    let mut r = Room::new("voice-prepares");
+    r.listens.0.borrow_mut().starts = true;
+    r.key(VOICE, false);
+    assert_eq!(r.aux, "", "it may be a shortcut yet");
+    r.pass(80);
+    r.key(VOICE, true);
+    assert_eq!(r.aux, PREPARES, "with the answer to the tap");
+    r.pass(3_000);
+    assert_eq!((r.aux.as_str(), r.tip.as_str(), r.text()), (PREPARES, "", ""));
+    r.listens.0.borrow_mut().starts = false;
+    r.pass(200);
+    assert_eq!(r.aux, "正在听…");
+    r.tap();
+    r.pass(5_000);
+    assert_eq!((r.aux.as_str(), r.text().is_empty()), ("", false));
+
+    r.listens.0.borrow_mut().starts = true;
+    r.hold(400);
+    assert_eq!(r.aux, PREPARES, "held");
+    r.key(VOICE, true);
+    r.pass(500);
+    assert_eq!(r.aux, PREPARES, "let go of before it was ready");
+}
+
+#[test]
+fn a_talk_that_ends_before_its_process_says_anything_leaves_no_sign_of_getting_ready() {
+    let mut r = Room::new("voice-prepares-no-more");
+    let begins = |r: &mut Room| {
+        r.listens.0.borrow_mut().starts = true;
+        r.tap();
+        r.pass(300);
+        assert_eq!(r.aux, PREPARES);
+    };
+    begins(&mut r);
+    r.key(KeySyms::ESCAPE, false);
+    assert_eq!((r.aux.as_str(), r.tip.as_str()), ("", ""));
+    r.pass(1_000);
+    assert_eq!(r.aux, "", "Esc");
+
+    // no pack, a process that does not start, or one that is out of time
+    for why in ["还没有语音包：在设置的首页导入", "语音识别出错"] {
+        begins(&mut r);
+        r.listens.0.borrow_mut().instead = vec![Said::Over(why.into())];
+        r.listens.0.borrow_mut().starts = false;
+        r.pass(150);
+        assert_eq!((r.aux.as_str(), r.tip.as_str()), ("", why));
+        r.key('5' as i32, false);
+        assert_eq!((r.aux.as_str(), r.tip.as_str()), ("", ""));
+    }
+
+    begins(&mut r);
+    r.leave();
+    assert_eq!(r.aux, "", "in no field");
+    r.enter(1);
+    r.pass(1_000);
+    assert_eq!(r.aux, "", "in another field");
+    assert!(!r.mic());
 }
 
 #[test]

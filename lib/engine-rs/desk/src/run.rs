@@ -2,7 +2,7 @@
 
 use crate::blank::Blank;
 use crate::home::Home;
-use crate::manage::{About, Answered, Here, Manager};
+use crate::manage::{About, Answered, Here, Manager, voice_pack};
 use crate::pace::{Pace, Timing};
 use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
@@ -13,6 +13,8 @@ use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::fs::File;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
 use youmo_desk_voice::line::Manner;
@@ -37,6 +39,9 @@ const LAST_WORD: Duration = Duration::from_secs(5);
 
 // the settings program says so again and again while the user is in its window: one that ended says nothing more
 const IN_SETTINGS: Duration = Duration::from_secs(3);
+
+// once started; what has nothing to do ends at once
+const RUN_MOST: Duration = Duration::from_secs(10);
 
 const START_AGAIN: Duration = Duration::from_secs(1);
 const LAST_ANSWER: Duration = Duration::from_millis(500);
@@ -101,6 +106,8 @@ struct Work<'a> {
     in_settings: Option<Instant>,
     // when another build was installed
     replaced: Option<Instant>,
+    // the program that listens has run since this process has
+    listener_ran: Arc<AtomicBool>,
 }
 
 impl<'a> Work<'a> {
@@ -142,6 +149,7 @@ impl<'a> Work<'a> {
             started: None,
             in_settings: None,
             replaced: None,
+            listener_ran: Arc::default(),
         };
         let mut here = Here { home: &mut work.home, desk: &mut work.desk, offset_ms: system.offset_ms() };
         if let Err(e) = work.manager.start(&mut here) {
@@ -241,6 +249,26 @@ impl<'a> Work<'a> {
             desk.set_voice_manner(Manner { habits: self.settings.use_habits, ..self.settings.voice });
             desk.set_taps(!self.system.reads_aloud());
         }
+        if let Some(run) = self.runs_listener() {
+            run();
+        }
+    }
+
+    // Has the program that listens run once ahead of the first talk ([voice::run_once]), where there is a voice pack and
+    // a key. None: it did, or nobody can talk. Nothing waits for it.
+    fn runs_listener(&self) -> Option<impl FnOnce() + Send + 'static> {
+        if self.listener_ran.load(Ordering::Relaxed) || voice::key(self.computer, &self.settings.voice_key) == 0 {
+            return None;
+        }
+        let listener = self.system.listener()?;
+        let (checker, packs, ran) = (self.home.checker().clone(), self.home.packs(), self.listener_ran.clone());
+        Some(move || {
+            std::thread::spawn(move || {
+                if voice_pack::ready(&checker, &packs) && !ran.swap(true, Ordering::Relaxed) {
+                    (listener.runs_once)(&listener, RUN_MOST);
+                }
+            });
+        })
     }
 
     // the last settings program is gone, in the end of which it may have had no time to say so
@@ -305,6 +333,18 @@ impl<'a> Work<'a> {
         // the theme in use may be the one put in anew, which no setting tells
         if ask["do"] == "theme.import" && matches!(&answer, Answered::Now(said) if said.get("error").is_none()) {
             self.dress();
+        }
+        if ask["do"] == "pack.voice"
+            && let Answered::Later(puts_in) = answer
+        {
+            let run = self.runs_listener();
+            answer = Answered::Later(Box::new(move || {
+                let said = puts_in();
+                if let Some(run) = run {
+                    run();
+                }
+                said
+            }));
         }
         let _ = reply.send(answer);
         Ok(self.desk.is_some() || !there)

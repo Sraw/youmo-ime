@@ -5,6 +5,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
+use std::time::Duration;
 
 use serde_json::Value;
 use youmo_desk_voice::ask::Ask;
@@ -19,7 +20,10 @@ use crate::system::Computer;
 mod language;
 mod process;
 pub(crate) use language::Alike;
-pub use process::{Limits, Process};
+pub use process::{Limits, Process, run_once};
+
+// as the talk's own status line has it
+const PREPARES: &str = "准备中…";
 
 /// Held this long it is no tap, and only then is the microphone opened.
 const HOLD_MS: u64 = 250;
@@ -326,7 +330,8 @@ impl Voice {
             tail: String::new(),
             skip: 0,
             room: MOST,
-            status: String::new(),
+            // its process, till it says so itself: the user is not to speak yet, for as long as it takes to start
+            status: PREPARES.into(),
             numbered: 0,
             asked: now_ms,
         });
@@ -517,13 +522,15 @@ pub struct Listener {
     pub args: Vec<String>,
     /// Told of it once it runs, for a system that has it end with the engine by itself.
     pub runs: fn(&std::process::Child),
+    /// [run_once], or the system's own where the standard library's start holds up this process's others.
+    pub runs_once: fn(&Listener, Duration),
     /// To the engine, which may be waiting for a key as something is asked of it.
     pub wakes: Sender<Heard>,
 }
 
 impl Listener {
     pub fn new(program: PathBuf, args: Vec<String>, wakes: Sender<Heard>) -> Listener {
-        Listener { program, args, runs: |_| {}, wakes }
+        Listener { program, args, runs: |_| {}, runs_once: run_once, wakes }
     }
 }
 
