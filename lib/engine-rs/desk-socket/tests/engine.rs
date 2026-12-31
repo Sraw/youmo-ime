@@ -168,10 +168,11 @@ impl Place {
         self.root().join("data")
     }
 
-    // the program file, as a package puts it: another file under the same name
+    // the program file, as a package puts it: another file under the same name. Written by a process of its own: what
+    // another test starts meanwhile would hold a file open for writing here, and such a one is not run (ETXTBSY)
     fn install(&self) {
         let new = self.root().join("engine.new");
-        std::fs::copy(std::env::current_exe().unwrap(), &new).unwrap();
+        assert!(Command::new("cp").arg(std::env::current_exe().unwrap()).arg(&new).status().unwrap().success());
         std::fs::rename(new, self.root().join("engine")).unwrap();
     }
 
