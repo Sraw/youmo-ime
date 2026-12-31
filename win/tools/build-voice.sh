@@ -2,7 +2,9 @@
 # What youmo-voice recognizes with on Windows x64, win/target/voice-native/youmo_voice.lib, linked into it, made on a Mac:
 # sherpa-onnx's C door, Fun-ASR's runtime and the polish tagger behind harmony/voice/door.h's one table, with the
 # onnxruntime that win/tools/build-ort.sh made. A second run builds what changed. The work stays in win/target/voice-native.
-# ORT: the folder of that finished onnxruntime (onnxruntime.lib and include/), taken by its checksum.
+# ORT: the folder of that finished onnxruntime (onnxruntime.lib and include/), taken by its checksum (default: the main
+# checkout's dev/archive/win-voice/, which is kept and not in git). Lost, or of other sources than these: build-ort.sh makes
+# it anew, and prints the checksums to write here.
 # SILERO: silero_vad.ort as harmony/tools/build-voice.sh makes it (default: harmony/.voice's).
 # LLVM: the bin folder of an LLVM 22.1.0 (default: fetched, 1.5 GB). XWIN: the Windows SDK (default: cargo-xwin's, there
 # after any build of win/). CMAKE: a cmake with ninja beside it (default: the Android SDK's). JOBS: compiles at once (6).
@@ -11,15 +13,18 @@ set -euo pipefail
 . "$(dirname "$0")/voice/tools.sh"
 silero=${SILERO:-$repo/harmony/.voice/silero_vad.ort}
 [ -f "$silero" ] || { echo "no $silero: set SILERO" >&2; exit 1; }
-[ -f "${ORT:-}/onnxruntime.lib" ] || { echo "set ORT: the folder build-ort.sh made" >&2; exit 1; }
-{
-  echo "95b85f4b140872a1c7dc78d12ccb24d7da95faa78146399e75afd5eb81fc7d1f  $ORT/onnxruntime.lib" | shasum -a 256 -c -s &&
-    [ "$(cat "$ORT"/include/*.h | shasum -a 256)" = "ce53e7ff3e8bfd494098184cb9528fd529c18d87438d3be4d106add0d5f6cdae  -" ]
-} || { echo "$ORT: not the onnxruntime this was tried with" >&2; exit 1; }
+ORT=${ORT:-$(dirname "$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)")/dev/archive/win-voice/onnxruntime-1.32.0-x64}
+[ -f "$ORT/onnxruntime.lib" ] || { echo "no $ORT: set ORT, the folder build-ort.sh made" >&2; exit 1; }
 rm -f "$work/sources.txt"
 made=$(voice_sources)
-fresh lib
-cp -R "$ORT/include" "$ORT/onnxruntime.lib" "$work/lib/"
+[ "$(ort_sources)" = 869ffc6bfaf3040dce82627eb8c600cd8d7db0ba30ce0e32084b02df18aea10c ] ||
+  { echo "onnxruntime's sources are not those the kept one was made of: win/tools/build-ort.sh" >&2; exit 1; }
+# only what is looked at: a stray file in include/ could stand in for one of the C++ library's
+fresh lib/include
+cp "$ORT"/include/*.h "$work/lib/include/"
+cp "$ORT/onnxruntime.lib" "$work/lib/"
+[ "$(ort_sums "$work/lib")" = "95b85f4b140872a1c7dc78d12ccb24d7da95faa78146399e75afd5eb81fc7d1f ce53e7ff3e8bfd494098184cb9528fd529c18d87438d3be4d106add0d5f6cdae" ] ||
+  { echo "$ORT: not the onnxruntime this was tried with" >&2; exit 1; }
 
 unix="-D_USE_MATH_DEFINES -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_DEPRECATE"
 unix+=" /imsvc $win/tools/voice/unix"
