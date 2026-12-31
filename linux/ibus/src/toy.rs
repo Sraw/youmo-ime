@@ -1,13 +1,16 @@
 //! An engine for the tests, in the socket's place: letters are composed, a space puts 你好 or 你 in, Shift turns to English.
-//! z is a space it takes long over, or with nothing composed a mark that goes in.
+//! z is a space it takes long over, or with nothing composed a mark that goes in; y a letter it takes as long over.
 
 use crate::shell::Shell;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
+use std::time::Duration;
 use youmo_door::doors::Doors;
 use youmo_wire::link::{Pipe, Ports, Welcome};
 use youmo_wire::message::{Answer, Candidate, Envelope, Field, MenuLine, Reply, Request, Shown};
+
+const SLOW: Duration = Duration::from_millis(200);
 
 #[derive(Default)]
 pub struct World {
@@ -87,11 +90,14 @@ impl World {
             Request::Pick { .. } => commit = self.word(),
             Request::Key { key, .. } if !key.up && !self.field.secret => match u8::try_from(key.sym) {
                 Ok(c) if c.is_ascii_lowercase() && c != b'z' && !self.english => {
+                    if c == b'y' {
+                        std::thread::sleep(SLOW);
+                    }
                     self.typed.push(c.into());
                     taken = true;
                 }
                 Ok(b'z') => {
-                    std::thread::sleep(std::time::Duration::from_millis(200));
+                    std::thread::sleep(SLOW);
                     (commit, taken) = (if self.typed.is_empty() { "，".into() } else { self.word() }, true);
                 }
                 Ok(b' ') if !self.typed.is_empty() => (commit, taken) = (self.word(), true),

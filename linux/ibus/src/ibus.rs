@@ -1,7 +1,7 @@
 //! IBus's half of the conversation: its calls on the engines this program has, and the texts, lists and menus as it
 //! reads them, which are the ones its library writes.
 
-use crate::shell::{List, MODE, Say, Shell};
+use crate::shell::{List, MODE, Say, Shell, is_secret};
 use std::collections::{HashMap, VecDeque};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError, channel};
 use std::time::Duration;
@@ -113,18 +113,33 @@ impl Calls {
     fn outrun(&mut self, says: &mut Vec<(u32, Say)>, composing: bool) {
         self.waiting.extend(self.heard.try_iter());
         for message in &self.waiting {
-            let (engine, header) = (addressed(message), message.header());
-            match header.member().map(|m| m.as_str()) {
-                Some("FocusOut" | "FocusOutId" | "Disable" | "Destroy") => {
-                    says.retain(|(of, say)| Some(*of) != engine || matches!(say, Say::Menu { .. }));
+            let engine = addressed(message);
+            let away = match message.header().member().map(|m| m.as_str()) {
+                Some("FocusOut" | "FocusOutId" | "Disable" | "Destroy") => true,
+                Some("Set") => kind(message).is_some_and(|(purpose, hints)| is_secret(purpose, hints)),
+                Some("Reset") => {
+                    says.retain(|(of, say)| match say {
+                        // IBus has none there any more, and would not be told again that it is gone
+                        Say::Composition(..) => Some(*of) != engine,
+                        Say::Commit(_) | Say::Key(..) => Some(*of) != engine || !composing,
+                        _ => true,
+                    });
+                    false
                 }
-                Some("Reset") if composing => says.retain(|(of, say)| {
-                    Some(*of) != engine || !matches!(say, Say::Commit(_) | Say::Composition(..) | Say::Key(..))
-                }),
-                _ => {}
+                _ => false,
+            };
+            if away {
+                says.retain(|(of, say)| Some(*of) != engine || matches!(say, Say::Menu { .. }));
             }
         }
     }
+}
+
+// what a call says of the field, where it does
+fn kind(message: &Message) -> Option<(u32, u32)> {
+    let body = message.body();
+    let (_, name, value): (&str, &str, Value) = body.deserialize().ok()?;
+    if name == "ContentType" { value.try_into().ok() } else { None }
 }
 
 enum Answer {
@@ -204,9 +219,8 @@ fn asked<P: Ports>(message: &Message, shell: &mut Shell<P>, engine: u32) -> Opti
         | "PanelExtensionRegisterKeys"
         | "Ping" => {}
         "Set" => {
-            let (_, name, value): (&str, &str, Value) = body.deserialize().ok()?;
-            if name == "ContentType" {
-                let (purpose, hints) = value.try_into().ok()?;
+            let _: (&str, &str, Value) = body.deserialize().ok()?;
+            if let Some((purpose, hints)) = kind(message) {
                 shell.kind(engine, purpose, hints);
             }
         }
@@ -444,7 +458,9 @@ mod tests {
             while ibus.heard.try_recv().is_ok() {}
             let call = |what: &str| Message::method_call(&*ibus.engine, what.to_owned()).unwrap();
             ibus.bus.send(&call("ProcessKeyEvent").build(&(u32::from(*last), 0u32, 0u32)).unwrap()).unwrap();
-            ibus.bus.send(&call(then).build(&()).unwrap()).unwrap();
+            let secret = (ENGINE, "ContentType", Value::from((8u32, 0u32)));
+            let then = if then == "Set" { call(then).build(&secret) } else { call(then).build(&()) };
+            ibus.bus.send(&then.unwrap()).unwrap();
             ibus.call("Ping", &()).unwrap();
             let names = ibus.heard.try_iter().filter(|m| m.message_type() == Type::Signal);
             names
@@ -458,6 +474,12 @@ mod tests {
         // no letters were on show: a mark goes in all the same
         assert_eq!(told("z", "Reset"), ["CommitText"]);
         assert_eq!(told("z", "FocusOut"), [""; 0]);
+        // a letter begun as IBus cleared the field: nobody would take it off again
+        assert_eq!(told("y", "Enable"), ["UpdatePreeditText", "UpdateLookupTable"]);
+        ibus.key(' ');
+        assert!(!told("y", "Reset").contains(&"UpdatePreeditText".into()));
+        // the field is a password's by then
+        assert_eq!(told("z", "Set"), [""; 0]);
     }
 
     #[test]

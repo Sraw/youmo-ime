@@ -432,7 +432,7 @@ impl<P: Ports> Shell<P> {
     }
 }
 
-fn is_secret(purpose: u32, hints: u32) -> bool {
+pub fn is_secret(purpose: u32, hints: u32) -> bool {
     const HIDDEN: u32 = 1 << 12;
     matches!(purpose, 8 | 9) || hints & HIDDEN != 0
 }
