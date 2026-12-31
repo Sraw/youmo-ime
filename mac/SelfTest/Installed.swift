@@ -26,7 +26,7 @@ struct Disk {
         try! Data(build.utf8).write(to: contents.appendingPathComponent("Resources/build"))
         // the settings program tells the installer who is logged in
         files.createFile(atPath: contents.appendingPathComponent("MacOS/youmo-settings").path,
-                         contents: Data("#!/bin/sh\n[ $1 = logins ] && echo 501:\(build)\n".utf8), attributes: [.posixPermissions: 0o755])
+                         contents: Data("#!/bin/sh\n[ $1 = logins ] && case $0 in */Youmo/new/*) echo 501:\(build);; esac\n".utf8), attributes: [.posixPermissions: 0o755])
     }
 
     func install(_ build: String) { [method, settings].forEach { Self.lay($0, build) } }
