@@ -672,7 +672,7 @@ def by_ibus(fc):
     return t
 
 
-def kinds_by_ibus(fc, t, keys):
+def kinds_by_ibus(fc, t):
     # GNOME's shell leaves its one context and comes back to it, or stays in it
     for back in True, False:
         same(t.type("ni"), "ni")
@@ -682,21 +682,27 @@ def kinds_by_ibus(fc, t, keys):
         fc.calls()
         t.kind(0, HIDDEN)
         t.holds("secret")
-        same(t.type("nihao3"), "")
+        taken = t.type("nihao3")
         t.holds("secretnihao3")
         heard = fc.calls()
-        same([c for c in heard if c.startswith(keys)], [])
-        same([c.split(" ", 2)[2] for c in heard if c.startswith("focus") and "none" not in c][-1].split()[1:], ["secret"])
+        same([c for c in heard if c.startswith(("key", "before"))], [])
+        same(taken, "")
+        same([c.split()[-1] for c in heard if c.startswith("focus") and "none" not in c][-1:], ["secret"])
+        # what the shell told last is still the password's text
         t.kind()
         same(t.type("ni"), "ni")
-        holds([c for c in fc.calls() if c.startswith("key")], "an ordinary one again")
+        t.holds("一")
+        t.type("hao")
+        heard = fc.calls()
+        holds([c for c in heard if c.startswith("key")], "an ordinary one again")
+        same([c.split(" ", 2)[2] for c in heard if c.startswith("before")], ["一"])
         t.type(" ")
 
 
 @case(tap=True)
 def a_password_by_ibuss_hint_alone_is_one(fc):
     t = by_ibus(fc)
-    kinds_by_ibus(fc, t, ("key", "before"))
+    kinds_by_ibus(fc, t)
     # told before it has the focus, which is given it by a key as well
     t.call("FocusOut")
     t.kind(0, HIDDEN)
@@ -1271,11 +1277,13 @@ def a_password_with_the_shells_program_in_front():
         asks()
         t = by_ibus(fc)
         there = f.wait(lambda: asks() or "program:a.program" in fc.control("DebugInfo")[0], 5)
-        if not there:
-            raise NotHere("fcitx5 has no context for each of the shell's programs: older than 5.1.22")
+        said = subprocess.run(["fcitx5", "--version"], capture_output=True, text=True).stdout
+        if not there and [int(n) for n in re.findall(r"\d+", said)] < [5, 1, 22]:
+            raise NotHere("fcitx5 has no context for each of the shell's programs before 5.1.22")
+        holds(there, fc.control("DebugInfo")[0])
         # its context is a new one, with the keyboard
         fc.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
-        kinds_by_ibus(fc, t, ("key", "before"))
+        kinds_by_ibus(fc, t)
     finally:
         fc.close()
 

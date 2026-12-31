@@ -159,23 +159,27 @@ public:
             } catch (const std::exception &) {
                 // fcitx5 goes on without what this one said
             }
+            message.rewind();
             return false;
         });
     }
 
-    bool secret(const InputContext *ic) const { return of(ic).secret; }
-    bool isPrivate(const InputContext *ic) const { return of(ic).isPrivate; }
+    bool secret(const InputContext *ic) const { return of(ic) != nullptr && of(ic)->secret; }
+    bool isPrivate(const InputContext *ic) const { return of(ic) != nullptr && of(ic)->isPrivate; }
+    // whether the text fcitx5 has of it is, or was, a secret or private field's
+    bool unread(const InputContext *ic) const { return of(ic) != nullptr; }
 
 private:
     struct Kind {
         bool secret = false, isPrivate = false;
+        // who said so
+        std::string program;
         std::shared_ptr<dbus::ServiceWatcherEntry> gone;
     };
 
-    const Kind &of(const InputContext *ic) const {
-        static const Kind ordinary;
+    const Kind *of(const InputContext *ic) const {
         const auto kind = ic->frontend() == std::string("ibus") ? kinds_.find(focused_) : kinds_.end();
-        return kind == kinds_.end() ? ordinary : kind->second;
+        return kind == kinds_.end() ? nullptr : &kind->second;
     }
 
     void hear(dbus::Message &message) {
@@ -184,20 +188,25 @@ private:
             return;
         }
         const auto method = message.member();
+        const auto known = kinds_.find(path);
+        const bool another = known != kinds_.end() && known->second.program != message.sender();
         if (method == "FocusIn" || method == "ProcessKeyEvent") {
             // fcitx5 gives the focus to one that has a key without it
             focused_ = path;
-        } else if (method == "FocusOut" && focused_ == path) {
+        } else if (method == "FocusOut" && focused_ == path && !another) {
             focused_.clear();
-        } else if (method == "Destroy") {
+        } else if (method == "Destroy" && !another) {
             kinds_.erase(path);
+        } else if (method == "SetSurroundingText" && known != kinds_.end() && !known->second.secret &&
+                   !known->second.isPrivate) {
+            // its own at last
+            kinds_.erase(known);
         } else if (method == "Set") {
             std::string interface, property;
             message >> interface >> property;
             if (property == "ContentType") {
                 told(path, message);
             }
-            message.rewind();
         }
     }
 
@@ -212,27 +221,27 @@ private:
         const auto purpose = std::get<0>(said), hints = std::get<1>(said);
         const bool secret = purpose == PASSWORD || purpose == PIN || (hints & HIDDEN_TEXT) != 0;
         const bool isPrivate = (hints & PRIVATE) != 0;
-        const auto known = kinds_.find(path);
-        const bool was = known != kinds_.end();
-        if (was ? known->second.secret == secret && known->second.isPrivate == isPrivate : !secret && !isPrivate) {
+        if (kinds_.count(path) == 0) {
+            if (!secret && !isPrivate) {
+                return;
+            }
+            auto &kind = kinds_[path];
+            kind.program = message.sender();
+            // a program that ends says nothing more of its fields
+            kind.gone = watcher_->watchService(
+                kind.program, [this, path](const std::string &, const std::string &, const std::string &now) {
+                    if (now.empty()) {
+                        kinds_.erase(std::string(path));
+                    }
+                });
+        }
+        auto &kind = kinds_[path];
+        if (kind.secret == secret && kind.isPrivate == isPrivate) {
             return;
         }
-        if (!secret && !isPrivate) {
-            kinds_.erase(known);
-        } else {
-            auto &kind = kinds_[path];
-            kind.secret = secret;
-            kind.isPrivate = isPrivate;
-            if (!was) {
-                // a program that ends says nothing more of its fields
-                kind.gone = watcher_->watchService(
-                    message.sender(), [this, path](const std::string &, const std::string &, const std::string &now) {
-                        if (now.empty()) {
-                            kinds_.erase(std::string(path));
-                        }
-                    });
-            }
-        }
+        // an ordinary one now is kept till it has told its own text
+        kind.secret = secret;
+        kind.isPrivate = isPrivate;
         if (path == focused_) {
             changed_();
         }
@@ -240,7 +249,7 @@ private:
 
     const std::function<void()> changed_;
     std::unique_ptr<dbus::ServiceWatcher> watcher_;
-    // of those that are not ordinary, by their path
+    // of those that are not ordinary, or were, by their path
     std::unordered_map<std::string, Kind> kinds_;
     std::string focused_;
     std::unique_ptr<dbus::Slot> heard_;
@@ -418,8 +427,7 @@ private:
         const auto is = ic->capabilityFlags();
         const CapabilityFlags unread{CapabilityFlag::Password, CapabilityFlag::Sensitive, CapabilityFlag::Terminal};
         const auto &text = ic->surroundingText();
-        if (is.test(CapabilityFlag::SurroundingText) && !is.testAny(unread) && !kinds_.secret(ic) && !kinds_.isPrivate(ic) &&
-            text.isValid()) {
+        if (is.test(CapabilityFlag::SurroundingText) && !is.testAny(unread) && !kinds_.unread(ic) && text.isValid()) {
             // what is selected goes as the word is put in
             youmo_before(door_, idOf(ic), text.text().c_str(), std::min(text.cursor(), text.anchor()));
         }
