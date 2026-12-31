@@ -2143,6 +2143,16 @@ fn a_field_left_as_a_letter_goes_in_has_it_once() {
         assert!(p.field.on_text.borrow().is_none());
         assert_eq!((p.field.text(), p.service.composing()), (format!("{before}a"), false));
     }
+    // the space between two syllables goes, as it does where the field is left later
+    let p = Program::new();
+    p.types("ni");
+    let service = p.service.clone();
+    *p.field.on_text.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
+    let text = p.service.field().unwrap().text;
+    text.add(&Shown { preedit: "ni h".into(), preedit_cursor: 4, ..Shown::default() }, false);
+    p.service.put(&text);
+    assert!(p.field.on_text.borrow().is_none());
+    assert_eq!((p.field.text().as_str(), p.service.composing()), ("nih", false));
     let p = Program::new();
     let service = p.service.clone();
     *p.field.on_start.borrow_mut() = Some(Box::new(move || service.focus(None, false)));
