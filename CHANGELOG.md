@@ -8,12 +8,39 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 电脑版 0.8.1 beta 1
+
+Windows、Mac 和 Linux 上的幽默输入法，第一个公开测试版（beta）。
+
+### 主要变化
+
+- **三个电脑版**：打字用的是和手机同一个引擎，文字包、词、备份和主题通用。拼音、双拼、五笔等码表和英文都有，设置窗口三边一样。输入法和设置窗口都不联网。
+- **Windows 版**：Windows 11，Intel 或 AMD 的处理器（[怎么装](docs/platforms.md#windows-测试版)，[说明](docs/windows.md)）。
+- **Mac 版**：Apple 芯片，macOS 14 以上（[怎么装](docs/macos.md)）。第一次装完要注销再登录。
+- **Linux 版**：fcitx5 和 IBus 都能用，64 位 x86 的处理器（[哪些系统、怎么装](docs/linux.md)）。
+- **离线语音**（Windows 和 Mac）：导入手机用的语音包，按住语音键说话，松开后字上屏。Windows 上是右 Ctrl，只能用基础语音包；Mac 上默认是右 Option，基础和增强语音包都能用。
+- **导入的文件不用再存成 UTF-8**：辅助码码表现在也认 GBK 和 UTF-16，Windows 记事本存的直接能用；词库、短语这些导入也认没有 BOM 的 UTF-16。照片、表格这类不是文本的，提示「这不是文本文件」。
+
+还没有的：Linux 上没有语音；Windows 上的语音键只有右 Ctrl，不能换成别的键；Windows 10、ARM 处理器的 Windows 和 Linux 电脑、Intel 芯片的 Mac 用不了；没有手写、九键和笔画；不会自己检查新版本。
+
+### Main changes
+
+- **Three desktop versions**, in their first public beta: Windows, Mac and Linux, with the phones' engine, text pack, words, backups and themes. Pinyin, Shuangpin, Wubi and the other code tables, and English; one settings window for all three. Neither the input method nor its settings go online.
+- **Windows**: Windows 11 on an Intel or AMD processor ([installing](docs/platforms.md#windows-测试版), [guide](docs/windows.md)).
+- **Mac**: Apple silicon, macOS 14 or later ([installing](docs/macos.md)). Log out and in again after the first installation.
+- **Linux**: with fcitx5 or IBus, on 64-bit x86 processors ([systems and installing](docs/linux.md)).
+- **Offline voice input** (Windows and Mac): import the phones' voice pack, hold the voice key and speak, and the words go in as it is let go. On Windows it is the right Ctrl, with the basic voice pack only; on the Mac the right Option by default, with the basic or the enhanced pack.
+- **An imported file need not be UTF-8 any more**: auxiliary code tables are read in GBK and UTF-16 too, as Windows Notepad saves them; dictionaries, phrases and the other lists are also read in UTF-16 without a byte order mark. A picture or a spreadsheet is refused as no text file.
+
+Not there yet: voice input on Linux; another voice key than the right Ctrl on Windows; Windows 10, Windows and Linux on ARM, Macs with an Intel chip; handwriting, nine-key and stroke input; checking for new versions.
+
+---
+
 ## 0.8.2（未发布）
 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
-- **导入的文件不用再存成 UTF-8**（电脑版）：辅助码码表现在也认 GBK 和 UTF-16，Windows 记事本存的直接能用；词库、短语这些导入也认没有 BOM 的 UTF-16。照片、表格这类不是文本的，提示「这不是文本文件」。
 - **Windows 测试版打词时看光标前面的字**：最多 64 个，只用来排候选，不保存、不学；密码框、无痕窗口和终端里不看。接着旧文章写时候选更准。
 - **Windows 测试版在终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
 - **Windows 测试版在电脑忙时打的词不再容易变成字母**：引擎慢一下时多等一会儿。
@@ -28,7 +55,6 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Smaller changes
 
 - Restoring a backup made on a computer says which kind it was: Windows, Mac or Linux.
-- **An imported file need not be UTF-8 any more** (on computers): auxiliary code tables are read in GBK and UTF-16 too, as Windows Notepad saves them; dictionaries, phrases and the other lists are also read in UTF-16 without a byte order mark. A picture or a spreadsheet is refused as no text file.
 - **The Windows test version reads the text before the cursor** as a word is begun: 64 characters at most, only to order the candidates, never kept or learned; not in password fields, private windows or terminals.
 - **The Windows test version keeps a terminal's punctuation setting**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
 - **Words no longer turn into letters so easily on a busy computer** in the Windows test version: an engine held up for a moment is waited for.
