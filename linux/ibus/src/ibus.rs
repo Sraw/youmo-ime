@@ -114,23 +114,27 @@ impl Calls {
         self.waiting.extend(self.heard.try_iter());
         for message in &self.waiting {
             let engine = addressed(message);
-            let away = match message.header().member().map(|m| m.as_str()) {
-                Some("FocusOut" | "FocusOutId" | "Disable" | "Destroy") => true,
-                Some("Set") => kind(message).is_some_and(|(purpose, hints)| is_secret(purpose, hints)),
-                Some("Reset") => {
-                    says.retain(|(of, say)| match say {
-                        // IBus has none there any more, and would not be told again that it is gone
-                        Say::Composition(..) => Some(*of) != engine,
-                        Say::Commit(_) | Say::Key(..) => Some(*of) != engine || !composing,
-                        _ => true,
-                    });
-                    false
+            // which of what is told of that engine still is
+            let still: &dyn Fn(&Say) -> bool = match message.header().member().map(|m| m.as_str()) {
+                Some("FocusOut" | "FocusOutId" | "Disable" | "Destroy") => &|say| matches!(say, Say::Menu { .. }),
+                // IBus clears nothing by itself then
+                Some("Set") if kind(message).is_some_and(|(purpose, hints)| is_secret(purpose, hints)) => {
+                    &|say| match say {
+                        Say::Commit(_) | Say::Key(..) => false,
+                        Say::Composition(text, _) | Say::Above(text) => text.is_empty(),
+                        Say::List(list) => list.is_none(),
+                        Say::Menu { .. } => true,
+                    }
                 }
-                _ => false,
+                Some("Reset") => &|say| match say {
+                    // IBus has none there any more, and would not be told again that it is gone
+                    Say::Composition(..) => false,
+                    Say::Commit(_) | Say::Key(..) => !composing,
+                    _ => true,
+                },
+                _ => continue,
             };
-            if away {
-                says.retain(|(of, say)| Some(*of) != engine || matches!(say, Say::Menu { .. }));
-            }
+            says.retain(|(of, say)| Some(*of) != engine || still(say));
         }
     }
 }
@@ -480,6 +484,12 @@ mod tests {
         assert!(!told("y", "Reset").contains(&"UpdatePreeditText".into()));
         // the field is a password's by then
         assert_eq!(told("z", "Set"), [""; 0]);
+        let ordinary = || ibus.call("Set", &(ENGINE, "ContentType", Value::from((0u32, 0u32)))).unwrap();
+        ordinary();
+        // and what was on show there goes
+        assert_eq!(told("niz", "Set"), ["UpdatePreeditText", "UpdateLookupTable"]);
+        ordinary();
+        assert_eq!(told("niy", "Set"), ["UpdatePreeditText", "UpdateLookupTable"]);
     }
 
     #[test]
