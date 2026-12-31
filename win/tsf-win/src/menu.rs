@@ -118,7 +118,10 @@ mod tests {
         let over = front != std::process::id() && std::env::var("YOUMO_NO_FRONT").is_ok_and(|v| v == "1");
         if over {
             // past what the harness keeps of a test that passes
-            let _ = writeln!(std::io::stderr(), "PASSED OVER, not tested: process {front} keeps the front");
+            let _ = writeln!(
+                std::io::stderr(),
+                "PASSED OVER, not tested: the front is not to be had (process {front} has it; 0: none)"
+            );
         }
         over
     }

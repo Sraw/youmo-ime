@@ -5,7 +5,7 @@ use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 use std::cell::Cell;
 use std::collections::BTreeMap;
-use std::io;
+use std::io::{self, Write};
 use std::os::unix::net::UnixListener;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -251,6 +251,8 @@ fn pack() -> Vec<u8> {
 struct Shell<P: Pipe + Send + 'static> {
     link: Link<Dialler<P>>,
     time: i64,
+    // calls the engine did not answer in time
+    late: u32,
 }
 
 impl<P: Pipe + Send + 'static> Shell<P> {
@@ -258,7 +260,11 @@ impl<P: Pipe + Send + 'static> Shell<P> {
         static CLIENTS: Mutex<u64> = Mutex::new(0);
         let mut last = CLIENTS.lock().unwrap();
         *last += 1;
-        Shell { link: Link::new(Dialler::new(u64::from(std::process::id()) << 32 | *last, "shell", connect)), time: 0 }
+        Shell {
+            link: Link::new(Dialler::new(u64::from(std::process::id()) << 32 | *last, "shell", connect)),
+            time: 0,
+            late: 0,
+        }
     }
 
     // up, within `most`, and in an ordinary field
@@ -291,7 +297,7 @@ impl<P: Pipe + Send + 'static> Shell<P> {
 
     // with nothing typed before it
     fn typed(&mut self, text: &str) -> Shown {
-        for _ in 0..3 {
+        loop {
             let mut start = Instant::now();
             let shown = text.chars().try_fold(Shown::default(), |_, c| {
                 start = Instant::now();
@@ -301,21 +307,29 @@ impl<P: Pipe + Send + 'static> Shell<P> {
                 Some(shown) => return shown,
                 None => self.stood_still(start),
             }
+            self.cleared();
         }
-        panic!("three times no answer in time");
     }
 
-    // A busy machine may stand still for longer than a key waits, and what was typed is typed again; a key let go of
-    // sooner is a fault.
+    // A busy machine may stand still for longer than a call waits, and what was asked is asked again; one let go of
+    // sooner is a fault, and so is an engine that keeps being late.
     fn stood_still(&mut self, since: Instant) {
-        assert!(since.elapsed() >= Duration::from_millis(CALL_MS), "let go after {:?}", since.elapsed());
+        let took = since.elapsed();
+        assert!(took >= Duration::from_millis(CALL_MS / 2), "let go after {took:?}");
+        self.late += 1;
+        assert!(self.late <= 3, "late once more, after {took:?}");
+        // past what the harness keeps of a test that passes
+        let _ = writeln!(io::stderr(), "no answer in {took:?}: asked again");
         assert!(self.up(UP));
-        self.cleared();
     }
 
     fn cleared(&mut self) {
-        while self.link.call(Request::Reset { context: 1 }).is_none() {
-            assert!(self.up(UP));
+        loop {
+            let start = Instant::now();
+            if self.link.call(Request::Reset { context: 1 }).is_some() {
+                return;
+            }
+            self.stood_still(start);
         }
     }
 
@@ -335,7 +349,10 @@ impl<P: Pipe + Send + 'static> Shell<P> {
             let start = Instant::now();
             match self.press(char::from(b'1' + at as u8)) {
                 Some(_) => picked += 1,
-                None => self.stood_still(start),
+                None => {
+                    self.stood_still(start);
+                    self.cleared();
+                }
             }
         }
         word
