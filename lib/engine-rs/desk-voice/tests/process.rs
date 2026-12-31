@@ -1,10 +1,17 @@
 //! The process itself: its microphone closes, and it ends, whatever becomes of the engine.
 
+use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
+use youmo_desk_voice::ask::Ask;
 use youmo_desk_voice::line::{Manner, Order, Said};
+
+// YOUMO_VOICE: a package's own, where the test is run on another machine than it was built on
+fn program() -> OsString {
+    std::env::var_os("YOUMO_VOICE").unwrap_or_else(|| env!("CARGO_BIN_EXE_youmo-voice").into())
+}
 
 struct Voice {
     child: Child,
@@ -18,17 +25,20 @@ impl Voice {
     }
 
     fn with(args: &[&str]) -> Voice {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_youmo-voice"))
-            .arg("--fake")
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap();
+        Voice::run(&[&["--fake"], args].concat())
+    }
+
+    fn run(args: &[&str]) -> Voice {
+        let mut child =
+            Command::new(program()).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
         let (tx, said) = mpsc::channel();
         let out = BufReader::new(child.stdout.take().unwrap());
         std::thread::spawn(move || {
             for line in out.lines().map_while(Result::ok) {
+                // a real recognizer's question of the user's words, which goes on without an answer
+                if Ask::read(&line).is_some() {
+                    continue;
+                }
                 let (talk, said) = Said::read(&line).expect("a line of its own");
                 let _ = tx.send((Instant::now(), talk, said));
             }
@@ -74,6 +84,21 @@ impl Drop for Voice {
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
+}
+
+// what was said and the user's words are in its memory
+#[cfg(windows)]
+#[test]
+fn a_crash_report_of_it_has_no_heap() {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::System::ErrorReporting::{WER_FAULT_REPORTING_FLAG_NOHEAP, WerGetFlags};
+    let mut v = Voice::start(60_000);
+    v.order(Order::Begin(1, Manner::default()));
+    v.until(true, |s| *s == Said::Mic(true));
+    // SAFETY: the child is held here
+    let flags = unsafe { WerGetFlags(HANDLE(v.child.as_raw_handle())) }.unwrap();
+    assert_eq!(flags.0 & WER_FAULT_REPORTING_FLAG_NOHEAP.0, WER_FAULT_REPORTING_FLAG_NOHEAP.0);
 }
 
 #[test]
@@ -226,4 +251,44 @@ fn a_microphone_unplugged_in_a_talk_closes_and_what_was_heard_is_still_told() {
     let took = closed.duration_since(opened);
     assert!((1_900..2_800).contains(&took.as_millis()), "{took:?}");
     assert!(said.iter().any(|(_, s)| matches!(s, Said::Piece(_))), "{said:?}");
+}
+
+/// What a real recognizer built with `recordings` makes of each .wav of the folder YOUMO_SAY, by the pack YOUMO_PACK, on
+/// standard output as `<name><tab><text>`: to compare two builds of it. YOUMO_VOICE says which.
+#[test]
+#[ignore = "takes a voice pack, recordings and a program with recognizers"]
+fn recordings_written_down() {
+    let set = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set"));
+    let packs = tempfile::tempdir().unwrap();
+    let packs = format!("--packs={}", packs.path().display());
+    let put = Command::new(program()).arg(format!("--import={}", set("YOUMO_PACK"))).arg(&packs).output().unwrap();
+    assert!(put.status.success(), "{put:?}");
+    let mut files: Vec<_> = std::fs::read_dir(set("YOUMO_SAY")).unwrap().map(|f| f.unwrap().path()).collect();
+    files.retain(|f| f.extension().is_some_and(|e| e == "wav"));
+    files.sort();
+    assert!(!files.is_empty());
+    for file in files {
+        // 16 kHz, 16 bits, one channel
+        let long = Duration::from_millis(file.metadata().unwrap().len() / 32);
+        let mut v = Voice::run(&[&packs, &format!("--wav={}", file.display())]);
+        v.order(Order::Begin(1, Manner::default()));
+        let (mut text, mut stops, mut end) = (String::new(), None, Instant::now() + Duration::from_secs(60) + long);
+        loop {
+            assert!(Instant::now() < end, "{} takes too long", file.display());
+            v.order(Order::Asked);
+            if stops.is_some_and(|at| Instant::now() >= at) {
+                v.order(Order::Lift);
+                (stops, end) = (None, Instant::now() + Duration::from_secs(30));
+            }
+            match v.said.recv_timeout(Duration::from_millis(100)) {
+                Ok((at, _, Said::Mic(true))) => stops = Some(at + long + Duration::from_millis(500)),
+                Ok((_, _, Said::Piece(piece))) => text += &piece,
+                Ok((_, _, Said::Over(why))) => {
+                    println!("{}\t{text}{why}", file.file_name().unwrap().to_string_lossy());
+                    break;
+                }
+                _ => {}
+            }
+        }
+    }
 }
