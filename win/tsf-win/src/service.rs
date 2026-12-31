@@ -647,13 +647,22 @@ impl State {
                 let _putting = Putting::new(&sink);
                 let here = || sink.field().is_some_and(|f| Rc::ptr_eq(&f.text, &text));
                 // SAFETY: in the edit session.
-                if late.get() && unsafe { scope::is_secret(&text.context, cookie) } {
+                let secret = unsafe { scope::is_secret(&text.context, cookie) };
+                if secret {
                     text.stop();
                 }
-                let due = text.state();
+                let due = diag::ON.then(|| text.state());
                 // SAFETY: as above.
                 let mut put = unsafe { text.write(cookie, &sink.to_interface()) };
-                diag::note(|| format!("written, late {}: {due}; then {}, {put:?}", late.get(), text.state()));
+                diag::note(|| {
+                    format!("written, late {}, here {}: {due:?}; then {}, {put:?}", late.get(), here(), text.state())
+                });
+                // the next key reads what the field is now, and the rest is done then
+                if secret && here() {
+                    sink.shown.take();
+                    sink.hide();
+                    return put;
+                }
                 if sink.landed(&text) {
                     // SAFETY: as above.
                     put = put.and(unsafe { text.write(cookie, &sink.to_interface()) });
