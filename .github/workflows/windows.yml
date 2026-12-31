@@ -107,6 +107,7 @@ jobs:
           "### Kernels on ${{ matrix.name }}, $cpu`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Build the text service, the engine and the probes
+        if: success() || failure()
         working-directory: win
         run: |
           # of several programs PowerShell tells the last one's failure alone
