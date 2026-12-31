@@ -921,7 +921,9 @@ function itself 7–300 ns.
   read it and nothing of low integrity can write it; every end the pipe can have is made at once and used again, so nobody
   else can add one (`listen.rs`). The text service talks to a pipe only if the process at its other end is the one told of,
   its owner is the user and its label no lower than an ordinary program's, and where it may look, if that process's exe is
-  the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
+  the engine of a build beside its own. A program of low integrity that is in no app container gets letters only: it can
+  write to no pipe labelled above it (MS-DTYP 2.5.3.3), and by one labelled as low nobody could tell the engine's from a
+  fake. What goes into a field goes through one `Text` a field: an edit session puts in all
   that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds it all, with the engine's
   `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
   it still runs, as a sandboxed program may not start it (the task's own restart on failure does nothing for a

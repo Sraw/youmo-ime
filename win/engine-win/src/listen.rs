@@ -1,6 +1,6 @@
-//! The typing pipes, one of them closed to what is in a sandbox or of low integrity. All the connections there can be are
-//! made at once and used again, none ever closed: a program that makes another of the same name would be given some of the
-//! callers.
+//! The typing pipes, one of them closed to what is in a sandbox; what is of low integrity can open neither. All the
+//! connections there can be are made at once and used again, none ever closed: a program that makes another of the same
+//! name would be given some of the callers.
 
 use crate::{front, manage};
 use std::cell::OnceCell;
@@ -33,7 +33,8 @@ const STACK: usize = 256 << 10;
 pub fn ends(name: &str) -> Result<Vec<End>> {
     let user = Token::own()?.user()?;
     // Programs in an app container may read and write. The owner has no more than the list says (OW), or any process of
-    // the user's could change the list. The label lets a caller tell this pipe from one a low process made.
+    // the user's could change the list. The label lets a caller tell this pipe from one a low process made,
+    // and keeps programs of low integrity out, whatever its policy: they write to nothing labelled above them.
     let access =
         descriptor(&format!("O:{user}G:{user}D:(A;;RC;;;OW)(A;;0x12019f;;;{user})(A;;0x12019b;;;AC)S:(ML;;NX;;;ME)"))?;
     (0..MOST).map(|n| pipe::make(name, access, MOST as u32, n == 0)).collect()
@@ -376,7 +377,7 @@ mod tests {
     }
 
     #[test]
-    fn who_comes_by_the_closed_pipe_is_vouched_for_and_low_integrity_does_not() {
+    fn who_comes_by_the_closed_pipe_is_vouched_for_and_low_integrity_comes_by_neither() {
         let (open, closed) = (r"\\.\pipe\youmo-test-open", r"\\.\pipe\youmo-test-closed");
         let (all, vouched) = (ends(open).unwrap(), vouched_ends(closed).unwrap());
         let (to_engine, heard) = channel();
@@ -395,11 +396,11 @@ mod tests {
             low();
             let refused = |name| pipe::open(name).err().map(|e| e.code());
             // nobody has the first: refused there, a thread like this one is refused everywhere
-            (refused(r"\\.\pipe\youmo-test-nobody"), refused(open), refused(closed))
+            [r"\\.\pipe\youmo-test-nobody", open, closed].map(refused)
         });
         assert_eq!(
             lowered.join().unwrap(),
-            (Some(ERROR_FILE_NOT_FOUND.to_hresult()), None, Some(ERROR_ACCESS_DENIED.to_hresult()))
+            [ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_ACCESS_DENIED].map(|e| Some(e.to_hresult()))
         );
     }
 

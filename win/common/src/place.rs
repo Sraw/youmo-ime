@@ -19,7 +19,7 @@ const PARENT: PCWSTR = w!(r"Software\Youmo");
 /// The engine's three pipes. Their keys are gone with the machine's next start, as its engine is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Door {
-    /// Every program's, a sandboxed one's too.
+    /// Every program's, one's in an app container too, but for one of low integrity.
     Typing,
     /// For typing too, and closed to a program in a sandbox or of low integrity: who comes in by it is neither.
     Vouched,
