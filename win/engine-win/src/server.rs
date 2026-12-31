@@ -8,7 +8,7 @@ use std::time::Duration;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_RCONTROL, VK_RMENU};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_RCONTROL};
 use windows::Win32::UI::WindowsAndMessaging::{
     AllowSetForegroundWindow, SPI_GETSCREENREADER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
 };
@@ -40,13 +40,21 @@ pub fn run(data: &Path, log: Option<PathBuf>, listens: bool) -> i32 {
     }
     diag::note(|| format!("engine {APP_VERSION} starts"));
     // told before the engine opens, so a caller finds it and waits; every pipe there can be of the names is made by then
-    let (Ok(place), Ok(managing)) = (Place::new(), Place::new()) else { return 1 };
+    let (Ok(place), Ok(vouched), Ok(managing)) = (Place::new(), Place::new(), Place::new()) else { return 1 };
     let (Ok(ends), Ok(managed)) = (listen::ends(&place.pipe), manage::ends(&managing.pipe)) else { return 1 };
+    let Ok(closed) = listen::vouched_ends(&vouched.pipe) else { return 1 };
+    // first, as a text service that finds the other comes in by that
+    let _ = vouched.write(Door::Vouched);
     if place.write(Door::Typing).is_err() {
         return 1;
     }
     let (to_engine, heard) = channel();
-    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs"), listens, wakes: Some(to_engine.clone()) };
+    let system = Windows {
+        log: RefCell::new(log.and_then(Log::open)),
+        packs: data.join("packs"),
+        listens,
+        wakes: Some(to_engine.clone()),
+    };
     let setup = setup(data);
     if let Ok(theirs) = manage::settings_exe() {
         let _ = managing.write(Door::Managing);
@@ -61,8 +69,10 @@ pub fn run(data: &Path, log: Option<PathBuf>, listens: bool) -> i32 {
                 Some(p) if p.lives() => std::process::exit(0),
                 _ => drop(place.write(Door::Typing)),
             }
-            if Place::read(Door::Managing).as_ref() != Some(&managing) {
-                let _ = managing.write(Door::Managing);
+            for (door, place) in [(Door::Vouched, &vouched), (Door::Managing, &managing)] {
+                if Place::read(door).as_ref() != Some(place) {
+                    let _ = place.write(door);
+                }
             }
         }
     });
@@ -73,7 +83,7 @@ pub fn run(data: &Path, log: Option<PathBuf>, listens: bool) -> i32 {
         // a dead process is started again; a live one with no engine would hold the pipe for nothing
         std::process::exit(i32::from(!matches!(served, Ok(Ok(())))));
     });
-    listen::listen(ends, &to_engine)
+    listen::listen(ends, closed, &to_engine)
 }
 
 fn setup(data: &Path) -> Setup {
@@ -188,13 +198,8 @@ impl System for Windows {
 
 // Whether a voice key is down.
 fn holds(key: i32) -> bool {
-    let key = match key {
-        0xffe4 => VK_RCONTROL,
-        0xffea => VK_RMENU,
-        _ => return false,
-    };
     // SAFETY: a plain question.
-    unsafe { GetAsyncKeyState(key.0.into()) < 0 }
+    key == 0xffe4 && unsafe { GetAsyncKeyState(VK_RCONTROL.0.into()) } < 0
 }
 
 // NVDA and JAWS set the flag, which Windows' own Narrator does not.
@@ -298,7 +303,7 @@ mod tests {
             let (reply, answer) = channel();
             let process = programs.get(connection as usize).map_or(3, std::process::Child::id);
             let envelope = Envelope { seq, expires_ms: u64::MAX, request };
-            to.send(Heard::Said { connection, process, sandboxed: false, envelope, reply }).unwrap();
+            to.send(Heard::Said { connection, process, sandboxed: false, vouched: false, envelope, reply }).unwrap();
             answer.recv().unwrap().answer
         };
         for c in 0..3 {

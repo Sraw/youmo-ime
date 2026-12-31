@@ -1,9 +1,10 @@
-//! The typing pipe. All the connections there can be are made at once and used again, none ever closed: a program that
-//! makes another of the same name would be given some of the callers.
+//! The typing pipes, one of them closed to what is in a sandbox or of low integrity. All the connections there can be are
+//! made at once and used again, none ever closed: a program that makes another of the same name would be given some of the
+//! callers.
 
-use crate::front;
+use crate::{front, manage};
 use std::cell::OnceCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::sync::Arc;
@@ -35,6 +36,13 @@ pub fn ends(name: &str) -> Result<Vec<End>> {
     // the user's could change the list. The label lets a caller tell this pipe from one a low process made.
     let access =
         descriptor(&format!("O:{user}G:{user}D:(A;;RC;;;OW)(A;;0x12019f;;;{user})(A;;0x12019b;;;AC)S:(ML;;NX;;;ME)"))?;
+    (0..MOST).map(|n| pipe::make(name, access, MOST as u32, n == 0)).collect()
+}
+
+/// Every end of the pipe `name` that only a program neither in a sandbox nor of low integrity can open: Windows itself
+/// says so of its caller, whose token may not be read or may not be trusted.
+pub fn vouched_ends(name: &str) -> Result<Vec<End>> {
+    let access = manage::no_sandboxed()?;
     (0..MOST).map(|n| pipe::make(name, access, MOST as u32, n == 0)).collect()
 }
 
@@ -147,10 +155,12 @@ impl Waiting {
     }
 }
 
-/// Serves the callers of `ends`, each on a thread of its own.
-pub fn listen(ends: Vec<End>, to_engine: &Sender<Heard>) -> ! {
+/// Serves the callers of `ends` and of `vouched` ([vouched_ends]), each on a thread of its own.
+pub fn listen(ends: Vec<End>, vouched: Vec<End>, to_engine: &Sender<Heard>) -> ! {
     let Ok(mut waiting) = Waiting::new() else { std::process::exit(1) };
-    ends.into_iter().for_each(|end| waiting.add(end));
+    // none is ever closed, so a handle is always the same end's
+    let closed: HashSet<isize> = vouched.iter().map(|end| end.handle().0 as isize).collect();
+    ends.into_iter().chain(vouched).for_each(|end| waiting.add(end));
     let (back, returned) = channel();
     let mut there = HashMap::new();
     let mut connection = 0;
@@ -167,6 +177,7 @@ pub fn listen(ends: Vec<End>, to_engine: &Sender<Heard>) -> ! {
                         connection,
                         process: caller.process,
                         sandboxed: caller.unsure,
+                        vouched: closed.contains(&handle),
                         heard: heard.clone(),
                         to_engine: to_engine.clone(),
                         back: back.clone(),
@@ -216,6 +227,7 @@ struct Talks {
     connection: u32,
     process: u32,
     sandboxed: bool,
+    vouched: bool,
     heard: Arc<AtomicU64>,
     to_engine: Sender<Heard>,
     back: Sender<(u32, End)>,
@@ -228,7 +240,8 @@ impl Talks {
         let (give, given) = channel::<End>();
         let thread = std::thread::Builder::new().stack_size(STACK).spawn(move || {
             let Ok(mut end) = given.recv() else { return };
-            let caller = talk::Caller { connection: self.connection, process: self.process, sandboxed: self.sandboxed };
+            let Talks { connection, process, sandboxed, vouched, .. } = self;
+            let caller = talk::Caller { connection, process, sandboxed, vouched };
             talk::typing(&mut end, caller, &self.to_engine, now_ms, || self.heard.store(now_ms(), Ordering::Relaxed));
             let _ = self.to_engine.send(Heard::Gone(self.connection));
             let _ = self.back.send((self.connection, end));
@@ -247,6 +260,14 @@ mod tests {
     use super::*;
     use std::sync::mpsc::Receiver;
     use std::time::{Duration, Instant};
+    use windows::Win32::Foundation::ERROR_ACCESS_DENIED;
+    use windows::Win32::Security::Authorization::ConvertStringSidToSidW;
+    use windows::Win32::Security::{
+        DuplicateTokenEx, GetLengthSid, SID_AND_ATTRIBUTES, SecurityImpersonation, SetTokenInformation,
+        TOKEN_ALL_ACCESS, TOKEN_MANDATORY_LABEL, TokenImpersonation, TokenIntegrityLevel,
+    };
+    use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken, SetThreadToken};
+    use windows::core::w;
     use youmo_desk::talk::GREETING_MS;
     use youmo_wire::link::Pipe;
     use youmo_wire::message::{Answer, Envelope, Field, Key, Reply, Request};
@@ -256,7 +277,7 @@ mod tests {
         let ends = ends(name).unwrap();
         let (to_engine, heard) = channel();
         let (count, counted) = channel();
-        std::thread::spawn(move || listen(ends, &to_engine));
+        std::thread::spawn(move || listen(ends, Vec::new(), &to_engine));
         std::thread::spawn(move || {
             while let Ok(said) = heard.recv() {
                 let Heard::Said { envelope, reply, .. } = said else { continue };
@@ -338,12 +359,51 @@ mod tests {
         assert_eq!(limits.room(new(13, true), &there, |_| false), Ok(None), "its place is free already");
     }
 
+    // this thread is as one of a program of low integrity
+    fn low() {
+        // SAFETY: out parameters; a copy of the process's own token, lowered; a label and its size with its SID.
+        unsafe {
+            let (mut own, mut copy, mut sid) = Default::default();
+            OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &mut own).unwrap();
+            DuplicateTokenEx(own, TOKEN_ALL_ACCESS, None, SecurityImpersonation, TokenImpersonation, &mut copy)
+                .unwrap();
+            ConvertStringSidToSidW(w!("S-1-16-4096"), &mut sid).unwrap();
+            let label = TOKEN_MANDATORY_LABEL { Label: SID_AND_ATTRIBUTES { Sid: sid, Attributes: 0x20 } };
+            let size = size_of_val(&label) as u32 + GetLengthSid(sid);
+            SetTokenInformation(copy, TokenIntegrityLevel, (&raw const label).cast(), size).unwrap();
+            SetThreadToken(None, Some(copy)).unwrap();
+        }
+    }
+
+    #[test]
+    fn who_comes_by_the_closed_pipe_is_vouched_for_and_low_integrity_does_not() {
+        let (open, closed) = (r"\\.\pipe\youmo-test-open", r"\\.\pipe\youmo-test-closed");
+        let (all, vouched) = (ends(open).unwrap(), vouched_ends(closed).unwrap());
+        let (to_engine, heard) = channel();
+        std::thread::spawn(move || listen(all, vouched, &to_engine));
+        // again and again, as an end keeps its kind
+        for _ in 0..3 {
+            for (name, by) in [(open, false), (closed, true)] {
+                let mut end = pipe::open(name).unwrap();
+                say(&mut end, 1, hello()).unwrap();
+                let told = std::iter::from_fn(|| heard.recv_timeout(Duration::from_secs(5)).ok())
+                    .find_map(|h| if let Heard::Said { vouched, .. } = h { Some(vouched) } else { None });
+                assert_eq!(told, Some(by), "{name}");
+            }
+        }
+        let lowered = std::thread::spawn(move || {
+            low();
+            (pipe::open(open).is_ok(), pipe::open(closed).err().map(|e| e.code()))
+        });
+        assert_eq!(lowered.join().unwrap(), (true, Some(ERROR_ACCESS_DENIED.to_hresult())));
+    }
+
     #[test]
     fn a_caller_refused_is_let_go() {
         let name = r"\\.\pipe\youmo-test-refused";
         let ends = ends(name).unwrap();
         let (to_engine, heard) = channel();
-        std::thread::spawn(move || listen(ends, &to_engine));
+        std::thread::spawn(move || listen(ends, Vec::new(), &to_engine));
         std::thread::spawn(move || {
             while let Ok(said) = heard.recv() {
                 let Heard::Said { envelope, reply, .. } = said else { continue };

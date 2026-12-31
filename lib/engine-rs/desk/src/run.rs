@@ -49,6 +49,7 @@ pub enum Heard {
         connection: u32,
         process: u32,
         sandboxed: bool,
+        vouched: bool,
         envelope: Envelope,
         reply: Sender<Reply>,
     },
@@ -534,9 +535,9 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
             work.dark = !work.dark;
             work.dress();
         }
-        let (connection, process, sandboxed, mut envelope, reply) = match said {
-            Heard::Said { connection, process, sandboxed, envelope, reply } => {
-                (connection, process, sandboxed, envelope, reply)
+        let (connection, process, sandboxed, vouched, mut envelope, reply) = match said {
+            Heard::Said { connection, process, sandboxed, vouched, envelope, reply } => {
+                (connection, process, sandboxed, vouched, envelope, reply)
             }
             Heard::Gone(connection) => {
                 match &mut work.desk {
@@ -597,7 +598,10 @@ fn hears(work: &mut Work, heard: &Receiver<Heard>, note: &mut Note) -> Result<()
         let start = Instant::now();
         let was = work.desk.as_ref().map(Desk::mode);
         let answer = match &mut work.desk {
-            Some(desk) => desk.hear(connection, sandboxed, &envelope, system.now_ms(), in_front),
+            Some(desk) => {
+                desk.set_vouched(vouched);
+                desk.hear(connection, sandboxed, &envelope, system.now_ms(), in_front)
+            }
             None => work.blank.hear(connection, &envelope, APP_VERSION, work.why, &work.look, in_front),
         };
         let engine_us = u32::try_from(start.elapsed().as_micros()).unwrap_or(u32::MAX);

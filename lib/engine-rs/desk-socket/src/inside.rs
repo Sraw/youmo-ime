@@ -55,7 +55,7 @@ fn relayed(to_engine: Sender<Heard>, numbers: Numbers, now_ms: fn() -> u64) -> i
     move || {
         let (shell, mut engine) = pair();
         let to_engine = to_engine.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
-        let caller = Caller { connection: numbers.next(), process: 0, sandboxed: false };
+        let caller = Caller { connection: numbers.next(), process: 0, sandboxed: false, vouched: false };
         let talked = move || {
             waited_for();
             talk::typing(&mut engine, caller, &to_engine, now_ms, || {});

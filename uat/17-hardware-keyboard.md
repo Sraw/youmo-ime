@@ -1309,8 +1309,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W158 [P1] Windows：不让画下划线、写得慢、用管理员身份运行的程序里也能说
 - **前提**：同 HK-W151。
-- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里、管理员身份运行的记事本里各说两句；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
-- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
+- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里各说两句；在管理员身份运行的记事本里点一下说一句、按住说一句，再把引擎结束掉、等它回来后再说一句；在记事本和 Word 里点一下说一句、再点一下结束，最后几个字还没上屏就马上再点一下，接着说；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
+- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次；马上再点的那一下也开始听。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
 - **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`、`…::a_talk_given_up_does_not_say_nothing_went_in_where_a_refused_sentence_left_its_words`。
 
 ### HK-W159 [P1] Windows：读屏开着时，点一下不听，按住才听
@@ -1319,16 +1319,16 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：讲述人开着时点一下只让朗读停下，不出「正在听…」；按住照常能说。关掉以后点一下又能用。
 - **Rust**：youmo-desk 的 `voice::tests::a_screen_reader_leaves_only_the_held_key`。
 
-### HK-W160 [P1] Windows：换语音键，或者不用
+### HK-W160 [P1] Windows：语音键只有右 Ctrl，或者不用
 - **前提**：同 HK-W151；快捷键页。
-- **操作**：看「语音键」一行，选右 Alt，在记事本、Word、Edge 里点一下、按住各说一次；加装德语键盘布局，用它的右 Alt 打 `@`（AltGr+Q）。选「不用」，按右 Ctrl 和右 Alt。改回默认。
-- **预期**：改了马上起作用，不用重启程序。右 Alt 说话时不打开程序的菜单，焦点不离开输入框，德语布局照常打出 `@`、不听；有一处做不到就不给右 Alt 这一项。选「不用」后两个键都只是普通的键。
+- **操作**：看「语音键」一行有哪些。选「不用」，按右 Ctrl 和右 Alt。改回默认，在记事本里点一下、按住各说一次；加装德语键盘布局，用它的右 Alt 打 `@`（AltGr+Q）。
+- **预期**：只有右 Ctrl 和「不用」。改了马上起作用，不用重启程序。选「不用」后两个键都只是普通的键。德语布局照常打出 `@`、不听。
 - **Rust**：youmo-desk 的 `voice::tests::the_voice_key_is_the_one_set_or_none`、`…::with_another_key_set_that_one_begins_a_talk_and_with_none_nothing_does`。
 
 ### HK-W161 [P1] Windows：说话时更新、卸载，不被占着文件
 - **前提**：同 HK-W151；同一个包再装一次用的安装程序。
 - **操作**：点一下开始说，说着时再装一次；装好后说一句。再开始说，说着时卸载；看安装位置和任务管理器。
-- **预期**：安装和卸载都不报文件被占用；已经显示的字留在框里；装好后照常能说。卸载以后没有 `youmo-voice.exe` 的进程，它的文件和版本文件夹也没有了。
+- **预期**：安装和卸载都不报文件被占用；已经显示的字留在框里；装好后照常能说。卸载以后没有 `youmo-voice.exe` 的进程，它的文件也没有了；别的程序开着、还用着的文件和版本文件夹，重启后没有。
 
 ### HK-W162 [P0] Windows：没有麦克风、麦克风被关掉、说到一半拔掉，都说一声
 - **前提**：`VOICE=real` 编的包，基础语音包已导入；一个能拔的麦克风。
@@ -1366,6 +1366,16 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   3. 运行 test.N 的安装包，走到说明页取消。
   4. 管理员的注册表编辑器里把 `HKLM\SOFTWARE\Youmo` 的 `Floor` 改成 `0.8.1.502`、`FloorName` 改成 `0.8.1-beta.2`，再装一次 beta.1；看完改回原来的值。
 - **预期**：1 说明页写「从 0.8.1-test.N 更新到 0.8.1-beta.1」；列表里是 0.8.1-beta.1；没有「导出诊断信息」，`%LOCALAPPDATA%\Youmo\logs` 不再变；词和设置都在。2 写「0.8.1-beta.1 已经装好了」。3 写的是换回，不是更新；取消后什么都没变。4 说要装 0.8.1-beta.2 或更新的，什么都没改。
+
+### HK-W168 [P1] Windows：程序卡住时点的语音键，过后不打开麦克风
+- **前提**：同 HK-W151；任务管理器的「资源监视器 → CPU」里能挂起进程。
+- **操作**：
+  1. 在记事本里点一下右 Ctrl 说一句，再点一下结束。
+  2. 挂起记事本的进程，在它的窗口里点一下右 Ctrl，等 3 秒，恢复进程。
+  3. 再挂起，按住右 Ctrl 不放，等 3 秒，恢复进程，说一句再松开。
+  4. 程序都正常时，在开始菜单的搜索框和系统的「设置」的搜索框里各点一下右 Ctrl 说一句。
+- **预期**：第 2 步恢复以后不出「正在听…」，任务栏没有麦克风图标；第 3 步恢复以后开始听，这句能上屏；第 1、4 步照常能说。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_tap_from_before_the_program_hung_is_told_to_be_none_before_its_release`。
 
 ## macOS
 

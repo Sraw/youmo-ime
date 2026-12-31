@@ -64,6 +64,8 @@ use youmo_wire::message::{self, Answer, Before, Key, Look, Piece, Reply, Request
 type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
+// a tap from before this is no wish for the microphone now
+const LATE_MS: i32 = 1_000;
 
 // a held key's next message comes sooner, the longest first wait Windows can be set to being a second
 const REPEATS_WITHIN: Duration = Duration::from_millis(1_200);
@@ -126,7 +128,6 @@ fn clicks() -> i16 {
 fn is_down(voice: i32) -> Option<bool> {
     let key = match voice {
         0xffe4 => VK_RCONTROL,
-        0xffea => VK_RMENU,
         _ => return None,
     };
     #[cfg(test)]
@@ -134,6 +135,15 @@ fn is_down(voice: i32) -> Option<bool> {
     // SAFETY: a plain question.
     #[cfg(not(test))]
     Some(unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(key.0.into()) } < 0)
+}
+
+// When the message this thread has now was sent, by the clock of `now_ms`, which goes round in its 32 bits.
+fn message_time() -> u32 {
+    #[cfg(test)]
+    return tests::SENT.get().unwrap_or(now_ms() as u32);
+    // SAFETY: a plain question.
+    #[cfg(not(test))]
+    (unsafe { windows::Win32::UI::WindowsAndMessaging::GetMessageTime() } as u32)
 }
 
 // Whether the user is at no program: the screen is locked, or an administrator's prompt is over it, which tell the field
@@ -229,6 +239,8 @@ pub struct State {
     unheard: Cell<bool>,
     // the last key, when it was pressed, and when it was last asked about
     asked: Cell<Option<(Pressed, i64, i64)>>,
+    // the time of the message of the last key that went down
+    pressed_at: Cell<u32>,
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
     was_read: Cell<bool>,
     rests: Cell<i64>,
@@ -322,6 +334,7 @@ impl TextService {
             raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
+            pressed_at: Cell::new(0),
             was_read: Cell::new(false),
             rests: Cell::new(0),
             passing: Cell::new(false),
@@ -534,6 +547,13 @@ impl State {
         time
     }
 
+    // Whether the key now let go was so long ago, in a program that hung since: nobody waits for a microphone then. In a
+    // program that reads keys another way the time is an earlier message's, the same at the press as now.
+    fn is_late(&self) -> bool {
+        let at = message_time();
+        at != self.pressed_at.get() && (now_ms() as u32).wrapping_sub(at) as i32 > LATE_MS
+    }
+
     // the engine may have taken longer over the question than two presses of a key are apart
     fn was_asked(&self) {
         self.asked.set(self.asked.get().map(|(key, at, _)| (key, at, now_ms() as i64)));
@@ -689,6 +709,11 @@ impl Drop for Putting {
     fn drop(&mut self) {
         self.0.putting.set(self.1);
     }
+}
+
+// which of the sentences of a talk it has
+fn said(shown: &Shown) -> Option<(u32, u32)> {
+    shown.voice.as_ref().and_then(|v| v.piece.as_ref()).map(|p| (p.talk, p.number))
 }
 
 // Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: closed is 英, whose keys
@@ -1019,6 +1044,18 @@ impl TextService_Impl {
         self.put(&field.text)
     }
 
+    // A key has the sentence there was first of all, and the words after it are to go in ahead of the key as well.
+    fn rest_of(&self, mut piece: Option<(u32, u32)>) {
+        for _ in 0..3 {
+            if piece.is_none() {
+                return;
+            }
+            self.speak();
+            let next = said(&self.shown.borrow());
+            piece = next.filter(|_| next != piece);
+        }
+    }
+
     // Whether the field has not let in `piece` for so long that it never will.
     fn is_owed(&self, piece: &Piece) -> bool {
         let (name, now) = ((piece.talk, piece.number), now_ms());
@@ -1056,11 +1093,16 @@ impl TextService_Impl {
 
     // How the talk goes: asked again and again while there is one, and at once where the mouse did something.
     fn speak(&self) {
+        // before all else: let go from here on, its release is a message of its own that comes after this
+        let down = is_down(self.talk.borrow().key());
+        self.speak_with(down);
+    }
+
+    // `down`: whether the voice key is
+    fn speak_with(&self, down: Option<bool>) {
         if self.putting.get() {
             return;
         }
-        // before all else: let go from here on, its release is a message of its own that comes after this
-        let down = is_down(self.talk.borrow().key());
         let Some(field) = self.field().filter(|_| self.talk.borrow().again_ms().is_some()) else { return self.wait() };
         // not asked after, the microphone closes within a second
         if is_away() {
@@ -1413,9 +1455,16 @@ impl TextService_Impl {
             if self.goes_on(&key, up) {
                 return Ok(false);
             }
-            // the engine takes it for a tap unless it has heard of this
-            if up && key.sym == self.talk.borrow().key() && self.moused() {
-                self.speak();
+            // the engine takes it for a tap unless it has heard of these
+            if up && key.sym == self.talk.borrow().key() {
+                if self.is_late() {
+                    self.speak_with(Some(false));
+                } else if self.moused() {
+                    self.speak();
+                }
+            }
+            if !up {
+                self.pressed_at.set(message_time());
             }
             let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
             if keys::may_open(&key, !self.shown.borrow().candidates.is_empty()) {
@@ -1423,8 +1472,12 @@ impl TextService_Impl {
                 self.note(|| format!("the engine's leave to the front: {leave:?}"));
             }
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
-                let taken = shown.taken;
+                let (taken, piece) = (shown.taken, said(&shown));
                 let taken = self.apply(shown) && taken;
+                // the voice key writes nothing, and an asking may find it up before the engine has heard that it went up
+                if !up && !taken && key.sym != self.talk.borrow().key() {
+                    self.rest_of(piece);
+                }
                 if !up && keys::acts(key.sym) {
                     self.passes(!taken && keys::is_letter(&key));
                 }

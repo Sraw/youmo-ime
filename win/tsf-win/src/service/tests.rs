@@ -48,6 +48,8 @@ thread_local! {
     pub static REFUSED: Cell<bool> = const { Cell::new(false) };
     pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
     pub static AWAY: Cell<bool> = const { Cell::new(false) };
+    // when the message being handled was sent; None: just now
+    pub static SENT: Cell<Option<u32>> = const { Cell::new(None) };
     // held at this moment, as the system has it
     pub static DOWN: RefCell<Vec<VIRTUAL_KEY>> = const { RefCell::new(Vec::new()) };
     static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
@@ -95,6 +97,8 @@ struct Model {
     heard: Vec<Request>,
     // how a talk goes, and its words underlined
     talk: Option<Voice>,
+    // once the sentence it has is known to be in the field
+    then: Option<Voice>,
     tail: String,
     // what is shown of it has no look
     bare: bool,
@@ -220,7 +224,14 @@ impl Model {
                 Answer::Shown(self.shown())
             }
             Request::Menu => Answer::Menu(Vec::new()),
-            Request::MenuPick { .. } | Request::Voice(_) => Answer::Shown(self.shown()),
+            Request::Voice(ask) => {
+                let piece = self.talk.as_ref().and_then(|t| t.piece.as_ref()).map(|p| (p.talk, p.number));
+                if piece.is_some() && ask.put == piece && self.then.is_some() {
+                    self.talk = self.then.take();
+                }
+                Answer::Shown(self.shown())
+            }
+            Request::MenuPick { .. } => Answer::Shown(self.shown()),
         })
     }
 }

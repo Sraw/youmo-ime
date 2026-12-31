@@ -168,7 +168,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('contextmenu', (e) => {
-  if (!e.target.closest('input, textarea, .command')) e.preventDefault();
+  if (!e.target.closest('input, textarea, .command, .copied')) e.preventDefault();
 });
 
 main.replaceChildren(h('p', { class: 'muted' }, '…'));

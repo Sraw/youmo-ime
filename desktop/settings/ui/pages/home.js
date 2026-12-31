@@ -147,6 +147,9 @@ export const removal = (app) => app.system.removable
   && row({ title: t('uninstall_title'), summary: t('uninstall_summary') },
     button(t('uninstall'), () => app.does(uninstall), 'danger', { 'data-id': 'uninstall' }));
 
+/** As built, to be copied into a report. */
+export const version = (app) => h('span', { class: 'copied' }, t('version_line', app.system.build));
+
 /** What it is made of, where the system says which file has it. */
 export const made = (app) => app.system.licenses
   && row({ title: t('licenses'), summary: t('licenses_about', app.system.licenses) },
@@ -169,7 +172,7 @@ export async function home(app) {
     section(t('about'),
       row({ title: t('app_language') },
         choice(t('app_language'), LANGUAGES(), language.startsWith('zh') ? 'zh-CN' : language, (v) => app.set({ app_language: v || null }))),
-      row({ title: t('version_line', app.system.build, app.state.version) }),
+      row({ title: version(app) }),
       app.system.diag && row({ title: t('diagnosis'), summary: t('diagnosis_about') },
         button(t('diagnosis'), () => app.does(async () => t('diagnosis_done', (await diagnosis()).file)), '', { 'data-id': 'diagnosis' })),
       made(app),

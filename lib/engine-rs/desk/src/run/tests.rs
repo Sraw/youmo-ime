@@ -147,7 +147,7 @@ fn an_engine_replaced_amid_a_word_hears_it_out() {
     let say = |seq, request| {
         let (reply, answer) = channel();
         let envelope = Envelope { seq, expires_ms: u64::MAX, request };
-        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, vouched: false, envelope, reply }).unwrap();
         answer.recv().unwrap().answer
     };
     let key = |seq: u64, c: char| {
@@ -178,7 +178,8 @@ fn a_program_says_what_its_field_is_in_but_on_windows_where_its_file_does() {
         let say = |seq, request| {
             let (reply, answer) = channel();
             let envelope = Envelope { seq, expires_ms: u64::MAX, request };
-            to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+            to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, vouched: false, envelope, reply })
+                .unwrap();
             answer.recv().unwrap().answer
         };
         say(1, Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
@@ -266,7 +267,15 @@ fn no_note_and_no_file_has_the_text_before_the_cursor() {
     requests.extend("vex ".chars().zip((60..).step_by(20)).map(|(c, at)| key(c, at)));
     for (seq, request) in (1..).zip(requests) {
         let envelope = Envelope { seq, expires_ms: u64::MAX, request };
-        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply: reply.clone() }).unwrap();
+        to.send(Heard::Said {
+            connection: 1,
+            process: 1,
+            sandboxed: false,
+            vouched: false,
+            envelope,
+            reply: reply.clone(),
+        })
+        .unwrap();
     }
     drop(to);
     serve(&Machine, setup(&data), &heard).unwrap();
@@ -334,7 +343,7 @@ fn keys_are_answered_while_a_dictionary_is_compiled_and_its_words_come_once_noth
         let (reply, answer) = channel();
         seq += 1;
         let envelope = Envelope { seq, expires_ms: u64::MAX, request };
-        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, vouched: false, envelope, reply }).unwrap();
         answer.recv().unwrap().answer
     };
     say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
@@ -394,7 +403,7 @@ fn the_menus_line_puts_the_users_habits_aside_and_takes_them_up_again() {
         seq.set(seq.get() + 1);
         let (reply, answer) = channel();
         let envelope = Envelope { seq: seq.get(), expires_ms: u64::MAX, request };
-        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, vouched: false, envelope, reply }).unwrap();
         answer.recv().unwrap().answer
     };
     say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
@@ -476,7 +485,9 @@ impl Spoken {
         self.seq.set(self.seq.get() + 1);
         let (reply, answer) = channel();
         let envelope = Envelope { seq: self.seq.get(), expires_ms: u64::MAX, request };
-        self.to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        self.to
+            .send(Heard::Said { connection: 1, process: 1, sandboxed: false, vouched: false, envelope, reply })
+            .unwrap();
         answer.recv().unwrap().answer
     }
 
@@ -701,7 +712,7 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         let (reply, answer) = channel();
         seq += 1;
         let envelope = Envelope { seq, expires_ms: u64::MAX, request };
-        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, vouched: false, envelope, reply }).unwrap();
         answer.recv().unwrap();
     };
     say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
@@ -717,7 +728,7 @@ fn a_talk_is_answered_by_the_engine_there_is_then_whose_words_are_the_users() {
         let at = Instant::now();
         say(Request::Voice(VoiceAsk { context: 1, field, put: None, down: None, clicked: false, left: 0 }));
         assert!(comes(|| lines().len() == so_far), "{:?}", lines());
-        // nothing else comes, and what listens waits 900 ms at most
+        // nothing else comes, so its question alone woke the engine, which looks by itself after longer
         assert!(at.elapsed() < Duration::from_millis(900), "{:?}", at.elapsed());
         say(Request::Key { context: 1, key: Key { up: true, ..key } });
     };

@@ -26,7 +26,12 @@ impl Program {
     }
 
     fn voice_key(&self, down: bool) {
-        DOWN.replace(if down { vec![VK_RCONTROL] } else { Vec::new() });
+        self.voice_key_with(down, down);
+    }
+
+    // `is_down`: whether it is by the time its message comes
+    fn voice_key_with(&self, down: bool, is_down: bool) {
+        DOWN.replace(if is_down { vec![VK_RCONTROL] } else { Vec::new() });
         let keys: ITfKeyEventSink = self.service.to_interface();
         let (w, l) = (WPARAM(VK_CONTROL.0.into()), 1 | 1 << 24);
         let taken = |asked: Result<BOOL>| asked.unwrap().as_bool();
@@ -295,6 +300,38 @@ fn what_the_mouse_does_while_the_key_is_held_is_told_before_it_is_let_go() {
 }
 
 #[test]
+fn a_tap_from_before_the_program_hung_is_told_to_be_none_before_its_release() {
+    // how long ago the press was and the release
+    for (press, release, told) in [
+        (3_100, 3_000, true),
+        (1_300, 1_200, true),
+        (900, 800, false),
+        // held until just now
+        (3_000, 10, false),
+        // no messages of its keys: the time is of one before them
+        (9_000, 9_000, false),
+        // the clock's steps
+        (0, -10, false),
+    ] {
+        let p = Program::new();
+        p.engine.model().leaves = Some(RIGHT_CTRL);
+        p.engine.model().talk = talk(None);
+        let now = now_ms() as u32;
+        let sent = |ago: i32| SENT.set(Some(now.wrapping_sub(ago as u32)));
+        sent(press);
+        p.voice_key(true);
+        sent(release);
+        // pressed again by now, which says nothing of the tap
+        p.voice_key_with(false, true);
+        SENT.take();
+        let model = p.engine.model();
+        let up = model.heard.iter().rposition(|r| matches!(r, Request::Key { .. })).unwrap();
+        let before = model.heard[..up].iter().any(|r| matches!(r, Request::Voice(VoiceAsk { down: Some(false), .. })));
+        assert_eq!(before, told, "{press} {release}");
+    }
+}
+
+#[test]
 fn a_talk_is_asked_after_by_itself_and_whether_the_key_is_held() {
     let p = Program::new();
     p.engine.model().leaves = Some(RIGHT_CTRL);
@@ -442,6 +479,35 @@ fn a_sentence_a_program_never_lets_in_ends_the_talk() {
     p.types("n");
     assert_eq!((p.field.text().as_str(), p.composing()), ("a bn", true), "nor does it come with the next key");
     assert_eq!(p.service.shown.borrow().tip, "");
+}
+
+#[test]
+fn all_that_was_said_goes_in_ahead_of_the_key_that_ends_the_talk() {
+    let p = Program::talking("");
+    {
+        let mut model = p.engine.model();
+        model.leaves = Some('n' as i32);
+        (model.talk, model.then) = (talk(Some((1, "A B."))), talk(Some((2, "c"))));
+    }
+    p.types("n");
+    assert_eq!(p.field.text(), "A B.cn");
+}
+
+#[test]
+fn the_voice_keys_own_press_asks_nothing_before_its_release() {
+    let p = Program::talking("");
+    p.engine.model().talk = talk(Some((1, "A B.")));
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    let (w, l) = (WPARAM(VK_CONTROL.0.into()), LPARAM(1 | 1 << 24));
+    DOWN.replace(vec![VK_RCONTROL]);
+    // SAFETY: on the service's thread.
+    assert!(unsafe { keys.OnTestKeyDown(&p.context, w, l) }.unwrap().as_bool());
+    // a short tap: up already as it is dealt with
+    DOWN.take();
+    let since = p.asks().len();
+    // SAFETY: as above.
+    assert!(!unsafe { keys.OnKeyDown(&p.context, w, l) }.unwrap().as_bool());
+    assert_eq!((p.asks().len(), p.field.text().as_str()), (since, "A B."));
 }
 
 #[test]

@@ -40,7 +40,8 @@ pub fn key(computer: Computer, set: &str) -> i32 {
     match set {
         "None" => 0,
         "RightCtrl" => CTRL_R,
-        "RightAlt" => ALT_R,
+        // in Windows' programs an Alt alone opens the menu, and no talk began with it
+        "RightAlt" if computer != Computer::Windows => ALT_R,
         // no Mac has a right Control; this is its right Option
         _ if mac => ALT_R,
         _ => CTRL_R,
@@ -138,6 +139,9 @@ pub struct Voice {
     // program the user is in.
     holds: Option<fn(i32) -> bool>,
     front: bool,
+    // Its word is good for the key: any program that is not kept from listening could have opened the microphone itself. In
+    // front of one raised above the engine the system says of no key that it is down.
+    vouched: bool,
     manner: Manner,
     speech: Box<dyn Speech>,
     pressed: Option<Pressed>,
@@ -174,6 +178,7 @@ impl Voice {
             taps: true,
             holds: None,
             front: false,
+            vouched: false,
             manner: Manner::default(),
             speech,
             pressed: None,
@@ -209,14 +214,14 @@ impl Voice {
         self.manner = Manner { line: self.manner.line, ..manner };
     }
 
-    /// `front`: whether the program that asks or has the key is the one the user is in; `line`: whether its field is a
-    /// search's, an address's or a number's.
-    pub(crate) fn set_there(&mut self, front: bool, line: bool) {
-        (self.front, self.manner.line) = (front, line);
+    /// `front`: whether the program that asks or has the key is the one the user is in; `vouched`: it may
+    /// listen itself; `line`: whether its field is a search's, an address's or a number's.
+    pub(crate) fn set_there(&mut self, front: bool, vouched: bool, line: bool) {
+        (self.front, self.vouched, self.manner.line) = (front, vouched, line);
     }
 
     fn is_held(&self) -> bool {
-        self.holds.is_none_or(|holds| self.front && holds(self.key))
+        self.holds.is_none_or(|holds| self.front && (self.vouched || holds(self.key)))
     }
 
     fn is_there(&self) -> bool {
@@ -233,7 +238,9 @@ impl Voice {
         self.key != 0 && key.sym == self.key
             || !key.up
                 && !key.repeat
-                && (self.pressed.is_some() || self.talk.as_ref().is_some_and(|t| t.field == field && !t.over))
+                && (self.pressed.is_some()
+                    || self.talk.as_ref().is_some_and(|t| t.field == field && !t.over)
+                    || self.pieces.iter().any(|w| w.field == field))
     }
 
     // `key` was pressed or let go in `field`, whoever has it

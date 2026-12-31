@@ -7,7 +7,7 @@ import { Failed, why, wrongWord } from '../ui/door.js';
 import { about as aboutBase, described, progress, reads } from '../ui/pages/bases.js';
 import { PAIRS, voiceKeys } from '../ui/pages/keys.js';
 import { skipLine } from '../ui/pages/backup.js';
-import { gone, made, pack, removal, steps, voicePack } from '../ui/pages/home.js';
+import { gone, made, pack, removal, steps, version, voicePack } from '../ui/pages/home.js';
 import { bring as bringCommon, done, told } from '../ui/pages/common.js';
 import { bring, told as phraseCounts } from '../ui/pages/phrases.js';
 import { told as quickCounts } from '../ui/pages/quick.js';
@@ -58,6 +58,7 @@ test('the style sheet is whole, with a rule for each class the pages use', () =>
   const ui = new URL('../ui/', import.meta.url), read = (name) => readFileSync(new URL(name, ui), 'utf8');
   const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.equal(css.split('{').length, css.split('}').length);
+  for (const [, prefix, is] of css.matchAll(/(-webkit-user-select: \w+; )?(?<!-)user-select: (\w+)/g)) assert.equal(prefix, `-webkit-user-select: ${is}; `);
   const scripts = readdirSync(ui, { recursive: true }).filter((name) => name.endsWith('.js')).map(read).join('\n');
   const said = [...scripts.matchAll(/class: (['"`])(.*?)\1/g)].flatMap((m) => m[2].replace(/\$\{[^}]*\}/g, ' ').split(/\s+/));
   const classes = new Set(said.filter(Boolean));
@@ -82,13 +83,17 @@ test('Linux says each thing that is wrong with the way out of it, and nothing wh
   for (const is of ['silent', 'flatpak', 'addon', 'stopped', 'stopped_bare', 'relogin', 'restart', 'old', 'kimpanel', 'modules', 'variables', 'variables_bare']) assert.equal(told(false, { is, args: ['5'] }).length, 1, is);
 });
 
-test('the licences are told of with their file, where there is one', () => {
+test('the version is told whole, and the licences with their file, where there is one', () => {
   const texts = [];
   globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
   assert.ok(!made({ system: {} }) && !made({ system: { licenses: null } }));
   const file = 'C:\\Program Files\\Youmo\\0.8.1\\licenses.txt';
   made({ system: { licenses: file } });
   assert.deepEqual(texts.sort(), [t('licenses'), t('licenses_about', file), t('licenses_open')].sort());
+  texts.length = 0;
+  version({ system: { build: '0.8.1-beta.1' } });
+  assert.deepEqual(texts, [t('version_line', '0.8.1-beta.1')]);
+  assert.ok(texts[0].endsWith(' 0.8.1-beta.1'), 'the whole name');
 });
 
 test('both places to download a pack from are in its row whatever is there, and only their names leave the page', async () => {
@@ -304,6 +309,7 @@ test('the keys to speak by are the setting\'s, on each computer', () => {
   const of = (platform) => [...voiceKeys(platform).map(([value]) => value), 'None'];
   for (const platform of ['windows', 'macos', 'linux']) assert.deepEqual(of(platform).filter((v) => !values.includes(v)), [], platform);
   assert.deepEqual(values.filter((v) => !of('macos').includes(v)), ['RightAlt'], 'a Mac\'s default');
+  assert.deepEqual(of('windows'), ['Default', 'None']);
 });
 
 test('every step of an import and every refusal of a file has its words', () => {
