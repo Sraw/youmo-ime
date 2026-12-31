@@ -74,7 +74,8 @@ sed -i "s/^pub const PROTO: u16 = $now;/pub const PROTO: u16 = $((now + 1));/" $
 # and hears no older one, as an engine else does
 sed -i -E "s/^((pub )?const OLDEST: u16) = [0-9]+;/\1 = $((now + 1));/" $proto
 [ "$(grep -cE "^(pub )?const (PROTO|OLDEST): u16 = $((now + 1));" $proto)" = 2 ]
-sed -i "s/^version = \"$version\"/version = \"$(later 99)\"/" $next/linux/Cargo.toml
+# Windows' too, whose crate the settings have: of the same version, it is changed in the lock file with the others
+sed -i "s/^version = \"$version\"/version = \"$(later 99)\"/" $next/linux/Cargo.toml $next/win/Cargo.toml
 # ours alone: another's crate may be of the same version
 sed -i "/^name = \"youmo-/{n;s/^version = \"$version\"/version = \"$(later 99)\"/}" $next/linux/Cargo.lock
 # by which the settings and the engine know each other
