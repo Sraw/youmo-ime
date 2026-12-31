@@ -14,6 +14,10 @@ path = "src/main.rs"
 log = []
 # takes a text pack signed with the repository's test key: never a release
 test-key = ["youmo-pack/test-key"]
+# youmo-voice is beside it
+voice = []
+# which says made-up words, to try where they go; never in a package given out
+fake-voice = ["voice"]
 
 [dependencies]
 youmo-desk = { path = "../../lib/engine-rs/desk" }
@@ -37,11 +41,13 @@ windows = { version = "0.101", features = [
     "Win32_Security",
     "Win32_Storage_FileSystem",
     "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_IO",
     "Win32_System_Memory",
     "Win32_System_Ole",
     "Win32_System_Pipes",
     "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
     "Win32_System_SystemServices",
     "Win32_System_Threading",
     "Win32_System_Time",

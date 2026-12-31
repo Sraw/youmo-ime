@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The installer of the Windows port, from the commit checked out; prints its path. Needs NSIS (brew install makensis).
 # A test version's (x.y.z-test.N) programs keep logs and can export them (the feature `diag`); a release's do not.
+# VOICE=fake (stage-release.sh) is for trying, and in the package's name.
 # With a text pack as it is published, a second one that has it in it.
 #   win/tools/package.sh [x64|arm64] [<text pack>]
 set -euo pipefail
@@ -23,7 +24,7 @@ mb() { echo $(($1 / 1048576 + 1)); }
 own=$(cat "$files"/* | wc -c)
 # <its name's end> <the pack's bytes as it is mapped> <what more it is told>...
 make() {
-    local out=$win/target/package/youmo-win-$version-$arch$1-setup.exe
+    local out=$win/target/package/youmo-win-$version-$arch${VOICE:+-$VOICE-voice}$1-setup.exe
     makensis -V2 -WX -INPUTCHARSET UTF8 "-DFILES=$files" "-DVERSION=$version" "-DNUMBERS=$numbers" "${diag[@]}" \
         "-DARCH=$is" "-DOTHER=$other" "-DMINBUILD=$min" "-DFILESMB=$(mb "$own")" "-DMEGABYTES=$(mb $((own + $2)))" \
         "${@:3}" "-DOUT=$out" "$win/setup/installer/youmo.nsi" >&2

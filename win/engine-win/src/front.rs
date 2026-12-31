@@ -1,9 +1,13 @@
 //! Which programs the user is in.
 
 use std::collections::HashSet;
-use std::os::windows::io::AsRawHandle;
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use windows::Wdk::System::Threading::{NtQueryInformationProcess, PROCESSINFOCLASS};
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+};
+use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::UI::WindowsAndMessaging::{EnumChildWindows, GetForegroundWindow, GetWindowThreadProcessId};
 use windows::core::BOOL;
 use youmo_win_common::who;
@@ -53,4 +57,43 @@ unsafe extern "system" fn each(window: HWND, found: LPARAM) -> BOOL {
     // SAFETY: the set `processes` gave.
     unsafe { &mut *(found.0 as *mut HashSet<u32>) }.insert(process(window));
     true.into()
+}
+
+/// Whether a program of that name runs for whom this one does.
+pub fn runs(name: &str) -> bool {
+    let session = |id: u32| {
+        let mut session = u32::MAX;
+        // SAFETY: an out parameter.
+        unsafe { ProcessIdToSessionId(id, &mut session) }.map(|()| session)
+    };
+    let mut one = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+    // SAFETY: the list is this function's own, closed as it ends, and each entry tells its size.
+    unsafe {
+        let Ok(list) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return false };
+        let _closes = OwnedHandle::from_raw_handle(list.0);
+        let mut more = Process32FirstW(list, &mut one);
+        while more.is_ok() {
+            let end = one.szExeFile.iter().position(|c| *c == 0).unwrap_or(one.szExeFile.len());
+            if String::from_utf16_lossy(&one.szExeFile[..end]).eq_ignore_ascii_case(name)
+                && session(one.th32ProcessID).ok() == session(std::process::id()).ok()
+            {
+                return true;
+            }
+            more = Process32NextW(list, &mut one);
+        }
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_that_runs_is_found_by_its_name_and_no_other_is() {
+        let own = std::env::current_exe().unwrap();
+        let name = own.file_name().unwrap().to_str().unwrap();
+        assert!(runs(&name.to_uppercase()));
+        assert!(!runs(&format!("no{name}")));
+    }
 }

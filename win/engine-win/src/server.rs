@@ -8,11 +8,14 @@ use std::time::Duration;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
-use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
+use windows::Win32::UI::WindowsAndMessaging::{
+    AllowSetForegroundWindow, SPI_GETSCREENREADER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
+};
 use windows::core::{HSTRING, w};
 use youmo_desk::bindings::Combo;
 use youmo_desk::run::{self, Heard};
 use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_desk::voice::Listener;
 use youmo_host::key::KeyStates;
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
@@ -38,7 +41,7 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
         return 1;
     }
     let (to_engine, heard) = channel();
-    let system = Windows(RefCell::new(log.and_then(Log::open)));
+    let system = Windows { log: RefCell::new(log.and_then(Log::open)), packs: data.join("packs") };
     let setup = setup(data);
     if let Ok(theirs) = manage::settings_exe() {
         let _ = managing.write(Door::Managing);
@@ -79,8 +82,13 @@ fn setup(data: &Path) -> Setup {
     }
 }
 
-// with the log asked for by `--log`
-struct Windows(RefCell<Option<Log>>);
+#[derive(Default)]
+struct Windows {
+    // asked for by `--log`
+    log: RefCell<Option<Log>>,
+    // the user's
+    packs: PathBuf,
+}
 
 impl System for Windows {
     fn now_ms(&self) -> u64 {
@@ -135,16 +143,42 @@ impl System for Windows {
         label::shut(data).map_err(|e| e.to_string())
     }
 
+    fn listener(&self) -> Option<Listener> {
+        if !cfg!(feature = "voice") {
+            return None;
+        }
+        // beside this program alone, whose folder [main] holds
+        let program = std::env::current_exe().ok()?.with_file_name("youmo-voice.exe");
+        let fake = cfg!(feature = "fake-voice");
+        let how = if fake { "--fake".to_owned() } else { format!("--packs={}", self.packs.display()) };
+        // there is none for ARM
+        program.is_file().then(|| Listener { program, args: vec![how] })
+    }
+
+    fn reads_aloud(&self) -> bool {
+        reads_aloud()
+    }
+
     fn notes(&self) -> bool {
-        self.0.borrow().is_some() || diag::on()
+        self.log.borrow().is_some() || diag::on()
     }
 
     fn note(&self, line: String) {
-        match &mut *self.0.borrow_mut() {
+        match &mut *self.log.borrow_mut() {
             Some(log) => log.line(&line),
             None => diag::note(|| line),
         }
     }
+}
+
+// NVDA and JAWS set the flag, which Windows' own Narrator does not.
+fn reads_aloud() -> bool {
+    let mut on = 0_i32;
+    let to = Some(std::ptr::from_mut(&mut on).cast());
+    // SAFETY: room for the number asked for.
+    let read =
+        unsafe { SystemParametersInfoW(SPI_GETSCREENREADER, 0, to, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS::default()) };
+    read.is_ok() && on != 0 || front::runs("Narrator.exe")
 }
 
 // the bytes the user may still write where `path` is
@@ -223,7 +257,7 @@ mod tests {
         });
         let (to, heard) = channel();
         let folder = data.clone();
-        let serving = std::thread::spawn(move || run::serve(&Windows(RefCell::default()), setup(&folder), &heard));
+        let serving = std::thread::spawn(move || run::serve(&Windows::default(), setup(&folder), &heard));
         let ask = |ask: Json| {
             let (reply, answer) = channel();
             to.send(Heard::Asked { ask, reply }).unwrap();

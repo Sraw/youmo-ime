@@ -3,6 +3,7 @@
 # program, the installer's and what the engine reads beside itself, into a folder of their own, which is printed. No test
 # key (release_keys.py looks), no test programs, and in a release no log; all of it from the commit checked out, the
 # engine's data too. A test version's symbols are kept beside the folder, `<folder>-symbols`, to read its crash reports.
+# VOICE=fake: with the process that listens, which says made-up words and opens no microphone; in a test version alone.
 #   win/tools/stage-release.sh [x64|arm64]
 set -euo pipefail
 # shellcheck source=win/tools/stage.sh
@@ -18,6 +19,13 @@ version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$wi
 case $version in
     *-test.*) export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only; diag=(--features youmo-win-common/diag) ;;
     *) diag=() ;;
+esac
+case ${VOICE:-} in
+    '') ;;
+    fake)
+        [ "$arch" = x64 ] && [ ${#diag[@]} -gt 0 ] || { echo "made-up words: x64 and a test version" >&2; exit 2; }
+        programs+=(--features youmo-engine-win/fake-voice) ;;
+    *) echo "VOICE is fake or not set" >&2; exit 2 ;;
 esac
 rm -rf "$dir" && mkdir -p "$dir"
 if [ "$arch" = arm64 ]; then
@@ -35,6 +43,11 @@ fi
 build_x86 -p youmo-tip "${diag[@]}"
 cp "$own/"{youmo-engine,youmo-settings,youmo-setup,youmo-start}.exe "$dir/"
 cp "$x86/youmo_tip.dll" "$dir/youmo_tip_x86.dll"
+if [ -n "${VOICE:-}" ]; then
+    build --target x86_64-pc-windows-msvc --manifest-path "$win/../lib/engine-rs/Cargo.toml" \
+        --target-dir "$win/target/voice" -p youmo-desk-voice
+    cp "$win/target/voice/x86_64-pc-windows-msvc/release/youmo-voice.exe" "$dir/"
+fi
 if [ ${#diag[@]} -eq 0 ]; then
     # a release writes no log and exports nothing: what only a log line or the export has is not in it
     if grep -l -a -e 'PANIC at' -e 'diagnosis exported' -e 'CRASH ' "$dir/"*.{exe,dll} >&2; then
