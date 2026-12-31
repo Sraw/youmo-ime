@@ -146,6 +146,8 @@ idle-delay=uint32 0
 lock-enabled=false
 [org/gnome/desktop/notifications]
 show-banners=false
+[org/gnome/shell]
+welcome-dialog-last-shown-version='999'
 [org/cinnamon/desktop/session]
 idle-delay=uint32 0
 [org/cinnamon/desktop/screensaver]
