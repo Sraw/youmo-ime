@@ -1,0 +1,407 @@
+//! IBus's half of the conversation: its calls on the engines this program has, and the texts, lists and menus as it
+//! reads them, which are the ones its library writes.
+
+use crate::shell::{List, MODE, Say, Shell};
+use std::collections::HashMap;
+use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError, channel};
+use std::time::Duration;
+use youmo_wire::link::Ports;
+use youmo_wire::message::MenuLine;
+use zbus::blocking::{Connection, MessageIterator};
+use zbus::message::{Flags, Message, Type};
+use zbus::zvariant::{OwnedValue, Structure, Value};
+
+const FACTORY: &str = "/org/freedesktop/IBus/Factory";
+const ENGINES: &str = "/org/freedesktop/IBus/Engine/";
+const ENGINE: &str = "org.freedesktop.IBus.Engine";
+/// The engine's name in `data/youmo.xml`.
+const OURS: &str = "youmo";
+
+const NO_METHOD: &str = "org.freedesktop.DBus.Error.UnknownMethod";
+
+/// Answers IBus until it goes. The calls are heard before `ready`, by which it may learn that this program is there.
+pub fn serve<P: Ports>(
+    bus: &Connection,
+    mut shell: Shell<P>,
+    ready: impl FnOnce() -> zbus::Result<()>,
+) -> zbus::Result<()> {
+    let (to, calls) = channel();
+    let heard = MessageIterator::from(bus);
+    std::thread::spawn(move || heard.map_while(Result::ok).try_for_each(|m| to.send(m)));
+    ready()?;
+    let mut made = 0;
+    while let Some(message) = next(&calls, || {
+        shell.rest();
+        tell(bus, &mut shell).map(|()| shell.wait_ms())
+    })? {
+        if message.message_type() != Type::MethodCall {
+            continue;
+        }
+        let answer = match message.header().path().map(|p| p.as_str()) {
+            Some(FACTORY) => factory(&message, &mut shell, &mut made),
+            Some(path) => match path.strip_prefix(ENGINES).and_then(|n| n.parse().ok()) {
+                Some(engine) => asked(&message, &mut shell, engine),
+                None => None,
+            },
+            None => None,
+        };
+        // what a key did is there before the program knows whose the key is
+        tell(bus, &mut shell)?;
+        if message.primary_header().flags().contains(Flags::NoReplyExpected) {
+            continue;
+        }
+        match answer {
+            Some(answer) => bus.send(&answer.reply(&message)?)?,
+            None => bus.reply_error(&message.header(), NO_METHOD, &"none here")?,
+        }
+    }
+    Ok(())
+}
+
+// The next message. `rests` is called where none is there for now, and gives how long to wait at most.
+fn next(
+    calls: &Receiver<Message>,
+    mut rests: impl FnMut() -> zbus::Result<Option<u64>>,
+) -> zbus::Result<Option<Message>> {
+    loop {
+        match calls.try_recv() {
+            Ok(message) => return Ok(Some(message)),
+            Err(TryRecvError::Disconnected) => return Ok(None),
+            Err(TryRecvError::Empty) => {}
+        }
+        let heard = match rests()? {
+            Some(ms) => calls.recv_timeout(Duration::from_millis(ms)),
+            None => calls.recv().map_err(|_| RecvTimeoutError::Disconnected),
+        };
+        match heard {
+            Ok(message) => return Ok(Some(message)),
+            Err(RecvTimeoutError::Disconnected) => return Ok(None),
+            Err(RecvTimeoutError::Timeout) => {}
+        }
+    }
+}
+
+enum Answer {
+    Done,
+    Taken(bool),
+    Path(String),
+    Is(Value<'static>),
+    All(HashMap<&'static str, Value<'static>>),
+}
+
+impl Answer {
+    fn reply(self, to: &Message) -> zbus::Result<Message> {
+        let reply = Message::method_return(&to.header())?;
+        match self {
+            Answer::Done => reply.build(&()),
+            Answer::Taken(is) => reply.build(&is),
+            Answer::Path(path) => reply.build(&zbus::zvariant::ObjectPath::try_from(path)?),
+            Answer::Is(value) => reply.build(&value),
+            Answer::All(all) => reply.build(&all),
+        }
+    }
+}
+
+fn factory<P: Ports>(message: &Message, shell: &mut Shell<P>, made: &mut u32) -> Option<Answer> {
+    let body = message.body();
+    match message.header().member()?.as_str() {
+        "CreateEngine" if body.deserialize::<&str>().ok()? == OURS => {
+            *made += 1;
+            shell.made(*made);
+            Some(Answer::Path(format!("{ENGINES}{made}")))
+        }
+        _ => None,
+    }
+}
+
+// None: not a call this has
+fn asked<P: Ports>(message: &Message, shell: &mut Shell<P>, engine: u32) -> Option<Answer> {
+    let body = message.body();
+    match message.header().member()?.as_str() {
+        "ProcessKeyEvent" => {
+            let (sym, code, state) = body.deserialize().ok()?;
+            return Some(Answer::Taken(shell.key(engine, sym, code, state)));
+        }
+        "FocusInId" => {
+            let (path, client): (&str, &str) = body.deserialize().ok()?;
+            shell.focus_in(engine, path, client);
+        }
+        // before IBus knows that we want the other
+        "FocusIn" => shell.focus_in(engine, "", ""),
+        "FocusOut" | "FocusOutId" | "Disable" => shell.focus_out(engine),
+        "Destroy" => shell.destroyed(engine),
+        "Reset" => shell.reset(engine),
+        "SetCapabilities" => shell.can(engine, body.deserialize().ok()?),
+        "SetSurroundingText" => {
+            let (text, cursor, anchor): (Value, u32, u32) = body.deserialize().ok()?;
+            shell.before(engine, words(&text)?, cursor, anchor);
+        }
+        "CandidateClicked" => {
+            let (index, button, _): (u32, u32, u32) = body.deserialize().ok()?;
+            shell.click(engine, index, button);
+        }
+        "PageUp" => shell.turn(engine, false),
+        "PageDown" => shell.turn(engine, true),
+        "CursorUp" => shell.wheel(engine, false),
+        "CursorDown" => shell.wheel(engine, true),
+        "PropertyActivate" => {
+            let (id, _): (&str, u32) = body.deserialize().ok()?;
+            shell.menu_pick(engine, id);
+        }
+        "Enable"
+        | "SetCursorLocation"
+        | "PropertyShow"
+        | "PropertyHide"
+        | "ProcessHandWritingEvent"
+        | "CancelHandWriting"
+        | "PanelExtensionReceived"
+        | "PanelExtensionRegisterKeys"
+        | "Ping" => {}
+        "Set" => {
+            let (_, name, value): (&str, &str, Value) = body.deserialize().ok()?;
+            if name == "ContentType" {
+                let (purpose, hints) = value.try_into().ok()?;
+                shell.kind(engine, purpose, hints);
+            }
+        }
+        "Get" => {
+            let (_, name): (&str, &str) = body.deserialize().ok()?;
+            return wants().remove(name).map(Answer::Is);
+        }
+        "GetAll" => return Some(Answer::All(wants())),
+        _ => return None,
+    }
+    Some(Answer::Done)
+}
+
+// which program a field is in, and its text before anything is typed
+fn wants() -> HashMap<&'static str, Value<'static>> {
+    ["FocusId", "ActiveSurroundingText"].into_iter().map(|name| (name, Value::from(true))).collect()
+}
+
+// of an IBusText
+fn words<'a>(text: &'a Value) -> Option<&'a str> {
+    let text: &Structure = text.downcast_ref().ok()?;
+    text.fields().get(2)?.downcast_ref().ok()
+}
+
+fn tell<P: Ports>(bus: &Connection, shell: &mut Shell<P>) -> zbus::Result<()> {
+    for (engine, say) in shell.says() {
+        let signal = |name: &str| Message::signal(format!("{ENGINES}{engine}"), ENGINE, name.to_owned());
+        let send = |message: zbus::Result<Message>| message.and_then(|m| bus.send(&m));
+        match say {
+            Say::Commit(letters) => send(signal("CommitText")?.build(&(text(&letters, false),)))?,
+            Say::Composition(letters, cursor) => {
+                // 1: whoever takes it off the field puts it into the text
+                let there = !letters.is_empty();
+                let body = (text(&letters, true), cursor, there, u32::from(there));
+                send(signal("UpdatePreeditText")?.build(&body))?;
+            }
+            Say::Above(words) => {
+                send(signal("UpdateAuxiliaryText")?.build(&(text(&words, false), !words.is_empty())))?;
+            }
+            Say::List(list) => {
+                let there = list.is_some();
+                send(signal("UpdateLookupTable")?.build(&(table(&list.unwrap_or_default()), there)))?;
+            }
+            Say::Menu { chinese, lines } => {
+                send(signal("RegisterProperties")?.build(&(menu(chinese, &lines),)))?;
+            }
+            Say::Key(sym, code) => {
+                for released in [0, 1 << 30] {
+                    send(signal("ForwardKeyEvent")?.build(&(sym, code, released)))?;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+type Attached = HashMap<String, OwnedValue>;
+
+fn text(words: &str, underlined: bool) -> Value<'static> {
+    const UNDERLINE: u32 = 1;
+    const SINGLE: u32 = 1;
+    let end = words.chars().count() as u32;
+    let line = || Value::from(("IBusAttribute", Attached::new(), UNDERLINE, SINGLE, 0u32, end));
+    let marks: Vec<Value> = (underlined && end > 0).then(line).into_iter().collect();
+    let marks = Value::new(Value::from(("IBusAttrList", Attached::new(), marks)));
+    Value::from(("IBusText", Attached::new(), words.to_owned(), marks))
+}
+
+// IBus parts what it is given into pages, and has buttons for them where there are several: the page that is shown is
+// put among empty ones.
+fn table(list: &List) -> Value<'static> {
+    let size = list.words.len();
+    let all = |words: &[String]| words.iter().map(|w| text(w, false)).collect::<Vec<_>>();
+    let mut words = all(&vec![String::new(); if list.previous { size } else { 0 }]);
+    let first = words.len() as u32;
+    words.extend(all(&list.words));
+    words.extend(list.next.then(|| text("", false)));
+    let at = first + list.highlighted.unwrap_or(0);
+    let (round, lies, stands) = (false, 0i32, 1i32);
+    let way = if list.vertical { stands } else { lies };
+    let size = size.max(1) as u32;
+    let head = ("IBusLookupTable", Attached::new(), size, at, list.highlighted.is_some(), round, way);
+    let (name, attached, size, at, shown, round, way) = head;
+    Value::from((name, attached, size, at, shown, round, way, words, all(&list.labels)))
+}
+
+fn menu(chinese: bool, lines: &[MenuLine]) -> Value<'static> {
+    let (sign, mode) = if chinese { ("中", "中文") } else { ("英", "英文") };
+    let mut all = vec![line(MODE, NORMAL, mode, false, sign)];
+    if !lines.is_empty() {
+        all.push(line("youmo", PARTS, "", false, ""));
+    }
+    for (at, l) in lines.iter().enumerate() {
+        let kind = match l {
+            _ if l.id.is_empty() => PARTS,
+            _ if l.one_of => ONE_OF,
+            _ if l.checked => ON_OR_OFF,
+            _ => NORMAL,
+        };
+        let own = if l.id.is_empty() { format!("youmo-{at}") } else { l.id.clone() };
+        all.push(line(&own, kind, &l.label, l.checked, ""));
+    }
+    Value::from(("IBusPropList", Attached::new(), all))
+}
+
+const NORMAL: u32 = 0;
+const ON_OR_OFF: u32 = 1;
+const ONE_OF: u32 = 2;
+const PARTS: u32 = 4;
+
+fn line(id: &str, kind: u32, label: &str, on: bool, sign: &str) -> Value<'static> {
+    let none = Value::from(("IBusPropList", Attached::new(), Vec::<Value>::new()));
+    let boxed = |words: &str| Value::new(text(words, false));
+    let (label, tip, sign) = (boxed(label), boxed(""), boxed(sign));
+    let (icon, sensitive, visible) = (String::new(), true, true);
+    let state = u32::from(on);
+    let id = id.to_owned();
+    Value::from((
+        "IBusProperty",
+        Attached::new(),
+        id,
+        kind,
+        label,
+        icon,
+        tip,
+        sensitive,
+        visible,
+        state,
+        Value::new(none),
+        sign,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::toy;
+    use std::os::unix::net::UnixStream;
+    use zbus::blocking::connection::Builder;
+
+    // IBus's side, with an engine made
+    struct Daemon {
+        bus: Connection,
+        heard: Receiver<Message>,
+        engine: String,
+    }
+
+    impl Daemon {
+        fn new() -> Daemon {
+            let (ours, theirs) = UnixStream::pair().unwrap();
+            std::thread::spawn(move || {
+                let bus = Builder::async_io_unix_stream(theirs).p2p().build().unwrap();
+                let (shell, _) = toy::shell(true);
+                serve(&bus, shell, || Ok(())).unwrap();
+            });
+            let serves = Builder::async_io_unix_stream(ours).server(zbus::Guid::generate()).unwrap().p2p();
+            let bus = serves.method_timeout(Duration::from_secs(20)).build().unwrap();
+            let (to, heard) = channel();
+            let all = MessageIterator::from(&bus);
+            std::thread::spawn(move || all.map_while(Result::ok).try_for_each(|m| to.send(m)));
+            let mut daemon = Daemon { bus, heard, engine: FACTORY.into() };
+            let made = daemon.call("CreateEngine", &OURS).unwrap();
+            daemon.engine = made.body().deserialize::<zbus::zvariant::ObjectPath>().unwrap().to_string();
+            daemon
+        }
+
+        fn call<B>(&self, what: &str, body: &B) -> zbus::Result<Message>
+        where
+            B: zbus::export::serde::Serialize + zbus::zvariant::DynamicType,
+        {
+            self.bus.call_method(None::<&str>, &*self.engine, None::<&str>, what, body)
+        }
+
+        // whether it was taken, and each signal told by then, as its name and its values
+        fn key(&self, sym: char) -> (bool, Vec<(String, String)>) {
+            let taken = self.call("ProcessKeyEvent", &(sym as u32, 0u32, 0u32)).unwrap();
+            let mut said = Vec::new();
+            while let Ok(m) = self.heard.recv_timeout(Duration::from_secs(5)) {
+                if m.message_type() != Type::Signal {
+                    // the answer: nothing of this key comes after it
+                    if m.primary_header().serial_num() == taken.primary_header().serial_num() {
+                        break;
+                    }
+                    continue;
+                }
+                let name = m.header().member().unwrap().to_string();
+                let body = m.body();
+                said.push((name, body.deserialize::<Structure>().unwrap().to_string()));
+            }
+            (taken.body().deserialize().unwrap(), said)
+        }
+    }
+
+    #[test]
+    fn a_word_is_typed_over_d_bus_and_what_a_key_did_is_told_before_whose_it_is() {
+        let ibus = Daemon::new();
+        ibus.call("FocusInId", &("/org/freedesktop/IBus/InputContext_3", "gtk3-im:gedit")).unwrap();
+        let kind = |of: (u32, u32)| ibus.call("Set", &(ENGINE, "ContentType", Value::from(of)));
+        kind((0, 0)).unwrap();
+        let (taken, said) = ibus.key('n');
+        let names = |said: &[(String, String)]| said.iter().map(|s| s.0.clone()).collect::<Vec<_>>();
+        let shown = names(&said);
+        assert!(taken && shown.ends_with(&["UpdatePreeditText".into(), "UpdateLookupTable".into()]), "{said:?}");
+        let (_, said) = ibus.key(' ');
+        assert_eq!(names(&said), ["CommitText", "UpdatePreeditText", "UpdateLookupTable"]);
+        assert!(said[0].1.contains("你"), "{said:?}");
+        kind((8, 0)).unwrap();
+        assert_eq!(ibus.key('n'), (false, Vec::new()), "a password's");
+        assert!(ibus.call("NoSuchCall", &()).is_err());
+    }
+
+    #[test]
+    fn what_is_sent_reads_as_ibuss_own_library_writes_it() {
+        let of = |v: Value| v.value_signature().to_string();
+        assert_eq!(of(text("你", true)), "(sa{sv}sv)");
+        assert_eq!(of(table(&List::default())), "(sa{sv}uubbiavav)");
+        assert_eq!(of(menu(true, &[])), "(sa{sv}av)");
+        assert_eq!(of(line("a", NORMAL, "b", false, "")), "(sa{sv}suvsvbbuvv)");
+        assert_eq!(words(&text("你好", true)), Some("你好"));
+    }
+
+    #[test]
+    fn a_page_in_the_middle_is_put_among_empty_ones() {
+        let word = |w: &str| w.to_owned();
+        let list = List {
+            words: vec![word("甲"), word("乙")],
+            labels: vec![word("1"), word("2")],
+            highlighted: Some(1),
+            previous: true,
+            next: true,
+            vertical: true,
+        };
+        let fields = |list: &List| {
+            let table = table(list);
+            let table: &Structure = table.downcast_ref().unwrap();
+            let number = |at: usize| -> u32 { table.fields()[at].downcast_ref().unwrap() };
+            let words: Vec<Value> = table.fields()[7].try_clone().unwrap().try_into().unwrap();
+            (number(2), number(3), words.iter().map(|w| super::words(w).unwrap().to_owned()).collect::<Vec<_>>())
+        };
+        assert_eq!(fields(&list), (2, 3, ["", "", "甲", "乙", ""].map(word).to_vec()));
+        let only = List { previous: false, next: false, highlighted: None, ..list };
+        assert_eq!(fields(&only), (2, 0, vec![word("甲"), word("乙")]));
+    }
+}

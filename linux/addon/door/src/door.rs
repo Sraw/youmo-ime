@@ -207,6 +207,13 @@ impl<P: Ports> Door<P> {
         self.listed(shown)
     }
 
+    /// 中 or else 英 from here on.
+    pub fn turn_to(&mut self, context: Option<u32>, chinese: bool) -> Option<Shown> {
+        self.starts.want(true);
+        let shown = self.ask(Request::Mode { context, chinese });
+        self.listed(shown)
+    }
+
     /// 中, else 英, as the last answer had it.
     pub fn chinese(&self) -> bool {
         self.chinese
@@ -374,6 +381,25 @@ fn labelled(text: String, comment: &str) -> String {
         "" | "›" => text,
         said => format!("{text}　{said}"),
     }
+}
+
+fn joined(parts: [&str; 2], by: &str) -> String {
+    parts.into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(by)
+}
+
+/// What is said beside a candidate: there is no room over its characters for the readings.
+pub fn beside(candidate: &Candidate) -> String {
+    joined([&candidate.readings.join(" "), &candidate.comment], " ")
+}
+
+/// What is said over the candidates.
+pub fn above(shown: &Shown) -> String {
+    joined([&shown.aux, &shown.tip], "  ")
+}
+
+/// Whether that is a notice and nothing else is on show: it goes after [TELLS_MS].
+pub fn tells(s: &Shown) -> bool {
+    !s.tip.is_empty() && s.aux.is_empty() && s.preedit.is_empty() && s.candidates.is_empty()
 }
 
 /// The end of `text` before its character `cursor` that the engine may be told.

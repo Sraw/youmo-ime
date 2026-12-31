@@ -2,7 +2,7 @@
 # and unit-tested on any Unix.
 [workspace]
 resolver = "2"
-members = ["addon/door", "common", "engine", "settings"]
+members = ["addon/door", "common", "engine", "ibus", "settings"]
 
 [workspace.package]
 # the packages' own line of versions: raised for every package handed to anybody
