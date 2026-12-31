@@ -748,6 +748,16 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.said.suffix(2), ["last", "key 65293"])
     }
 
+    func testWordsLeftInTheFieldWhileTheLastOnesAreWaitedForAreNotThereTwice() {
+        engine.spoken = [says("", "今天")]
+        voiceKey(down: true)
+        around.pass(100)
+        engine.last = says("今天天气不错。", more: false)
+        engine.meanwhile = { YoumoController().commitComposition(self.field) }
+        XCTAssertFalse(press(36, "\r"))
+        XCTAssertEqual(field.text, "今天")
+    }
+
     func testTheLastWordsGoIntoNoOtherFieldThanTheirOwn() {
         let next = FakeField()
         next.name = "next"

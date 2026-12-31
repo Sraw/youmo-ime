@@ -336,6 +336,20 @@ fn a_key_does_not_wait_for_longer_than_it_may_and_puts_in_what_shows() {
 }
 
 #[test]
+fn a_key_that_waited_ends_no_later_talk_even_where_its_answer_is_lost() {
+    let mut r = Room::new("voice-waits-lost");
+    r.tap();
+    r.pass(3_200);
+    r.shell.end();
+    r.deaf = true;
+    r.key(0xff0d, false);
+    r.deaf = false;
+    r.tap();
+    r.pass(1_000);
+    assert!(r.mic() && r.listens.0.borrow().begun == 2);
+}
+
+#[test]
 fn a_field_that_turns_into_a_passwords_while_a_key_waits_gets_nothing() {
     let mut r = Room::new("voice-waits-secret");
     r.tap();

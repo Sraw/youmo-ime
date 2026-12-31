@@ -64,12 +64,12 @@ final class Shell {
         if talking, press.modifier, around.wheeledAt() > acted { speak() }
         guard isCurrent(client) else { return false }
         acted = max(acted, around.now())
-        let kind = typing?.kind
+        let kind = typing?.kind, marked = typing?.marked
         if talking, let last = engine.lastWords(key: key) {
-            // the field may have become another in that time
+            // the field may have become another in that time, or a click have left the underlined words in it as text
             look(again: client)
             guard isCurrent(client), typing?.kind.secret == false else { return false }
-            if typing?.kind == kind { show(last, client) }
+            if typing?.kind == kind, typing?.marked == marked { show(last, client) }
             guard isCurrent(client) else { return false }
         }
         // Spotlight tells where the line is only while nothing is marked
@@ -200,8 +200,8 @@ final class Shell {
             last()
             done.signal()
         }
-        // longer than a key waits for an engine that is gone
-        _ = done.wait(timeout: .now() + 0.5)
+        // longer than a key waits for a talk's last words
+        _ = done.wait(timeout: .now() + 2.5)
     }
 
     /// Told on the engine's thread.

@@ -382,10 +382,13 @@ impl<P: Ports> Typing<P> {
         let since = self.link.ports.now_ms();
         self.talk.end();
         let (mut put, mut last) = (String::new(), None);
-        while self.talk.owes() && self.link.is_up() && self.link.ports.now_ms().saturating_sub(since) < LAST_MS {
-            let Some(more) = self.speak(None) else { break };
+        while let Some(more) = self.speak(None) {
             put += &more.put;
             last = Some(more);
+            let late = self.link.ports.now_ms().saturating_sub(since) >= LAST_MS;
+            if late || !self.talk.owes() || !self.link.is_up() {
+                break;
+            }
             self.link.ports.pause(END_AGAIN_MS);
         }
         last.map(|l| MacShown { put, same: false, ..l })

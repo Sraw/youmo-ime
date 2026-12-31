@@ -50,9 +50,10 @@ impl Talk {
             return None;
         };
         (self.lasts, self.owes) = (voice.lasts, voice.lasts || voice.piece.is_some());
-        self.ends &= self.lasts;
         let (left, told) = self.left.entry(self.context).or_default();
         let asked = self.asked.take();
+        // a key had its answer: what comes now may be another talk's
+        self.ends &= self.lasts && asked.is_some();
         if let Some(asked) = asked {
             (*told, self.clicked) = (asked, false);
         }
@@ -92,7 +93,7 @@ impl Talk {
     /// An answer to [Talk::ask] did not come: whether the composition stays as it is, to be asked after again. Else it is
     /// left in the field as text.
     pub fn missed(&mut self, now_ms: u64) -> bool {
-        self.asked = None;
+        (self.asked, self.ends) = (None, false);
         if self.again_ms.is_none() {
             return false;
         }
@@ -127,7 +128,7 @@ impl Talk {
         self.owes
     }
 
-    /// Every [Talk::ask] of this talk says from now on that a key waits.
+    /// Every [Talk::ask] says from now on that a key waits, until the key is given or an answer does not come.
     pub fn end(&mut self) {
         self.ends = self.lasts;
     }
