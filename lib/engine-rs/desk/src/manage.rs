@@ -9,7 +9,7 @@ mod common;
 mod dress;
 mod phrases;
 mod rare;
-mod voice_pack;
+pub(crate) mod voice_pack;
 mod words;
 
 use crate::home::{Home, Seen};

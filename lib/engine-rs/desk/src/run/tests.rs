@@ -1,11 +1,12 @@
 use super::*;
 use crate::bindings::Combo;
-use crate::home::tests::{checker, pack};
+use crate::home::tests::{checker, pack, voice_pack as voice_file};
 use crate::system::{Front, Setup};
 use crate::voice::Listener;
 use youmo_host::key::KeyStates;
 use youmo_os_file::testing::set_mode;
-use youmo_pack::built::TEXT_MIN_VERSION;
+use youmo_pack::built::{TEXT_MIN_VERSION, VOICE_FORMAT, VOICE_MIN_VERSION};
+use youmo_pack::manifest::PackKind;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_wire::message::{Field, Key, Shown};
 
@@ -693,6 +694,66 @@ fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment()
         ask(json!({"do": "pack.use", "token": read["token"]}));
         assert_eq!(work.desk.as_ref().map(Desk::has_voice), Some(has));
     }
+}
+
+// Windows looks through a program that never ran, for seconds, in which a talk hears nothing
+#[test]
+#[cfg(unix)]
+fn what_listens_has_run_before_the_first_talk_where_there_is_a_pack_and_a_key() {
+    use std::sync::atomic::AtomicUsize;
+    static RAN: AtomicUsize = AtomicUsize::new(0);
+    let ran = |times: usize, when: &str| {
+        assert!(comes(|| RAN.load(Ordering::Relaxed) >= times), "{when}");
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(RAN.load(Ordering::Relaxed), times, "{when}");
+    };
+    let listener = Listener::new(PathBuf::from("/usr/bin/true"), Vec::new(), channel().0);
+    let system = Listens(
+        0.into(),
+        None,
+        Listener {
+            runs: |_| {
+                RAN.fetch_add(1, Ordering::Relaxed);
+            },
+            ..listener
+        },
+    );
+    let (data, _) = with_pack("engine-voice-ahead");
+    let starts = || Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
+    let ask = |work: &mut Work<'_>, ask: Json| {
+        let (reply, answer) = channel();
+        assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
+        said(answer.recv().unwrap())
+    };
+    let file = data.join("voice.youmopack");
+    let put_in = |work: &mut Work<'_>, newer: i32| {
+        let bytes = voice_file(PackKind::Voice.engine(), VOICE_MIN_VERSION + newer, VOICE_FORMAT, b"one");
+        std::fs::write(&file, bytes).unwrap();
+        let read = ask(work, json!({"do": "pack.file", "path": file}));
+        ask(work, json!({"do": "pack.voice", "token": read["token"]}));
+    };
+    let set = |work: &mut Work<'_>, key: &str| {
+        ask(work, json!({"do": "settings.set", "values": {"desk_voice_key": key}}));
+    };
+
+    let mut work = starts();
+    ran(0, "there is no pack");
+    put_in(&mut work, 0);
+    ran(1, "put in");
+    put_in(&mut work, 1);
+    set(&mut work, "None");
+    set(&mut work, "RightCtrl");
+    ran(1, "once is enough");
+    set(&mut work, "None");
+    drop(work);
+    let mut work = starts();
+    put_in(&mut work, 2);
+    ran(1, "no key, no talk");
+    set(&mut work, "RightCtrl");
+    ran(2, "there is a key");
+    drop(work);
+    let _work = starts();
+    ran(3, "another engine may have another program");
 }
 
 // the questions come by a thread of the process's, and the engine answers no thread but its own

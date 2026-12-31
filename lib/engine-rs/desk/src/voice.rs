@@ -19,7 +19,7 @@ use crate::system::Computer;
 mod language;
 mod process;
 pub(crate) use language::Alike;
-pub use process::{Limits, Process};
+pub use process::{Limits, Process, run_once};
 
 /// Held this long it is no tap, and only then is the microphone opened.
 const HOLD_MS: u64 = 250;
