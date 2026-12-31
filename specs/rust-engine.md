@@ -861,7 +861,8 @@ function itself 7–300 ns.
   and ends it, with nobody saying a word, where it does not answer or close the microphone in three seconds, or has not
   said its last words fifteen after the lift. An open microphone that gives no sound at all for two seconds (five before the first) is gone: the
   talk ends with what was heard. On macOS (`--packs=`) it recognizes with the phones' driver and packs, and the microphone
-  is opened only once the pack is there and has room; `--fake` makes words up. The settings page puts the voice pack in
+  is opened only once the pack is there and has room; Windows' microphone (`wasapi.rs`: shared mode, a stream the system brings to
+  16 kHz) is written, but nothing recognizes there yet, as its library is not built; `--fake` makes words up. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
   replaced goes at the next talk, by `youmo-voice`, which alone has its files open.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate

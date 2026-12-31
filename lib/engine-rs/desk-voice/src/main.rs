@@ -21,38 +21,32 @@ use talker::{Did, MadeUp, Talker};
 #[cfg(target_os = "macos")]
 mod apple;
 mod mic;
-#[cfg(unix)]
 mod real;
 mod talker;
-#[cfg(all(unix, feature = "recordings"))]
+#[cfg(windows)]
+mod wasapi;
+#[cfg(feature = "recordings")]
 mod wav;
 
 // the phones' driver, till it has a crate of its own; what of it only a phone calls is dead here
-#[cfg(unix)]
 #[allow(dead_code)]
 #[path = "../../ffi-ohos/src/packs.rs"]
 mod packs;
-#[cfg(unix)]
 #[allow(dead_code)]
 #[path = "../../ffi-ohos/src/voice.rs"]
 mod voice;
-#[cfg(unix)]
 #[allow(dead_code)]
 #[path = "../../ffi-ohos/src/voice_models.rs"]
 mod voice_models;
-#[cfg(unix)]
 #[allow(dead_code)]
 #[path = "../../ffi-ohos/src/voice_room.rs"]
 mod voice_room;
-#[cfg(unix)]
 #[allow(dead_code)]
 #[path = "../../ffi-ohos/src/voice_watch.rs"]
 mod voice_watch;
-#[cfg(unix)]
 use driver::*;
 
 /// What the phones' driver has of its crate.
-#[cfg(unix)]
 mod driver {
     /// In the program itself: macOS loads no library into one that is not signed by the same developer.
     pub(crate) fn voice_door() -> Result<*const std::ffi::c_void, String> {
@@ -131,7 +125,6 @@ fn main() -> ExitCode {
         quiet: ms("--quiet-ms=").unwrap_or(usual.quiet),
         longest: ms("--longest-ms=").unwrap_or(usual.longest),
     };
-    #[cfg(unix)]
     if let (Some(file), Some(packs)) = (of("--import="), of("--packs=")) {
         let done = real::import(file.as_ref(), packs.as_ref());
         println!("{}", done.as_ref().map_or_else(Clone::clone, i32::to_string));
@@ -157,7 +150,6 @@ fn main() -> ExitCode {
         (Box::new(MadeUp::new(is("--refuses"))), Box::new(Silence { stuck: is("--stuck-mic"), gone: is("--gone-mic") }))
     } else {
         match (of("--packs="), device(of("--wav="))) {
-            #[cfg(unix)]
             (Some(packs), Some(device)) => {
                 // where a macOS app has what is no program, else beside this one
                 let read = |place: &str| std::fs::read(std::env::current_exe().ok()?.with_file_name(place)).ok();
@@ -194,13 +186,15 @@ fn main() -> ExitCode {
 }
 
 fn device(_recording: Option<&str>) -> Option<Box<dyn Device>> {
-    #[cfg(all(unix, feature = "recordings"))]
+    #[cfg(feature = "recordings")]
     if let Some(file) = _recording {
         return Some(Box::new(wav::Recording(file.into())));
     }
     #[cfg(target_os = "macos")]
     return Some(Box::new(apple::Microphone));
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    return Some(Box::new(wasapi::Microphone));
+    #[cfg(not(any(target_os = "macos", windows)))]
     None
 }
 
@@ -214,8 +208,13 @@ fn leave() -> ! {
         // SAFETY: ends the process
         unsafe { _exit(0) }
     }
-    #[cfg(not(unix))]
-    std::process::exit(0)
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
+        // SAFETY: ends this process
+        let _ = unsafe { TerminateProcess(GetCurrentProcess(), 0) };
+        std::process::abort()
+    }
 }
 
 // goes on while the computer sleeps, as an Instant need not

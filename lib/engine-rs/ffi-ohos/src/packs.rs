@@ -5,6 +5,7 @@ use crate::voice::pack::{shown_free, shown_size};
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{ErrorKind, Seek, SeekFrom};
+#[cfg(unix)]
 use std::os::unix::fs::{FileExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -172,6 +173,7 @@ fn mark(pack: &Path, name: &str) -> PathBuf {
 }
 
 // which file is at a path: an import puts another there
+#[cfg(unix)]
 fn stamp(file: &File) -> std::io::Result<String> {
     let m = file.metadata()?;
     Ok(format!("{}:{}:{}.{}", m.ino(), m.len(), m.mtime(), m.mtime_nsec()))
@@ -253,6 +255,7 @@ fn stated(
 }
 
 // a pack's start and its end, where its manifest and directory are
+#[cfg(unix)]
 fn reads(file: &File, offset: u64, length: u64) -> std::io::Result<()> {
     let len = length.min(1 << 16);
     let mut part = vec![0u8; len as usize];
@@ -337,9 +340,26 @@ fn drop_opened(path: &Path, useless: impl Fn(&Path) -> bool, opened: impl Fn(&Fi
     Ok(Look::Deleted)
 }
 
+#[cfg(unix)]
 fn lies_at(file: &File, path: &Path) -> std::io::Result<bool> {
     let ino = file.metadata()?.ino();
     Ok(fs::metadata(path).is_ok_and(|now| now.ino() == ino))
+}
+
+// built for Windows with the voice alone (desk-voice), whose packs lie on the shelf and not as these do
+#[cfg(windows)]
+fn stamp(_: &File) -> std::io::Result<String> {
+    Err(ErrorKind::Unsupported.into())
+}
+
+#[cfg(windows)]
+fn reads(_: &File, _: u64, _: u64) -> std::io::Result<()> {
+    Err(ErrorKind::Unsupported.into())
+}
+
+#[cfg(windows)]
+fn lies_at(_: &File, _: &Path) -> std::io::Result<bool> {
+    Err(ErrorKind::Unsupported.into())
 }
 
 // the imported pack locked against the app's and the keyboard's processes: itself, as HarmonyOS lets an app lock no

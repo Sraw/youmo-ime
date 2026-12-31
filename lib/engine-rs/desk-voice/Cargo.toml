@@ -19,13 +19,21 @@ recordings = []
 
 [dependencies]
 serde_json = "1"
-
-[target.'cfg(unix)'.dependencies]
 youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-pack = { path = "../pack" }
 youmo-typist = { path = "../typist" }
 youmo-voice = { path = "../voice" }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = [
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+] }
 
 [lints.rust]
 # the recognizers' library and the system's microphone
