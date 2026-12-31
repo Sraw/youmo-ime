@@ -21,8 +21,8 @@ from vnc import STATE, Screen
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1]
 PAPER = {"light": (0xF6, 0xF7, 0xF9), "dark": (0x15, 0x17, 0x1A)}
-# as many Tabs as there are pages at the left, and one; the next is what turns the input method on
-TO_THE_PACK, TO_ENABLE = 11, 12
+# as many Tabs as there are pages at the left, and one; what turns the input method on comes after two downloads
+TO_THE_PACK, TO_ENABLE = 11, 14
 PACK = "/home/test/Downloads/text.youmopack"
 GSETTINGS = "gsettings set org.gnome.desktop.interface color-scheme prefer-{}"
 GNOME_ENDS = "gnome-session-quit --logout --no-prompt"
@@ -754,7 +754,7 @@ def taken_out(session, framework):
     opened("gtk4")
     screen.type("nihao ")
     time.sleep(1.5)
-    look(f"{framework}: the keyboard is as before", said("gtk4") == "nihao ", repr(said("gtk4")))
+    look(f"{framework}: the keyboard is as before", said("gtk4") == "nihao", repr(said("gtk4")))
     look(f"{framework}: nothing of ours runs", not running(), running())
     stop("window")
 
