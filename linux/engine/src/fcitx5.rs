@@ -396,8 +396,7 @@ mod tests {
     ];
 
     fn work(name: &str, all: &[(&str, &str)]) -> Work<Fake> {
-        let top = std::env::temp_dir().join(format!("youmo-fcitx5-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&top);
+        let top = youmo_pack::testing::scratch(name);
         fs::create_dir_all(top.join("youmo")).unwrap();
         let looks = [look(14, 0xffff_ffff), look(14, 0xff00_0000)];
         let window = Fake(RefCell::new(config(all)), RefCell::default(), RefCell::default());
