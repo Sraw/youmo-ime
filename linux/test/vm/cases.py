@@ -721,12 +721,31 @@ def into_a_password(session, by="fcitx5"):
     on() if by == "fcitx5" else on_by_ibus()
     time.sleep(4)
     was = inside("learned")
+    if own_context:
+        in_front = str(focused())
+        look(f"{session.kind}, qt6, a private field: fcitx5 has the program itself, not the shell",
+             "program:gnome-shell" not in in_front and "frontend:ibus" in in_front, in_front)
     screen.type("shishi3")
     time.sleep(4)
     got = said("qt6")
     look(f"{session.kind}, {by}, qt6, a private field: Chinese and not learned", len(got) == 2 and not got.isascii() and
-         inside("learned") == was, repr(got))
+         was and inside("learned") == was, repr(got))
     stop("window")
+    for what, first in ("", ""), (" at a hidden prompt", "stty -echo; "):
+        guest("rm -f /tmp/said-terminal")
+        terminal(session, "sh", "-c", first + "read -r a; echo $a >/tmp/said-terminal; sleep 60")
+        time.sleep(8)
+        on() if by == "fcitx5" else on_by_ibus()
+        was = inside("learned")
+        screen.type("shishi3,")
+        time.sleep(1)
+        screen.press("Return")
+        time.sleep(4)
+        got = said("terminal")
+        look(f"{session.kind}, {by}, the desktop's terminal{what}: Chinese, a shell's comma, not learned",
+             len(got) == 3 and got[-1] == "," and not got[:2].isascii() and was and inside("learned") == was,
+             repr(got), focused())
+        stop("terminal")
 
 
 def by_ibus(session, when):
