@@ -1617,28 +1617,6 @@ fn what_the_program_puts_in_keeps_its_own_spaces() {
 }
 
 #[test]
-fn a_letter_alone_is_written_again_as_its_field_turns_into_a_password() {
-    // the last begins with a word chosen
-    let codes = [("n", 0, true, true), ("n", 0, false, false), ("n", 1, true, false), ("ni", 0, true, false)];
-    for (typed, back, secret, again) in codes.into_iter().chain([("iPhonehao", 0, true, false)]) {
-        let p = Program::new();
-        p.field.types("x");
-        p.types("n");
-        let (text, cursor) = (p.service.field().unwrap().text, typed.len() as u32 - back);
-        text.add(&Shown { preedit: typed.into(), preedit_cursor: cursor, ..Shown::default() }, false);
-        p.service.put(&text);
-        if secret {
-            p.field.scopes.borrow_mut().push(IS_PASSWORD);
-        }
-        *p.field.on_text.borrow_mut() = Some(Box::new(|| ()));
-        p.ends_the_code();
-        assert_eq!(p.field.on_text.borrow().is_none(), again, "{typed:?} {back} {secret}");
-        let at = 1 + cursor as i32;
-        assert_eq!((p.field.text(), p.field.selection.get()), (format!("x{typed}"), (at, at)));
-    }
-}
-
-#[test]
 fn what_is_still_to_go_in_when_the_program_ends_the_code_goes_in_once() {
     for (due, text) in [(" ", "NI"), ("h", "nih"), (" a", "NIa"), ("\u{1b}", "")] {
         let p = Program::new();

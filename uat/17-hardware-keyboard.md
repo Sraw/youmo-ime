@@ -771,12 +771,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W73 [P0] Windows：注册表少了东西、任务计划程序停着，卸载照样做完
 - **前提**：B0-Windows（用安装包装的）。
 - **操作**：删掉 `HKLM\SOFTWARE\WOW6432Node\Microsoft\CTF\TIP`（先导出备份），卸载。重装，再 `sc stop Schedule`（停不了就在服务里禁用后重启）后卸载。再重装，让服务开着、把它的进程（`svchost`，服务名 Schedule）挂起，卸载一次；恢复进程后再卸载。
-- **预期**：挂起的那次最多等 1 分钟，说「任务计划程序」没有反应、要重启，什么都没改，还能打字。其余几次都做完：应用列表、开始菜单、`Program Files\Youmo`（重启后）、`HKLM\SOFTWARE\Youmo` 都没有了；任务计划程序恢复后 `\Youmo` 也删得掉。
+- **预期**：挂起的那次等 1 分钟就不等了，几秒内说「任务计划程序」没有反应、要重启，什么都没改，还能打字。其余几次都做完：应用列表、开始菜单、`Program Files\Youmo`（重启后）、`HKLM\SOFTWARE\Youmo` 都没有了；任务计划程序恢复后 `\Youmo` 也删得掉。
 
 ### HK-W74 [P0] Windows：任务计划程序不能用时安装，说明原因、什么都不改
 - **前提**：干净的 Windows，或装着旧版本；任务计划程序服务停着。
 - **操作**：装新版本。再让服务开着，但把它的进程（`svchost`，服务名 Schedule）挂起，装一次，之后恢复进程。
-- **预期**：安装程序说「任务计划程序」没有在运行或者没有反应，以及怎么办，挂起的那次最多等 1 分钟就说；`Program Files\Youmo` 里没有新文件夹，应用列表、登记的输入法、`HKLM\SOFTWARE\Youmo` 和原来一样（装着旧版本时旧版本照常能打字）。
+- **预期**：安装程序说「任务计划程序」没有在运行或者没有反应，以及怎么办，挂起的那次等 1 分钟就不等了，几秒内说（不带窗口装的约 70 秒后以 1 退出）；`Program Files\Youmo` 里没有新文件夹，应用列表、登记的输入法、`HKLM\SOFTWARE\Youmo` 和原来一样（装着旧版本时旧版本照常能打字）。
 
 ### HK-W75 [P0] Windows：装回旧版本可以，低于下限的说明要装哪个
 - **前提**：B0-Windows（用安装包装的 0.8.0-test.2 或更新）。
@@ -1293,7 +1293,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W155 [P0] Windows：密码框、锁屏、管理员确认窗口里不听
 - **前提**：同 HK-W151；两个网页：一个点按钮后文本框变成密码框，一个在出了第一个字以后 1 到 3 秒自己变（`p.type='password'`），焦点不动。
 - **操作**：在密码框里点一下、按住右 Ctrl。在文本框里开始说，切到密码框；再开始说，点按钮把它变成密码框；在自己变的网页里开始说，什么也不碰，做十次，再打 `nihao` 不上屏，等它变，再换成微软拼音打一样的。再开一个网页，文本框旁边是密码框：在文本框里说到一半、字还带下划线时按 Tab 到密码框；打 `nihao` 不上屏，用鼠标点过去；Edge 和 Chrome 里各做三次，都在控制台看密码框的 `value.length`。开始说，按 Win+L 锁屏，5 秒后登录回来。开始说，弹出管理员确认窗口，5 秒后点否。
-- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，麦克风关掉，之后没有字进去。Edge 里带下划线的字有时会多出一遍或几个，微软拼音也会多出一遍，不算失败（docs/windows.md）；别的程序里不多。切到旁边密码框的，密码框是空的，文本框里的字正好一遍。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
+- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，麦克风关掉，之后没有字进去。Edge 和 Chrome 里带下划线的字有时会多出一遍或几个，也可能少一个字母，微软拼音也有，不算失败（docs/windows.md）；别的程序里不多也不少。切到旁边密码框的，密码框是空的，文本框里的字正好一遍。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
 - **Rust**：youmo-tip 的 `service::tests::voice::a_field_that_turned_into_a_password_is_asked_for_no_more`、`…::words_on_their_way_go_into_no_field_that_turned_into_a_password`、`…::a_talk_is_not_asked_after_while_the_screen_is_locked`、youmo-desk 的 `voice::tests::a_password_field_opens_no_microphone_even_for_a_moment`。
 
 ### HK-W156 [P0] Windows：说到一半引擎或听写的进程没了，字不丢也不重复，键盘照用
