@@ -19,6 +19,7 @@ pub fn panics_say_where() {
 
 /// No core dump of this process, whose memory has what was typed. Its `/proc/<pid>/exe`, `environ` and `root` are refused
 /// to the user's other programs from then on, too.
+/// Not for a program that asks the desktop's portals, as the settings do: they refuse one whose `root` they cannot open.
 pub fn leaves_no_core() {
     #[cfg(target_os = "linux")]
     // SAFETY: it takes a number and touches no memory
