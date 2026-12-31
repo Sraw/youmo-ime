@@ -122,6 +122,65 @@ fn a_sentence_a_program_does_not_let_in_comes_as_soon_as_it_does() {
 }
 
 #[test]
+fn a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again() {
+    for typed in ["", "!"] {
+        let p = Program::talking("a b");
+        p.field.fails.set(2);
+        for _ in 0..2 {
+            p.hears(Some((1, "A B.")), "c d");
+            assert_eq!((p.field.text().as_str(), p.last_ask().put, p.composing()), ("a b", None, false));
+        }
+        assert_eq!(p.field.fails.get(), 0);
+        if !typed.is_empty() {
+            p.field.types(typed);
+        }
+        p.hears(Some((1, "A B.")), "c d");
+        assert_eq!(p.field.text(), format!("A B.{typed}c d"));
+        p.hears(None, "c d");
+        assert_eq!((p.last_ask().put, p.last_ask().left), (Some((1, 1)), 0));
+    }
+}
+
+#[test]
+fn a_sentence_refused_halfway_does_not_come_again_where_the_words_left_there_were_changed() {
+    let p = Program::talking("a b");
+    p.field.fails.set(1);
+    p.hears(Some((1, "A B.")), "");
+    p.field.selection.set((0, 1));
+    p.field.types("x");
+    p.hears(Some((1, "A B.")), "");
+    p.hears(None, "");
+    assert_eq!((p.field.text().as_str(), p.last_ask().put), ("x b", Some((1, 1))));
+}
+
+#[test]
+fn a_sentence_refused_as_the_program_ends_the_underlined_words_takes_their_place_later() {
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.field.puts_off.set(false);
+    p.field.fails.set(1);
+    p.ends_the_code();
+    p.field.lets_in();
+    assert_eq!((p.field.text().as_str(), p.field.fails.get()), ("a b", 0));
+    p.hears(Some((1, "A B.")), "c d");
+    assert_eq!(p.field.text(), "A B.c d");
+}
+
+#[test]
+fn words_left_by_a_talk_that_is_over_are_no_part_of_the_next() {
+    let p = Program::talking("a b");
+    p.field.fails.set(1);
+    p.hears(Some((1, "A B.")), "");
+    p.ends();
+    p.engine.model().talk = talk(None);
+    p.voice_key(true);
+    p.voice_key(false);
+    p.hears(Some((1, "C.")), "");
+    assert_eq!(p.field.text(), "a bC.");
+}
+
+#[test]
 fn a_program_that_allows_no_composition_gets_the_sentences_alone() {
     let p = Program::talking("");
     p.field.no_composition.set(true);

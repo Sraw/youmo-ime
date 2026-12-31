@@ -326,6 +326,8 @@ struct Page {
     puts_off: Cell<bool>,
     // lets nothing be read or written, now or later
     refuses: Cell<bool>,
+    // so many texts put in place of others next
+    fails: Cell<u32>,
     waiting: RefCell<VecDeque<u32>>,
     read_only: Cell<bool>,
     says_read_only: Cell<bool>,
@@ -509,6 +511,10 @@ impl ITextStoreACP_Impl for Store_Impl {
         Ok(())
     }
     fn SetText(&self, _: u32, start: i32, end: i32, text: &PCWSTR, length: u32) -> Result<TS_TEXTCHANGE> {
+        if let Some(left) = self.0.fails.get().checked_sub(1) {
+            self.0.fails.set(left);
+            return Err(E_FAIL.into());
+        }
         let text = given(text, length);
         let change = self.0.put(start, end, &text);
         if let Some(f) = self.0.on_text.take() {

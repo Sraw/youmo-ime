@@ -373,6 +373,9 @@ impl State {
             let talk = self.talk.borrow();
             (talk.again_ms(), talk.key())
         };
+        if let Some(field) = self.field().filter(|_| again_ms.is_none()) {
+            field.text.forget();
+        }
         if again_ms.is_none() || is_down(key) != Some(true) {
             self.mouse.take();
         } else if self.mouse.borrow().is_none() {

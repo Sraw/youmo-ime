@@ -26,8 +26,17 @@ pub struct Text {
     spoken: Cell<bool>,
     // it went in, and is not acknowledged yet
     landed: RefCell<Option<Piece>>,
+    kept: RefCell<Option<Kept>>,
     // the program lets no composition start
     refuses: Cell<bool>,
+}
+
+// The words underlined where the program refused the sentence that was to take their place: plain text now, which it
+// takes the place of when it comes again, or they would be there twice.
+struct Kept {
+    range: ITfRange,
+    written: (String, u32),
+    of: (u32, u32),
 }
 
 #[derive(Default)]
@@ -40,8 +49,8 @@ struct Due {
     preedit: (String, u32),
     // `preedit` is words said, whose spaces are their own
     spoken: bool,
-    // `commit` has it
-    piece: Option<Piece>,
+    // `commit` has it, from this byte on
+    piece: Option<(Piece, usize)>,
 }
 
 impl Due {
@@ -59,6 +68,7 @@ impl Text {
             written: RefCell::default(),
             spoken: Cell::new(false),
             landed: RefCell::default(),
+            kept: RefCell::default(),
             refuses: Cell::new(false),
         }
     }
@@ -95,11 +105,10 @@ impl Text {
     /// Words said for good; those on their way already are given again until [Text::landed] tells of them.
     pub fn add_piece(&self, piece: &Piece) {
         let mut due = self.due.borrow_mut();
-        let is = |p: &Piece| (p.talk, p.number) == (piece.talk, piece.number);
-        if !due.piece.as_ref().is_some_and(is) {
+        if !due.piece.as_ref().is_some_and(|(p, _)| name(p) == name(piece)) {
+            due.piece = Some((piece.clone(), due.commit.len()));
             due.commit.push_str(&piece.text);
             due.back = 0;
-            due.piece = Some(piece.clone());
         }
     }
 
@@ -137,6 +146,11 @@ impl Text {
         }
     }
 
+    /// The talk is over: no sentence comes again.
+    pub fn forget(&self) {
+        self.kept.take();
+    }
+
     /// The program would have none of it.
     pub fn drop_due(&self) {
         self.due.take();
@@ -162,10 +176,27 @@ impl Text {
             left + &due.commit + &due.plain()
         });
         // SAFETY: TSF's cookie for this.
-        if let Ok(true) = unsafe { self.put_right(&composition, cookie, &written, instead.as_deref()) } {
-            self.landed.replace(due.piece);
+        let put = |range: &ITfRange| unsafe { self.put_right(range, cookie, &written, instead.as_deref()) };
+        // SAFETY: as above.
+        let range = unsafe { composition.GetRange() }.ok();
+        let refused = range.filter(|r| put(r).is_err());
+        if let Some((piece, _)) = due.piece {
+            self.came(piece, refused, &written);
         }
         true
+    }
+
+    // Whether the sentence is there, `refused` being where the program did not let it take the place of what was `written`.
+    // It is too where those words are not found any more: in another shape they are still the ones said.
+    fn came(&self, piece: Piece, refused: Option<ITfRange>, written: &(String, u32)) {
+        match refused {
+            Some(range) => {
+                self.kept.replace(Some(Kept { range, written: written.clone(), of: name(&piece) }));
+            }
+            None => {
+                self.landed.replace(Some(piece));
+            }
+        }
     }
 
     // What was `written` in a composition that is over made what stays there: `instead`, or the same without the spaces the
@@ -175,16 +206,15 @@ impl Text {
     // SAFETY: for the caller: in the write session `cookie` is of.
     unsafe fn put_right(
         &self,
-        composition: &ITfComposition,
+        range: &ITfRange,
         cookie: u32,
         written: &(String, u32),
         instead: Option<&str>,
     ) -> Result<bool> {
         // SAFETY: the caller's session; the selection's range is released here.
         unsafe {
-            let range = composition.GetRange()?;
-            let _ = attribute::unmark(&self.context, cookie, &range);
-            let now = read(&range, cookie)?;
+            let _ = attribute::unmark(&self.context, cookie, range);
+            let now = read(range, cookie)?;
             let Some((before, after)) = own(&written.0, written.1, &now) else { return Ok(false) };
             let spaced = self.spoken.get();
             let unspaced =
@@ -198,7 +228,7 @@ impl Text {
             }
             let (mut selection, mut there) = ([TF_SELECTION::default()], 0);
             let selected = self.context.GetSelection(cookie, TF_DEFAULT_SELECTION, &mut selection, &mut there);
-            let put = set(&range, cookie, after, &last).and_then(|()| set(&range, cookie, before, &first));
+            let put = set(range, cookie, after, &last).and_then(|()| set(range, cookie, before, &first));
             if selected.is_ok() && there > 0 {
                 let _ = self.context.SetSelection(cookie, &selection);
             }
@@ -212,19 +242,27 @@ impl Text {
     /// # Safety
     /// In the write session `cookie` is of.
     pub unsafe fn write(&self, cookie: u32, sink: &ITfCompositionSink) -> Result<()> {
-        let (leave, commit, back, piece) = {
+        let (leave, mut commit, back, mut piece) = {
             let mut due = self.due.borrow_mut();
             (std::mem::take(&mut due.leave), std::mem::take(&mut due.commit), due.back, due.piece.take())
         };
         // SAFETY: the caller's session.
         unsafe {
+            let kept = piece.as_ref().and_then(|(p, _)| self.kept.take().filter(|k| k.of == name(p)));
+            if let Some(kept) = kept
+                && let Some((again, at)) = piece.take()
+            {
+                commit.replace_range(at..at + again.text.len(), "");
+                let put = self.put_right(&kept.range, cookie, &kept.written, Some(&again.text));
+                self.came(again, put.is_err().then_some(kept.range), &kept.written);
+            }
             if leave && let Some(composition) = self.composition.take() {
                 let written = self.written.take();
-                let _ = self.put_right(&composition, cookie, &written, None);
+                let _ = composition.GetRange().and_then(|r| self.put_right(&r, cookie, &written, None));
                 composition.EndComposition(cookie)?;
             }
             if !commit.is_empty() {
-                self.commit(cookie, &commit, back, piece)?;
+                self.commit(cookie, &commit, back, piece.map(|(p, _)| p))?;
             }
             self.compose(cookie, sink)
         }
@@ -240,11 +278,7 @@ impl Text {
         // SAFETY: the caller's session.
         unsafe {
             // in the field, whatever fails after
-            let went = || {
-                if piece.is_some() {
-                    self.landed.replace(piece);
-                }
-            };
+            let went = Cell::new(false);
             let put = || -> Result<()> {
                 let range = match &composition {
                     Some(c) => {
@@ -256,23 +290,31 @@ impl Text {
                             let end = text.len() + after.start - before.end;
                             set(&range, cookie, after, &[])?;
                             set(&range, cookie, before, &text)?;
-                            went();
+                            went.set(true);
                             return put_cursor(&self.context, cookie, &range, end as i32);
                         }
                         range.SetText(cookie, 0, &text)?;
-                        went();
+                        went.set(true);
                         range
                     }
                     None => {
                         let insert: ITfInsertAtSelection = self.context.cast()?;
                         let range = insert.InsertTextAtSelection(cookie, INSERT_TEXT_AT_SELECTION_FLAGS(0), &text)?;
-                        went();
+                        went.set(true);
                         range
                     }
                 };
                 put_cursor(&self.context, cookie, &range, (text.len() - back) as i32)
             };
             let put = put();
+            if let Some(piece) = piece {
+                let there = composition.as_ref().filter(|_| !went.get() && !written.is_empty());
+                match there {
+                    Some(c) => self.came(piece, c.GetRange().ok(), &(written, at)),
+                    None if went.get() => self.came(piece, None, &(written, at)),
+                    None => {}
+                }
+            }
             // over all the same where the text did not go in
             let ended = composition.map_or(Ok(()), |c| c.EndComposition(cookie));
             put.and(ended)
@@ -332,6 +374,10 @@ impl Text {
             Ok(range)
         }
     }
+}
+
+fn name(piece: &Piece) -> (u32, u32) {
+    (piece.talk, piece.number)
 }
 
 unsafe fn read(range: &ITfRange, cookie: u32) -> Result<Vec<u16>> {
