@@ -238,7 +238,10 @@ mod win {
                     gone_if_empty(path).map_err(|_| Refused::Taken)?;
                 }
                 made(path).map_err(|_| Refused::Other)?;
-                Place::open(path).map_err(|_| Refused::Other)
+                Place::open(path).map_err(|_| {
+                    let _ = gone_if_empty(path);
+                    Refused::Other
+                })
             };
             match made() {
                 Ok(place) => Ok(Place { above, ..place }),
@@ -288,7 +291,9 @@ mod win {
         let mut open = File::options();
         open.read(true).share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0);
         let held = open.custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0).open(folder)?;
-        if true_path(&held)?.as_os_str().eq_ignore_ascii_case(folder.as_os_str()) { Ok(held) } else { Err(refused()) }
+        // part by part: a disk's root may end in a backslash
+        let there = true_path(&held)?;
+        if is_in(&there, folder) && is_in(folder, &there) { Ok(held) } else { Err(refused()) }
     }
 
     // The innermost first, up to one that stays; one that was not made yet is passed over.
