@@ -1309,8 +1309,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W158 [P1] Windows：不让画下划线、写得慢、用管理员身份运行的程序里也能说
 - **前提**：同 HK-W151。
-- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里各说两句；在管理员身份运行的记事本里点一下说一句、按住说一句，再把引擎结束掉、等它回来后再说一句；在记事本和 Word 里点一下说一句、再点一下结束，最后几个字还没上屏就马上再点一下，接着说；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
-- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次；马上再点的那一下也开始听。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
+- **操作**：在旧的控制台窗口（conhost）、远程桌面的窗口里各说两句；在管理员身份运行的记事本里点一下说一句、按住说一句，再把引擎结束掉，马上在里面打 `women` 加空格，每 2 秒一次，出中文后再说一句；在开始菜单的搜索框里也结束一次引擎、照样打；在记事本和 Word 里点一下说一句、再点一下结束，最后几个字还没上屏就马上再点一下，接着说；在 Word 里一边说一边让它自动保存；在只读的框里点一下右 Ctrl。
+- **预期**：不让画下划线的程序里，说完一句上屏一句，说话时看得到「正在听…」；其余和记事本一样；每句只出现一次；马上再点的那一下也开始听。引擎结束后，管理员的记事本里几秒内又打得出中文，开始菜单里最多等一分钟多一点。只读的框里什么也不发生。一个框 10 秒都不让写、一个字也没留下时，小窗写「这个框不让写字，刚才说的没有写上」。远程桌面里两边都装了输入法时，只有一边出字，出两边的记下来。
 - **Rust**：youmo-tip 的 `service::tests::voice::a_program_that_allows_no_composition_gets_the_sentences_alone`、`…::a_sentence_put_off_goes_in_once_and_is_told_of_once_it_is_there`、`…::a_sentence_refused_halfway_takes_the_place_of_the_words_left_there_when_it_comes_again`、`…::a_talk_given_up_with_none_of_its_words_in_the_field_says_so`、`…::a_talk_given_up_does_not_say_nothing_went_in_where_a_refused_sentence_left_its_words`。
 
 ### HK-W159 [P1] Windows：读屏开着时，点一下不听，按住才听

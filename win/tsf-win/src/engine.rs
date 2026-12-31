@@ -17,6 +17,9 @@ use youmo_wire::link::{Ports, Welcome, hello};
 
 // from the task's start to the engine's pipe, the process loaded cold
 const START_MS: u64 = 5_000;
+// for who cannot start it: till the task has looked again, which it does every minute. Failing at once instead, the dials
+// would be up to half a minute apart by then
+const AWAY_MS: u64 = 65_000;
 // a start just after the engine's end does nothing, the scheduler still taking it for running
 const RESTART_MS: u64 = 500;
 
@@ -101,8 +104,10 @@ fn connect() -> Result<End> {
     let sandboxed = token.sandboxed()?;
     // with UAC off every program is of high integrity, and none raised
     let ordinary = !sandboxed && token.integrity()? >= who::MEDIUM;
-    let may_start = ordinary && !token.raised()? && !who::service();
-    let until = now_ms() + START_MS;
+    let service = who::service();
+    // one raised above the engine too: the task runs it at its own level, whoever asks
+    let may_start = ordinary && !service;
+    let until = now_ms() + if may_start { START_MS } else { AWAY_MS };
     let mut start_at = 0;
     loop {
         // read anew each time: another engine has another name
@@ -123,8 +128,8 @@ fn connect() -> Result<End> {
                 return whose(&end, &place, &user, ours.as_deref()).map(|()| end);
             }
             (Err(e), _) if e.code() == ERROR_PIPE_BUSY.to_hresult() && now_ms() < until => {}
-            (Err(e), _) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() && may_start && now_ms() < until => {
-                if now_ms() >= start_at {
+            (Err(e), _) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() && !service && now_ms() < until => {
+                if may_start && now_ms() >= start_at {
                     start(&user)?;
                     start_at = now_ms() + RESTART_MS;
                 }
@@ -132,6 +137,6 @@ fn connect() -> Result<End> {
             (Err(e), _) => return Err(e),
             (Ok(_), None) => return Err(refused()),
         }
-        std::thread::sleep(Duration::from_millis(30));
+        std::thread::sleep(Duration::from_millis(if may_start { 30 } else { 200 }));
     }
 }
