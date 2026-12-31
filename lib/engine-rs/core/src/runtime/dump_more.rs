@@ -159,7 +159,10 @@ impl More {
             "phrases" => self.phrases = lossy(&unesc(f[1])),
             "commonwords" => self.common = lossy(&unesc(f[1])),
             "rarechars" => self.rare = lossy(&unesc(f[1])),
-            "indexes" => self.indexes = (f[1] == "on").then(fresh_dir),
+            "indexes" => {
+                let dir = (f[1] == "on").then(fresh_dir);
+                self.before.extend(std::mem::replace(&mut self.indexes, dir));
+            }
             "dictionaries" => self.dictionaries = f.get(1).map_or(String::new(), |d| d.to_string()),
             "dictionary" => self.dictionary = (f[1] != "-").then(|| merged_ref(f[1], e.parts.assets.blobs())),
             "reload" => e.reload(self.additions()),
@@ -427,7 +430,7 @@ impl More {
 
     /// The directories made, removed as the dump ends.
     pub fn clean(&self) {
-        for root in self.root.iter().chain(&self.before) {
+        for root in self.root.iter().chain(&self.indexes).chain(&self.before) {
             let _ = std::fs::remove_dir_all(root);
         }
     }

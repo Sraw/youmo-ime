@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::io;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicI64, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 use youmo_engine::PinyinData;
 use youmo_engine::data::{Bytes, CharInfo, CodeTable, WordIndex, code_table_sections as section};
@@ -364,12 +364,7 @@ pub struct Disk {
 
 impl Disk {
     pub fn new() -> Disk {
-        static MADE: AtomicU32 = AtomicU32::new(0);
-        let n = MADE.fetch_add(1, Ordering::SeqCst);
-        let dir = std::env::temp_dir().join(format!("youmo-runtime-{}-{n}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        Disk { dir, refusing: Arc::default() }
+        Disk { dir: youmo_pack::testing::scratch("runtime"), refusing: Arc::default() }
     }
 
     pub fn files(&self) -> Arc<dyn UserFiles> {
