@@ -185,10 +185,12 @@ END
     chown -R test:test $home/.config
     ;;
   put)
+    # youmo and what joins it to the framework told, of the files there
+    files=("$2"/{youmo,"${3:-fcitx5}"-youmo}[-_]*)
     case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in
-      *fedora* | *suse*) quiet rpm -U --nosignature --oldpackage --replacepkgs "$2"/*.rpm ;;
-      *arch*) quiet pacman -U --noconfirm "$2"/*.pkg.tar.* ;;
-      *) quiet apt-get install -y --allow-downgrades "$2"/*.deb ;;
+      *fedora* | *suse*) quiet rpm -U --nosignature --oldpackage --replacepkgs "${files[@]}" ;;
+      *arch*) quiet pacman -U --noconfirm "${files[@]}" ;;
+      *) quiet apt-get install -y --allow-downgrades "${files[@]}" ;;
     esac
     ;;
   session)
