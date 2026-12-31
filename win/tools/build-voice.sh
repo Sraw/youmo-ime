@@ -16,6 +16,8 @@ silero=${SILERO:-$repo/harmony/.voice/silero_vad.ort}
   echo "95b85f4b140872a1c7dc78d12ccb24d7da95faa78146399e75afd5eb81fc7d1f  $ORT/onnxruntime.lib" | shasum -a 256 -c -s &&
     [ "$(cat "$ORT"/include/*.h | shasum -a 256)" = "ce53e7ff3e8bfd494098184cb9528fd529c18d87438d3be4d106add0d5f6cdae  -" ]
 } || { echo "$ORT: not the onnxruntime this was tried with" >&2; exit 1; }
+rm -f "$work/sources.txt"
+made=$(voice_sources)
 fresh lib
 cp -R "$ORT/include" "$ORT/onnxruntime.lib" "$work/lib/"
 
@@ -49,3 +51,5 @@ fi
 rm "${work:?}/symbols.txt"
 command ls -l "$work/youmo_voice.lib"
 cp "$silero" "$work/silero_vad.ort"
+# what stage-release.sh looks at before it takes them
+{ echo "$made"; (cd "$work" && shasum -a 256 youmo_voice.lib silero_vad.ort); } >"$work/sources.txt"

@@ -1,0 +1,46 @@
+"""Of a function that several objects define the linker keeps one. No such function of youmo-voice may be kept from an
+object built for AVX where one built for plain x64 has it too: it would end the process on a processor without.
+
+plain_x64.py <llvm-nm> <the program's /MAP> <youmo_voice.lib>
+"""
+import collections
+import re
+import subprocess
+import sys
+
+
+def rank(name):
+    if "avx512_2bit.cpp" in name:  # neither intrinsics nor switches
+        return 0
+    if re.search(r"avx512|amx", name, re.I):
+        return 2
+    return 1 if re.search(r"avx|fma3|f16c|ggml-cpu", name, re.I) else 0
+
+
+def main(nm, link_map, lib):
+    kept = {}
+    for line in open(link_map, errors="replace"):
+        m = re.match(r"\s*0001:[0-9a-f]+\s+(\S+)\s+[0-9a-f]+\s+(?:f\s+)?(?:i\s+)?(\S.*)$", line)
+        if m:
+            kept[m[1]] = m[2].strip()
+    defined, at = collections.defaultdict(set), ""
+    table = subprocess.run([nm, "--defined-only", lib], capture_output=True, text=True, errors="replace", check=True).stdout
+    for line in table.splitlines():
+        m = re.match(r"[0-9a-f]+ [TW] (\S+)$", line)
+        if m:
+            defined[m[1]].add(at)
+        elif line.endswith(":"):
+            at = re.split(r"[/\\]", line[:-1])[-1]
+    ranks = collections.Counter(rank(o) for o in set().union(*defined.values()))
+    known = sum(1 for name in kept if name in defined)
+    if not ranks[0] or not ranks[1] or known < 1000:
+        sys.exit(f"nothing to compare: objects {dict(ranks)}, {known} of the program's functions known")
+    wrong = [(name, o) for name, o in kept.items() if any(rank(d) < rank(o) for d in defined.get(name, ()))]
+    for name, o in wrong[:20]:
+        print(f"{name[:100]} is kept from {o}")
+    if wrong:
+        sys.exit(f"{len(wrong)} functions are kept from objects built for AVX")
+    print(f"{known} functions known, none kept from an AVX object that a plain one has")
+
+
+main(*sys.argv[1:])
