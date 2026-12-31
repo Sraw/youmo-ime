@@ -136,6 +136,9 @@ pub struct Voice {
     // program the user is in.
     holds: Option<fn(i32) -> bool>,
     front: bool,
+    // Its word is good for the key: any program that is not kept from listening could have opened the microphone itself. In
+    // front of one raised above the engine the system says of no key that it is down.
+    vouched: bool,
     manner: Manner,
     speech: Box<dyn Speech>,
     pressed: Option<Pressed>,
@@ -172,6 +175,7 @@ impl Voice {
             taps: true,
             holds: None,
             front: false,
+            vouched: false,
             manner: Manner::default(),
             speech,
             pressed: None,
@@ -207,14 +211,14 @@ impl Voice {
         self.manner = Manner { line: self.manner.line, ..manner };
     }
 
-    /// `front`: whether the program that asks or has the key is the one the user is in; `line`: whether its field is a
-    /// search's, an address's or a number's.
-    pub(crate) fn set_there(&mut self, front: bool, line: bool) {
-        (self.front, self.manner.line) = (front, line);
+    /// `front`: whether the program that asks or has the key is the one the user is in; `vouched`: it may
+    /// listen itself; `line`: whether its field is a search's, an address's or a number's.
+    pub(crate) fn set_there(&mut self, front: bool, vouched: bool, line: bool) {
+        (self.front, self.vouched, self.manner.line) = (front, vouched, line);
     }
 
     fn is_held(&self) -> bool {
-        self.holds.is_none_or(|holds| self.front && holds(self.key))
+        self.holds.is_none_or(|holds| self.front && (self.vouched || holds(self.key)))
     }
 
     fn is_there(&self) -> bool {

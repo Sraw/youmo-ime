@@ -101,7 +101,7 @@ impl Doors {
             let (numbers, to_engine) = (numbers.clone(), to_engine.clone());
             accept(typing, TYPING_MOST, move |mut socket| {
                 let connection = numbers.next();
-                let caller = Caller { connection, process: 0, sandboxed: false };
+                let caller = Caller { connection, process: 0, sandboxed: false, vouched: false };
                 // one that panics is gone as any other
                 let _ = catch_unwind(AssertUnwindSafe(|| talk::typing(&mut socket, caller, &to_engine, now_ms, || {})));
                 let _ = to_engine.send(Heard::Gone(connection));

@@ -445,6 +445,18 @@ fn a_sentence_a_program_never_lets_in_ends_the_talk() {
 }
 
 #[test]
+fn all_that_was_said_goes_in_ahead_of_the_key_that_ends_the_talk() {
+    let p = Program::talking("");
+    {
+        let mut model = p.engine.model();
+        model.leaves = Some('n' as i32);
+        (model.talk, model.then) = (talk(Some((1, "A B."))), talk(Some((2, "c"))));
+    }
+    p.types("n");
+    assert_eq!(p.field.text(), "A B.cn");
+}
+
+#[test]
 fn a_talk_given_up_with_none_of_its_words_in_the_field_says_so() {
     let p = Program::talking("");
     p.field.read_only.set(true);

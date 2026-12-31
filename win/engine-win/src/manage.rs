@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use windows::Win32::Foundation::HANDLE;
+use windows::Win32::Security::PSECURITY_DESCRIPTOR;
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::core::Result;
 use youmo_desk::run::Heard;
@@ -25,11 +26,15 @@ pub fn settings_exe() -> Result<PathBuf> {
     Ok(file(&own)?.with_file_name(SETTINGS))
 }
 
+/// Nothing for app containers, and the label keeps what is of low integrity from reading as well as writing.
+pub fn no_sandboxed() -> Result<PSECURITY_DESCRIPTOR> {
+    let user = Token::own()?.user()?;
+    descriptor(&format!("O:{user}G:{user}D:(A;;RC;;;OW)(A;;0x12019f;;;{user})S:(ML;;NWNRNX;;;ME)"))
+}
+
 /// Every end of the pipe `name`; fails where another program has any.
 pub fn ends(name: &str) -> Result<Vec<End>> {
-    let user = Token::own()?.user()?;
-    // nothing for app containers, and the label keeps what is of low integrity from reading as well as writing
-    let access = descriptor(&format!("O:{user}G:{user}D:(A;;RC;;;OW)(A;;0x12019f;;;{user})S:(ML;;NWNRNX;;;ME)"))?;
+    let access = no_sandboxed()?;
     (0..MOST).map(|n| pipe::make(name, access, MOST as u32, n == 0)).collect()
 }
 
