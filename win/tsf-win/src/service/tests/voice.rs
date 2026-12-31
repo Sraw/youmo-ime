@@ -282,6 +282,16 @@ fn words_on_their_way_go_into_no_field_that_turned_into_a_password() {
     p.field.lets_in();
     p.service.speak();
     assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
+    // the program ends the underlined words meanwhile
+    let p = Program::talking("a b");
+    p.field.puts_off.set(true);
+    p.hears(Some((1, "A B.")), "c d");
+    p.field.scopes.borrow_mut().push(IS_PASSWORD);
+    p.field.puts_off.set(false);
+    p.ends_the_code();
+    p.field.lets_in();
+    p.service.speak();
+    assert_eq!((p.field.text().as_str(), p.composing()), ("a b", false));
 }
 
 #[test]

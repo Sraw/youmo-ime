@@ -51,6 +51,7 @@ use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
 use youmo_desk_ui::voice::Talk;
+use youmo_win_common::diag;
 #[cfg(not(test))]
 use youmo_win_common::held_keys;
 use youmo_win_common::held_keys::HeldKey;
@@ -105,7 +106,7 @@ fn preserved(ask: impl FnOnce() -> Result<()>) -> bool {
     #[cfg(test)]
     return ask().is_ok() || !tests::REFUSED.get();
     #[cfg(not(test))]
-    ask().inspect_err(|e| youmo_win_common::diag::note(|| format!("a shortcut not kept: {e}"))).is_ok()
+    ask().inspect_err(|e| diag::note(|| format!("a shortcut not kept: {e}"))).is_ok()
 }
 
 // Turns over at each press of the key, and not at its repeats.
@@ -652,7 +653,7 @@ impl State {
                 let due = text.state();
                 // SAFETY: as above.
                 let mut put = unsafe { text.write(cookie, &sink.to_interface()) };
-                sink.note(|| format!("written, late {}: {due}; then {}, {put:?}", late.get(), text.state()));
+                diag::note(|| format!("written, late {}: {due}; then {}, {put:?}", late.get(), text.state()));
                 if sink.landed(&text) {
                     // SAFETY: as above.
                     put = put.and(unsafe { text.write(cookie, &sink.to_interface()) });
@@ -830,7 +831,7 @@ impl TextService_Impl {
             return (before, false);
         }
         if let Some(f) = before {
-            self.note(|| format!("field {} left: {}, spoken {}", f.number, f.text.state(), self.spoken()));
+            diag::note(|| format!("field {} left: {}, spoken {}", f.number, f.text.state(), self.spoken()));
             self.leave(&f.text);
             if let (Some(cookie), Ok(source)) = (f.layout, f.text.context.cast::<ITfSource>()) {
                 // SAFETY: the cookie this source gave.
@@ -919,7 +920,7 @@ impl TextService_Impl {
     // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
     // What was still to go in goes into no password.
     fn turned_into(&self, field: &Field) {
-        self.note(|| format!("another kind of field: {}", field.text.state()));
+        diag::note(|| format!("another kind of field: {}", field.text.state()));
         if field.secret() {
             field.text.stop();
         }
@@ -1365,9 +1366,7 @@ impl TextService_Impl {
         if let Some(is) = open.turned() {
             let theirs = self.greeted.get() && self.field().is_some();
             // the engine's log has none of what is said before it greets
-            youmo_win_common::diag::note(|| {
-                format!("the system's switch turned: open {is}, in a field {theirs}, chinese {shown}")
-            });
+            diag::note(|| format!("the system's switch turned: open {is}, in a field {theirs}, chinese {shown}"));
             if theirs {
                 let chinese = open.says(is, open::by_keys(), shown);
                 if chinese != shown {
@@ -1548,7 +1547,7 @@ impl TextService_Impl {
         // the ear goes in `turn_off`, as it holds this
         let speaks = self.to_object();
         let ear = Ear::new(mode.clone(), move || speaks.speak())
-            .inspect_err(|e| youmo_win_common::diag::note(|| format!("the taskbar is not heard: {:08x}", e.code().0)));
+            .inspect_err(|e| diag::note(|| format!("the taskbar is not heard: {:08x}", e.code().0)));
         let on = On {
             manager: manager.clone(),
             client,
@@ -1671,7 +1670,7 @@ impl ITfTextInputProcessor_Impl for TextService_Impl {
             }
             let began = Instant::now();
             self.turn_off();
-            youmo_win_common::diag::note(|| format!("deactivated in {} us", began.elapsed().as_micros()));
+            diag::note(|| format!("deactivated in {} us", began.elapsed().as_micros()));
             Ok(())
         })
     }
@@ -1691,7 +1690,7 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
             if on.is_ok() {
                 self.focus(self.focused_context().as_ref(), false);
             }
-            youmo_win_common::diag::note(|| format!("activated in {} us: {on:?}", began.elapsed().as_micros()));
+            diag::note(|| format!("activated in {} us: {on:?}", began.elapsed().as_micros()));
             on.inspect_err(|_| self.turn_off())
         })
     }
@@ -1833,7 +1832,14 @@ impl ITfCompositionSink_Impl for TextService_Impl {
     fn OnCompositionTerminated(&self, cookie: u32, composition: Ref<ITfComposition>) -> Result<()> {
         guard(|| {
             let _putting = Putting::new(&self.to_object());
-            self.note(|| format!("words ended by the program: {:?}", self.field().map(|f| f.text.state())));
+            diag::note(|| format!("words ended by the program: {:?}", self.field().map(|f| f.text.state())));
+            // what was due would take their place
+            if let Some(field) = self.field().filter(|f| !f.text.settled())
+                // SAFETY: in the session the cookie is of.
+                && unsafe { scope::is_secret(&field.text.context, cookie) }
+            {
+                field.text.stop();
+            }
             // another's is a field left, whose end was put off
             if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
                 let spoken = self.spoken();
