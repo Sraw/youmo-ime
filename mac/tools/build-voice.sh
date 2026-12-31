@@ -28,6 +28,8 @@ made_from() {
 [ "${1:-}" != --sources ] || { made_from; exit; }
 silero=${SILERO:-$repo/harmony/.voice/silero_vad.ort}
 [ -f "$silero" ] || { echo "no $silero: set SILERO" >&2; exit 1; }
+echo "6a2a61b5ef69eb40179821f5f49818161266dfc3cf2593f93afa4a1299c09a81  $silero" | shasum -a 256 -c -s ||
+  { echo "$silero: not the pinned SHA-256" >&2; exit 1; }
 # no build info of this repository's git commit in it
 export GIT_CEILING_DIRECTORIES=$work
 
