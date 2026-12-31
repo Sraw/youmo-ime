@@ -851,6 +851,8 @@ function itself 7–300 ns.
   On Windows a window with many fields sees no key that was once said to be taken. So one that types nothing (Tab, Enter,
   Alt, all with Ctrl) waits at TSF's question already, and the engine wants no other key for the voice key being down: it
   hears by `Request::Seen` that the program had one.
+  In a WinForms box the key is given out ahead of the words all the same: Windows brings them there only after the text
+  service has returned.
   `desk-ui`'s `voice` is the text service's half: no piece twice, and the underlined words stay through answers that
   do not come, for five seconds, then as text. How many characters were left as text goes with each asking as a running
   count for the field (`VoiceAsk::left`), and the engine takes them off what it has yet to give.
