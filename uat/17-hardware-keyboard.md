@@ -1290,10 +1290,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-tip 的 `service::tests::voice::a_field_left_keeps_the_underlined_words_with_their_spaces`、`…::the_underlined_words_a_program_ends_stay_with_their_spaces_and_are_told_of`。
 
 ### HK-W155 [P0] Windows：密码框、锁屏、管理员确认窗口里不听
-- **前提**：同 HK-W151；一个网页，点按钮后文本框变成密码框。
-- **操作**：在密码框里点一下、按住右 Ctrl。在文本框里开始说，切到密码框；再开始说，点按钮把它变成密码框。开始说，按 Win+L 锁屏，5 秒后登录回来。开始说，弹出管理员确认窗口，5 秒后点否。
-- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，之后没有字进去。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
-- **Rust**：youmo-tip 的 `service::tests::voice::a_field_that_turned_into_a_password_is_asked_for_no_more`、`…::a_talk_is_not_asked_after_while_the_screen_is_locked`、youmo-desk 的 `voice::tests::a_password_field_opens_no_microphone_even_for_a_moment`。
+- **前提**：同 HK-W151；两个网页：一个点按钮后文本框变成密码框，一个在出了第一个字以后 1 到 3 秒自己变（`p.type='password'`），焦点不动。
+- **操作**：在密码框里点一下、按住右 Ctrl。在文本框里开始说，切到密码框；再开始说，点按钮把它变成密码框；在自己变的网页里开始说，什么也不碰，做十次，再打 `nihao` 不上屏，等它变。开始说，按 Win+L 锁屏，5 秒后登录回来。开始说，弹出管理员确认窗口，5 秒后点否。
+- **预期**：密码框里不出「正在听…」也不出字；说到一半变成密码框的，说话结束，麦克风关掉，之后没有字进去，已经在框里的也不多出一遍。锁屏和确认窗口出来约 1 秒内就不听了（`fake` 的包看诊断日志里 youmo-voice 停了没有），回来后最多补上那一秒以前听到的，不接着听。
+- **Rust**：youmo-tip 的 `service::tests::voice::a_field_that_turned_into_a_password_is_asked_for_no_more`、`…::words_on_their_way_go_into_no_field_that_turned_into_a_password`、`…::a_talk_is_not_asked_after_while_the_screen_is_locked`、youmo-desk 的 `voice::tests::a_password_field_opens_no_microphone_even_for_a_moment`。
 
 ### HK-W156 [P0] Windows：说到一半引擎或听写的进程没了，字不丢也不重复，键盘照用
 - **前提**：同 HK-W151；任务管理器打开。

@@ -646,7 +646,13 @@ impl State {
                 let _putting = Putting::new(&sink);
                 let here = || sink.field().is_some_and(|f| Rc::ptr_eq(&f.text, &text));
                 // SAFETY: in the edit session.
+                if late.get() && unsafe { scope::is_secret(&text.context, cookie) } {
+                    text.stop();
+                }
+                let due = text.state();
+                // SAFETY: as above.
                 let mut put = unsafe { text.write(cookie, &sink.to_interface()) };
+                sink.note(|| format!("written, late {}: {due}; then {}, {put:?}", late.get(), text.state()));
                 if sink.landed(&text) {
                     // SAFETY: as above.
                     put = put.and(unsafe { text.write(cookie, &sink.to_interface()) });
@@ -824,6 +830,7 @@ impl TextService_Impl {
             return (before, false);
         }
         if let Some(f) = before {
+            self.note(|| format!("field {} left: {}, spoken {}", f.number, f.text.state(), self.spoken()));
             self.leave(&f.text);
             if let (Some(cookie), Ok(source)) = (f.layout, f.text.context.cast::<ITfSource>()) {
                 // SAFETY: the cookie this source gave.
@@ -910,7 +917,12 @@ impl TextService_Impl {
     }
 
     // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
+    // What was still to go in goes into no password.
     fn turned_into(&self, field: &Field) {
+        self.note(|| format!("another kind of field: {}", field.text.state()));
+        if field.secret() {
+            field.text.stop();
+        }
         self.finish();
         if field.secret() {
             self.unheard.set(false);
@@ -1821,6 +1833,7 @@ impl ITfCompositionSink_Impl for TextService_Impl {
     fn OnCompositionTerminated(&self, cookie: u32, composition: Ref<ITfComposition>) -> Result<()> {
         guard(|| {
             let _putting = Putting::new(&self.to_object());
+            self.note(|| format!("words ended by the program: {:?}", self.field().map(|f| f.text.state())));
             // another's is a field left, whose end was put off
             if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
                 let spoken = self.spoken();
