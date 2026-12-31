@@ -82,7 +82,7 @@ export const OWN = {
   fcitx5_away: ['fcitx5 没有在运行，或者没有回答：先看首页', 'fcitx5 is not running, or gave no answer: see the first page'],
   // Linux alone: the same of IBus
   ibus_on: ['已启用。按 Super（Win）+空格 切换到幽默输入法', 'On. Super (Win)+Space switches to Youmo IME'],
-  ibus_off: ['还没启用。打开系统的键盘设置，在「输入源」里添加：先选「汉语（中国）」，再选「幽默输入法」；之后按 Super（Win）+空格 切换过来', 'Not on yet. In the system’s keyboard settings add an input source: Chinese (China), then Youmo IME (幽默输入法). Super (Win)+Space then switches to it'],
+  ibus_off: ['还没启用。打开系统的键盘设置，在「输入源」里添加：先选「汉语」或「汉语（中国）」，再选「幽默输入法」；之后按 Super（Win）+空格 切换过来', 'Not on yet. In the system’s keyboard settings add an input source: Chinese or Chinese (China), then Youmo IME (幽默输入法). Super (Win)+Space then switches to it'],
   ibus_settings: ['打开输入源设置', 'Open input sources'],
   ibus_no_settings: ['没有找到输入源的设置程序。在终端里运行 ibus-setup，或者在系统设置里找「输入源」', 'No settings of the input sources were found. Run ibus-setup in a terminal, or look for Input Sources in the system’s settings'],
   ibus_addon: ['没有装 ibus-youmo 包，IBus 里还没有幽默输入法。装上它，然后注销再登录', 'The ibus-youmo package is not installed, so IBus does not have Youmo IME yet. Install it, then log out and in again'],
