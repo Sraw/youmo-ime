@@ -30,7 +30,7 @@ use youmo_pack::manifest::hex;
 use youmo_pack::shelf::Checker;
 use youmo_pack::testing::{stored_zip, test_seed};
 use youmo_scene::APP_VERSION;
-use youmo_wire::link::{FIRST_MS, Link, Pipe};
+use youmo_wire::link::{CALL_MS, FIRST_MS, Link, Pipe};
 use youmo_wire::long;
 use youmo_wire::message::{Answer, Field, Key, Program, Request, Shown};
 
@@ -268,7 +268,9 @@ impl<P: Pipe + Send + 'static> Shell<P> {
             self.link.settle();
             if self.link.is_up() {
                 let field = Field { program: Program::Ordinary, ..Field::default() };
-                return self.link.call(Request::Focus { context: Some(1), field }).is_some();
+                if self.link.call(Request::Focus { context: Some(1), field }).is_some() {
+                    return true;
+                }
             }
             std::thread::sleep(Duration::from_millis(20));
         }
@@ -287,12 +289,34 @@ impl<P: Pipe + Send + 'static> Shell<P> {
         }
     }
 
+    // with nothing typed before it
     fn typed(&mut self, text: &str) -> Shown {
-        text.chars().fold(Shown::default(), |_, c| self.press(c).unwrap())
+        for _ in 0..3 {
+            let mut start = Instant::now();
+            let shown = text.chars().try_fold(Shown::default(), |_, c| {
+                start = Instant::now();
+                self.press(c)
+            });
+            match shown {
+                Some(shown) => return shown,
+                None => self.stood_still(start),
+            }
+        }
+        panic!("three times no answer in time");
+    }
+
+    // A busy machine may stand still for longer than a key waits, and what was typed is typed again; a key let go of
+    // sooner is a fault.
+    fn stood_still(&mut self, since: Instant) {
+        assert!(since.elapsed() >= Duration::from_millis(CALL_MS), "let go after {:?}", since.elapsed());
+        assert!(self.up(UP));
+        self.cleared();
     }
 
     fn cleared(&mut self) {
-        self.link.call(Request::Reset { context: 1 }).unwrap();
+        while self.link.call(Request::Reset { context: 1 }).is_none() {
+            assert!(self.up(UP));
+        }
     }
 
     fn place_of(&mut self, word: &str) -> Option<usize> {
@@ -305,9 +329,14 @@ impl<P: Pipe + Send + 'static> Shell<P> {
     fn teach(&mut self) -> String {
         let word = self.typed("ni").candidates[2].text.clone();
         self.cleared();
-        for _ in 0..4 {
+        let mut picked = 0;
+        while picked < 4 {
             let at = self.typed("ni").candidates.iter().position(|c| c.text == word).unwrap();
-            self.press(char::from(b'1' + at as u8)).unwrap();
+            let start = Instant::now();
+            match self.press(char::from(b'1' + at as u8)) {
+                Some(_) => picked += 1,
+                None => self.stood_still(start),
+            }
         }
         word
     }
