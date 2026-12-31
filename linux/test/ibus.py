@@ -295,12 +295,21 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_ibus_between(ib):
 # ---- a field left in the middle of a word
 
 
+def both(ib, first, second):
+    """Two fields, the first of them in focus. IBus passes over the FocusIn of one that never said FocusOut, and what
+    came late would then go into neither."""
+    t = ib.field(**first)
+    t.leave()
+    other = ib.field(**second)
+    other.leave()
+    t.call("FocusIn")
+    return t, other
+
+
 @case()
 def leaving_the_field_leaves_what_was_on_show_once(ib):
     for commits in (False, True):
-        t = ib.field(commits=commits)
-        other = ib.field(program="gtk3-im:kate")
-        t.call("FocusIn")
+        t, other = both(ib, dict(commits=commits), dict(program="gtk3-im:kate"))
         t.type("nihao")
         t.leave(other)
         f.pump(0.3)
@@ -507,8 +516,7 @@ def a_field_said_to_be_ordinary_as_it_is_left_keeps_the_letters_and_the_next_is_
 
 @case()
 def what_a_slow_engine_answers_does_not_go_into_the_next_field(ib):
-    t, other = ib.field(), ib.field((PASSWORD, 0), "gtk3-im:kate")
-    t.call("FocusIn")
+    t, other = both(ib, {}, dict(kind=(PASSWORD, 0), program="gtk3-im:kate"))
     t.type("nihao")
     engines = f.pids()
     for pid in engines:
