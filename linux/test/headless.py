@@ -794,7 +794,9 @@ def nothing_is_kept_of_a_password(fc):
 
 @case()
 def the_engine_leaves_no_core_and_shows_its_memory_to_nobody(fc):
-    fc.field()
+    fc.field().type("ni ")
+    engines = f.pids()
+    holds(engines, "no engine runs")
     other = subprocess.Popen(["sleep", "60"])
     try:
         # a container's root has no right to look into others, only into what may be dumped
@@ -802,7 +804,7 @@ def the_engine_leaves_no_core_and_shows_its_memory_to_nobody(fc):
     finally:
         other.kill()
         other.wait()
-    for pid in f.pids():
+    for pid in engines:
         try:
             holds(False, os.readlink(f"/proc/{pid}/exe"))
         except PermissionError:
