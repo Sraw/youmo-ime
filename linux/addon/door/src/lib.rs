@@ -137,6 +137,10 @@ impl YoumoDoor {
 /// `start` is called on another thread, for as long as the process lives.
 #[unsafe(no_mangle)]
 pub extern "C" fn youmo_open(start: Start) -> *mut YoumoDoor {
+    // this library has a std of its own: no other Rust in fcitx5 is touched. A test is to say why it failed.
+    if !cfg!(test) {
+        youmo_linux_common::panics_say_where();
+    }
     Box::into_raw(Box::new(YoumoDoor {
         doors: Doors::new(move |starts| ports(move || start(), starts)),
         texts: Vec::new(),

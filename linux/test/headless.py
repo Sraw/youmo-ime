@@ -922,10 +922,11 @@ def without_the_text_pack_why_is_said_once_in_each_program(fc):
     fc.ready = True
     for program in ("gedit", "kate"):
         t = fc.field(SHOWS, program)
-        holds(f.wait(lambda: t.type("n") or t.above, 20), "never said")
+        # a word each: one begun before the engine is there goes on without it
+        holds(f.wait(lambda: t.type(" n") or t.above, 20), "never said")
         t.type("i ")
         holds("还没有文字包" in t.above, t.above)
-        same(t.text.strip("n"), "i ", "the letters are the program's")
+        same(t.text.replace(" n", ""), "i ", "the letters are the program's")
         f.pump(6)
         holds("还没有文字包" in t.above, "gone too soon")
         f.pump(2.5)
@@ -960,9 +961,8 @@ def an_engine_that_cannot_start_yet_is_there_once_it_can_and_the_menu_has_no_lin
         f.kill_engine()
         t.call("FocusOut")
         t.call("FocusIn")
-        # longer than the menu is asked for again and again, which costs none of the three tries
-        f.pump(13)
-        holds("设置…" not in tray.menu(), "lines that do nothing")
+        # until then the menu is asked for again and again, which costs none of the three tries
+        holds(f.wait(lambda: "设置…" not in tray.menu(), 20), "lines that do nothing")
         os.remove(fc.data)
         os.rename(fc.data + ".away", fc.data)
         t.get_ready(3)
