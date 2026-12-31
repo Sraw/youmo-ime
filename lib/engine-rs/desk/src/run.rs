@@ -254,8 +254,8 @@ impl<'a> Work<'a> {
         }
     }
 
-    // Has the program that listens run once ahead of the first talk ([voice::run_once]), where there is a voice pack and a key.
-    // None: it did, or nobody can talk. Nothing waits for it.
+    // Has the program that listens run once ahead of the first talk ([voice::run_once]), where there is a voice pack and
+    // a key. None: it did, or nobody can talk. Nothing waits for it.
     fn runs_listener(&self) -> Option<impl FnOnce() + Send + 'static> {
         if self.listener_ran.load(Ordering::Relaxed) || voice::key(self.computer, &self.settings.voice_key) == 0 {
             return None;
