@@ -26,7 +26,12 @@ impl Program {
     }
 
     fn voice_key(&self, down: bool) {
-        DOWN.replace(if down { vec![VK_RCONTROL] } else { Vec::new() });
+        self.voice_key_with(down, down);
+    }
+
+    // `is_down`: whether it is by the time its message comes
+    fn voice_key_with(&self, down: bool, is_down: bool) {
+        DOWN.replace(if is_down { vec![VK_RCONTROL] } else { Vec::new() });
         let keys: ITfKeyEventSink = self.service.to_interface();
         let (w, l) = (WPARAM(VK_CONTROL.0.into()), 1 | 1 << 24);
         let taken = |asked: Result<BOOL>| asked.unwrap().as_bool();
@@ -291,6 +296,38 @@ fn what_the_mouse_does_while_the_key_is_held_is_told_before_it_is_let_go() {
         let up = model.heard.iter().rposition(|r| matches!(r, Request::Key { .. })).unwrap();
         let before = model.heard[..up].iter().any(|r| matches!(r, Request::Voice(VoiceAsk { clicked: true, .. })));
         assert_eq!(before, told, "{message:#x}");
+    }
+}
+
+#[test]
+fn a_tap_from_before_the_program_hung_is_told_to_be_none_before_its_release() {
+    // how long ago the press was and the release
+    for (press, release, told) in [
+        (3_100, 3_000, true),
+        (1_300, 1_200, true),
+        (900, 800, false),
+        // held until just now
+        (3_000, 10, false),
+        // no messages of its keys: the time is of one before them
+        (9_000, 9_000, false),
+        // the clock's steps
+        (0, -10, false),
+    ] {
+        let p = Program::new();
+        p.engine.model().leaves = Some(RIGHT_CTRL);
+        p.engine.model().talk = talk(None);
+        let now = now_ms() as u32;
+        let sent = |ago: i32| SENT.set(Some(now.wrapping_sub(ago as u32)));
+        sent(press);
+        p.voice_key(true);
+        sent(release);
+        // pressed again by now, which says nothing of the tap
+        p.voice_key_with(false, true);
+        SENT.take();
+        let model = p.engine.model();
+        let up = model.heard.iter().rposition(|r| matches!(r, Request::Key { .. })).unwrap();
+        let before = model.heard[..up].iter().any(|r| matches!(r, Request::Voice(VoiceAsk { down: Some(false), .. })));
+        assert_eq!(before, told, "{press} {release}");
     }
 }
 

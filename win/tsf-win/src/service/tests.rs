@@ -48,6 +48,8 @@ thread_local! {
     pub static REFUSED: Cell<bool> = const { Cell::new(false) };
     pub static TOGGLED: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
     pub static AWAY: Cell<bool> = const { Cell::new(false) };
+    // when the message being handled was sent; None: just now
+    pub static SENT: Cell<Option<u32>> = const { Cell::new(None) };
     // held at this moment, as the system has it
     pub static DOWN: RefCell<Vec<VIRTUAL_KEY>> = const { RefCell::new(Vec::new()) };
     static HELD_KEYS: RefCell<Vec<HeldKey>> = const { RefCell::new(Vec::new()) };
