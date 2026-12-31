@@ -456,8 +456,9 @@ jobs:
             save-caches: "true"
             task: testDebugUnitTestAt29
             artifact: "29"
-    # above Test.timeout (40 min): a cancelled job skips the failure steps (heap dump, annotations)
-    timeout-minutes: 45
+    # above Test.timeout (40 min): a cancelled job skips the failure steps (heap dump, annotations). After half an hour of
+    # tests, shard 2's lintReportDebug takes another 10 to 14 minutes
+    timeout-minutes: 70
     env:
       # setup-gradle's cache a row of the matrix by default: one an SDK, so the shards read the same
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: sdk-${{ matrix.sdk }}
