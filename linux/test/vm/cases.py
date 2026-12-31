@@ -720,11 +720,16 @@ def ibus(session):
         look("ibus: the later version is in", old != now, old, now)
         new = until(lambda: len(r := running()) == 2 and not was.keys() & r.keys() and "deleted" not in str(r) and r, 30)
         look("ibus: both programs are the later ones", len(was) == 2 and new, was, new or running())
-    finally:
-        # what comes after begins with nothing, however far this came
+    except Exception as e:
+        # said before what comes of it, and what comes after begins with nothing all the same
+        screen.shot("ibus-broke")
+        look("ibus: to its end", False, type(e).__name__, e)
+    try:
         desk(sources.format("set") + " " + shlex.quote(before))
-        taken_out(session, "ibus")
-        guest("rm -rf ~/of-ibus; ! test -d ~/.local/share/youmo || mv ~/.local/share/youmo ~/of-ibus")
+    except Exception as e:
+        look("ibus: the input sources as before", False, type(e).__name__, e)
+    taken_out(session, "ibus")
+    guest("rm -rf ~/of-ibus; ! test -d ~/.local/share/youmo || mv ~/.local/share/youmo ~/of-ibus")
 
 
 def taken_out(session, framework):
