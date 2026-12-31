@@ -1961,7 +1961,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **容器**：`each_thing_that_is_wrong_is_said_by_itself`、`kde_that_has_not_chosen_fcitx5_is_told_of_and_nothing_once_it_has`、`versions_that_do_not_go_together_are_told_of`、`nothing_is_said_where_all_is_well`。
 
 ### HK-L51 [P1] Linux：在设置里启用，把 Shift 交给幽默
-- **前提**：装好 fcitx5 和 fcitx5-youmo，当前输入法里没有幽默。
+- **前提**：装好 fcitx5 和 youmo-ime-fcitx5，当前输入法里没有幽默。
 - **操作**：首页点 **启用**；按住 Ctrl 连按空格，换到幽默后打字（只有幽默一个时按一次就是）；快捷键页打开「单按 Shift 由幽默管」，按左 Shift；再关掉。
 - **预期**：幽默加在原来那些后面，原来的不动；打开后左 Shift 切中英文、输入法不变，关掉后又由 fcitx5 切到键盘，原来左右都归它的，两个都还回去；原来只有 Shift 能开关 fcitx5 的，打开时换上的 Ctrl+空格 关掉后又没有了；Shift 设成 fcitx5 的「切换启用/禁用」时，这一项显示关着。没装 fcitx5-configtool 时点「fcitx5 设置」，说没有装。
 - **容器**：`it_is_switched_on_behind_what_the_user_has`、`a_shift_is_given_over_and_back`、`each_shift_comes_back_to_where_it_was`、`a_shift_that_turns_fcitx5_on_is_not_ours`、`its_own_settings_are_said_not_to_be_installed_where_they_are_not`。
@@ -1992,8 +1992,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-L56 [P0] Linux：两个包装上、升级、卸载、再装
 - **前提**：每个系统（Debian 12、13，Ubuntu 24.04、26.04，deepin 25，Fedora，Arch）一次，有 fcitx5；Debian、Fedora、Arch 再各一次，新装的系统，没有 fcitx5，照 `docs/linux.md` 的命令联网装。
-- **操作**：装 `youmo` 和 `fcitx5-youmo`，打开设置窗口导入文字包，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
-- **预期**：缺 WebKitGTK 时装不上，包里写明要它和 GTK 3；不缺库；设置窗口打得开，导入后 nihao 空格出「你好」；照说明装的，首页不说缺模块；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；旧引擎不替新的设置程序做事；卸载后系统里没有留下文件和文件夹，引擎退出，学到的词还在；再装上接着用。单装 `youmo` 不会带进 fcitx5。
+- **操作**：装 `youmo-ime` 和 `youmo-ime-fcitx5`，打开设置窗口导入文字包，打几个字、选几次第三个词；fcitx5 开着时换成新一版的两个包，接着打；换成引擎和输入法说话方式变了的一版，接着打，再只重启 fcitx5；卸载两个包；再装上。
+- **预期**：缺 WebKitGTK 时装不上，包里写明要它和 GTK 3；不缺库；设置窗口打得开，导入后 nihao 空格出「你好」；照说明装的，首页不说缺模块；应用菜单里有「幽默输入法设置」；换新版后半分钟内引擎换成新的，打字照常，选过的词还在前面；说话方式变了的那版，提示「更新过」，重启 fcitx5 后 10 秒内能打中文；旧引擎不替新的设置程序做事；卸载后系统里没有留下文件和文件夹，引擎退出，学到的词还在；再装上接着用。单装 `youmo-ime` 不会带进 fcitx5。
 - **容器**：`packages.py` 全部，每个系统各一遍（`linux/packaging/packages.sh check`）；照说明装的三个系统（`packages.sh told`）。
 
 ### HK-L57 [P1] Linux：没有文字包时说一次，写着去哪里下载

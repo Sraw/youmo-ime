@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(fcitx5-youmo LANGUAGES CXX)
+project(youmo-ime-fcitx5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

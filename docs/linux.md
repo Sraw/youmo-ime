@@ -27,16 +27,16 @@ Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支�
 
 ## 安装
 
-要装两个包，版本要一样：`youmo`（引擎和设置），再加 `fcitx5-youmo`（接到 fcitx5 上的部分）或 `ibus-youmo`（接到 IBus 上的部分）。先对一遍 SHA-256（`sha256sum <文件>`），和发布的地方写的不一样就不要装。文件夹里有以前下载的版本，先删掉。下面的命令都在下载的文件夹里运行。
+要装两个包，版本要一样：`youmo-ime`（引擎和设置），再加 `youmo-ime-fcitx5`（接到 fcitx5 上的部分）或 `youmo-ime-ibus`（接到 IBus 上的部分）。先对一遍 SHA-256（`sha256sum <文件>`），和发布的地方写的不一样就不要装。文件夹里有以前下载的版本，先删掉。下面的命令都在下载的文件夹里运行。
 
 ### 用 IBus
 
 | 系统 | 命令 |
 |---|---|
-| Debian、Ubuntu | `sudo apt install ./youmo_*.deb ./ibus-youmo_*.deb` |
-| Fedora | `sudo dnf install ./youmo-*.rpm ./ibus-youmo-*.rpm` |
-| openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./ibus-youmo-*.rpm` |
-| Arch | `sudo pacman -U youmo-bin-*.pkg.tar.zst ibus-youmo-bin-*.pkg.tar.zst` |
+| Debian、Ubuntu | `sudo apt install ./youmo-ime_*.deb ./youmo-ime-ibus_*.deb` |
+| Fedora | `sudo dnf install ./youmo-ime-[0-9]*.rpm ./youmo-ime-ibus-*.rpm` |
+| openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-ime-[0-9]*.rpm ./youmo-ime-ibus-*.rpm` |
+| Arch | `sudo pacman -U youmo-ime-bin-*.pkg.tar.zst youmo-ime-ibus-bin-*.pkg.tar.zst` |
 
 然后**注销再登录**，从应用菜单打开 **幽默输入法设置**：
 
@@ -49,10 +49,10 @@ Linux 上的输入法要靠一个输入法框架打字，fcitx5 和 IBus 都支�
 
 | 系统 | 命令 |
 |---|---|
-| Debian、Ubuntu、deepin | `sudo apt install ./youmo_*.deb ./fcitx5-youmo_*.deb` |
-| Fedora | `sudo dnf install ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
-| openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
-| Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
+| Debian、Ubuntu、deepin | `sudo apt install ./youmo-ime_*.deb ./youmo-ime-fcitx5_*.deb` |
+| Fedora | `sudo dnf install ./youmo-ime-[0-9]*.rpm ./youmo-ime-fcitx5-*.rpm` |
+| openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-ime-[0-9]*.rpm ./youmo-ime-fcitx5-*.rpm` |
+| Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-ime-bin-*.pkg.tar.zst youmo-ime-fcitx5-bin-*.pkg.tar.zst` |
 
 还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`；deepin 本来就用 fcitx5，不用这一步），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
 
@@ -105,14 +105,14 @@ XMODIFIERS=@im=fcitx
 
 用 IBus 的，先在系统的键盘设置里把「幽默输入法」从输入源里删掉。
 
-再卸载这两个包（用 IBus 的把 `fcitx5-youmo` 换成 `ibus-youmo`；两个都装了、只想去掉一个的，命令里不写最后的 `youmo`，Arch 上是 `youmo-bin`）：
+再卸载这两个包（用 IBus 的把 `youmo-ime-fcitx5` 换成 `youmo-ime-ibus`；两个都装了、只想去掉一个的，命令里不写最后的 `youmo-ime`，Arch 上是 `youmo-ime-bin`）：
 
 | 系统 | 命令 |
 |---|---|
-| Debian、Ubuntu、deepin | `sudo apt remove fcitx5-youmo youmo` |
-| Fedora | `sudo dnf remove fcitx5-youmo youmo` |
-| openSUSE | `sudo zypper remove fcitx5-youmo youmo` |
-| Arch | `sudo pacman -R fcitx5-youmo-bin youmo-bin` |
+| Debian、Ubuntu、deepin | `sudo apt remove youmo-ime-fcitx5 youmo-ime` |
+| Fedora | `sudo dnf remove youmo-ime-fcitx5 youmo-ime` |
+| openSUSE | `sudo zypper remove youmo-ime-fcitx5 youmo-ime` |
+| Arch | `sudo pacman -R youmo-ime-fcitx5-bin youmo-ime-bin` |
 
 以后也不用 fcitx5 了，把安装时为它做的也改回来，做过哪项改哪项：删掉 `im-config` 写的 `~/.xinputrc`，删掉 `~/.config/autostart/org.fcitx.Fcitx5.desktop`，去掉 `/etc/environment` 里加的三行，Fedora 上卸载 `fcitx5-autostart`，KDE 的「虚拟键盘」选回「无」，然后注销再登录。
 
@@ -170,4 +170,4 @@ beta 版和正式版一样不记日志，所以这些要靠你写。不要贴密
 
 幽默输入法的引擎和设置程序崩溃时，不留带内存内容的转储。fcitx5 是另一个程序，不归我们管：它自己崩溃时，系统留下的崩溃报告里可能有当时正在打的字，要不要发出去由你决定。
 
-用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/copyright` 的后半（Fedora、openSUSE 上是 `/usr/share/licenses/youmo/copyright`，Arch 上是 `/usr/share/licenses/youmo-bin/copyright`）。
+用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo-ime/copyright` 的后半（Fedora、openSUSE 上是 `/usr/share/licenses/youmo-ime/copyright`，Arch 上是 `/usr/share/licenses/youmo-ime-bin/copyright`）。

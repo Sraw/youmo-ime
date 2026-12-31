@@ -37,7 +37,7 @@ cargo build -q --locked --release -p youmo-door --example direct
 cargo build -q --locked --release --manifest-path ../lib/engine-rs/Cargo.toml -p youmo-backup
 tree=/tmp/tree
 mkdir $tree
-cp -a /tmp/laid/youmo/. /tmp/laid/fcitx5-youmo/. /tmp/laid/ibus-youmo/. $tree
+cp -a /tmp/laid/youmo-ime/. /tmp/laid/youmo-ime-fcitx5/. /tmp/laid/youmo-ime-ibus/. $tree
 install -D "$made/examples/direct" "$made/examples/ask" "$made/youmo-backup" -t $tree/tests
 for f in $tree/usr/libexec/youmo/youmo-engine $tree/usr/libexec/youmo/ibus-engine-youmo $tree/usr/bin/youmo-settings $tree/addon/youmo.so; do
   needs=$(objdump -T $f | grep -oE '(GLIBC|GLIBCXX|CXXABI)_[0-9.]+' | sort -Vu |

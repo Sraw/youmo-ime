@@ -3,8 +3,8 @@
 came of it looked up by ssh. Pictures and said.txt into <results>; a line with WRONG is what failed, and ends it with 1.
   cases.py <results> [first] [<session>…]    of SESSIONS; first: the packages put in as docs/linux.md says, whose row is $ROW
   without, after gnomex11: that once with none of the variables the docs name
-  a case's name: that one alone. By its name alone too: ibus, before first, on GNOME: ibus-youmo put in, typed with, changed
-  for a later one and taken out; removed, the last: fcitx5-youmo taken out
+  a case's name: that one alone. By its name alone too: ibus, before first, on GNOME: youmo-ime-ibus put in, typed with, changed
+  for a later one and taken out; removed, the last: youmo-ime-fcitx5 taken out
 Pillow is needed. all.sh has what comes before."""
 import json
 import os
@@ -768,7 +768,7 @@ def running():
 
 
 def ibus(session):
-    """The same of ibus-youmo, where there is no fcitx5 yet. Its place in GNOME's list is given it by gsettings: the system's
+    """The same of youmo-ime-ibus, where there is no fcitx5 yet. Its place in GNOME's list is given it by gsettings: the system's
     own window for that is another's."""
     guest("! command -v youmo-settings && ! command -v fcitx5")
     sources = "gsettings {} org.gnome.desktop.input-sources sources"
@@ -792,7 +792,7 @@ def ibus(session):
         into_a_password(session, "IBus")
         session.restarted()
         by_ibus(session, "restarted")
-        version = "dpkg-query -W -f '${Version}' ibus-youmo 2>/dev/null || rpm -q ibus-youmo 2>/dev/null || pacman -Q ibus-youmo-bin"
+        version = "dpkg-query -W -f '${Version}' youmo-ime-ibus 2>/dev/null || rpm -q youmo-ime-ibus 2>/dev/null || pacman -Q youmo-ime-ibus-bin"
         old, was = guest(version), running()
         put("again", "ibus")
         by_ibus(session, "upgraded")
@@ -817,7 +817,7 @@ def ibus(session):
 
 def taken_out(session, framework):
     """By the docs' commands; what had it open has it till one was out and in."""
-    names = f"youmo {framework}-youmo", f"youmo-bin {framework}-youmo-bin"
+    names = f"youmo-ime youmo-ime-{framework}", f"youmo-ime-bin youmo-ime-{framework}-bin"
     files = guest(f"{{ dpkg -L {names[0]} || rpm -ql {names[0]} || pacman -Qlq {names[1]}; }} 2>/dev/null | "
                   "while read -r f; do ! test -f \"$f\" || echo \"$f\"; done").splitlines()
     if not files:
@@ -828,7 +828,7 @@ def taken_out(session, framework):
     words = inside("learned")
     done, _ = told_by_docs("## 卸载")
     for command in done:
-        guest(command.replace("fcitx5-youmo", f"{framework}-youmo") + (" --noconfirm" if "pacman" in command else " -y"),
+        guest(command.replace("youmo-ime-fcitx5", f"youmo-ime-{framework}") + (" --noconfirm" if "pacman" in command else " -y"),
               seconds=300)
     left = guest("while read -r f; do ! test -e \"$f\" || echo \"$f\"; done", "\n".join(files) + "\n").splitlines()
     look(f"{framework}: taken out by the commands of the docs", done and len(files) > 9 and not left, *done, len(files), left)

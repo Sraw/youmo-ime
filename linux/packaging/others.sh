@@ -13,7 +13,7 @@ for of in first again next; do
       laid=$(mktemp -d) made=${version/-/\~}
       tar --no-same-owner -C "$laid" -xf $of/laid.tar
       # the programs' own processor: they may be compiled elsewhere
-      case $(od -An -tu2 -j18 -N2 "$laid/youmo/usr/libexec/youmo/youmo-engine" | tr -d ' ') in
+      case $(od -An -tu2 -j18 -N2 "$laid/youmo-ime/usr/libexec/youmo/youmo-engine" | tr -d ' ') in
         62) for=x86_64 ;;
         183) for=aarch64 ;;
         *) echo "youmo-engine is for another processor"; exit 1 ;;
@@ -27,11 +27,11 @@ for of in first again next; do
       done
       ;;
     arch | archarm)
-      deb=$(basename $of/youmo_*.deb .deb)
+      deb=$(basename $of/youmo-ime_*.deb .deb)
       deb=${deb##*_}
       sum() { sha256sum "$of/$1_${version}_$deb.deb" | cut -d' ' -f1; }
-      sed -e "s/@PKGVER@/${version/-/}/; s/@VERSION@/$version/; s/@SUM_YOUMO@/$(sum youmo)/" \
-        -e "s/@OF@/$deb/; s/@ARCH@/$(uname -m)/" -e "s/@SUM_FCITX5@/$(sum fcitx5-youmo)/; s/@SUM_IBUS@/$(sum ibus-youmo)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
+      sed -e "s/@PKGVER@/${version/-/}/; s/@VERSION@/$version/; s/@SUM_YOUMO@/$(sum youmo-ime)/" \
+        -e "s/@OF@/$deb/; s/@ARCH@/$(uname -m)/" -e "s/@SUM_FCITX5@/$(sum youmo-ime-fcitx5)/; s/@SUM_IBUS@/$(sum youmo-ime-ibus)/" "$here/PKGBUILD.in" >"$to/PKGBUILD"
       dir=$(mktemp -d)
       cp "$to/PKGBUILD" $of/*.deb "$dir/"
       chown -R nobody "$dir"
