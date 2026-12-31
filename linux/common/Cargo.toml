@@ -1,0 +1,20 @@
+[package]
+name = "youmo-linux-common"
+description = "Where the user's folder is and what the engine is called on Linux, for the engine and for what looks for it"
+version.workspace = true
+edition = "2024"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[features]
+# not in fcitx5's own process, where the addon has none of it
+fcitx5 = ["dep:zbus"]
+
+[dependencies]
+zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api"], optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api", "p2p"] }

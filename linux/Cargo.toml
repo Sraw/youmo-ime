@@ -1,0 +1,14 @@
+# What runs on Linux alone; what the desktops share is in lib/engine-rs. Built in a container (README.md), and checked
+# and unit-tested on any Unix.
+[workspace]
+resolver = "2"
+members = ["addon/door", "common", "engine", "settings"]
+
+[workspace.package]
+# the packages' own line of versions: raised for every package handed to anybody
+version = "0.8.1-test.1"
+
+# panic stays "unwind": the door runs inside fcitx5 and stops a panic at each of its functions
+[profile.release]
+lto = true
+codegen-units = 1

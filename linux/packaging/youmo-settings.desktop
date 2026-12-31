@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Youmo Input Method Settings
+Name[zh_CN]=幽默输入法设置
+Name[zh_TW]=幽默輸入法設定
+Name[zh_HK]=幽默輸入法設定
+Comment=Input methods, dictionaries, shortcuts and backups
+Comment[zh_CN]=输入法、词库、快捷键和备份
+Comment[zh_TW]=輸入法、詞庫、快捷鍵和備份
+Comment[zh_HK]=輸入法、詞庫、快捷鍵和備份
+Exec=youmo-settings
+Icon=youmo
+Terminal=false
+Categories=Settings;Utility;
+Keywords=input;ime;pinyin;wubi;youmo;输入法;拼音;双拼;五笔;幽默;
+StartupNotify=true

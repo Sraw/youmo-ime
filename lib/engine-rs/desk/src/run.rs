@@ -225,6 +225,7 @@ impl<'a> Work<'a> {
     // the candidate window, in the theme's colours
     fn dress(&mut self) {
         self.look = self.home.look(&self.settings, self.dark);
+        self.system.looks(&|dark| self.home.look(&self.settings, dark));
         if let Some(desk) = &mut self.desk {
             desk.set_look(self.look.clone());
             desk.set_clipboard(self.system.clipboard());
@@ -280,6 +281,10 @@ impl<'a> Work<'a> {
                 return Ok(true);
             }
             _ => {}
+        }
+        if let Some(answer) = self.system.asked(ask) {
+            let _ = reply.send(answer);
+            return Ok(true);
         }
         let there = self.desk.is_some();
         if self.checking.is_some() && ask["do"].as_str().is_some_and(|what| OPENS.contains(&what)) {

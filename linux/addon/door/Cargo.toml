@@ -1,0 +1,20 @@
+[package]
+name = "youmo-door"
+description = "The fcitx5 addon's side of the engine's socket: a static library behind ../src/door.h"
+version.workspace = true
+edition = "2024"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+youmo-desk-socket = { path = "../../../lib/engine-rs/desk-socket" }
+youmo-desk-ui = { path = "../../../lib/engine-rs/desk-ui" }
+youmo-linux-common = { path = "../../common" }
+youmo-wire = { path = "../../../lib/engine-rs/wire" }
+
+[[example]]
+name = "direct"
+path = "../../test/direct.rs"

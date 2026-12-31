@@ -1045,6 +1045,18 @@ fn a_candidate_held_shows_its_card_and_a_row_acts() {
 }
 
 #[test]
+fn a_menu_alone_has_no_word_card_and_no_line_but_its_acts() {
+    let mut r = Room::new("desk-menu-alone");
+    r.desk.menus_alone();
+    r.shown(1, told(7, false, false));
+    let word = r.typed(7, "nihao").candidates[0].text.clone();
+    let card = held(&mut r, 0, &word);
+    assert_eq!((&*card.title, card.lines.len()), (&*word, 0));
+    let rows: Vec<_> = card.rows.iter().map(|r| &*r.text).collect();
+    assert_eq!(rows, ["屏蔽", "固定首位", "往后排", "为什么排在这"]);
+}
+
+#[test]
 fn a_card_goes_with_the_list_as_the_mode_is_switched() {
     let mut r = Room::new("desk-card-mode");
     r.shown(1, told(7, false, false));

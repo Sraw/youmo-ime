@@ -90,6 +90,17 @@ class LicensesTest(unittest.TestCase):
                          "k2-fsa/sherpa-onnx:", "microsoft/onnxruntime:", "onnxruntime third-party notices:", "ggml-org/llama.cpp:")
         self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "webview2" in n])
 
+    def test_linux(self):
+        rows = self.rows("linux")
+        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "gtk:", "wayland-client:", "zbus:", "fcitx/fcitx5:", "Rust 标准库")
+        self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "WebView2" in n])
+        made = licenses.read(licenses.REPO / "linux/test/make.sh")
+        # but for the one that reads a backup in the tests
+        self.assertEqual(set(re.findall(r"-p (youmo-[a-z-]+)", made)) - {"youmo-backup"}, set(licenses.APPS["linux"][1]["linux"]))
+        # the engine's data in the packages
+        for d in re.search(r"for name in ([a-z ]+); do", licenses.read(licenses.REPO / "linux/test/compile.sh"))[1].split():
+            self.assertNamed(rows, *DATA[d])
+
     def test_a_crate_with_no_licence_text_is_no_page(self):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)

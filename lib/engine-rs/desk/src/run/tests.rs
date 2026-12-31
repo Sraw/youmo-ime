@@ -12,6 +12,7 @@ use youmo_wire::message::{Field, Key, Shown};
 thread_local! {
     static KEYS: std::cell::RefCell<Vec<Vec<Combo>>> = const { std::cell::RefCell::new(Vec::new()) };
     static NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PAPERS: std::cell::RefCell<Vec<[u32; 2]>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 struct Machine;
@@ -28,6 +29,12 @@ impl System for Machine {
     }
     fn dark(&self) -> bool {
         false
+    }
+    fn looks(&self, at: &dyn Fn(bool) -> Look) {
+        PAPERS.with_borrow_mut(|all| all.push([false, true].map(|dark| at(dark).paper)));
+    }
+    fn asked(&self, ask: &Json) -> Option<Answered> {
+        (ask["do"] == "machine").then(|| Answered::Now(json!({"heard": true})))
     }
     fn offset_ms(&self) -> i32 {
         0
@@ -122,6 +129,11 @@ fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
     assert_eq!(work.look.paper, 0xff10_2030);
     assert_eq!(put_in(&mut work, "#302010"), value);
     assert_eq!(work.look.paper, 0xff30_2010);
+    // told to the system each time, light and dark
+    let papers = PAPERS.take();
+    assert_eq!(papers.first(), Some(&[0xffee_eeee, 0xff2d_2d2d]));
+    assert_eq!(papers[papers.len() - 2..], [[0xff10_2030; 2], [0xff30_2010; 2]]);
+    assert_eq!(ask(&mut work, json!({"do": "machine"})), json!({"heard": true}));
     // one that failed changed nothing to show
     work.look.paper = 0;
     let (reply, _answer) = channel();

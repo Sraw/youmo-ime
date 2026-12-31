@@ -967,3 +967,7 @@ for _n in range(1, 44):
 # on the computers, by hand too
 for _id, _where in (("W150", "Windows"), ("M50", "macOS"), ("M51", "macOS"), ("L60", "Linux")):
     case(f"HK-{_id}", needs=f"manual:{_where} 虚拟机")(lambda d: None)
+
+# fcitx5's addon and the engine: linux/test, in a container
+for _n in range(1, 60):
+    case(f"HK-L{_n:02}", needs="manual:Linux 容器")(lambda d: None)

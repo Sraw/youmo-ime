@@ -14,6 +14,7 @@ mod words;
 
 use crate::home::{Home, Seen};
 use crate::settings::{self, METHODS, Settings};
+use crate::system::Computer;
 use crate::{Desk, Shortcuts, name, packs};
 use serde_json::{Map, Value as Json, json};
 use std::fs;
@@ -284,7 +285,12 @@ impl Manager {
     // Puts `typist` in, where there was no engine.
     fn has(&mut self, at: &mut Here, typist: Typist) -> Result<(), String> {
         let About { version, notes, which, .. } = &self.about;
-        *at.desk = Some(Desk::new(typist, version, *notes, *which)?);
+        let mut desk = Desk::new(typist, version, *notes, *which)?;
+        // fcitx5's menu of a candidate, and IBus has none
+        if at.home.computer() == Computer::Linux {
+            desk.menus_alone();
+        }
+        *at.desk = Some(desk);
         self.opened += 1;
         Ok(())
     }

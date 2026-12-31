@@ -106,6 +106,13 @@ pub struct Link<P: Ports> {
     welcome: Option<Welcome>,
 }
 
+/// From when a call is waited for, and how long: calls made in one [Wait] take no longer together.
+#[derive(Clone, Copy)]
+pub struct Wait {
+    since: u64,
+    most: u64,
+}
+
 impl<P: Ports> Link<P> {
     /// Dials at once.
     pub fn new(ports: P) -> Link<P> {
@@ -159,8 +166,17 @@ impl<P: Ports> Link<P> {
     /// The engine's answer, within [Ports::first_ms], or [CALL_MS] just after a miss; None: the key is the program's, and so are
     /// the ones after it until [Link::settle] has a connection again. Not for what is not answered ([Link::tell]).
     pub fn call(&mut self, request: Request) -> Option<Reply> {
+        let wait = self.wait_from_now();
+        self.call_in(request, wait)
+    }
+
+    pub fn wait_from_now(&self) -> Wait {
+        Wait { since: self.ports.now_ms(), most: self.waits() }
+    }
+
+    /// As [Link::call], for one of several asked at once.
+    pub fn call_in(&mut self, request: Request, Wait { since, most }: Wait) -> Option<Reply> {
         debug_assert!(request.answered());
-        let (since, most) = (self.ports.now_ms(), self.waits());
         let State::Up(pipe) = &mut self.state else { return None };
         self.seq += 1;
         let e = Envelope { seq: self.seq, expires_ms: since + most, request };

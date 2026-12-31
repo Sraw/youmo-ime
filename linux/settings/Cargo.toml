@@ -1,0 +1,35 @@
+[package]
+name = "youmo-settings-linux"
+description = "The settings program on Linux: the desktops' pages in a window over the engine's management socket, and what fcitx5 lacks to type"
+version.workspace = true
+edition = "2024"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[lib]
+name = "youmo_settings_linux"
+
+[[bin]]
+name = "youmo-settings"
+path = "src/main.rs"
+
+# asks the engine and the system from a script (linux/test), as the program does
+[[example]]
+name = "ask"
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", default-features = false, features = ["config-json"] }
+
+[dependencies]
+serde = "1"
+serde_json = "1"
+youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["settings"] }
+youmo-linux-common = { path = "../common", features = ["fcitx5"] }
+youmo-scene = { path = "../../lib/engine-rs/scene" }
+youmo-settings = { package = "youmo-settings-win", path = "../../desktop/settings" }
+zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+# no plugins: the page is given what `window.rs` has and nothing else
+tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry", "x11"] }

@@ -107,7 +107,7 @@ impl Desk {
         let there = there.filter(|(i, text)| candidates.get(*i as usize) == Some(text));
         let Some((index, text)) = there else { return Ok(self.now()) };
         let text = &*text;
-        let head = self.typist.card(index, text, true)?;
+        let head = if self.cards { self.typist.card(index, text, true)? } else { None };
         let learns = self.learns();
         let mut menu = self.typist.menu(index, text, true, learns)?;
         if self.clipboard.is_none() {

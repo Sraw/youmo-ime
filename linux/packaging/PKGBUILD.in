@@ -1,0 +1,43 @@
+# Maintainer: Sraw <15711730+Sraw@users.noreply.github.com>
+# The packages of the release, put where Arch has them; what is between @ signs is filled in by packages.sh
+pkgbase=youmo-bin
+pkgname=(youmo-bin fcitx5-youmo-bin)
+pkgver=@PKGVER@
+pkgrel=1
+_deb=@VERSION@
+_of=@OF@
+arch=(@ARCH@)
+url=https://github.com/Sraw/youmo-ime
+license=(LGPL-2.1-or-later)
+options=(!strip !debug)
+_from=$url/releases/download/v$_deb
+source=("youmo_${_deb}_${_of}.deb::$_from/youmo_${_deb}_${_of}.deb"
+        "fcitx5-youmo_${_deb}_${_of}.deb::$_from/fcitx5-youmo_${_deb}_${_of}.deb")
+noextract=("youmo_${_deb}_${_of}.deb" "fcitx5-youmo_${_deb}_${_of}.deb")
+sha256sums=(@SUM_YOUMO@
+            @SUM_FCITX5@)
+
+_put() {
+  bsdtar -xOf "$srcdir/$1_${_deb}_${_of}.deb" 'data.tar*' | bsdtar -xf - -C "$pkgdir"
+  mkdir "$pkgdir/usr/share/licenses"
+  mv "$pkgdir/usr/share/doc/$1" "$pkgdir/usr/share/licenses/$pkgname"
+  rmdir "$pkgdir/usr/share/doc"
+}
+
+package_youmo-bin() {
+  pkgdesc="Youmo input method: the engine and the settings"
+  depends=(gtk3 webkit2gtk-4.1)
+  provides=("youmo=$pkgver")
+  conflicts=(youmo)
+  _put youmo
+}
+
+package_fcitx5-youmo-bin() {
+  pkgdesc="Youmo input method for fcitx5"
+  depends=("youmo-bin=$pkgver-$pkgrel" "fcitx5>=5.0.21")
+  provides=("fcitx5-youmo=$pkgver")
+  conflicts=(fcitx5-youmo)
+  _put fcitx5-youmo
+  mv "$pkgdir/usr/lib/@ARCH@-linux-gnu/fcitx5" "$pkgdir/usr/lib/fcitx5"
+  rmdir "$pkgdir/usr/lib/@ARCH@-linux-gnu"
+}

@@ -1,0 +1,5 @@
+# Same compiler as lib/engine-rs.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

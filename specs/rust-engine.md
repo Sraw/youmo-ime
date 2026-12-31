@@ -819,7 +819,9 @@ function itself 7–300 ns.
   tests kill a process that types at a dozen moments and hold the learning to what it was.
 - What the desktops share of an engine's process is in `desk` too: `run` its main loop, `talk` one connection from the
   greeting on, over any `wire::link::Pipe`, `system` the one trait (`System`) for what the loop asks its system: the clock,
-  the program in front, a process's program, the colours, the room on a disk, the notes. A system's own engine program
+  the program in front, a process's program, the colours, the room on a disk, the notes. `looks` tells it of the light and
+  the dark look as they change, for a window that is not ours, and `asked` gives it a management request of its own first;
+  under fcitx5 a card is its menu alone (`Desk::menus_alone`). A system's own engine program
   makes the pipes and says who may connect. `wire`'s `long` carries what is longer than a frame.
 - `desk-socket` (`youmo-desk-socket`): macOS and Linux. An engine first shuts the user's folder to others (0700, made or
   found; another user's is refused, written or not), then holds `data.lock` in it, waiting ten seconds for one that is
@@ -889,6 +891,29 @@ function itself 7–300 ns.
   window's content (`page`), what goes into the field (`reply`, `spaces`, `voice`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says
   (`spoken`). It never needs `desk` (`tests/crates.rs`).
+- `linux/` (its own workspace; linux/README.md): `engine` is the shared `serve` on Linux's answers, started by the
+  session's D-Bus under a name it takes once its socket is there, so whoever had it started hears of one that ended first.
+  `addon` is fcitx5's side, a C++ shell that decides nothing over `addon/door`, a static library around `Link`. fcitx5
+  asks once about a key, so there is no `WouldTake`; it says of each field what the program is (`Focus`'s `program`), from
+  the field's own word or the program's name. A card is shown there as a vertical list of candidates, a candidate's menu as fcitx5's own one
+  (`held`, `act`), and the mode's menu under its icon in the tray. `engine/src/theme.rs` turns a `Look` into a theme of
+  fcitx5's, which `fcitx5.rs` puts in place where the user asks for it and takes out again, leaving what was there before. fcitx5 types for every program: a panic stops at the door and another is
+  opened, twice; its threads may outlive the addon (it is never unloaded). A word begun while no engine answers is the
+  program's to its end, and one whose engine went in the middle is given it with the next key or click. After three engines in a row that did not serve for a minute the door starts no more, and says
+  why over a word: an engine that ends puts `Ended`'s name into `ended` beside the sockets, as the bus passes no exit
+  code on. The text before the cursor comes from fcitx5's surrounding text and is told, unanswered, as a word is begun,
+  of an ordinary program's field alone; one from before the engine's last commit, or a key the program had, is not.
+  fcitx5 tells of no click. What it has instead ends the word 加词 would offer: `reset`, which GTK and Qt send as the
+  cursor is put elsewhere in a composition's field, and a text before the cursor that is not what was typed, told with the
+  next word. A program that does neither (XIM, a terminal) has the characters of both sides offered together. The clipboard
+  is the engine's own way to the display (`clipboard.rs`), as fcitx5 gives an addon none it can write: Wayland's data
+  control or X11, given up on after 300 ms at most, before the addon gives the engine up, and no copying row where the session gave the engine no display.
+  `settings` is the desktops' pages in a WebKitGTK window over `admin.sock`, one a session by a name on the bus. Its
+  `checks` say what keeps fcitx5 from typing, from `facts` alone: none installed, Flatpak's (it loads no addon from
+  outside), our addon missing or not read yet, not running, KDE's virtual keyboard not chosen, the input method not in the
+  user's group; and, typing all the same, versions that lose Shift together and GNOME without Kimpanel. It changes fcitx5
+  only at a button: our input method put behind those of the group, and the left Shift taken from fcitx5's own switch.
+  fcitx5's own settings have nothing of ours but a button that starts it (`/usr/bin/youmo-settings`).
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at

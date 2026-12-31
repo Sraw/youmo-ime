@@ -1,0 +1,102 @@
+# Linux 版（测试中）
+
+[← 说明首页](README.md)
+
+Linux 版还在做，没有可以下载的版本；这一页写测试包装好以后的样子。它是 fcitx5 的一个输入法，打字用的是和手机同一个引擎，词、备份和主题通用。**完全离线**：引擎、输入法和设置窗口都不连网。IBus 还不支持。
+
+## 能用在哪
+
+| | 要求 |
+|---|---|
+| 系统 | Debian 12、Ubuntu 24.04、deepin 25、Fedora 44 或更新的，以及 Arch 和 openSUSE Tumbleweed。Ubuntu 22.04 太旧，用不了；Manjaro 没测过 |
+| 处理器 | 64 位的 x86（amd64） |
+| fcitx5 | 系统自己的包，5.0.21 或更新。**Flatpak 版的 fcitx5 装不进输入法**，要换成系统的；用 Flatpak 装的*程序*里打字不受影响 |
+| 不能用的 | 系统目录只读的系统（SteamOS、Fedora Silverblue、开着磐石的 deepin） |
+
+没有 Flatpak、Snap 和 AppImage 包：输入法要装进 fcitx5 的目录，它们做不到。
+
+## 安装
+
+有两个包，版本要一样：`youmo`（引擎和设置）和 `fcitx5-youmo`（接到 fcitx5 上的部分）。先对一遍 SHA-256（`sha256sum <文件>`），和发布的地方写的不一样就不要装。文件夹里有以前下载的版本，先删掉。在下载的文件夹里：
+
+| 系统 | 命令 |
+|---|---|
+| Debian、Ubuntu、deepin | `sudo apt install ./youmo_*.deb ./fcitx5-youmo_*.deb` |
+| Fedora | `sudo dnf install ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
+| openSUSE Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./youmo-*.rpm ./fcitx5-youmo-*.rpm` |
+| Arch | 先 `sudo pacman -S fcitx5-im`，再 `sudo pacman -U youmo-bin-*.pkg.tar.zst fcitx5-youmo-bin-*.pkg.tar.zst` |
+
+还没有 fcitx5 的，上面的命令会一起装上。Ubuntu、Debian 上再运行一次 `im-config -n fcitx5`（没有这个命令就先装 `im-config`；deepin 本来就用 fcitx5，不用这一步），Ubuntu 26.04 的 GNOME 上还要运行 `mkdir -p ~/.config/autostart && cp /usr/share/applications/org.fcitx.Fcitx5.desktop ~/.config/autostart/`，让 fcitx5 随桌面启动；Fedora 上再装 `fcitx5-autostart`；Arch 上用 X11 桌面的，在 `/etc/environment` 里加三行：
+
+```
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+```
+
+然后**注销再登录**，从应用菜单打开 **幽默输入法设置**：
+
+1. 首页说现在缺什么，照着做就行，要在终端里运行的命令也写在那里。
+2. 点 **启用**，幽默输入法加到 fcitx5 的列表最后，原来的不动。
+3. 点 **导入文字包**，选手机用的那个 `.youmopack`。没有它不能打中文：在一个程序里第一次打字时，光标旁写着原因，约 8 秒，每个程序只说一次（GNOME 的 Wayland 会话里分不清是哪个程序，每次点进一个输入框说一次）。还没有这个文件的，点下面的 **GitHub 下载** 或 **123 云盘下载**，用浏览器打开下载页（设置窗口自己不连网；浏览器打不开时会写出网址，可以复制）。
+4. 按 `Ctrl+空格` 打开输入法；还有别的输入法时，按住 `Ctrl` 连按空格，直到换成幽默输入法。
+
+各个桌面另外要做的：
+
+- **KDE（Wayland）**：在「系统设置 › 键盘 › 虚拟键盘」里选「Fcitx 5」。
+- **GNOME**：装扩展「Input Method Panel」（Kimpanel），不然候选窗会被系统界面挡住。候选窗是扩展画的，用不上幽默的主题。
+- **sway、Hyprland** 这类自己配置的：在配置里让 `fcitx5 -d` 和 `dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP` 随桌面启动，少了后一句，托盘菜单里的「设置…」打不开窗口。
+- 游戏和老程序要环境变量 `XMODIFIERS=@im=fcitx`。
+
+## 升级
+
+删掉以前下载的，再像第一次那样装新的两个包，不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销）。开着的设置窗口关掉再开一次。
+
+## 卸载
+
+先在设置里关掉两项，如果打开过：
+
+- **快捷键 → 单按 Shift 由幽默管**：打开时从 fcitx5 那里拿走了 Shift，关掉才还回去。没关就卸载了的，在 fcitx5 的设置（全局选项）里把「临时切换输入法」设回左 Shift。
+- **候选窗 → 让候选窗用幽默的主题**：关掉就换回 fcitx5 原来的主题和字体。
+
+再卸载这两个包：
+
+| 系统 | 命令 |
+|---|---|
+| Debian、Ubuntu、deepin | `sudo apt remove fcitx5-youmo youmo` |
+| Fedora | `sudo dnf remove fcitx5-youmo youmo` |
+| openSUSE | `sudo zypper remove fcitx5-youmo youmo` |
+| Arch | `sudo pacman -R fcitx5-youmo-bin youmo-bin` |
+
+学到的词、设置和文字包都留下，以后再装接着用。不要了就删掉 `~/.local/share/youmo` 这个文件夹，用过测试版的还有 `~/.local/state/youmo`；同一台电脑上每个用户各有一份。
+
+## 设置
+
+各页和 [Windows 版](windows.md#设置) 一样，改了马上生效；从应用菜单打开，或点 fcitx5 托盘图标的菜单里的 **设置…**。设置窗口里打的字不学。Linux 自己的两项：
+
+- **单按 Shift 由幽默管**（在「快捷键」页，默认关）：fcitx5 默认自己管左 Shift，切到键盘，再按回来总是中文。打开后左右 Shift 都由幽默切换中英文，换了框也记得；用别的输入法时左 Shift 也不再切换。原来只有 Shift 能开关 fcitx5 的，会换上 `Ctrl+空格`；关掉时都还原。
+- **让候选窗用幽默的主题**（在「候选窗」页，默认关）：候选窗是 fcitx5 画的，主题和字体所有输入法共用，打开后都换成幽默的颜色和字号，关掉就换回原来的。
+
+## 和 Windows 版不一样的
+
+- 从图标的菜单点 **加词…**，GNOME 上有些打开是空的（Ubuntu 26.04 就是）：桌面不告诉输入法现在是哪个程序，怕带出别的程序里打的字。按 `Ctrl+Alt+Shift+A` 都会带上刚打的几个字。
+- Debian 13 的 GNOME X11 会话（登录时选「GNOME on Xorg」的），装了 fcitx5 后，刚登录的一分半钟里有的程序打开慢，幽默的设置窗口也不跟着变深色：fcitx5 起得比桌面早，桌面的一项服务要等超时才起来。换默认的 Wayland 会话就没有。
+- Xfce 的「窗口缩放」设成 2 倍、deepin 放大到 200% 时，候选窗不会跟着变大，系统自带的拼音也一样：fcitx5 只看字体的 DPI。可以打开「候选窗」页里幽默的主题，再把字号调大。
+- KDE 的 Wayland 会话里，别的程序都能打中文，只有 GTK 4 写的打不了：装上 `xdg-desktop-portal-gtk`，再注销登录。没装它时 GTK 4 不用任何输入法，openSUSE 上见过。
+- Ubuntu 自带的 Firefox（snap 版）连不上 fcitx5，打不了中文：先关掉它，X11 会话里用 `env GTK_IM_MODULE=xim firefox` 启动，Ubuntu 24.04 的 Wayland 会话里用 `env -u GTK_IM_MODULE firefox` 启动。Ubuntu 26.04 的 Wayland 会话直接能用。
+- 单按左 Shift 默认归 fcitx5（见上）；deepin 25 的 fcitx5 不管 Shift，由幽默切换中英文。
+- 没有词卡和字上面的读音，读音写在候选后面。
+- 候选的右键菜单要 fcitx5 5.1.24 或更新；没有时用 `Shift+Delete` 忘掉候选，别的在设置里改。
+- 在 Wayland 上打到一半点到别处，Chrome 这类程序里会留下带空格的「ni hao」。fcitx5 自带的拼音也这样。
+- 设置窗口一直不出现，先更新系统：它靠系统的 WebKitGTK，2.52 和更新的都好，在一台旧的 Manjaro 上（2.42.5）没有出来过。打字不受影响。
+- KDE neon 上 fcitx5 5.1.7 配 Plasma 6.7，有人遇到 Shift、Ctrl 失灵；换新一些的 fcitx5。
+
+别的程序里打不了字时，先换成别的中文输入法试一次（没有的话，装 `fcitx5-chinese-addons` 就有拼音）：也打不了，就是那个程序或桌面的问题。
+
+## 数据在哪
+
+都在 `~/.local/share/youmo`（设了 `XDG_DATA_HOME` 的在那里面），只有你能读。候选窗用幽默的主题时，另有画给 fcitx5 的主题，在 `~/.local/share/fcitx5/themes` 里名字以 `youmo` 开头的文件夹。测试版（版本号带 `test`）会记日志，在 `~/.local/state/youmo/logs`：只有时间、长短和错误，没有打过的字、候选和词库；正式版不记。
+
+幽默输入法的引擎和设置程序崩溃时，不留带内存内容的转储。fcitx5 是另一个程序，不归我们管：它自己崩溃时，系统留下的崩溃报告里可能有当时正在打的字，要不要发出去由你决定。
+
+用到的开源软件和数据，各自的许可都在 `/usr/share/doc/youmo/copyright` 的后半（Fedora、openSUSE 上是 `/usr/share/licenses/youmo/copyright`，Arch 上是 `/usr/share/licenses/youmo-bin/copyright`）。

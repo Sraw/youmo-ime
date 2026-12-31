@@ -1,0 +1,29 @@
+[package]
+name = "youmo-engine-linux"
+description = "The engine's process on Linux: one a user, typing for every program over the typing socket"
+version.workspace = true
+edition = "2024"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[[bin]]
+name = "youmo-engine"
+path = "src/main.rs"
+
+[features]
+# keeps a log, which also has the shells tell how long each key took
+log = []
+# takes a text pack signed with the repository's test key: never a release
+test-key = ["youmo-pack/test-key"]
+
+[dependencies]
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+serde_json = "1"
+youmo-desk = { path = "../../lib/engine-rs/desk" }
+youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["engine"] }
+youmo-linux-common = { path = "../common", features = ["fcitx5"] }
+youmo-pack = { path = "../../lib/engine-rs/pack" }
+youmo-scene = { path = "../../lib/engine-rs/scene" }
+youmo-themes = { path = "../../lib/engine-rs/themes" }
+youmo-wire = { path = "../../lib/engine-rs/wire" }
+zbus = { version = "5.19.2", default-features = false, features = ["async-io", "blocking-api"] }

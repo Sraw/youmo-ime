@@ -1,0 +1,23 @@
+{
+    "productName": "youmo-settings",
+    "identifier": "io.github.sraw.youmo.Settings",
+    "build": {
+        "frontendDist": "../../desktop/settings/ui"
+    },
+    "app": {
+        "windows": [],
+        "security": {
+            "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost",
+            "capabilities": [
+                "window"
+            ],
+            "freezePrototype": true
+        }
+    },
+    "bundle": {
+        "active": false,
+        "icon": [
+            "../../app/src/main/res/mipmap-hdpi/ic_launcher.png"
+        ]
+    }
+}
