@@ -19,8 +19,8 @@ pub const PROGRAM: &str = "Youmo";
 
 const PROFILES: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList";
 
-// A scheduler that is stopped says so at once; one that hangs says nothing, and the installer would stand still for good.
-const ANSWERS: Duration = Duration::from_secs(60);
+// A scheduler that is stopped says so at once; one that hangs says nothing, and who waits for it would for good.
+pub const ANSWERS: Duration = Duration::from_secs(60);
 
 const ICON: &[u8] = include_bytes!("../../tsf-win/icon.ico");
 
@@ -77,8 +77,8 @@ pub fn install(pack: Option<&str>) -> std::result::Result<(), Failed> {
     Ok(done?)
 }
 
-// None: `work` is not done yet, and goes on until this program ends.
-fn in_time<T: Send + 'static>(longest: Duration, work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+/// None: `work` is not done yet, and goes on until this program ends.
+pub fn in_time<T: Send + 'static>(longest: Duration, work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     let (tell, told) = mpsc::channel();
     std::thread::spawn(move || tell.send(work()));
     told.recv_timeout(longest).ok()
