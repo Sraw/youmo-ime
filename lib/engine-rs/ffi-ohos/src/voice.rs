@@ -2086,15 +2086,6 @@ pub fn writing_of(units: bool, text: &str) -> (youmo_voice::writing::VoiceWritin
     (writing, note)
 }
 
-/// `VoiceEndMark` by its name as stored; Auto for any other.
-pub fn end_mark(name: &str) -> youmo_voice::end::Mode {
-    match name {
-        "Keep" => youmo_voice::end::Mode::Keep,
-        "Drop" => youmo_voice::end::Mode::Drop,
-        _ => youmo_voice::end::Mode::Auto,
-    }
-}
-
 /// 怎么开始说话's line (`VoiceSettingsFragment.startLine`): [hold_talks] the space's long press set to talk, [toolbar]
 /// the toolbar's setting as stored.
 pub fn start_line(hold_talks: bool, toolbar: &str) -> &'static str {
@@ -3876,9 +3867,9 @@ mod tests {
         let (w, note) = writing_of(true, "# youmo-voice-writing 9\n微信\tWeChat\n");
         assert_eq!(t("发微信"), w.write(&t("发微信"), &[]));
         assert!(note.unwrap().starts_with("语音写法是新版本"));
-        assert_eq!(Mode::Keep, end_mark("Keep"));
-        assert_eq!(Mode::Drop, end_mark("Drop"));
-        assert_eq!(Mode::Auto, end_mark("whatever"));
+        assert_eq!(Mode::Keep, Mode::by_name("Keep"));
+        assert_eq!(Mode::Drop, Mode::by_name("Drop"));
+        assert_eq!(Mode::Auto, Mode::by_name("whatever"));
     }
 
     // @Uat("VO-81")

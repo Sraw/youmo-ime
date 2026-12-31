@@ -8,7 +8,7 @@ use youmo_board::voice_ask::Now;
 use youmo_engine::text::Text;
 use youmo_engine::voice::homophones::{CharTable, VoiceHomophones};
 use youmo_engine::voice::is_han_script;
-use youmo_engine_ffi::{RsUserWord, RsUserWordKind, RsVoiceSet, Utf16};
+use youmo_engine_ffi::{RsUserWord, RsUserWordKind, RsVoiceSet, RustEngine, Utf16};
 
 /// Per token: 3 is too much for everyday speech.
 pub const SCORE: f32 = 1.5;
@@ -116,17 +116,29 @@ pub fn of_user(words: &[RsUserWord], held: &HashSet<Text>, chars: &[Text]) -> Vo
     }
 }
 
+/// The engine for voice alone: any thread's, while the keyboard types.
+#[derive(Clone)]
+pub struct Language {
+    engine: Arc<RustEngine>,
+}
+
 impl Typist {
+    pub fn voice(&self) -> Language {
+        Language { engine: self.engine.clone() }
+    }
+}
+
+impl Language {
     /// The user's words for a talk; [chars] the recognizer's characters (youmo-voice's `recognizer_chars`). A failure
     /// costs the words, never the talk.
-    pub fn voice_words(&self, chars: &[Text], habits: bool) -> VoiceWords {
-        self.read_voice_words(chars)
+    pub fn words(&self, chars: &[Text], habits: bool) -> VoiceWords {
+        self.read_words(chars)
             .inspect_err(|e| crate::typist::to_sink(crate::typist::Level::Warn, "voice words not read", e))
             .unwrap_or_else(|_| VoiceWords::none())
             .with_habits(habits)
     }
 
-    fn read_voice_words(&self, chars: &[Text]) -> Result<VoiceWords, String> {
+    fn read_words(&self, chars: &[Text]) -> Result<VoiceWords, String> {
         let e = &self.engine;
         let all = e.user_words(None).map_err(|e| describe(&e))?;
         let texts = |t: &mut dyn Iterator<Item = Text>| t.map(Utf16).collect::<Vec<_>>();
@@ -137,14 +149,14 @@ impl Typist {
         let kept = unheld(all, &held);
         let mut words = of_user(&kept, &held, chars);
         // the homophones' failure costs the homophones only, never the hotwords
-        match self.voice_homophones(kept) {
+        match self.homophones(kept) {
             Ok(h) => words.homophones = h,
             Err(why) => crate::typist::to_sink(crate::typist::Level::Warn, "voice homophones not made", &why),
         }
         Ok(words)
     }
 
-    fn voice_homophones(&self, words: Vec<RsUserWord>) -> Result<VoiceHomophones, String> {
+    fn homophones(&self, words: Vec<RsUserWord>) -> Result<VoiceHomophones, String> {
         let e = &self.engine;
         let made = e.voice_homophones(words).map_err(|e| describe(&e))?;
         let chars: CharTable = e
@@ -157,34 +169,34 @@ impl Typist {
     }
 
     /// `logProbs`; none if it cannot say.
-    pub fn voice_log_probs(&self, texts: &[Text]) -> Option<Vec<f32>> {
+    pub fn log_probs(&self, texts: &[Text]) -> Option<Vec<f32>> {
         self.engine.log_probs(texts.iter().cloned().map(Utf16).collect()).ok()
     }
 
     /// `wordBoundaries` as voice takes them: none for a text it cannot say.
-    pub fn voice_boundaries(&self, texts: &[Text]) -> HashMap<Text, Vec<i32>> {
+    pub fn boundaries(&self, texts: &[Text]) -> HashMap<Text, Vec<i32>> {
         let found = self.engine.word_boundaries(texts.iter().cloned().map(Utf16).collect()).unwrap_or_default();
         found.into_iter().map(|b| (b.text.0, b.ends.into_iter().map(|e| e as i32).collect())).collect()
     }
 
     /// [homophones] made once for a talk's picks.
-    pub fn voice_set(&self, homophones: &VoiceHomophones) -> Option<Arc<RsVoiceSet>> {
+    pub fn set(&self, homophones: &VoiceHomophones) -> Option<Arc<RsVoiceSet>> {
         self.engine.voice_set(homophones.into()).ok()
     }
 
     /// `voicePick` over a talk's [set].
-    pub fn voice_pick(&self, set: Arc<RsVoiceSet>, text: &[u16], before: &[u16], blocked: &[Text]) -> Option<Text> {
+    pub fn pick(&self, set: Arc<RsVoiceSet>, text: &[u16], before: &[u16], blocked: &[Text]) -> Option<Text> {
         let blocked = blocked.iter().cloned().map(Utf16).collect();
         self.engine.voice_pick_in(set, Utf16(text.to_vec()), Utf16(before.to_vec()), blocked).ok().map(|t| t.0)
     }
 
-    pub fn voice_alike(&self, text: &[u16]) -> Vec<Text> {
+    pub fn alike(&self, text: &[u16]) -> Vec<Text> {
         self.engine.voice_alike(Utf16(text.to_vec())).map(|v| v.into_iter().map(|t| t.0).collect()).unwrap_or_default()
     }
 
     /// Kept by the engine where 用我的输入习惯 is on, for 记住 to judge a word where voice did; where [now] does not ask it
     /// has no use for them and holds no spoken text.
-    pub fn voice_stretches(&self, texts: &[Text], now: Now) {
+    pub fn stretches(&self, texts: &[Text], now: Now) {
         if !now.asks() {
             return;
         }
@@ -282,10 +294,10 @@ mod tests {
         let p = pack("voice-words");
         let typist = Typist::open(&p, None, ZONE, NOW).unwrap();
         typist.put_word("亭乩", "wo men", false).unwrap();
-        let got = typist.voice_words(&[t("亭")], true);
+        let got = typist.voice().words(&[t("亭")], true);
         assert_eq!("亭 乩 :5.0", got.hotwords);
         assert!(got.held.is_empty());
-        assert!(typist.voice_words(&[], false).hotwords.is_empty());
-        assert!(typist.voice_log_probs(&[t("我们")]).is_some_and(|l| l.len() == 1));
+        assert!(typist.voice().words(&[], false).hotwords.is_empty());
+        assert!(typist.voice().log_probs(&[t("我们")]).is_some_and(|l| l.len() == 1));
     }
 }

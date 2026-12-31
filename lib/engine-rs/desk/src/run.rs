@@ -15,6 +15,7 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
+use youmo_desk_voice::line::Manner;
 use youmo_scene::APP_VERSION;
 use youmo_wire::message::{Answer, Envelope, Look, Program, Reply, Request, VoiceAsk};
 use youmo_zip::ZipStream;
@@ -227,12 +228,13 @@ impl<'a> Work<'a> {
             if let Some(listener) = self.system.listener().filter(|_| !desk.has_voice()) {
                 desk.set_voice(Some(Voice::new(
                     0,
-                    Box::new(Process::new(listener, Limits::default())),
+                    Box::new(Process::new(listener, Limits::default(), voice::answers(desk.typist().voice()))),
                     self.system.now_ms(),
                 )));
                 desk.set_holds(self.system.holds());
             }
             desk.set_voice_key(voice::key(self.computer, &self.settings.voice_key));
+            desk.set_voice_manner(Manner { habits: self.settings.use_habits, ..self.settings.voice });
             desk.set_taps(!self.system.reads_aloud());
         }
     }

@@ -2887,3 +2887,34 @@ fn a_failure_with_no_key_costs_the_next_key_nothing() {
     assert_eq!(r.typed(1, "nihao").preedit, "ni hao");
     assert_eq!(r.typed(1, " ").commit.chars().count(), 2);
 }
+
+#[test]
+fn a_talk_is_told_the_users_words_and_what_is_likely_said() {
+    use crate::voice::answers;
+    use youmo_desk_voice::ask::{Ask, read_boundaries, read_log_probs, read_pick, read_words};
+    let t = |s: &str| s.encode_utf16().collect::<Vec<u16>>();
+    let typist = typist("voice-answers");
+    typist.put_word("亭乩", "wo men", false).unwrap();
+    let ask = answers(typist.voice());
+    let words = ask(&Ask::Words { chars: vec![t("亭")], habits: true, readings: true });
+    assert_eq!(read_words(&words, &mut None).unwrap().hotwords, "亭 乩 :5.0");
+    // the made-up pack reads no single character, so nothing sounds like the word
+    let pick = Ask::Pick { text: t("我们"), before: Vec::new(), blocked: Vec::new() };
+    assert_eq!(read_pick(&ask(&pick)), Some(t("我们")));
+    assert!(read_log_probs(&ask(&Ask::LogProbs(vec![t("我们"), t("你好")]))).is_some_and(|l| l.len() == 2));
+    assert!(read_boundaries(&ask(&Ask::Boundaries(vec![t("我们你好")]))).is_some_and(|b| b.len() == 1));
+}
+
+#[test]
+fn how_speech_is_written_is_read_from_the_settings() {
+    use youmo_desk_voice::line::Manner;
+    use youmo_voice::{end::Mode, quiet::Sensitivity};
+    let read = |json: &str| crate::settings::Settings::read(json.as_bytes()).unwrap();
+    assert_eq!(read("{}").voice, Manner::default());
+    let set = read(
+        r#"{"voice_end_mark":"Drop","voice_marks_as_spaces":true,"voice_unit_symbols":true,"voice_sensitivity":"High"}"#,
+    );
+    let sensitivity = Sensitivity::High;
+    let wanted = Manner { end: Mode::Drop, marks_as_spaces: true, units: true, sensitivity, ..Manner::default() };
+    assert_eq!((set.voice, set.wrong), (wanted, Vec::<String>::new()));
+}

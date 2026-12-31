@@ -3,16 +3,19 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
-use youmo_desk_voice::line::Said;
+use youmo_desk_voice::ask::{Ask, read_boundaries, read_log_probs, read_pick, read_words, texts};
+use youmo_desk_voice::line::{Manner, Said};
 use youmo_desk_voice::memory;
+use youmo_engine::text::Text;
+use youmo_engine::voice::homophones::CharTable;
 use youmo_typist::voice::VoiceWords;
-use youmo_voice::end::{Field, Mode};
-use youmo_voice::quiet::Sensitivity;
+use youmo_voice::end::Field;
+use youmo_voice::post::recognizer_chars;
 use youmo_voice::run::{Engine, RunConfig};
 use youmo_voice::writing::VoiceWriting;
 
 use crate::talker::{Did, Talker};
-use crate::voice::{Answer, FUN_KEEP_MS, PackAt, Press, Start, Turn, Voice, pack, pack::State};
+use crate::voice::{Answer, Ask as Asked, FUN_KEEP_MS, PackAt, Press, Start, Turn, Voice, pack, pack::State};
 use crate::voice_models::PackLoader;
 use crate::{Heard, voice_room};
 
@@ -36,21 +39,73 @@ pub struct Real {
     lifted: bool,
     // silence given up to here, in place of a microphone that is closed
     silent: Option<u64>,
+    engine: crate::Engine,
+    // the recognizer's characters, and what the engine told of each one's readings: thousands of them, once
+    chars: Option<(PackAt, Vec<Text>)>,
+    readings: Option<Arc<CharTable>>,
 }
 
 impl Real {
     /// `packs`: where the voice pack is. `silero`: what tells speech from noise.
-    pub fn new(packs: PathBuf, silero: Vec<u8>, news: Sender<Heard>) -> Real {
+    pub fn new(packs: PathBuf, silero: Vec<u8>, news: Sender<Heard>, engine: crate::Engine) -> Real {
         let notify = Arc::new(move || {
             let _ = news.send(Heard::News);
         });
         let voice = Voice::new(Arc::new(PackLoader { silero }), notify, &voice_room::ROOM);
-        Real { voice, packs, fits: None, looked: false, beats: 0, lifted: false, silent: None }
+        Real {
+            voice,
+            packs,
+            fits: None,
+            looked: false,
+            beats: 0,
+            lifted: false,
+            silent: None,
+            engine,
+            chars: None,
+            readings: None,
+        }
+    }
+}
+
+impl Real {
+    // without the engine's answer a talk goes on without them
+    fn words(&mut self, at: &PackAt, habits: bool) -> VoiceWords {
+        if self.chars.as_ref().is_none_or(|(of, _)| of != at) {
+            let fun = at.engine == Engine::Fun;
+            let tokens = if fun { None } else { std::fs::read_to_string(Path::new(&at.dir).join("tokens.txt")).ok() };
+            let tokens: Text = tokens.unwrap_or_default().encode_utf16().collect();
+            self.chars = Some((at.clone(), recognizer_chars(fun, &tokens)));
+        }
+        let chars = self.chars.as_ref().map(|(_, chars)| chars.clone()).unwrap_or_default();
+        let said = self.engine.ask(&Ask::Words { chars, habits, readings: self.readings.is_none() });
+        said.and_then(|v| read_words(&v, &mut self.readings)).unwrap_or_else(VoiceWords::none)
+    }
+}
+
+fn asks(engine: &mut crate::Engine, asked: &Asked) -> Answer {
+    match asked {
+        Asked::Boundaries(of) => {
+            let ends = engine.ask(&Ask::Boundaries(of.clone())).and_then(|v| read_boundaries(&v)).unwrap_or_default();
+            Answer::Boundaries(of.iter().cloned().zip(ends).filter_map(|(t, ends)| Some((t, ends?))).collect())
+        }
+        Asked::LogProbs(of) => {
+            Answer::LogProbs(engine.ask(&Ask::LogProbs(of.clone())).and_then(|v| read_log_probs(&v)))
+        }
+        // the engine has the talk's words, which it told
+        Asked::Pick(_, text, before, blocked) => {
+            let ask = Ask::Pick { text: text.clone(), before: before.clone(), blocked: blocked.clone() };
+            Answer::Pick(engine.ask(&ask).and_then(|v| read_pick(&v)))
+        }
+        Asked::Alike(text) => {
+            Answer::Alike(engine.ask(&Ask::Alike(text.clone())).and_then(|v| texts(&v)).unwrap_or_default())
+        }
+        // for what the phones ask after a word voice typed was corrected
+        Asked::Stretches(_) => Answer::None,
     }
 }
 
 impl Talker for Real {
-    fn begin(&mut self, now_ms: u64) -> Result<(), String> {
+    fn begin(&mut self, manner: Manner, now_ms: u64) -> Result<(), String> {
         let checker = youmo_pack::built::checker;
         let Some(at) = pack::installed(checker(), &self.packs) else {
             return Err(match pack::state(checker(), &self.packs) {
@@ -82,14 +137,15 @@ impl Talker for Real {
             // the engine holds back a held talk's
             as_it_goes: true,
             composes: true,
-            end_mark: Mode::Auto,
-            field: Field::Other,
+            end_mark: manner.end,
+            field: if manner.line { Field::Line } else { Field::Other },
             polish_hinted: Vec::new(),
             enhanced: fun,
-            sensitivity: Sensitivity::Normal,
-            marks_as_spaces: false,
+            sensitivity: manner.sensitivity,
+            marks_as_spaces: manner.marks_as_spaces,
         };
-        let (words, writing) = (VoiceWords::none(), VoiceWriting::none());
+        let words = self.words(&at, manner.habits);
+        let writing = if manner.units { VoiceWriting::new(true, &[]) } else { VoiceWriting::none() };
         self.voice
             .begin(Start { pack: at, config, words, writing, hold: None, pressed: false })
             .map_err(|_| "语音识别出错".to_owned())
@@ -119,7 +175,8 @@ impl Talker for Real {
             self.voice.pcm(&vec![0; (ms * PER_MS) as usize]);
         }
         let mut out = Vec::new();
-        for turn in self.voice.turn(&mut |_| Answer::None) {
+        let (voice, engine) = (&mut self.voice, &mut self.engine);
+        for turn in voice.turn(&mut |asked| asks(engine, asked)) {
             if matches!(turn, Turn::End(_)) && !std::mem::replace(&mut self.looked, true) {
                 let packs = self.packs.clone();
                 std::thread::spawn(move || pack::verify(youmo_pack::built::checker(), &packs, true));

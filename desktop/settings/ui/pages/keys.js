@@ -90,6 +90,21 @@ function voiceRow(app) {
     choice(t('voice_key'), named, named.some(([value]) => value === now) ? now : 'Default', (v) => app.set({ desk_voice_key: v })));
 }
 
+const ENDS = [['Auto', 'voice_end_mark_auto'], ['Keep', 'voice_end_mark_keep'], ['Drop', 'voice_end_mark_drop']];
+const HEARS = [['Normal', 'voice_sensitivity_normal'], ['High', 'voice_sensitivity_high'], ['Higher', 'voice_sensitivity_higher']];
+
+function voiceRows(app) {
+  const of = (key, names) => row({ title: t(key) },
+    choice(t(key), names.map(([value, name]) => [value, t(name)]), app.is(key), (v) => app.set({ [key]: v })));
+  return [
+    voiceRow(app),
+    of('voice_end_mark', ENDS),
+    switchRow(app, 'voice_marks_as_spaces', 'voice_marks_as_spaces'),
+    switchRow(app, 'voice_unit_symbols', 'voice_unit_symbols'),
+    of('voice_sensitivity', HEARS),
+  ];
+}
+
 export async function keys(app) {
   const on = app.is('hardware_switch_shortcuts');
   const set = read(app.is(SETTING));
@@ -99,8 +114,8 @@ export async function keys(app) {
       app.system?.platform === 'linux' && await shiftRow(app),
       row({ title: t('page_keys') },
         choice(t('page_keys'), Object.entries(PAIRS).map(([value, pair]) => [value, ['-', '=', ...pair].join(' ')]),
-          app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v }))),
-      app.state.voice && voiceRow(app)),
+          app.is('desk_page_keys'), (v) => app.set({ desk_page_keys: v })))),
+    app.state.voice && section(t('voice_input'), voiceRows(app)),
     section(t('keys_set'),
       ACTS.map((act) => settable(app, set, act)),
       h('div', { class: 'row' }, h('div', { class: 'what summary' }, t('keys_set_summary')),

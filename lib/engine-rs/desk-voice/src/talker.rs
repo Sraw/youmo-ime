@@ -1,7 +1,7 @@
 //! What makes words of a talk's sound.
 
 use youmo_desk_voice::fake::Fake;
-use youmo_desk_voice::line::Said;
+use youmo_desk_voice::line::{Manner, Said};
 
 pub enum Did {
     Say(Said),
@@ -11,7 +11,7 @@ pub enum Did {
 
 pub trait Talker {
     /// What the user is told where it cannot.
-    fn begin(&mut self, now_ms: u64) -> Result<(), String>;
+    fn begin(&mut self, manner: Manner, now_ms: u64) -> Result<(), String>;
     fn sound(&mut self, samples: &[i16]);
     /// Nothing more is being said: the rest is to be recognized.
     fn lift(&mut self, now_ms: u64);
@@ -42,7 +42,7 @@ impl MadeUp {
 }
 
 impl Talker for MadeUp {
-    fn begin(&mut self, now_ms: u64) -> Result<(), String> {
+    fn begin(&mut self, _: Manner, now_ms: u64) -> Result<(), String> {
         if self.refuses {
             return Err(REFUSED.into());
         }

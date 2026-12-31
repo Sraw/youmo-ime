@@ -876,7 +876,13 @@ function itself 7–300 ns.
   (`youmo_pack::built::FUN_REFUSED`, the one place that says so). `VOICE=wav` is Windows' real one hearing `%LOCALAPPDATA%\Youmo\say.wav` (16 kHz, one channel, 16 bits), as the
   test machine has no microphone. The settings page puts the voice pack in
   (`desk`'s `manage::voice_pack`: `pack.file`, then `pack.voice`) on the phones' shelf in the packs' folder; what it
-  replaced goes at the next talk, by `youmo-voice`, which alone has its files open.
+  replaced goes at the next talk, by `youmo-voice`, which alone has its files open. How a talk is written (`line::Manner`:
+  the voice settings and whether the field is an address's or a search's) comes with the order to begin. The user's words
+  and the language are the engine's: the process asks (`ask`) and the thread that reads it answers (`desk`'s
+  `voice::language`), so neither waits for the typing; unanswered in 0.9 s, the talk goes on without. The enhanced
+  recognizer has half the computer's cores, four at most, and one on x86: its threads spin at every step till the last is
+  there, and with more of them than cores that are free the words come seconds late. For the same reason they are ahead of
+  other work while the voice is waited for (macOS: USER_INITIATED; Windows: ABOVE_NORMAL).
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
   window's content (`page`), what goes into the field (`reply`, `spaces`, `voice`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says

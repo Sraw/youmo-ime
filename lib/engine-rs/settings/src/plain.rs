@@ -4,6 +4,8 @@ use crate::schema::{COMPUTERS, Check, Kind, SettingDef, Store, TOUCH, TextRule, 
 
 const NOT_IOS: &[&str] = &["android", "ohos"];
 const ANDROID_ONLY: &[&str] = &["android"];
+// the iPhone's keyboard may not have the microphone
+const LISTENS: &[&str] = &["android", "ohos", "windows", "macos", "linux"];
 
 /// [SettingDef::local]: what this install ran, was told, counted or last had open. Every default is in a backup, so
 /// another platform's would run an upgrade's step or the guide again here.
@@ -282,10 +284,10 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("last_other_input_method", Store::App, Kind::Text(TextRule::Free), text(""), TOUCH),
         plain("candidate_reading_last", Store::App, Kind::Text(TextRule::Free), text(""), TOUCH),
         plain("voice_pause_playback", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
-        plain("voice_end_mark", Store::App, Kind::Choice(vec!["Auto", "Keep", "Drop"]), text("Auto"), NOT_IOS),
-        plain("voice_unit_symbols", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
-        plain("voice_sensitivity", Store::App, Kind::Choice(vec!["Normal", "High", "Higher"]), text("Normal"), NOT_IOS),
-        plain("voice_marks_as_spaces", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
+        plain("voice_end_mark", Store::App, Kind::Choice(vec!["Auto", "Keep", "Drop"]), text("Auto"), LISTENS),
+        plain("voice_unit_symbols", Store::App, Kind::Bool, Value::Bool(false), LISTENS),
+        plain("voice_sensitivity", Store::App, Kind::Choice(vec!["Normal", "High", "Higher"]), text("Normal"), LISTENS),
+        plain("voice_marks_as_spaces", Store::App, Kind::Bool, Value::Bool(false), LISTENS),
         plain("voice_board_on", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("voice_board_slots", Store::App, Kind::Text(TextRule::Free), text(""), NOT_IOS),
         plain("voice_board_undo", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),

@@ -21,6 +21,7 @@ youmo-scene = { path = "../scene" }
 youmo-settings = { path = "../settings" }
 youmo-themes = { path = "../themes" }
 youmo-typist = { path = "../typist" }
+youmo-voice = { path = "../voice" }
 youmo-wire = { path = "../wire" }
 youmo-zip = { path = "../zip" }
 
