@@ -691,8 +691,9 @@ def into_a_password(session, by="fcitx5"):
             time.sleep(1.5)
             if own_context:
                 in_front = str(focused())
-                look(f"{session.kind}, {window}: fcitx5 has the program itself, not the shell", "frontend:ibus" in in_front and
-                     "program:gnome-shell" not in in_front, in_front)
+                # GTK may have fcitx5's own module; Qt without it goes through the shell
+                look(f"{session.kind}, {window}: fcitx5 has the program itself, not the shell", "program:gnome-shell" not in in_front
+                     and ("frontend:ibus" in in_front or window != "qt6" and "frontend:dbus" in in_front), in_front)
             above = said(window).partition("|")[0]
             width, height = screen.size
             screen.click(width // 2, height * 3 // 4)
