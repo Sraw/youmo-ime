@@ -300,6 +300,8 @@ def set_up(guest, pack):
     time.sleep(1)
     s.tap("enter")
     s.press("Open")
+    # off the page, where a button under it would say what it is for over the next one
+    s.pointer(5, s.h // 2)
     s.wait("Imported.*", 120)
     s.press("Enable Input Method")
     s.press("Allow", 60)

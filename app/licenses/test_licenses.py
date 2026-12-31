@@ -79,7 +79,8 @@ class LicensesTest(unittest.TestCase):
 
     def test_macos(self):
         rows = self.rows("macos")
-        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "objc2-app-kit:", "uniffi:", "Rust 标准库")
+        self.assertNamed(rows, *(w for d in DATA for w in DATA[d]), "tauri:", "objc2-app-kit:", "uniffi:", "Rust 标准库",
+                         "k2-fsa/sherpa-onnx:", "microsoft/onnxruntime:", "onnxruntime third-party notices:", "ggml-org/llama.cpp:")
         self.assertFalse([n for n in rows if "ClearURLs" in n or "手写识别模型" in n or "webview2" in n])
 
     def test_a_crate_with_no_licence_text_is_no_page(self):

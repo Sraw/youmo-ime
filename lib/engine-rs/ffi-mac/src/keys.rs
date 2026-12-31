@@ -12,6 +12,9 @@ const SUPER: i32 = 1 << 6;
 // X11's VoidSymbol: a key that types nothing but still comes between a Shift and its release
 pub(crate) const OTHER: i32 = 0xff_ffff;
 
+// those that may be the voice key, the right Control and Option
+const VOICE: [i32; 2] = [0xffe4, 0xffea];
+
 /// An `NSEvent` of a key or a modifier.
 #[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
 pub struct Press {
@@ -82,9 +85,16 @@ const MODIFIERS: [Modifier; 8] = [
 ];
 
 /// None: nothing the engine hears of (Caps Lock, 🌐, the keys of a Japanese keyboard that change its input source).
+/// `held`: the modifiers down now by the system, looked at for a modifier alone.
 #[uniffi::export]
-pub fn mac_key(press: Press) -> Option<MacKey> {
-    caught(|| read(&press)).flatten()
+pub fn mac_key(press: Press, held: u64) -> Option<MacKey> {
+    caught(|| {
+        let key = read(&press)?;
+        // The program in front passes its keys on itself: one nobody pressed would open the microphone for it
+        let made_up = VOICE.contains(&key.sym) && !key.up && self::held(key.sym, held) == Some(false);
+        Some(if made_up { MacKey { sym: OTHER, vk: 0, ..key } } else { key })
+    })
+    .flatten()
 }
 
 fn read(press: &Press) -> Option<MacKey> {
@@ -238,7 +248,7 @@ mod tests {
     }
 
     fn key(code: u16, flags: u64, typed: &str, plain: &str) -> MacKey {
-        mac_key(press(code, flags, typed, plain)).unwrap()
+        mac_key(press(code, flags, typed, plain), flags).unwrap()
     }
 
     // `typed` as macOS's own layouts answer UCKeyTranslate
@@ -272,7 +282,7 @@ mod tests {
 
     #[test]
     fn a_shift_is_down_or_up_by_its_own_bit() {
-        let shift = |code, flags| mac_key(Press { modifier: true, ..press(code, flags, "", "") }).unwrap();
+        let shift = |code, flags| mac_key(Press { modifier: true, ..press(code, flags, "", "") }, flags).unwrap();
         let all = |k: MacKey| (k.sym, k.up, k.states);
         assert_eq!(all(shift(56, SHIFT_FLAG | 0x2)), (0xffe1, false, 0));
         assert_eq!(all(shift(60, SHIFT_FLAG | 0x6)), (0xffe2, false, 0));
@@ -282,8 +292,22 @@ mod tests {
         // sent by a program, with no device's bits
         assert_eq!(all(shift(56, SHIFT_FLAG)), (0xffe1, false, 0));
         assert_eq!(all(shift(59, CTRL_FLAG | SHIFT_FLAG | 0x3)), (0xffe3, false, SHIFT));
-        assert_eq!(mac_key(Press { modifier: true, ..press(57, CAPS_FLAG, "", "") }), None);
-        assert_eq!(mac_key(Press { modifier: true, ..press(63, 1 << 23, "", "") }), None);
+        assert_eq!(mac_key(Press { modifier: true, ..press(57, CAPS_FLAG, "", "") }, 0), None);
+        assert_eq!(mac_key(Press { modifier: true, ..press(63, 1 << 23, "", "") }, 0), None);
+    }
+
+    #[test]
+    fn a_voice_key_nobody_holds_is_none() {
+        let sym =
+            |code, flags, held| mac_key(Press { modifier: true, ..press(code, flags, "", "") }, held).unwrap().sym;
+        for (code, flags, key) in [(61, OPTION_FLAG | 0x40, 0xffea), (62, CTRL_FLAG | 0x2000, 0xffe4)] {
+            assert_eq!(sym(code, flags, flags), key);
+            assert_eq!(sym(code, flags, 0), OTHER);
+            // the left one is down
+            assert_eq!(sym(code, flags, OPTION_FLAG | CTRL_FLAG | 0x21), OTHER);
+            assert_eq!(sym(code, 0, 0), key, "let go");
+        }
+        assert_eq!(sym(60, SHIFT_FLAG | 0x4, 0), 0xffe2, "a Shift let go before it is looked at is a tap still");
     }
 
     #[test]
@@ -322,12 +346,12 @@ mod tests {
             assert_eq!((k.sym, k.vk), (sym, vk), "{code}");
         }
         assert_eq!(key(200, 0, "\u{f750}", "").sym, OTHER);
-        assert_eq!(mac_key(press(104, 0, "", "")), None);
+        assert_eq!(mac_key(press(104, 0, "", ""), 0), None);
     }
 
     #[test]
     fn caps_lock_and_a_held_key_are_told() {
-        let k = mac_key(Press { repeat: true, time_ms: 7, ..press(0, CAPS_FLAG, "A", "a") }).unwrap();
+        let k = mac_key(Press { repeat: true, time_ms: 7, ..press(0, CAPS_FLAG, "A", "a") }, 0).unwrap();
         assert_eq!((k.sym, k.states, k.repeat, k.time_ms), ('A' as i32, LOCK, true, 7));
     }
 }

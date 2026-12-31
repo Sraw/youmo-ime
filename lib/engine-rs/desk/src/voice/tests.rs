@@ -353,6 +353,47 @@ fn why_a_talk_ended_stays_while_the_key_is_let_go_and_words_are_taken_and_goes_w
     }
 }
 
+// `said` at once in a talk, the key held or tapped
+fn told(name: &str, held: bool, said: Vec<Said>) -> Room {
+    let mut r = Room::new(name);
+    r.listens.0.borrow_mut().instead = said;
+    if held {
+        r.hold(800)
+    } else {
+        r.tap()
+    }
+    r.pass(300);
+    r
+}
+
+#[test]
+fn a_line_break_or_a_mark_that_turns_text_is_a_space_to_the_field() {
+    let acts = "\n\r\t\u{1b}\u{7f}\u{85}\u{2028}\u{2029}\u{202a}\u{202e}\u{2066}\u{2069}";
+    let (text, plain) = (format!("一{acts}二\u{200d}"), format!("一{}二\u{200d}", " ".repeat(12)));
+    for held in [true, false] {
+        let r = told(&format!("voice-plain-tail-{held}"), held, vec![Said::Tail(text.clone())]);
+        assert_eq!((r.marked.as_str(), r.text()), (plain.as_str(), ""));
+        let r = told(&format!("voice-plain-piece-{held}"), held, vec![Said::Piece(text.clone())]);
+        let (marked, there) = if held { (plain.as_str(), "") } else { ("", plain.as_str()) };
+        assert_eq!((r.marked.as_str(), r.text()), (marked, there));
+        let r =
+            told(&format!("voice-plain-over-{held}"), held, vec![Said::Piece(text.clone()), Said::Over(String::new())]);
+        assert_eq!((r.marked.as_str(), r.text()), ("", plain.as_str()));
+    }
+}
+
+#[test]
+fn a_talk_brings_only_so_many_characters() {
+    let half = || "字".repeat(MOST / 2 + 1);
+    for held in [true, false] {
+        let r = told(&format!("voice-most-{held}"), held, vec![Said::Piece(half()), Said::Tail(half())]);
+        assert_eq!(format!("{}{}", r.text(), r.marked).chars().count(), MOST);
+        let said = vec![Said::Piece(half()), Said::Piece(half()), Said::Piece(half()), Said::Over(String::new())];
+        let r = told(&format!("voice-most-over-{held}"), held, said);
+        assert_eq!((r.text().chars().count(), r.marked.as_str()), (MOST, ""));
+    }
+}
+
 #[test]
 fn another_notice_goes_as_a_talk_begins_and_never_hides_why_it_ended() {
     let mut r = Room::new("voice-over-a-notice");

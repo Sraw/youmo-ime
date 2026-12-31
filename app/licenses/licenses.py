@@ -21,7 +21,8 @@ APPS = {
     "ohos": ("aarch64-unknown-linux-ohos", {ENGINE: ["youmo-engine-ohos"]}, ["harmony/ink/licenses", "harmony/voice/licenses"]),
     "windows": ("x86_64-pc-windows-msvc", {"win": ["youmo-tip", "youmo-engine-win", "youmo-settings-win", "youmo-setup"]},
                 ["win/licenses"]),
-    "macos": ("aarch64-apple-darwin", {"win": ["youmo-settings-win"], ENGINE: ["youmo-engine-mac"]}, []),
+    "macos": ("aarch64-apple-darwin", {"win": ["youmo-settings-win"], ENGINE: ["youmo-engine-mac", "youmo-desk-voice"]},
+              ["harmony/ink/licenses", "harmony/voice/licenses"]),
 }
 # the rules the clipboards of Android and HarmonyOS have
 CLEAR_URLS = "ClearURLs-Rules"
