@@ -164,14 +164,14 @@ public:
         });
     }
 
-    bool secret(const InputContext *ic) const { return of(ic) != nullptr && of(ic)->secret; }
-    bool isPrivate(const InputContext *ic) const { return of(ic) != nullptr && of(ic)->isPrivate; }
-    // whether the text fcitx5 has of it is, or was, a secret or private field's
+    enum class Is { Ordinary, Private, Terminal, Secret };
+    Is is(const InputContext *ic) const { return of(ic) == nullptr ? Is::Ordinary : of(ic)->is; }
+    // whether the text fcitx5 has of it is, or was, of a field not to be read
     bool unread(const InputContext *ic) const { return of(ic) != nullptr; }
 
 private:
     struct Kind {
-        bool secret = false, isPrivate = false;
+        Is is = Is::Ordinary;
         // who said so
         std::string program;
         std::shared_ptr<dbus::ServiceWatcherEntry> gone;
@@ -197,8 +197,7 @@ private:
             focused_.clear();
         } else if (method == "Destroy" && !another) {
             kinds_.erase(path);
-        } else if (method == "SetSurroundingText" && known != kinds_.end() && !known->second.secret &&
-                   !known->second.isPrivate) {
+        } else if (method == "SetSurroundingText" && known != kinds_.end() && known->second.is == Is::Ordinary) {
             // its own at last
             kinds_.erase(known);
         } else if (method == "Set") {
@@ -211,18 +210,20 @@ private:
     }
 
     void told(const std::string &path, dbus::Message &message) {
-        // IBus's: PASSWORD and PIN of the purposes, PRIVATE and HIDDEN_TEXT of the hints
-        constexpr uint32_t PASSWORD = 8, PIN = 9, PRIVATE = 1 << 11, HIDDEN_TEXT = 1 << 12;
+        // IBus's: PASSWORD, PIN and TERMINAL of the purposes, PRIVATE and HIDDEN_TEXT of the hints
+        constexpr uint32_t PASSWORD = 8, PIN = 9, TERMINAL = 10, PRIVATE = 1 << 11, HIDDEN_TEXT = 1 << 12;
         dbus::DBusStruct<uint32_t, uint32_t> said;
         message >> dbus::Container(dbus::Container::Type::Variant, dbus::Signature("(uu)")) >> said >> dbus::ContainerEnd();
         if (!message) {
             return;
         }
         const auto purpose = std::get<0>(said), hints = std::get<1>(said);
-        const bool secret = purpose == PASSWORD || purpose == PIN || (hints & HIDDEN_TEXT) != 0;
-        const bool isPrivate = (hints & PRIVATE) != 0;
+        const Is is = purpose == PASSWORD || purpose == PIN || (hints & HIDDEN_TEXT) != 0 ? Is::Secret
+                      : purpose == TERMINAL                                               ? Is::Terminal
+                      : (hints & PRIVATE) != 0                                            ? Is::Private
+                                                                                          : Is::Ordinary;
         if (kinds_.count(path) == 0) {
-            if (!secret && !isPrivate) {
+            if (is == Is::Ordinary) {
                 return;
             }
             auto &kind = kinds_[path];
@@ -236,12 +237,11 @@ private:
                 });
         }
         auto &kind = kinds_[path];
-        if (kind.secret == secret && kind.isPrivate == isPrivate) {
+        if (kind.is == is) {
             return;
         }
         // an ordinary one now is kept till it has told its own text
-        kind.secret = secret;
-        kind.isPrivate = isPrivate;
+        kind.is = is;
         if (path == focused_) {
             changed_();
         }
@@ -295,7 +295,7 @@ public:
 
     void keyEvent(const InputMethodEntry &, KeyEvent &event) override {
         auto *ic = event.inputContext();
-        if (kinds_.secret(ic)) {
+        if (kinds_.is(ic) == Kinds::Is::Secret) {
             return;
         }
         const Key raw = event.rawKey();
@@ -413,9 +413,10 @@ private:
         const CapabilityFlags address{CapabilityFlag::Url, CapabilityFlag::Email, CapabilityFlag::Digit,
                                       CapabilityFlag::Number, CapabilityFlag::Dialable};
         const auto program = ic->program();
-        const YoumoField field{is.test(CapabilityFlag::Password) || kinds_.secret(ic),
-                               is.test(CapabilityFlag::Sensitive) || kinds_.isPrivate(ic),
-                               is.testAny(address), is.test(CapabilityFlag::Terminal), program.c_str()};
+        const auto told = kinds_.is(ic);
+        const YoumoField field{is.test(CapabilityFlag::Password) || told == Kinds::Is::Secret,
+                               is.test(CapabilityFlag::Sensitive) || told == Kinds::Is::Private, is.testAny(address),
+                               is.test(CapabilityFlag::Terminal) || told == Kinds::Is::Terminal, program.c_str()};
         focused_ = idOf(ic);
         if (youmo_focus(door_, focused_, &field)) {
             leave(ic, !field.secret);

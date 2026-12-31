@@ -716,20 +716,43 @@ def a_password_by_ibuss_hint_alone_is_one(fc):
     other.call("Destroy")
 
 
-@case()
-def nothing_is_kept_of_what_ibus_says_is_private_or_hidden(fc):
+@case(tap=True)
+def nothing_is_kept_of_what_ibus_says_is_private_or_hidden_or_a_terminal(fc):
     t = by_ibus(fc)
     f.pump(4)
     was = fc.learned()
-    for hints, taken in (PRIVATE, "shishi3shijie2"), (HIDDEN, ""), (PRIVATE | HIDDEN, ""):
-        t.kind(0, hints)
+    for purpose, hints, taken in (0, PRIVATE, "shishi3shijie2"), (0, HIDDEN, ""), (0, PRIVATE | HIDDEN, ""), (10, 0, "shishi3shijie2"):
+        t.kind(purpose, hints)
         same(t.type("shishi3shijie2"), taken)
+    holds([c for c in fc.calls() if c.startswith("focus") and c.split()[-1] == "terminal"], "a terminal")
     f.pump(4)
     holds(was and fc.learned() == was, "nothing more")
     t.kind()
     t.type("shijie2women2")
     # 5.0.21 does not say which program it is, so nothing is learned at all
     holds(old() or f.wait(lambda: fc.learned() != was, 15), "learned in an ordinary one")
+
+
+@case()
+def a_terminal_by_ibus_has_the_marks_of_a_shell_and_keeps_its_own_switch(fc):
+    def ours(purpose):
+        """Whether the comma is ours; a half-width one is left to the program."""
+        t.kind(purpose)
+        taken = t.type("ni ,")
+        same(taken[:3], "ni ")
+        return taken[3:] == ","
+
+    def switched():
+        for up in 0, 1 << 30:
+            t.call("ProcessKeyEvent", GLib.Variant("(uuu)", (ord("."), 52, 1 << 2 | up)))
+
+    t = by_ibus(fc)
+    same([ours(10), ours(0)], [False, True])
+    t.kind(10)
+    switched()
+    same([ours(10), ours(0)], [True, True])
+    switched()
+    same([ours(0), ours(10)], [False, True])
 
 
 # ---- the text before the cursor
