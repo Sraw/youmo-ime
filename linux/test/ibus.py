@@ -123,7 +123,7 @@ class Field(f.Field):
             self._insert(self.preedit)
             self.preedit = ""
         if to:
-            # a click, which waits for neither: IBus drops what we say between the two, and gives what comes after to the other
+            # a click, which waits for neither
             self.fcitx.ibus.call("org.freedesktop.IBus", self.path, "org.freedesktop.IBus.InputContext", "FocusOut", None, None,
                                  0, 20000, None, None)
             to.call("FocusIn")
@@ -314,7 +314,12 @@ def leaving_the_field_leaves_what_was_on_show_once(ib):
     for commits in (False, True):
         t, other = both(ib, dict(commits=commits), dict(program="gtk3-im:kate"))
         t.type("nihao")
+        # ours is held till IBus has gone on to the next, where what it says of the one before would go: sooner, IBus drops
+        # it. A second commit is dropped by `outrun` here, so only a build with neither guard is red
+        ours, = programs()
+        os.kill(ours, signal.SIGSTOP)
         t.leave(other)
+        os.kill(ours, signal.SIGCONT)
         f.pump(0.3)
         same((t.text, t.preedit, other.text), ("ni hao", "", ""), f"commits={commits}")
         other.type("ni ")
