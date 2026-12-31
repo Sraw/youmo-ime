@@ -277,14 +277,15 @@ mod win {
         pub fn leave(self) {
             let Place { path, held, file, above } = self;
             drop((held, file));
-            let _ = gone_if_empty(&path);
-            gone(&above);
+            if gone_if_empty(&path).is_ok() {
+                gone(&above);
+            }
         }
     }
 
-    // the innermost first; what has something in it stays
+    // The innermost first, up to one that stays; one that was not made yet is passed over.
     fn gone(folders: &[PathBuf]) {
-        folders.iter().for_each(|f| drop(gone_if_empty(f)));
+        let _ = folders.iter().all(|f| gone_if_empty(f).is_ok() || fs::symlink_metadata(f).is_err());
     }
 
     // The folder truly at `path`, by its handle: by its path a user who has one above could have another's deleted.
@@ -398,6 +399,13 @@ mod win {
             assert_eq!(above, 2);
             Place::open(&deep).unwrap().made_with(above).leave();
             assert!(!root.join("a").exists() && root.exists());
+            let above = Place::make(&deep).unwrap_or_else(|e| panic!("{e:?}")).above();
+            fs::write(root.join(r"a\photo"), "x").unwrap();
+            Place::open(&deep).unwrap().made_with(above).leave();
+            assert!(root.join(r"a\photo").is_file() && !root.join(r"a\b").exists(), "up to the one with a photo");
+            fs::remove_file(root.join(r"a\photo")).unwrap();
+            gone(&[root.join(r"a\b\c"), root.join(r"a\b"), root.join("a")]);
+            assert!(!root.join("a").exists(), "those inside were not made yet");
             fs::create_dir(root.join("a")).unwrap();
             let above = Place::make(&deep).unwrap_or_else(|e| panic!("{e:?}")).above();
             Place::open(&deep).unwrap().made_with(above).leave();
