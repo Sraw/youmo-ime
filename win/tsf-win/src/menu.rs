@@ -181,12 +181,15 @@ mod tests {
             keybd_event(0, 0, KEYBD_EVENT_FLAGS(0), 0);
             let _ = SetForegroundWindow(hidden);
             SetTimer(None, 0, 300, Some(first));
+            // the keys go to whoever is in front: with another there the menu would wait for good
+            let end = SetTimer(None, 0, 5000, Some(away));
             let (mut chosen, mut front) = (None, 0);
             let act = |line| {
                 chosen = Some(line);
                 GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut front));
             };
             choose(None, POINT { x: 300, y: 300 }, None, &[line], act).unwrap();
+            let _ = KillTimer(None, end);
             assert_eq!((chosen, front), (Some(0), std::process::id()));
             DestroyWindow(hidden).unwrap();
         }

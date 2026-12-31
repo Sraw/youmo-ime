@@ -8,4 +8,6 @@ $words = if ($dll) { 'load', "`"$dll`"" } else { , 'made' }
 $p = Start-Process $program -ArgumentList $words -Wait -PassThru -NoNewWindow -RedirectStandardOutput $out
 $said = Get-Content $out -Raw
 "$program $words -> $($p.ExitCode) $said"
-if ($p.ExitCode -ne 0 -or -not $said.StartsWith($kind) -or -not $said.Contains("`"$from")) { throw "not $kind from $from" }
+# Windows on ARM may write the extension in capitals
+$there = $said.IndexOf("`"$from", [StringComparison]::OrdinalIgnoreCase) -ge 0
+if ($p.ExitCode -ne 0 -or -not $said.StartsWith($kind) -or -not $there) { throw "not $kind from $from" }

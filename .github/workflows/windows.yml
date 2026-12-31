@@ -170,6 +170,27 @@ jobs:
         working-directory: win
         run: cargo test --locked --release --no-run -p youmo-tip
 
+      # The ARM64 image signs in to Windows' page of privacy settings, which keeps the front and the keys from every test
+      - name: Put Windows' first page out of the way
+        if: ${{ !cancelled() && steps.tip.outcome == 'success' }}
+        run: |
+          Add-Type -Namespace Youmo -Name Front -MemberDefinition @'
+          [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+          [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+          [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int room);
+          '@
+          foreach ($i in 1..10) {
+            $window = [Youmo.Front]::GetForegroundWindow()
+            $id = [uint32] 0
+            [void] [Youmo.Front]::GetWindowThreadProcessId($window, [ref] $id)
+            $title = [Text.StringBuilder]::new(256)
+            [void] [Youmo.Front]::GetWindowText($window, $title, 256)
+            "in front: '$title' of $((Get-Process -Id $id -ErrorAction SilentlyContinue).Name)"
+            if ("$title" -ne 'Microsoft account') { break }
+            Stop-Process -Id $id -Force -ErrorAction Continue
+            Start-Sleep 2
+          }
+
       # They share the foreground window and the keyboard's state: one at a time. One that hangs is the last named here
       - name: Run the text service's tests
         if: ${{ !cancelled() && steps.tip.outcome == 'success' }}
