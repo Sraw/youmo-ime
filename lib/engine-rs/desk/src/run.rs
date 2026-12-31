@@ -6,7 +6,7 @@ use crate::manage::{About, Answered, Here, Manager, voice_pack};
 use crate::pace::{Pace, Timing};
 use crate::settings::{HABITS, Settings};
 use crate::system::{Again, Computer, System};
-use crate::voice::{Limits, Process, Voice, run_once};
+use crate::voice::{Limits, Process, Voice};
 use crate::{Desk, Shortcuts, errors, voice};
 use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
@@ -40,7 +40,7 @@ const LAST_WORD: Duration = Duration::from_secs(5);
 // the settings program says so again and again while the user is in its window: one that ended says nothing more
 const IN_SETTINGS: Duration = Duration::from_secs(3);
 
-// what has nothing to do ends at once, the first time too once the system lets it start
+// once started; what has nothing to do ends at once
 const RUN_MOST: Duration = Duration::from_secs(10);
 
 const START_AGAIN: Duration = Duration::from_secs(1);
@@ -254,7 +254,7 @@ impl<'a> Work<'a> {
         }
     }
 
-    // Has the program that listens run once ahead of the first talk ([run_once]), where there is a voice pack and a key.
+    // Has the program that listens run once ahead of the first talk ([voice::run_once]), where there is a voice pack and a key.
     // None: it did, or nobody can talk. Nothing waits for it.
     fn runs_listener(&self) -> Option<impl FnOnce() + Send + 'static> {
         if self.listener_ran.load(Ordering::Relaxed) || voice::key(self.computer, &self.settings.voice_key) == 0 {
@@ -265,7 +265,7 @@ impl<'a> Work<'a> {
         Some(move || {
             std::thread::spawn(move || {
                 if voice_pack::ready(&checker, &packs) && !ran.swap(true, Ordering::Relaxed) {
-                    run_once(&listener, RUN_MOST);
+                    (listener.runs_once)(&listener, RUN_MOST);
                 }
             });
         })

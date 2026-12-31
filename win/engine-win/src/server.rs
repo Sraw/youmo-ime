@@ -173,7 +173,13 @@ impl System for Windows {
         }
         let wakes = self.wakes.clone()?;
         // there is none for ARM
-        program.is_file().then_some(Listener { program, args, runs: job::ends_with_us, wakes })
+        program.is_file().then_some(Listener {
+            program,
+            args,
+            runs: job::ends_with_us,
+            runs_once: job::run_once,
+            wakes,
+        })
     }
 
     fn holds(&self) -> Option<fn(i32) -> bool> {

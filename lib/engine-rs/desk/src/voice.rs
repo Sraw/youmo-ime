@@ -5,6 +5,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
+use std::time::Duration;
 
 use serde_json::Value;
 use youmo_desk_voice::ask::Ask;
@@ -521,13 +522,15 @@ pub struct Listener {
     pub args: Vec<String>,
     /// Told of it once it runs, for a system that has it end with the engine by itself.
     pub runs: fn(&std::process::Child),
+    /// [run_once], or the system's own where the standard library's start holds up this process's others.
+    pub runs_once: fn(&Listener, Duration),
     /// To the engine, which may be waiting for a key as something is asked of it.
     pub wakes: Sender<Heard>,
 }
 
 impl Listener {
     pub fn new(program: PathBuf, args: Vec<String>, wakes: Sender<Heard>) -> Listener {
-        Listener { program, args, runs: |_| {}, wakes }
+        Listener { program, args, runs: |_| {}, runs_once: run_once, wakes }
     }
 }
 

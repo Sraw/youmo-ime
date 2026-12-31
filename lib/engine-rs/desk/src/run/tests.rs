@@ -698,7 +698,6 @@ fn an_engine_has_a_voice_where_the_system_can_listen_and_from_its_first_moment()
 
 // Windows looks through a program that never ran, for seconds, in which a talk hears nothing
 #[test]
-#[cfg(unix)]
 fn what_listens_has_run_before_the_first_talk_where_there_is_a_pack_and_a_key() {
     use std::sync::atomic::AtomicUsize;
     static RAN: AtomicUsize = AtomicUsize::new(0);
@@ -707,17 +706,10 @@ fn what_listens_has_run_before_the_first_talk_where_there_is_a_pack_and_a_key() 
         std::thread::sleep(Duration::from_millis(200));
         assert_eq!(RAN.load(Ordering::Relaxed), times, "{when}");
     };
-    let listener = Listener::new(PathBuf::from("/usr/bin/true"), Vec::new(), channel().0);
-    let system = Listens(
-        0.into(),
-        None,
-        Listener {
-            runs: |_| {
-                RAN.fetch_add(1, Ordering::Relaxed);
-            },
-            ..listener
-        },
-    );
+    let mut system = listens();
+    system.2.runs_once = |_, _| {
+        RAN.fetch_add(1, Ordering::Relaxed);
+    };
     let (data, _) = with_pack("engine-voice-ahead");
     let starts = || Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
     let ask = |work: &mut Work<'_>, ask: Json| {
@@ -754,6 +746,46 @@ fn what_listens_has_run_before_the_first_talk_where_there_is_a_pack_and_a_key() 
     drop(work);
     let _work = starts();
     ran(3, "another engine may have another program");
+}
+
+#[test]
+fn what_listens_may_hang_as_it_is_run_ahead_and_no_key_nor_an_import_waits() {
+    static HANGS: AtomicBool = AtomicBool::new(false);
+    static GO_ON: AtomicBool = AtomicBool::new(false);
+    let mut system = listens();
+    system.2.runs_once = |_, _| {
+        HANGS.store(true, Ordering::Relaxed);
+        assert!(comes(|| GO_ON.load(Ordering::Relaxed)));
+        HANGS.store(false, Ordering::Relaxed);
+    };
+    let (data, _) = with_pack("engine-voice-hangs");
+    let mut work = Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
+    let ask = |work: &mut Work<'_>, ask: Json| {
+        let (reply, answer) = channel();
+        assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
+        said(answer.recv().unwrap())
+    };
+    let file = data.join("voice.youmopack");
+    std::fs::write(&file, voice_file(PackKind::Voice.engine(), VOICE_MIN_VERSION, VOICE_FORMAT, b"one")).unwrap();
+    let read = ask(&mut work, json!({"do": "pack.file", "path": file}));
+    ask(&mut work, json!({"do": "pack.voice", "token": read["token"]}));
+    assert!(comes(|| HANGS.load(Ordering::Relaxed)));
+    // another engine finds the pack there as it starts
+    let mut work = Work::new(&system, setup(&data).into(), &mut |_| {}).unwrap();
+    ask(&mut work, json!({"do": "state"}));
+    let desk = work.desk.as_mut().unwrap();
+    let mut seq = 0;
+    let mut say = |request| {
+        seq += 1;
+        desk.hear(1, false, &Envelope { seq, expires_ms: u64::MAX, request }, seq, |_| true)
+    };
+    say(Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+    say(Request::Focus { context: Some(1), field: Field::default() });
+    let key = Key { sym: 'n' as i32, ..Key::default() };
+    let Some(Answer::Shown(shown)) = say(Request::Key { context: 1, key }) else { panic!("no answer") };
+    assert_eq!(shown.preedit, "n");
+    assert!(HANGS.load(Ordering::Relaxed), "all that while it hung");
+    GO_ON.store(true, Ordering::Relaxed);
 }
 
 // the questions come by a thread of the process's, and the engine answers no thread but its own

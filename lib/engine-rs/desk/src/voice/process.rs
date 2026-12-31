@@ -274,16 +274,13 @@ fn write(listener: &Listener, limits: Limits, shared: &Arc<Shared>, lines: &Rece
     }
 }
 
-/// The program run once with nothing to do, which it says and ends; back once it is gone, for a thread of its own. A system
-/// looks through one that never ran before it lets it start, Windows for seconds, and a talk hears nothing till then.
+/// The program run once with nothing to do, which it says and ends, for `most` at most once it has started; back once it is
+/// gone, for a thread of its own. A system looks through one that never ran before it lets it start, Windows for seconds,
+/// and a talk hears nothing till then.
 pub fn run_once(listener: &Listener, most: Duration) {
     let mut command = Command::new(&listener.program);
     command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    // no window, and behind what the user does
-    #[cfg(windows)]
-    std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000 | 0x4000);
     let Ok(mut child) = command.spawn() else { return };
-    (listener.runs)(&child);
     let until = Instant::now() + most;
     while matches!(child.try_wait(), Ok(None)) {
         if Instant::now() >= until {
