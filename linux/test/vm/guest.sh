@@ -186,12 +186,13 @@ END
     ;;
   put)
     # youmo and what joins it to the framework told, of the files there
-    files=("$2"/{youmo,"${3:-fcitx5}"-youmo}[-_]*)
     case $(. /etc/os-release && echo "$ID ${ID_LIKE:-}") in
-      *fedora* | *suse*) quiet rpm -U --nosignature --oldpackage --replacepkgs "${files[@]}" ;;
-      *arch*) quiet pacman -U --noconfirm "${files[@]}" ;;
-      *) quiet apt-get install -y --allow-downgrades "${files[@]}" ;;
+      *fedora* | *suse*) ends=rpm how='rpm -U --nosignature --oldpackage --replacepkgs' ;;
+      *arch*) ends='pkg.tar.*' how='pacman -U --noconfirm' ;;
+      *) ends=deb how='apt-get install -y --allow-downgrades' ;;
     esac
+    # shellcheck disable=SC2086
+    quiet $how "$2"/{youmo,"${3:-fcitx5}"-youmo}[-_]*.$ends
     ;;
   session)
     case $2 in

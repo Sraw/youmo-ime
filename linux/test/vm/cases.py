@@ -252,7 +252,7 @@ def said(window):
 
 
 def focused():
-    if guest("pgrep -x fcitx5 || true"):
+    if guest("command -v fcitx5 || true"):
         return inside("focused")
     # IBus tells nobody
     time.sleep(3)
@@ -578,8 +578,8 @@ def told_by_docs(chapter):
     return re.findall(r"`(sudo [^`]+)`", row), page
 
 
-def put_in(session, commands, there):
-    """Those commands typed in the terminal; `there`: files that are in then."""
+def put_in(session, case, commands, there):
+    """Those commands typed in the terminal; `there`: a file that is in then."""
     family = os.environ["ROW"]
     terminal(session)
     # slow the first time, and what is typed too early is lost
@@ -596,8 +596,8 @@ def put_in(session, commands, there):
             until(lambda: not guest("pgrep -x 'apt|dnf|dnf5|zypper|pacman' || true"), 900, 3)
         time.sleep(4)
     done = guest(f"command -v youmo-settings && ls {there} || true")
-    screen.shot("first-commands")
-    look("first: put in by the commands of the docs", len(done.split()) == 2, *commands)
+    screen.shot(f"{case}-commands")
+    look(f"{case}: put in by the commands of the docs", len(done.split()) == 2, *commands)
     # GNOME's older one is not the program that was started
     screen.type("exit\n")
     stop("terminal")
@@ -610,7 +610,7 @@ def first(session):
     commands += AFTER.get(os.environ["ROW"], [])
     if session.gnome and guest('. /etc/os-release; echo "$ID $VERSION_ID"') == "ubuntu 26.04":
         commands.append(re.search(r"`(mkdir [^`]*/autostart/)`", page)[1])
-    put_in(session, commands, "/usr/share/fcitx5/addon/youmo.conf")
+    put_in(session, "first", commands, "/usr/share/fcitx5/addon/youmo.conf")
     if session.gnome:
         site = "https://extensions.gnome.org"
         shell = re.search(r"\d+", guest("gnome-shell --version"))[0]
@@ -673,66 +673,89 @@ def by_ibus(session, when):
                 time.sleep(2)
         screen.type("nihao ")
         time.sleep(1.5)
-        screen.shot(f"ibus-{when}-{window}".replace(" ", "-"))
+        screen.shot(f"ibus-{when}-{window}")
         look(f"{session.kind}, IBus, {when}, {window}: typed", said(window) == "你好", repr(said(window)))
         stop("window")
+
+
+def running():
+    """Ours that run, the program of each by its number."""
+    # it knows fifteen letters of a name; what a program is, the engine tells root alone
+    lines = guest("for p in $(pgrep -u $(id -u) -x 'youmo-engine|ibus-engine-you'); do echo $p $(sudo readlink /proc/$p/exe); done")
+    return {number: program for number, _, program in (line.partition(" ") for line in lines.splitlines())}
 
 
 def ibus(session):
     """The same of ibus-youmo, where there is no fcitx5 yet. Its place in GNOME's list is given it by gsettings: the system's
     own window for that is another's."""
     guest("! command -v youmo-settings && ! command -v fcitx5")
-    put_in(session, told_by_docs("### 用 IBus")[0], "/usr/share/ibus/component/youmo.xml")
-    session.again()
     sources = "gsettings {} org.gnome.desktop.input-sources sources"
     before = desk(sources.format("get"))
-    page = told()
-    look("IBus: only not on yet, and no pack", page == ["off"], page)
-    desk(sources.format("set") + """ "[('xkb', 'us'), ('ibus', 'youmo')]\"""")
-    read = inside("ask", json.dumps({"do": "pack.file", "file": PACK}))
-    inside("ask", json.dumps({"do": "pack.use", "token": read["token"]}))
-    time.sleep(3)
-    look("IBus: nothing is wrong once it is on", told() == [], told())
-    start("settings", "youmo-settings")
-    until(settings_pid, 20)
-    time.sleep(6)
-    screen.shot("ibus-settings")
-    guest("pkill -x youmo-settings; true")
-    by_ibus(session, "first")
-    session.restarted()
-    by_ibus(session, "restarted")
-    put("again", "ibus")
-    desk("ibus restart")
-    time.sleep(8)
-    by_ibus(session, "upgraded")
-    desk(sources.format("set") + " " + shlex.quote(before))
-    taken_out(session, "ibus")
-    # what comes after begins with nothing
-    guest("mv ~/.local/share/youmo ~/of-ibus")
+    try:
+        put_in(session, "ibus", told_by_docs("### 用 IBus")[0], "/usr/share/ibus/component/youmo.xml")
+        session.again()
+        page = told()
+        look("ibus: only not on yet", page == ["off"], page)
+        desk(sources.format("set") + """ "[('xkb', 'us'), ('ibus', 'youmo')]\"""")
+        answer = inside("pack", PACK)
+        look("ibus: the text pack taken in", "error" not in answer, answer)
+        time.sleep(3)
+        look("ibus: nothing is wrong once it is on", told() == [], told())
+        start("settings", "youmo-settings")
+        until(settings_pid, 20)
+        time.sleep(6)
+        screen.shot("ibus-settings")
+        guest("pkill -x youmo-settings; true")
+        by_ibus(session, "first")
+        session.restarted()
+        by_ibus(session, "restarted")
+        version = "dpkg-query -W -f '${Version}' ibus-youmo 2>/dev/null || rpm -q ibus-youmo 2>/dev/null || pacman -Q ibus-youmo-bin"
+        old, was = guest(version), running()
+        put("again", "ibus")
+        by_ibus(session, "upgraded")
+        desk("ibus restart")
+        time.sleep(8)
+        by_ibus(session, "begun-anew")
+        now = guest(version)
+        look("ibus: the later version is in", old != now, old, now)
+        new = until(lambda: len(r := running()) == 2 and not was.keys() & r.keys() and "deleted" not in str(r) and r, 30)
+        look("ibus: both programs are the later ones", len(was) == 2 and new, was, new or running())
+    finally:
+        # what comes after begins with nothing, however far this came
+        desk(sources.format("set") + " " + shlex.quote(before))
+        taken_out(session, "ibus")
+        guest("rm -rf ~/of-ibus; ! test -d ~/.local/share/youmo || mv ~/.local/share/youmo ~/of-ibus")
 
 
 def taken_out(session, framework):
-    """By the docs' commands, and what is left once one was out and in: what had it open has it till then."""
+    """By the docs' commands; what had it open has it till one was out and in."""
+    names = f"youmo {framework}-youmo", f"youmo-bin {framework}-youmo-bin"
+    files = guest(f"{{ dpkg -L {names[0]} || rpm -ql {names[0]} || pacman -Qlq {names[1]}; }} 2>/dev/null | "
+                  "while read -r f; do ! test -f \"$f\" || echo \"$f\"; done").splitlines()
+    if not files:
+        look(f"{framework}: there to be taken out", False)
+        return
+    # what it still had to write
+    time.sleep(5)
+    words = inside("learned")
     done, _ = told_by_docs("## 卸载")
     for command in done:
-        guest(command.replace("fcitx5-youmo", f"{framework}-youmo") + (" --noconfirm" if "pacman" in command else " -y"), seconds=300)
-    left = guest("ls -d /usr/bin/youmo* /usr/libexec/youmo /usr/share/youmo /usr/share/fcitx5/*/youmo* "
-                 "/usr/share/ibus/component/youmo* 2>/dev/null || true")
-    kept = guest("ls ~/.local/share/youmo 2>/dev/null || true")
-    look(f"{framework}: taken out by the commands of the docs", done and not left, *done, left)
-    look(f"{framework}: the user's words are left", kept, repr(kept))
+        guest(command.replace("fcitx5-youmo", f"{framework}-youmo") + (" --noconfirm" if "pacman" in command else " -y"),
+              seconds=300)
+    left = guest("while read -r f; do ! test -e \"$f\" || echo \"$f\"; done", "\n".join(files) + "\n").splitlines()
+    look(f"{framework}: taken out by the commands of the docs", done and len(files) > 9 and not left, *done, len(files), left)
+    look(f"{framework}: the user's words are left", words and inside("learned") == words, len(words))
     session.again()
-    # of a longer name it knows fifteen letters
-    look(f"{framework}: nothing of it runs", not guest("pgrep -u $(id -u) -x 'youmo-engine|ibus-engine-you' || true"))
+    opened("gtk4")
+    screen.type("nihao ")
+    time.sleep(1.5)
+    look(f"{framework}: the keyboard is as before", said("gtk4") == "nihao ", repr(said("gtk4")))
+    look(f"{framework}: nothing of ours runs", not running(), running())
+    stop("window")
 
 
 def removed(session):
     taken_out(session, "fcitx5")
-    opened("gtk4")
-    screen.type("nihao ")
-    time.sleep(1.5)
-    look(f"{session.kind}: the keyboard is as before", said("gtk4") == "nihao ", repr(said("gtk4")))
-    stop("window")
 
 
 def without(session):
@@ -821,15 +844,15 @@ def upgraded(session):
 
 
 def refused():
-    """What SELinux had against us since the start; that it was looking is held too."""
+    """What SELinux had against us since the machine is there; that it was looking is held too."""
     enforces = perhaps("getenforce")
     if os.environ["ROW"] == "Fedora":
         look("SELinux enforces", enforces == "Enforcing", enforces)
     if enforces != "Enforcing":
         return
     look("SELinux writes what it refuses", perhaps("systemctl is-active auditd") == "active")
-    all_ = guest("sudo ausearch -m avc,user_avc,selinux_err -ts boot 2>&1 || true")
-    ours_ = [line for line in all_.splitlines() if re.search("youmo|fcitx", line, re.I)]
+    all_ = guest("sudo ausearch --input-logs -m avc,user_avc,selinux_err 2>&1 || true")
+    ours_ = [line for line in all_.splitlines() if re.search("youmo|fcitx|ibus-engine-you", line, re.I)]
     look("SELinux refuses us nothing", not ours_ and ("<no matches>" in all_ or "type=" in all_), "\n".join(ours_ or [all_])[-1500:])
 
 
@@ -838,17 +861,22 @@ def main(names):
     if "without" in names and "gnomex11" not in names or not kinds:
         sys.exit("without is gnomex11's, and first a session's: name one")
     is_first = "first" in names
+    if "ibus" in names and not (is_first and kinds[0].startswith("gnome")):
+        sys.exit("ibus comes before first, on GNOME")
     for kind in kinds:
         cases = [switched, copied, given, menu_alone, ours, killed, upgraded, typed, out_and_in]
         # by name: these alone
-        cases = [case for case in [*cases, removed] if case.__name__ in names] or cases
+        named = [case for case in cases if case.__name__ in names]
+        cases = named or ([] if "removed" in names else cases)
+        if "removed" in names and kind == kinds[-1]:
+            cases.append(removed)
         if kind == "gnomex11" and "without" in names:
             cases.insert(-1, without)
         if is_first:
             cases.insert(0, first)
         elif kind == "plasma":
             cases.insert(0, by_kwin)
-        if "ibus" in names and kind.startswith("gnome") and is_first:
+        if "ibus" in names and kind == kinds[0]:
             cases.insert(0, ibus)
         session = None
         for case in (None, *cases):

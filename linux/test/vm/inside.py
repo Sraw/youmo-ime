@@ -4,6 +4,7 @@
   tray <words>   that line of the menu under fcitx5's icon in the desktop's own tray clicked
   learned        a sum for each file the engine keeps
   ask <JSON>     the settings program's own door (ask.rs)
+  pack <file>    a text pack taken in there
   scale <n> <session>    GNOME's, or Cinnamon's, which has it from there"""
 import hashlib
 import json
@@ -58,6 +59,17 @@ def ask(what):
     return json.loads(subprocess.run(["/tests/ask"], input=what + "\n", capture_output=True, text=True, timeout=60).stdout)
 
 
+def pack(path):
+    # what is read of it is let go with the program that read it
+    with subprocess.Popen(["/tests/ask"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as one:
+        def said(**what):
+            one.stdin.write(json.dumps(what) + "\n")
+            one.stdin.flush()
+            return json.loads(one.stdout.readline())
+        read = said(do="pack.file", file=path)
+        return said(do="pack.use", token=read["token"]) if "token" in read else read
+
+
 def scale(n, session):
     whose = "cinnamon.Muffin" if session == "cinnamon" else "gnome.Mutter"
     at = (f"org.{whose}.DisplayConfig", f"/org/{whose.replace('.', '/')}/DisplayConfig", f"org.{whose}.DisplayConfig")
@@ -68,5 +80,5 @@ def scale(n, session):
         serial, 1, [(0, 0, float(n), 0, True, [(about[0], mode, {})])], {})))
 
 
-ASKED = {"focused": focused, "tray": tray, "learned": learned, "ask": ask, "scale": scale}
+ASKED = {"focused": focused, "tray": tray, "learned": learned, "ask": ask, "pack": pack, "scale": scale}
 print(json.dumps(ASKED[sys.argv[1]](*sys.argv[2:])))
