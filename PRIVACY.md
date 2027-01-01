@@ -85,7 +85,7 @@
 程序不联网。安装和卸载时要管理员密码，平常打字和设置不用。还没有语音输入，不用麦克风。不读剪贴板。
 
 - 设置、学到的词和文字包都在 `~/.local/share/youmo` 里（设了 `XDG_DATA_HOME` 的在那里面），同一台电脑上每个用户各有一份，别的用户读不了。
-- 程序说明是密码框的，按键原样交给程序，不学，也不读框里的字；说明是无痕窗口的，打的字不学，也不读光标前的文字。认得出的终端也一样不学、不读。程序或桌面没有告诉输入法的，幽默认不出来，打的字可能会学，比如用 IBus 时 Konsole 这类终端。
+- 程序说明是密码框的，按键原样交给程序，不学，也不读框里的字；说明是无痕窗口的，打的字不学，也不读光标前的文字。认得出的终端也一样不学、不读。程序或桌面没有告诉输入法的，幽默认不出来，打的字可能会学，比如用 IBus 时 Konsole 这类终端。浏览器的无痕窗口也常常没有告诉输入法，在那里打的字可能会学。
 - 设置窗口用系统的 WebKitGTK 显示，网页是程序自带的，打不开别的网址，也不在硬盘上留网页数据；在里面打的字不学。点下载按钮时，由你的浏览器打开下载页。首页会看一下系统的版本、桌面和输入法框架的设置，告诉你还缺什么。
 - 你在设置里打开「单按 Shift 由幽默管」或「让候选窗用幽默的主题」时，会改 fcitx5 的设置，原来的记在上面那个文件夹里，关掉时还原；主题另放在 `~/.local/share/fcitx5/themes` 里。
 - 引擎出错时在系统的日志里记下：出了什么错、在程序的哪一处，没有打过的字。引擎和设置程序崩溃时，不留带内存内容的转储。只有内部测试版（版本号带 `test`）另外记日志，在 `~/.local/state/youmo/logs`：时间、长短和错误，没有打过的字、候选和词。
@@ -212,7 +212,7 @@ The program does not go online. Installing and removing it needs an administrato
 The program does not go online. Installing and removing it needs an administrator's password; typing and the settings do not. It has no voice typing yet and does not use the microphone. It does not read the clipboard.
 
 - The settings, learned words and text pack are in `~/.local/share/youmo` (in `XDG_DATA_HOME` where that is set), apart for each user of the computer and closed to the others.
-- In a field the program says is a password's, keys go to the program as they are; nothing is learned and the field's text is not read. In one it says is a private window's, what you type is not learned and the text before the cursor is not read; the same goes for the terminals it can recognise. Where the program or the desktop does not tell the input method, it cannot know, and what you type may be learned, as in Konsole and terminals like it with IBus.
+- In a field the program says is a password's, keys go to the program as they are; nothing is learned and the field's text is not read. In one it says is a private window's, what you type is not learned and the text before the cursor is not read; the same goes for the terminals it can recognise. Where the program or the desktop does not tell the input method, it cannot know, and what you type may be learned, as in Konsole and terminals like it with IBus. A browser's private windows often do not tell it either, and what you type there may be learned.
 - The settings window is shown by the system's WebKitGTK. Its page comes with the program, can open no other address and leaves no web data on the disk; what you type in it is not learned. The download buttons open the download page in your browser. The first page looks at the system's version, the desktop and how the input method framework is set up, to tell you what is missing.
 - When you turn on 「单按 Shift 由幽默管」 (Shift alone is Youmo's) or 「让候选窗用幽默的主题」 (Youmo's theme for the candidate window), it changes fcitx5's settings, notes what they were in the folder above and puts them back when you turn it off; the theme itself is in `~/.local/share/fcitx5/themes`.
 - When the engine fails, it is noted in the system's log: what failed and where in the program, never what was typed. A crash of the engine or the settings program leaves no dump of its memory. Only internal test versions (with `test` in the version) also keep a log of their own, in `~/.local/state/youmo/logs`: times, lengths and errors, never what was typed, candidates or words.
