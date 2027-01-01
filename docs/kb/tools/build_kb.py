@@ -193,7 +193,9 @@ def settings():
             default = next((t for v, t in opts if v == str(d)), "") if d is not None else ""
         out.append({"id": id_, "key": key, "kind": kind, "title": user_title(title), "summary": summary_, "path": path,
                     "keywords": [k for k in keywords.split("|") if k], "default": default,
-                    "options": list(dict.fromkeys(t for _, t in opts)), "platforms": spec.get("platforms", [])})
+                    "options": list(dict.fromkeys(t for _, t in opts)),
+                    # the schema names the computers too: counted in, a setting the iPhone lacks looked like one everybody has
+                    "platforms": [p for p in spec.get("platforms", []) if p in AVAIL_PLATFORMS]})
     return out
 
 
