@@ -5,8 +5,8 @@
 答：安卓（Android 10 以上、64 位 ARM 手机）：在 GitHub Releases 最新版页面下面的附件里下两个文件：安装包 youmo-<版本>.apk 和文字包 youmo-text-v<N>.youmopack；先装安装包，再打开应用在 设置 → 资源包 导入文字包。要语音输入再下一个语音包（youmo-voice-basic 或更准的 youmo-voice-enhanced，二选一）同样导入。0.8.1 起不再有 -text.zip（文字版）、-voice.zip（语音版）两个合在一起的压缩包，0.8.0 及以前的页面上还有。从 Google Play 装的，文字包由 Play 自动装好，不用另外下。
 鸿蒙：HarmonyOS 6.0 以上的手机，已在华为应用市场上架（中国大陆）：在应用市场搜「幽默输入法」，或打开 https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo 安装；0.8.0 起文字包随应用自带，装好就能打字，不用下载和导入（0.7.3 要在 App 首页自己导入，更新到 0.8.0 就不用了，以前导入的会自动删掉）。GitHub 上的 youmo-harmony-…-unsigned.zip 没有签名，不能直接装到手机上，给会自己签名的人用。
 iPhone：iOS 15 以上，已在中国大陆以外的 App Store 上架，免费：用这些地区的 Apple ID 打开 https://apps.apple.com/app/id6850463436 安装。中国大陆还没上架，大陆的 Apple ID 暂时装不了。
-Windows：电脑版还没有可以下载的版本；Windows 版在做，做到能用时先出测试版。
-文档：getting-started.md#下载什么 platforms.md#现在能不能用 play.md#安装和文字包
+Windows、macOS、Linux：公开测试版（beta），在 GitHub 的 v0.8.1 发布页下载：Windows 11（Intel、AMD 处理器）、macOS 14 以上（Apple 芯片）、Linux。
+文档：getting-started.md#下载什么 platforms.md#现在能不能用 play.md#安装和文字包 platforms.md#windows-测试版 macos.md#安装 linux.md#安装
 
 ## 资源包是什么，怎么导入
 问法：资源包怎么导入；youmopack 是什么；装好了打不了字，提示需要导入文字包；数据包；语音包怎么导入

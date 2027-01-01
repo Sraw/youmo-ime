@@ -223,7 +223,7 @@ def platform_versions():
         if os.path.exists(os.path.join(ROOT, "ios", "project.yml")):
             out["ios"] = m.group(1)
     for plat, path, pat in (("ohos", "harmony/AppScope/app.json5", r'"versionName":\s*"([^"]+)"'),
-                            ("windows", "windows/Cargo.toml", r'^version\s*=\s*"([^"]+)"')):
+                            ("windows", "win/Cargo.toml", r'^version\s*=\s*"([^"]+)"')):
         p = os.path.join(ROOT, path)
         if os.path.exists(p):
             m = re.search(pat, open(p, encoding="utf-8").read(), re.M)
@@ -361,8 +361,10 @@ def synonyms():
     return [(r[0], r[1]) for r in tsv("synonyms.tsv")]
 
 
-def linked_sections(name, secs, limit=3):
+def linked_sections(name, secs, limit=2):
     """Sections that name it in bold, as docs name a menu item or button; else those that mention it at all."""
+    # the old anchors of a page's moved sections: they only say where it went
+    secs = [s for s in secs if s["title"] != "搬到别页的内容"]
     bold = [s["id"] for s in secs if f"**{name}**" in s["text"]]
     if bold:
         return bold[:limit]
