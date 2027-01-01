@@ -4,7 +4,7 @@
 
 ## 隐私政策
 
-本政策适用于幽默输入法的 Android 版（GitHub 上发布的和 Google Play 上的）、鸿蒙（HarmonyOS）版、iOS 版（从 0.8.0 开始），以及测试中的 Windows 版。
+本政策适用于幽默输入法的 Android 版（GitHub 上发布的和 Google Play 上的）、鸿蒙（HarmonyOS）版、iOS 版（从 0.8.0 开始），以及测试中的 Windows 版、Mac 版和 Linux 版。
 
 你打的字、说的话、学到的词和剪贴板内容，幽默输入法都不收集，也不上传给我们或任何第三方。各个版本自己都不联网，不含广告、统计或崩溃上报；除了 Google Play 版，也不发通知、不含第三方 SDK。Google Play 版的文字包由 Google Play 下载，为此带着 Google 的一个下载库，见 [Google Play 版](#google-play-版)。
 
@@ -77,25 +77,37 @@
 
 - **麦克风**：导入了语音包、第一次用语音键（默认是右 Option）说话时，由系统询问。只在说话时录音：按住语音键到松开；或短按一下，到再按一下、打字、换到别的输入框为止。松开或再按一下以后，最多再录 1 秒，把最后一个字听完。60 秒没听到说话、说满 10 分钟，也会停。密码框里不录。语音在这台 Mac 上识别，录音只在内存里用，不保存、不发送。
 - 设置、学到的词、文字包和语音包都在 `~/Library/Application Support/Youmo` 里，同一台 Mac 上每个用户各有一份。
-- 引擎出错时在系统的日志里记一行：出了什么错、在程序的哪一处，没有打过的字，也没有说过的话。
-- 下面说 Windows 版只读光标前的文字、不记邮箱地址，Mac 版也这样。卸载时默认留下学到的词和短语，勾选「学到的词和短语也删除」才全删。
+- 引擎出错时在系统的日志里记下：出了什么错、在程序的哪一处，没有打过的字，也没有说过的话。
+- 卸载时默认留下学到的词和短语，勾选「学到的词和短语也删除」才全删。
+
+### Linux（测试版）
+
+程序不联网。安装和卸载时要管理员密码，平常打字和设置不用。还没有语音输入，不用麦克风。不读剪贴板。
+
+- 设置、学到的词和文字包都在 `~/.local/share/youmo` 里（设了 `XDG_DATA_HOME` 的在那里面），同一台电脑上每个用户各有一份，别的用户读不了。
+- 程序说明是密码框的，按键原样交给程序，不学，也不读框里的字；说明是无痕窗口的，打的字不学，也不读光标前的文字。认得出的终端也一样不学、不读。程序或桌面没有告诉输入法的，幽默认不出来，打的字可能会学，比如用 IBus 时 Konsole 这类终端。
+- 设置窗口用系统的 WebKitGTK 显示，网页是程序自带的，打不开别的网址，也不在硬盘上留网页数据；在里面打的字不学。点下载按钮时，由你的浏览器打开下载页。首页会看一下系统的版本、桌面和输入法框架的设置，告诉你还缺什么。
+- 你在设置里打开「单按 Shift 由幽默管」或「让候选窗用幽默的主题」时，会改 fcitx5 的设置，原来的记在上面那个文件夹里，关掉时还原；主题另放在 `~/.local/share/fcitx5/themes` 里。
+- 引擎出错时在系统的日志里记下：出了什么错、在程序的哪一处，没有打过的字。引擎和设置程序崩溃时，不留带内存内容的转储。只有内部测试版（版本号带 `test`）另外记日志，在 `~/.local/state/youmo/logs`：时间、长短和错误，没有打过的字、候选和词。
+- 你按的键先经过 fcitx5 或 IBus 才到幽默。它们是别的程序，不归我们管；它们或正在打字的程序自己崩溃时，系统留下的崩溃报告里可能有当时正在打的字。
+- 卸载时学到的词、设置和文字包都留下；不要了，自己删掉 `~/.local/share/youmo`，用过内部测试版的还有 `~/.local/state/youmo`。「单按 Shift 由幽默管」和「让候选窗用幽默的主题」开着的，卸载前先在设置里关掉：卸载时不会还原 fcitx5 的设置，主题也会留下。
 
 ### 各个版本都一样
 
 - 词典和模型在你自己导入的资源包（文字包）里；iPhone 版和鸿蒙版（0.8.0 起）的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的、或从别的应用里用幽默打开的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
 - 拼音解码、句子模型以及其他输入方式的识别都在你的设备上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在你的设备上这个应用自己的存储空间里。
-- 为了按前文给出更准的候选，引擎会读输入框里光标前后的文字（Windows 版只读光标前的），和你打的字一样只在你的设备上处理。密码框等敏感输入框里的字不拿来选词，也不学。复制、剪切、清除这类命令会读选中的字，没选中时读整个输入框；安卓上移动光标时，会读光标旁边的字来判断是不是到头了，密码框里也一样，只用来判断，不存、不写进日志。在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
-- 在邮箱框里打过的完整邮箱地址会记在你的设备上（Windows 版没有），下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 通用输入 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
+- 为了按前文给出更准的候选，引擎会读输入框里光标前后的文字（Windows、Mac、Linux 版只读光标前的），和你打的字一样只在你的设备上处理。密码框等敏感输入框里的字不拿来选词，也不学。复制、剪切、清除这类命令会读选中的字，没选中时读整个输入框；安卓上移动光标时，会读光标旁边的字来判断是不是到头了，密码框里也一样，只用来判断，不存、不写进日志。在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
+- 在邮箱框里打过的完整邮箱地址会记在你的设备上（Windows、Mac、Linux 版没有），下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 通用输入 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储，鸿蒙和 iPhone 还有日志），这些数据才会写成文件，存到你选的位置。
-- 卸载应用会删除它的全部数据；Windows 版卸载时默认留下，勾选「同时删除……」才删。
+- 卸载应用会删除它的全部数据；电脑上不一样：Windows 版默认留下，勾选「同时删除……」才删；Mac 版默认留下学到的词和短语，勾选「学到的词和短语也删除」才全删；Linux 版都留下，要自己删。
 - 应用商店（Google Play、华为应用市场、App Store）自己会统计安装和崩溃的数据给开发者看；那是商店按它们自己的隐私政策做的，不是应用收集或发送的。
 
 本政策如有变动，会在这个文件里更新。
 
 ## 用户权利
 
-幽默输入法存在你的手机或电脑上的只有这些：设置（连同按键和工具栏的安排、语音写法、各种提示出过没有这类小记录）；学到的词、词频和前后搭配；你加的、固定的、往后排的、屏蔽的词，选了不再联想的搭配，不再自动改的英文词；导入的词库和码表，自定义短语、常用词和快速输入；记住的邮箱地址，和各个网址、邮箱后缀用过几次；最近用过的表情和符号；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份；从备份恢复后，被换下的旧数据留 7 天，供「撤销上次恢复」用（学习备份恢复前另存的那份供「退回恢复前」用，留到下次恢复或清空学到的）；测出来的这台设备跑语音识别的快慢；鸿蒙版上一次语音识别的记录：时长、用时、线程、处理器频率、电源模式、温度这些，没有说的内容；鸿蒙版的日志：出了什么事、什么时候，每次进输入框的时间和框的种类（输入类型、回车键类型这类编号），没有你打的字、词、剪贴板内容，也没有是哪个应用，键盘和 App 各最多留约 256 KiB，满了丢掉最旧的；引擎出错的记录，另外一个文件，每次只记出错在程序的哪一处，最多约 128 KiB；打开「编辑器信息检查器」时（默认关），最近一个输入框的说明：所在应用的包名和页面名、输入框的提示文字、上面那些编号，和这个框的其他技术属性（窗口方式、窗口和屏幕的编号这类），只留最近一个，密码框不记；iPhone 版的日志（0.8.1 起）：出了什么事、什么时候，只有事情的名字、错误代码和数字，打开「详细记录日志」后（默认关）还有引擎更细的步骤，和每次进输入框的时间、框的种类（键盘类型、回车键类型这类编号），没有你打的字、词、剪贴板内容，也没有是哪个应用，键盘和 App 各最多留约 256 KiB，满了丢掉最旧的，键盘的只在打开「允许完全访问」时才记；iPhone 版引擎出错的记录，另外一个文件，每次只记出错在程序的哪一处，最多约 128 KiB；Windows 测试版还有日志。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们：
+幽默输入法存在你的手机或电脑上的只有这些：设置（连同按键和工具栏的安排、语音写法、各种提示出过没有这类小记录）；学到的词、词频和前后搭配；你加的、固定的、往后排的、屏蔽的词，选了不再联想的搭配，不再自动改的英文词；导入的词库和码表，自定义短语、常用词和快速输入；记住的邮箱地址，和各个网址、邮箱后缀用过几次；最近用过的表情和符号；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份；从备份恢复后，被换下的旧数据留 7 天，供「撤销上次恢复」用（学习备份恢复前另存的那份供「退回恢复前」用，留到下次恢复或清空学到的）；测出来的这台设备跑语音识别的快慢；鸿蒙版上一次语音识别的记录：时长、用时、线程、处理器频率、电源模式、温度这些，没有说的内容；鸿蒙版的日志：出了什么事、什么时候，每次进输入框的时间和框的种类（输入类型、回车键类型这类编号），没有你打的字、词、剪贴板内容，也没有是哪个应用，键盘和 App 各最多留约 256 KiB，满了丢掉最旧的；引擎出错的记录，另外一个文件，每次只记出错在程序的哪一处，最多约 128 KiB；打开「编辑器信息检查器」时（默认关），最近一个输入框的说明：所在应用的包名和页面名、输入框的提示文字、上面那些编号，和这个框的其他技术属性（窗口方式、窗口和屏幕的编号这类），只留最近一个，密码框不记；iPhone 版的日志（0.8.1 起）：出了什么事、什么时候，只有事情的名字、错误代码和数字，打开「详细记录日志」后（默认关）还有引擎更细的步骤，和每次进输入框的时间、框的种类（键盘类型、回车键类型这类编号），没有你打的字、词、剪贴板内容，也没有是哪个应用，键盘和 App 各最多留约 256 KiB，满了丢掉最旧的，键盘的只在打开「允许完全访问」时才记；iPhone 版引擎出错的记录，另外一个文件，每次只记出错在程序的哪一处，最多约 128 KiB；Mac 版和 Linux 版引擎出错时，系统日志里的记录；Linux 版替你改 fcitx5 设置前，那几项原来的值；Windows 和 Linux 的内部测试版（版本号带 `test`）还有日志。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们（电脑上有两样例外：系统日志里的记录由系统保管和清理；内部测试版的日志，要自己删掉它的文件夹）：
 
 - **查看和删除剪贴板历史**：键盘里的剪贴板面板，或设置里的「剪贴板」页，可以删单条，也可以全部清空。关掉「记录剪贴板历史」后不再记新的。
 - **查看和删除学到的词**：设置里的词库和「学到的词」页能看到和删掉单个词；「清空学到的」一次清掉学到的顺序和次数，选「全部清空（回到刚装好）」连你加的词一起删。
@@ -111,7 +123,7 @@
   - Mac：系统设置 → 隐私与安全性 → 麦克风，关掉「幽默输入法」。
   - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「麦克风」「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
   - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后照样能打字，只是不再学词、不能用剪贴板、没有振动和按键音）；或在应用里关掉「记录剪贴板历史」。
-- **删除全部数据**：卸载应用；Windows 版卸载时勾选「同时删除……」。
+- **删除全部数据**：卸载应用；Windows 版卸载时勾选「同时删除……」，Mac 版勾选「学到的词和短语也删除」，Linux 版卸载后再删掉 `~/.local/share/youmo`。
 
 ### 联系我们
 
@@ -119,7 +131,7 @@
 
 ## Privacy Policy
 
-This policy covers the Android version of Youmo IME (from GitHub and from Google Play), the HarmonyOS version, the iOS version (from 0.8.0 on), and the Windows version now in testing.
+This policy covers the Android version of Youmo IME (from GitHub and from Google Play), the HarmonyOS version, the iOS version (from 0.8.0 on), and the Windows, Mac and Linux versions now in testing.
 
 Youmo IME collects nothing you type, say, teach it or copy, and uploads none of it to us or to anyone else. No version goes online itself, and none has ads, analytics or crash reporting; but for the Google Play version, none posts notifications or has third-party SDKs. The Google Play version's text pack is downloaded by Google Play, for which it carries a download library of Google's: see [From Google Play](#from-google-play).
 
@@ -192,25 +204,37 @@ The program does not go online. Installing and removing it needs an administrato
 
 - **Microphone**: asked for by the system when you first speak with the voice key (right Option by default), once a voice pack is imported. It records only while you speak: from holding the voice key to letting go, or from tapping it to tapping it again, typing or moving to another field. After letting go or the second tap it records for up to one more second, to hear the last word out. It also stops after 60 seconds in which no speech is heard, and after 10 minutes. It never records in a password field. Voice is recognised on this Mac; the recording is only in memory, never saved or sent.
 - The settings, learned words, text pack and voice pack are in `~/Library/Application Support/Youmo`, apart for each user of the Mac.
-- When the engine fails, a line goes into the system's log: what failed and where in the program, never what was typed or said.
-- What is said below of Windows, that only the text before the cursor is read and that email addresses are not remembered, holds for the Mac too. Removing it keeps the learned words and phrases unless you tick 「学到的词和短语也删除」 (also delete learned words and phrases).
+- When the engine fails, it is noted in the system's log: what failed and where in the program, never what was typed or said.
+- Removing it keeps the learned words and phrases unless you tick 「学到的词和短语也删除」 (also delete learned words and phrases).
+
+### Linux (in testing)
+
+The program does not go online. Installing and removing it needs an administrator's password; typing and the settings do not. It has no voice typing yet and does not use the microphone. It does not read the clipboard.
+
+- The settings, learned words and text pack are in `~/.local/share/youmo` (in `XDG_DATA_HOME` where that is set), apart for each user of the computer and closed to the others.
+- In a field the program says is a password's, keys go to the program as they are; nothing is learned and the field's text is not read. In one it says is a private window's, what you type is not learned and the text before the cursor is not read; the same goes for the terminals it can recognise. Where the program or the desktop does not tell the input method, it cannot know, and what you type may be learned, as in Konsole and terminals like it with IBus.
+- The settings window is shown by the system's WebKitGTK. Its page comes with the program, can open no other address and leaves no web data on the disk; what you type in it is not learned. The download buttons open the download page in your browser. The first page looks at the system's version, the desktop and how the input method framework is set up, to tell you what is missing.
+- When you turn on 「单按 Shift 由幽默管」 (Shift alone is Youmo's) or 「让候选窗用幽默的主题」 (Youmo's theme for the candidate window), it changes fcitx5's settings, notes what they were in the folder above and puts them back when you turn it off; the theme itself is in `~/.local/share/fcitx5/themes`.
+- When the engine fails, it is noted in the system's log: what failed and where in the program, never what was typed. A crash of the engine or the settings program leaves no dump of its memory. Only internal test versions (with `test` in the version) also keep a log of their own, in `~/.local/state/youmo/logs`: times, lengths and errors, never what was typed, candidates or words.
+- The keys you press go through fcitx5 or IBus before they reach Youmo IME. Those are other programs, not ours; if one of them, or the program you type in, crashes, the crash report the system keeps may hold what was being typed.
+- Removing it keeps the learned words, settings and text pack. To be rid of them, delete `~/.local/share/youmo` yourself, and `~/.local/state/youmo` if you used an internal test version. If 「单按 Shift 由幽默管」 or 「让候选窗用幽默的主题」 is on, turn it off in the settings before removing: removal does not put fcitx5's settings back and leaves the theme.
 
 ### On every version
 
 - The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, or open with it from another app, checks its signature and copies it into its own directory, never deleting or changing yours.
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on your device.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on your device.
-- To suggest better candidates from what comes before, the engine reads the text before and after the cursor in the input field (on Windows only before it). Like what you type, it is handled on your device only. The text in password and other sensitive fields is not used to choose candidates, nor learned from. Commands such as copy, cut and clear read the selected text, or the whole field when nothing is selected; on Android, moving the cursor reads the text beside it to tell whether it is at the end, in password fields too, for that alone: it is not kept or written to logs. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
-- Full email addresses you type in email fields are remembered on your device (not on Windows), to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Shared typing → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
+- To suggest better candidates from what comes before, the engine reads the text before and after the cursor in the input field (on Windows, Mac and Linux only before it). Like what you type, it is handled on your device only. The text in password and other sensitive fields is not used to choose candidates, nor learned from. Commands such as copy, cut and clear read the selected text, or the whole field when nothing is selected; on Android, moving the cursor reads the text beside it to tell whether it is at the end, in password fields too, for that alone: it is not kept or written to logs. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
+- Full email addresses you type in email fields are remembered on your device (not on Windows, Mac or Linux), to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Shared typing → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump, on HarmonyOS and iPhone the log), to a place you choose.
-- Uninstalling the app deletes all of its data; on Windows it is kept unless you tick 「同时删除……」 (also delete) as you uninstall.
+- Uninstalling the app deletes all of its data, but for computers: on Windows it is kept unless you tick 「同时删除……」 (also delete) as you uninstall; on the Mac the learned words and phrases are kept unless you tick 「学到的词和短语也删除」; on Linux all of it is kept, for you to delete.
 - The app stores (Google Play, Huawei AppGallery, the App Store) gather install and crash figures of their own and show them to developers; the stores do that under their own privacy policies, and the app neither collects nor sends them.
 
 Changes to this policy will be made in this file.
 
 ## Your rights
 
-All Youmo IME keeps on your phone or computer is: the settings (with how keys and the toolbar are arranged, how voice writes words, and small notes such as which hints were shown); the words, frequencies and word pairs it learns; the words you add, pin, move back or block, the pairs not to be suggested again and the English words no longer corrected; the dictionaries and code tables you import, custom phrases, common words and quick phrases; the email addresses remembered, and how often each web or email ending was used; the emoji and symbols used last; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups; for 7 days after a restore, the data it replaced, so that it can be undone (what was learned before a backup of it was restored is kept for the learning backups page's “Undo the last restore” until the next restore or until learned words are cleared); how fast this device was measured to run voice recognition; on HarmonyOS a record of the last voice recognition: its length and timings, threads, processor speed, power mode, temperature and the like, not what was said; the HarmonyOS version's log: what happened and when, the time each input field was entered and the kind of field (numbers for its input type, Enter key and the like), with nothing you typed, no words, no clipboard contents and not which app it was in, up to about 256 KiB each for the keyboard and the app, the oldest dropped first; a record of engine failures, a file of its own, with only where in the program each one was, up to about 128 KiB; while the “editor info inspector” is on (off by default), a description of the last input field: the bundle and ability names of its app, its placeholder text, those numbers and other technical attributes of the field (window mode, window and display ids and the like), only the last one kept and never a password field; the iPhone version's log (from 0.8.1): what happened and when, by the event's name, error codes and numbers alone, and, with “详细记录日志” (verbose log) on (off by default), finer steps of the engine and the time each input field was entered and the kind of field (numbers for its keyboard type, Return key and the like), with nothing you typed, no words, no clipboard contents and not which app it was in, up to about 256 KiB each for the keyboard and the app, the oldest dropped first, the keyboard's only with “Allow Full Access” on; the iPhone version's record of engine failures, a file of its own, with only where in the program each one was, up to about 128 KiB; and the logs of a Windows test version. It is all on your device, so you can see and delete it in the app yourself, without asking us:
+All Youmo IME keeps on your phone or computer is: the settings (with how keys and the toolbar are arranged, how voice writes words, and small notes such as which hints were shown); the words, frequencies and word pairs it learns; the words you add, pin, move back or block, the pairs not to be suggested again and the English words no longer corrected; the dictionaries and code tables you import, custom phrases, common words and quick phrases; the email addresses remembered, and how often each web or email ending was used; the emoji and symbols used last; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups; for 7 days after a restore, the data it replaced, so that it can be undone (what was learned before a backup of it was restored is kept for the learning backups page's “Undo the last restore” until the next restore or until learned words are cleared); how fast this device was measured to run voice recognition; on HarmonyOS a record of the last voice recognition: its length and timings, threads, processor speed, power mode, temperature and the like, not what was said; the HarmonyOS version's log: what happened and when, the time each input field was entered and the kind of field (numbers for its input type, Enter key and the like), with nothing you typed, no words, no clipboard contents and not which app it was in, up to about 256 KiB each for the keyboard and the app, the oldest dropped first; a record of engine failures, a file of its own, with only where in the program each one was, up to about 128 KiB; while the “editor info inspector” is on (off by default), a description of the last input field: the bundle and ability names of its app, its placeholder text, those numbers and other technical attributes of the field (window mode, window and display ids and the like), only the last one kept and never a password field; the iPhone version's log (from 0.8.1): what happened and when, by the event's name, error codes and numbers alone, and, with “详细记录日志” (verbose log) on (off by default), finer steps of the engine and the time each input field was entered and the kind of field (numbers for its keyboard type, Return key and the like), with nothing you typed, no words, no clipboard contents and not which app it was in, up to about 256 KiB each for the keyboard and the app, the oldest dropped first, the keyboard's only with “Allow Full Access” on; the iPhone version's record of engine failures, a file of its own, with only where in the program each one was, up to about 128 KiB; on the Mac and Linux, what is noted in the system's log when the engine fails; on Linux, what the fcitx5 settings it changed for you were before; and the logs of an internal test version (with `test` in the version) on Windows and Linux. It is all on your device, so you can see and delete it in the app yourself, without asking us (with two exceptions on computers: what is noted in the system's log is kept and cleared by the system, and an internal test version's log goes when you delete its folder):
 
 - **See and delete the clipboard history**: in the keyboard's clipboard panel or the “Clipboard” settings page, one item at a time or all at once. With “Record clipboard history” off nothing new is kept.
 - **See and delete learned words**: the dictionary and “Learned words” pages in the settings list them and delete single words; “Clear learned” clears the learned order and counts at once, and “Clear all (as newly installed)” also deletes the words you added.
@@ -226,7 +250,7 @@ All Youmo IME keeps on your phone or computer is: the settings (with how keys an
   - Mac: System Settings → Privacy & Security → Microphone, turn off “幽默输入法”.
   - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Microphone” or “Read pasteboard”; or turn off “Record clipboard history” in the app.
   - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard still types, but learns no more words, cannot use the clipboard and has no vibration or key sounds); or turn off “Record clipboard history” in the app.
-- **Delete all of your data**: uninstall the app; on Windows, tick 「同时删除……」 as you do.
+- **Delete all of your data**: uninstall the app; on Windows, tick 「同时删除……」 as you do, on the Mac 「学到的词和短语也删除」, and on Linux delete `~/.local/share/youmo` afterwards.
 
 ### Contact
 
