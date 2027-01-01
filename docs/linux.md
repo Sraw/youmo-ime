@@ -86,19 +86,19 @@ XMODIFIERS=@im=fcitx
 
 | 系统 | fcitx5 | IBus |
 |---|---|---|
-| Ubuntu 26.04 | 桌面：GNOME、KDE | 没试 |
-| Ubuntu 24.04 | 桌面：GNOME | 没试 |
-| Debian 13 | 桌面：GNOME、Cinnamon、Xfce | 没试 |
+| Ubuntu 26.04 | 桌面：GNOME、KDE | 桌面：GNOME |
+| Ubuntu 24.04 | 桌面：GNOME | 桌面：GNOME（Qt 6 程序有一处不对，见下面「用 IBus 的」） |
+| Debian 13 | 桌面：GNOME、Cinnamon、Xfce | 桌面：GNOME |
 | Debian 12 | 容器 | 没试 |
-| Fedora 45 | 桌面：GNOME、KDE | 没试 |
-| Fedora 44 | 容器 | 没试 |
-| Arch | 桌面：KDE、sway、Hyprland | 没试 |
-| openSUSE Tumbleweed | 桌面：KDE | 没试 |
+| Fedora 45 | 桌面：GNOME、KDE | 桌面：GNOME |
+| Fedora 44 | 容器 | 容器 |
+| Arch | 桌面：KDE、sway、Hyprland | 容器 |
+| openSUSE Tumbleweed | 桌面：KDE | 桌面：KDE |
 | deepin 25 | 桌面：安装盘里的试用桌面，没装到硬盘上试 | 没试 |
 
 ## 升级
 
-删掉以前下载的，再像第一次那样装新的两个包（fcitx5 和 IBus 的都装了的，在命令后面加上第三个包的文件：三个只能一起升），不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销），用 IBus 的运行 `ibus restart`。开着的设置窗口关掉再开一次。
+删掉以前下载的，再像第一次那样装新的两个包（fcitx5 和 IBus 的都装了的，在命令后面加上第三个包的文件：三个只能一起升），不用先卸载，学到的词、设置和文字包都留着。引擎几秒后自己换成新的，这时打的第一个词可能留下字母，再打一次就好；打字时提示「更新过」，就注销再登录，或者在终端里运行 `fcitx5 -rd`（KDE 的 Wayland 上只能注销），用 IBus 的运行 `ibus restart`。开着的设置窗口关掉再开一次。
 
 ## 卸载
 
@@ -139,8 +139,11 @@ XMODIFIERS=@im=fcitx
 | GNOME，fcitx5（GTK 写的程序） | 没了 | 没了 |
 | KDE，fcitx5 | 留下；Wayland 会话里 Qt 6 写的程序没了 | 留下 |
 
+**浏览器的无痕窗口里打的词也会学**，用 IBus、fcitx5 都是：浏览器不把「这是无痕窗口」告诉输入法，幽默认不出来。试过的是 Firefox，别的浏览器没有试。不想留下的，打字前在输入法的菜单里勾上 **不用我的输入习惯**，打完再去掉。密码框不受影响，在哪里都不学。
+
 用 IBus 的：
 
+- Ubuntu 24.04 上，在 Qt 6 写的程序里打到一半、没选词就点到另一个框，没选的字母会在两个框里各留一份；点到密码框里，密码就多了几个字母。先选词，再换框。Debian 13、Fedora 45 和 Ubuntu 26.04 上没有。
 - 候选窗是桌面画的，用不上幽默的主题。候选上点右键没有菜单：用 `Shift+Delete` 忘掉候选，别的在设置里改。
 - 打到一半点到别处，字母留下了的话，是带空格的「ni hao」；按 Shift 切到英文，留下的是「nihao」。
 - 只会老式接口（XIM）的程序，比如 xterm 和 Wine 里的，能打字，但不学词：IBus 不说现在是哪个程序，怕学到终端里打的。
@@ -158,7 +161,7 @@ XMODIFIERS=@im=fcitx
 - KDE 的 Wayland 会话里，别的程序都能打中文，只有 GTK 4 写的打不了：装上 `xdg-desktop-portal-gtk`，再注销登录。没装它时 GTK 4 不用任何输入法，openSUSE 上见过。
 - Ubuntu 自带的 Firefox（snap 版）连不上 fcitx5，打不了中文：先关掉它，X11 会话里用 `env GTK_IM_MODULE=xim firefox` 启动，Ubuntu 24.04 的 Wayland 会话里用 `env -u GTK_IM_MODULE firefox` 启动。Ubuntu 26.04 的 Wayland 会话直接能用。
 - 终端里问密码时，终端不说这时要的是密码：输入法开着就照样打出中文（认得出是终端时不学；认不出的见上面 Konsole 那条，会学），先按 `Ctrl+空格` 关掉。
-- GNOME 的 Wayland 会话里，Qt 6 程序的密码框只有一句「文字是隐藏的」提示，fcitx5（到 5.1.25）不看它。幽默自己认：原样输入，不学。fcitx5 里别的输入法会不会在那里打出中文，幽默管不了。用 Flatpak 装的程序有些不经过桌面，只有这句提示的密码框，还有它们的无痕窗口，幽默收不到（没有试过）：在那里打字前先按 `Ctrl+空格` 关掉输入法。明说是密码框的不受影响。
+- GNOME 的 Wayland 会话里，Qt 6 程序的密码框只有一句「文字是隐藏的」提示，fcitx5（到 5.1.25）不看它。幽默自己认：原样输入，不学。fcitx5 里别的输入法会不会在那里打出中文，幽默管不了。用 Flatpak 装的程序有些不经过桌面，只有这句提示的密码框，幽默收不到（没有试过）：在那里打字前先按 `Ctrl+空格` 关掉输入法。明说是密码框的不受影响。
 - 单按左 Shift 默认归 fcitx5（见上）；deepin 25 的 fcitx5 不管 Shift，由幽默切换中英文。
 - 没有词卡和字上面的读音，读音写在候选后面。
 - 候选的右键菜单要 fcitx5 5.1.24 或更新；没有时用 `Shift+Delete` 忘掉候选，别的在设置里改。
