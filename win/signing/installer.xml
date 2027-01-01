@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath's artifact configuration `installer`: the installer, its programs signed already (programs.xml). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="youmo-win-${version}-x64-setup.exe" product-name="幽默输入法" product-version="${version}"
+             file-version="${version}">
+      <authenticode-sign description="幽默输入法" description-url="https://github.com/Sraw/youmo-ime" />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

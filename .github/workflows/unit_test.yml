@@ -305,6 +305,13 @@ jobs:
         working-directory: win/tools
         run: python3 -m unittest test_release_keys test_named
 
+      - name: Run the tests of what a Windows release's signatures are checked by
+        if: success() || failure()
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y --no-install-recommends osslsigncode
+          python3 win/signing/test_check.py
+
       - name: Run the Windows settings program's page tests
         if: success() || failure()
         run: node --test desktop/settings/test/*.test.mjs

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath's artifact configuration `programs`: what .github/workflows/windows_signing.yml signs before it packs the
+     installer. All that is in it is built from this repository. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="幽默输入法" product-version="${version}" file-version="${version}">
+      <include path="youmo-engine.exe" />
+      <include path="youmo-settings.exe" />
+      <include path="youmo-setup.exe" />
+      <include path="youmo-start.exe" />
+      <include path="youmo-voice.exe" />
+      <include path="youmo_tip.dll" />
+      <include path="youmo_tip_x86.dll" />
+      <for-each>
+        <authenticode-sign description="幽默输入法" description-url="https://github.com/Sraw/youmo-ime" />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

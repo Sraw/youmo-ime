@@ -1,0 +1,310 @@
+name: Windows installer
+
+# The installer of the Windows port for x64, without the text pack, built here from the sources alone and signed by SignPath
+# (docs/code-signing.md; the artifact configurations there are win/signing's). Its programs are signed first, then packed,
+# then the installer is: two requests, each approved by hand where the certificate is the release's. It makes no release:
+# what comes out is an artifact. By hand alone, and with no cache of anything built: SignPath signs what this commit makes.
+# The repository's settings must have two environments named as the policies, each with its SIGNPATH_API_TOKEN and no such
+# secret beside them; release-signing's takes main and v* tags alone. GitHub makes a missing one by itself, open to every branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      policy:
+        description: "test-signing: a certificate nobody trusts, from any branch; release-signing: SignPath Foundation's, from main or a v* tag"
+        type: choice
+        options:
+          - test-signing
+          - release-signing
+        default: test-signing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-signing-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # what the Mac builds with
+  CARGO_XWIN: 0.25.0
+  CARGO_XWIN_SHA256: 0f09f9df77889309550cf868f38172b3adc103f6509078c1130c145fc3016a85
+  XWIN_SDK_VERSION: 10.0.26100
+  XWIN_CRT_VERSION: 14.44.17.14
+  # win/tools/stage.sh asks for the 32-bit libraries itself
+  XWIN_ARCH: x86_64
+  # ours, and all that is signed: win/signing/programs.xml has the same
+  PROGRAMS: youmo-engine.exe youmo-settings.exe youmo-setup.exe youmo-start.exe youmo-voice.exe youmo_tip.dll youmo_tip_x86.dll
+  ORGANIZATION: 37b2a24f-22a6-418f-b67a-b0152359b98e
+
+jobs:
+  recognizers:
+    name: The recognizers, with their onnxruntime
+    # NOT ubuntu-latest: the pinned LLVM is linked to a libxml2 that later ones no longer have
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse a release's signature for anything else
+        if: inputs.policy == 'release-signing'
+        run: |
+          case $GITHUB_REF in
+            refs/heads/main | refs/tags/v*) ;;
+            *) echo "::error::release-signing is for main and v* tags, this is $GITHUB_REF"; exit 1 ;;
+          esac
+          if grep -q '^version = ".*-test\.' win/Cargo.toml; then
+            echo "::error::a test version keeps logs and says it is not signed"; exit 1
+          fi
+
+      - name: Refuse what could not be checked in the end
+        env:
+          POLICY: ${{ inputs.policy }}
+        run: |
+          [ -f "win/signing/$POLICY.pem" ] || { echo "::error::no win/signing/$POLICY.pem (win/signing/check.sh)"; exit 1; }
+
+      - name: Fetch cargo-xwin and the Windows SDK
+        run: |
+          name=cargo-xwin-v$CARGO_XWIN.x86_64-unknown-linux-musl.tar.gz
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name" "https://github.com/rust-cross/cargo-xwin/releases/download/v$CARGO_XWIN/$name"
+          echo "$CARGO_XWIN_SHA256  $RUNNER_TEMP/$name" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/$name" -C ~/.cargo/bin cargo-xwin
+          cargo xwin cache xwin
+
+      - name: Install CMake
+        run: |
+          cmake=$(sed -n 's/.*defaultCMake = "\([^"]*\)".*/\1/p' build-logic/convention/src/main/kotlin/Versions.kt)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;${cmake:?no defaultCMake in Versions.kt}" >/dev/null
+          echo "CMAKE=$ANDROID_HOME/cmake/$cmake/bin/cmake" >> "$GITHUB_ENV"
+
+      - name: Build onnxruntime, sherpa-onnx and Fun-ASR's runtime
+        env:
+          ORT: new
+          SILERO: new
+        run: JOBS=$(nproc) win/tools/build-voice.sh
+
+      - name: Say what room is left
+        if: always()
+        run: df -h /
+
+      - name: Hand them on
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recognizers
+          path: |
+            win/target/voice-native/youmo_voice.lib
+            win/target/voice-native/silero_vad.ort
+            win/target/voice-native/sources.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  programs:
+    name: The programs
+    needs: recognizers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      artifact: ${{ steps.programs.outputs.artifact-id }}
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # build-logic runs `git describe` at configuration
+          fetch-depth: 0
+          persist-credentials: false
+
+      # for the engine's data, which Gradle makes with the Rust engine
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+        with:
+          cmake: "true"
+          rust: host
+          caches: "false"
+
+      - name: Fetch cargo-xwin and the Rust targets
+        run: |
+          name=cargo-xwin-v$CARGO_XWIN.x86_64-unknown-linux-musl.tar.gz
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name" "https://github.com/rust-cross/cargo-xwin/releases/download/v$CARGO_XWIN/$name"
+          echo "$CARGO_XWIN_SHA256  $RUNNER_TEMP/$name" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/$name" -C ~/.cargo/bin cargo-xwin
+          cd win
+          rustup target add x86_64-pc-windows-msvc i686-pc-windows-msvc
+
+      - name: Take the recognizers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: recognizers
+          path: win/target/voice-native
+
+      - name: Build the programs
+        id: build
+        env:
+          VOICE: real
+        run: |
+          stage=$(win/tools/stage-release.sh x64)
+          mkdir "$RUNNER_TEMP/programs"
+          mv "$stage"/*.exe "$stage"/*.dll "$RUNNER_TEMP/programs/"
+          # one more would be left out of the package without a word
+          diff <(tr ' ' '\n' <<<"$PROGRAMS" | sort) <(command ls "$RUNNER_TEMP/programs" | sort) ||
+            { echo "::error::not the programs PROGRAMS names"; exit 1; }
+          mv "$stage" "$RUNNER_TEMP/rest"
+          mv "$stage-symbols" "$RUNNER_TEMP/symbols"
+          (cd "$RUNNER_TEMP/programs" && sha256sum -- *)
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' win/Cargo.toml)
+          echo "version=${version:?none in win/Cargo.toml}" >> "$GITHUB_OUTPUT"
+
+      - name: Say what room is left
+        if: always()
+        run: df -h /
+
+      # alone in theirs: what is asked to be signed is this artifact, whole
+      - name: Hand on the programs
+        id: programs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: programs-unsigned
+          path: ${{ runner.temp }}/programs
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Hand on what lies beside them
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beside-the-programs
+          path: ${{ runner.temp }}/rest
+          if-no-files-found: error
+          retention-days: 7
+
+      # what reads a report of a crash, of the signed programs too
+      - name: Keep the symbols
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: youmo-win-${{ steps.build.outputs.version }}-x64-symbols
+          path: ${{ runner.temp }}/symbols
+          if-no-files-found: error
+
+  pack:
+    name: The programs signed, and packed
+    needs: programs
+    runs-on: ubuntu-24.04
+    # a release's request waits for its approval; later than this, run the failed jobs again
+    timeout-minutes: 340
+    environment: ${{ inputs.policy }}
+    permissions:
+      contents: read
+      # SignPath looks at the run's jobs and takes the artifact by it
+      actions: read
+    outputs:
+      artifact: ${{ steps.installer.outputs.artifact-id }}
+    steps:
+      - name: Have the programs signed
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.ORGANIZATION }}
+          project-slug: youmo-ime
+          signing-policy-slug: ${{ inputs.policy }}
+          artifact-configuration-slug: programs
+          github-artifact-id: ${{ needs.programs.outputs.artifact }}
+          parameters: |
+            version: ${{ toJSON(needs.programs.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: ${{ inputs.policy == 'release-signing' && 18000 || 1200 }}
+          output-artifact-directory: ${{ runner.temp }}/signed
+
+      - name: Fetch source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Take what lies beside the programs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: beside-the-programs
+          path: ${{ runner.temp }}/stage
+
+      - name: Install what packs and what reads signatures
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y --no-install-recommends osslsigncode zlib1g-dev
+          win/tools/nsis.sh "$RUNNER_TEMP/nsis" >> "$GITHUB_PATH"
+
+      - name: Look at the signatures and pack
+        id: pack
+        env:
+          VOICE: real
+          POLICY: ${{ inputs.policy }}
+        run: |
+          cd "$RUNNER_TEMP/signed"
+          read -ra programs <<<"$PROGRAMS"
+          "$GITHUB_WORKSPACE/win/signing/check.sh" "$POLICY" "${programs[@]}"
+          cp "${programs[@]}" "$RUNNER_TEMP/stage/"
+          echo "installer=$(STAGED=$RUNNER_TEMP/stage "$GITHUB_WORKSPACE/win/tools/package.sh" x64)" >> "$GITHUB_OUTPUT"
+
+      - name: Hand on the installer
+        id: installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-unsigned
+          path: ${{ steps.pack.outputs.installer }}
+          if-no-files-found: error
+          retention-days: 7
+
+  installer:
+    name: The installer signed
+    needs: [programs, pack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    environment: ${{ inputs.policy }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      INSTALLER: youmo-win-${{ needs.programs.outputs.version }}-x64-setup.exe
+    steps:
+      - name: Have the installer signed
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.ORGANIZATION }}
+          project-slug: youmo-ime
+          signing-policy-slug: ${{ inputs.policy }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ needs.pack.outputs.artifact }}
+          parameters: |
+            version: ${{ toJSON(needs.programs.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: ${{ inputs.policy == 'release-signing' && 18000 || 1200 }}
+          output-artifact-directory: ${{ runner.temp }}/signed
+
+      - name: Fetch source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look at the signature
+        env:
+          POLICY: ${{ inputs.policy }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y --no-install-recommends osslsigncode
+          cd "$RUNNER_TEMP/signed"
+          "$GITHUB_WORKSPACE/win/signing/check.sh" "$POLICY" "$INSTALLER"
+          sha256sum "$INSTALLER" | tee SHA256SUMS.txt
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # a test's must not be taken for a release's
+          name: youmo-win-${{ needs.programs.outputs.version }}-x64${{ inputs.policy == 'test-signing' && '-test-signed' || '' }}
+          path: |
+            ${{ runner.temp }}/signed/${{ env.INSTALLER }}
+            ${{ runner.temp }}/signed/SHA256SUMS.txt
+          if-no-files-found: error
