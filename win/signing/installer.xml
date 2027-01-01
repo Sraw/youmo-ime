@@ -7,7 +7,7 @@
   <zip-file>
     <pe-file path="youmo-win-${version}-x64-setup.exe" product-name="幽默输入法" product-version="${version}"
              file-version="${version}">
-      <authenticode-sign description="幽默输入法" description-url="https://github.com/Sraw/youmo-ime" />
+      <authenticode-sign />
     </pe-file>
   </zip-file>
 </artifact-configuration>

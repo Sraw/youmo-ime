@@ -15,7 +15,7 @@
       <include path="youmo_tip.dll" />
       <include path="youmo_tip_x86.dll" />
       <for-each>
-        <authenticode-sign description="幽默输入法" description-url="https://github.com/Sraw/youmo-ime" />
+        <authenticode-sign />
       </for-each>
     </pe-file-set>
   </zip-file>
