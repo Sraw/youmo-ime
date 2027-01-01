@@ -10,6 +10,7 @@
 <a href="https://github.com/Sraw/youmo-ime/actions/workflows/unit_test.yml"><img src="https://github.com/Sraw/youmo-ime/actions/workflows/unit_test.yml/badge.svg?branch=main" alt="Unit Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-LGPL--2.1--or--later-blue" alt="LGPL-2.1-or-later"></a>
 <img src="https://img.shields.io/badge/Android-10%2B%20arm64-3DDC84?logo=android&logoColor=white" alt="Android 10+ arm64">
+<a href="https://play.google.com/store/apps/details?id=io.github.sraw.youmo"><img src="https://img.shields.io/badge/Android-Google%20Play-01875F?logo=googleplay&logoColor=white" alt="安卓版：Google Play / Android version on Google Play"></a>
 <a href="https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo"><img src="https://img.shields.io/badge/HarmonyOS-%E5%8D%8E%E4%B8%BA%E5%BA%94%E7%94%A8%E5%B8%82%E5%9C%BA-CF0A2C?logo=huawei&logoColor=white" alt="鸿蒙版：华为应用市场 / HarmonyOS version on AppGallery"></a>
 <a href="https://apps.apple.com/app/id6850463436"><img src="https://img.shields.io/badge/iPhone-App%20Store-0D96F6?logo=appstore&logoColor=white" alt="iPhone 版：App Store（中国大陆以外）/ iPhone version on the App Store, outside mainland China"></a>
 <a href="https://t.me/+ntPcjrpS1441NWEx"><img src="https://img.shields.io/badge/Telegram-%E4%BA%A4%E6%B5%81%E7%BE%A4-26A5E4?logo=telegram&logoColor=white" alt="Telegram 交流群"></a>
@@ -74,7 +75,9 @@
 
 ### 下载
 
-到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 的最新版，在页面下面的附件里下载。第一次安装要两个文件：
+能用 Google Play 的安卓手机，可以直接从 [Google Play](https://play.google.com/store/apps/details?id=io.github.sraw.youmo) 安装，文字包会自动下载，见 [Google Play 版](docs/play.md)。
+
+也可以从 GitHub 下载：到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 的最新版，在页面下面的附件里下载。第一次安装要两个文件：
 
 1. **安装包** `youmo-<版本>.apk`（约 36.7 MB）：先装它。
 2. **文字包** `youmo-text-v<N>.youmopack`（约 243 MB，词库和模型）：装好后打开应用，在 **设置 → 资源包** 导入，导入了才能打字。
@@ -172,7 +175,9 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 
 ### Download
 
-From the files at the bottom of the latest [release](https://github.com/Sraw/youmo-ime/releases/latest). A first install takes two:
+On an Android phone with Google Play, install it from [Google Play](https://play.google.com/store/apps/details?id=io.github.sraw.youmo): the text pack is downloaded by itself.
+
+Or from GitHub: from the files at the bottom of the latest [release](https://github.com/Sraw/youmo-ime/releases/latest). A first install takes two:
 
 1. **The APK**, `youmo-<version>.apk` (about 36.7 MB): install it first.
 2. **The text pack**, `youmo-text-v<N>.youmopack` (about 243 MB, the dictionary and models): open the app and import it under **Settings → Resource packs**; the keyboard types only once it is there.

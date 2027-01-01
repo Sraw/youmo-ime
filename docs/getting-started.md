@@ -2,7 +2,7 @@
 
 ## 下载什么
 
-从 Google Play 装的不用下载：文字包由 Play 下载并自动装好，见 [Google Play 版](play.md)。
+能用 Google Play 的手机，可以直接从 [Google Play](https://play.google.com/store/apps/details?id=io.github.sraw.youmo) 装，不用下载下面这些：文字包由 Play 下载并自动装好，见 [Google Play 版](play.md)。
 
 这一页写安卓版；鸿蒙版和 iPhone 版怎么装见[鸿蒙版和 iPhone 版](platforms.md)，它们的文字包都在应用里，不用导入。
 
