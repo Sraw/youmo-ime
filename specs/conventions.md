@@ -97,8 +97,8 @@ with a reason, not ignored.
 
 ## Docs
 
-- `README.md`, for users: what the app is, its features, the measured accuracy, releases and plans,
-  data and licences (bilingual). `BUILDING.md`: building, the data releases, signing, where code is.
+- `README.md`, for users: kept short: what the app is, what sets it apart, where to get it (bilingual).
+  `CREDITS.md`: the sources and licences of data, models and code (bilingual). `docs/accuracy.md`: the measured accuracy. `BUILDING.md`: building, the data releases, signing, where code is.
 - `docs/`: the user's manual, in Chinese: every feature and every setting. A change to behaviour or
   a setting updates it in the same commit. `docs/kb/settings.tsv` and `toolbar.tsv` are generated (app.md "Adding a setting").
 - `specs/`: this, for whoever changes the code. Keep it true as you change the code.

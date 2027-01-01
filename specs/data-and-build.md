@@ -163,7 +163,7 @@ pretrained model, read both its licence and its README/data card for use restric
 an evaluation set in `lib/ime-eval`. It measures, and it helps choose parameters that ship: the
 language model's mix weight (`engine-data.sh`'s score counts its chat and dialog sets) and
 `Predictor.USER_WEIGHT`. No model or dictionary is trained on it. New third-party data gets an
-entry in `app/licenses/libraries/` and in README's data section.
+entry in `app/licenses/libraries/` and in `CREDITS.md`.
 
 The one exception is the voice packs' polish tagger: fine-tuned
 from HFL's chinese-electra-180g-small-ex (Apache-2.0) on MagicData-RAMC's transcripts (CC BY-NC-ND 4.0),
@@ -174,7 +174,7 @@ it, on AliMeeting's Train transcripts polished by Claude (CC BY-SA 4.0) and Fine
 Fun-ASR's punctuation.
 So the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0); the
 APK and the text pack follow the rule above. It is disclosed on the licences page
-(`VoiceFeature.credits`, `voice_tagger_credit`) and in README's data section. KeSpeech
+(`VoiceFeature.credits`, `voice_tagger_credit`) and in `CREDITS.md`. KeSpeech
 (non-commercial) and RAMC's test speakers only measure, and help choose checkpoints.
 
 ### `lexicon/`
@@ -257,7 +257,7 @@ they stay: a pack carries no code.
   `app/licenses/texts/`.
 - **Taking out a 辅助码 table** (鹤形 or 虎码首末, should an author ask): `AuxScheme` (`stroke/aux_code.rs`), `AUX_SCHEMES`
   (`settings/src/table.rs`, then its export), `EngineDataPlugin.AUX_TABLES`, `EngineSettings` and `InputMethodSettings`
-  with its strings, `InputMethods.ets`, `SettingsHome.swift`; the credits: README, `credits.json` with its test,
+  with its strings, `InputMethods.ets`, `SettingsHome.swift`; the credits: `CREDITS.md`, `credits.json` with its test,
   `LicensesFragment` with its strings; the texts: docs/pinyin.md, docs/settings.md, docs/kb/settings.tsv, BUILDING.md
   (both languages), CHANGELOG, the setting's summary on each platform, uat PY-431 and ST-370. The text pack's version goes up, as a pack already installed keeps the table. A
   stored choice of a table taken out reads as 关, as any value unknown does (`AuxScheme::of`).
