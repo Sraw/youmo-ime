@@ -24,7 +24,7 @@ echo "$silero_sum  $silero" | shasum -a 256 -c -s ||
   { echo "$silero: not the pinned SHA-256" >&2; exit 1; }
 ORT=${ORT:-$(dirname "$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)")/dev/archive/win-voice/onnxruntime-1.32.0-x64}
 # sources that make the kept one (but for the time and the folder it was made in, which its objects name), and it and its headers
-ort_from=97d45ac87d354d01736e09c72b6283b78b2a8e6b4205cbe4555801a69946b21d
+ort_from=73080159c440c35251831b5309b883affccc4b7153ac37bb402bccdf35d37eb4
 ort_is="a0ff3fceae4d75b75eb36bb29d6510b4e0e822cbf596a9300e23a35d0d1a94c0 ce53e7ff3e8bfd494098184cb9528fd529c18d87438d3be4d106add0d5f6cdae"
 if [ "$ORT" = new ]; then
   ORT=$work/ort-made

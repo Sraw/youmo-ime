@@ -34,3 +34,14 @@
    endif()
    if (onnxruntime_LINK_LIBATOMIC)
      target_link_libraries(onnxruntime_mlas_q4dq PRIVATE atomic)
+--- a/onnxruntime/core/platform/windows/env.cc
++++ b/onnxruntime/core/platform/windows/env.cc
+@@ -40,7 +40,7 @@
+ #include "core/platform/windows/hardware_core_enumerator.h"
+ #endif
+ #include <unsupported/Eigen/CXX11/ThreadPool>
+-#include <wil/Resource.h>
++#include <wil/resource.h>
+ 
+ #include "core/platform/path_lib.h"  // for LoopDir()
+ #include "core/platform/windows/dll_load_error.h"
