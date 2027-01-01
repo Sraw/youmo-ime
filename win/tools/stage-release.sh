@@ -88,7 +88,10 @@ if [ ${#diag[@]} -eq 0 ]; then
         exit 1
     fi
 fi
-python3 -I "$win/tools/named.py" "$version" "$dir/"*.exe >&2
+# on ARM youmo_tip.dll is arm64x.py's: no code in it, and no name
+tips=("$dir/"youmo_tip*.dll)
+[ "$arch" = x64 ] || tips=("$dir/"youmo_tip_*.dll)
+python3 -I "$win/tools/named.py" "$version" "$dir/"*.exe "${tips[@]}" >&2
 python3 -I "$win/tools/release_keys.py" "$dir/youmo-engine.exe" "$dir/"*.{exe,dll}
 lend "$dir"
 # what the package holds of others', and under which licences

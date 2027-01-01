@@ -4298,8 +4298,9 @@ dependencies = [
 
 [[package]]
 name = "youmo-tip"
-version = "0.1.0"
+version = "0.8.1-beta.1"
 dependencies = [
+ "tauri-winres",
  "windows 0.101.0",
  "windows-core 0.101.0",
  "windows-numerics 0.101.0",

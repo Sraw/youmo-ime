@@ -1,12 +1,16 @@
 [package]
 name = "youmo-tip"
 description = "The text service (TSF) that Windows loads into every program: passes keys to the engine's process, shows what it answers"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 publish = false
 
 [lib]
 crate-type = ["cdylib"]
+
+[build-dependencies]
+# as tauri-build has it
+tauri-winres = "=0.3.7"
 
 [dependencies]
 youmo-board = { path = "../../lib/engine-rs/board" }

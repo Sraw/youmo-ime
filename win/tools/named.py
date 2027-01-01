@@ -1,8 +1,10 @@
-"""Whether each program given is of the version given, called 幽默输入法 and has an icon, as the task manager, a UAC
-prompt and Windows' page about the microphone show it by; else they show its file's name."""
+"""Whether each program given is of the version given, of the product 幽默输入法, called so and has an icon, as the task
+manager, a UAC prompt and Windows' page about the microphone show it by; else they show its file's name. The signing holds
+them to the same product and version (win/signing)."""
 
 import sys
 
+PRODUCT = "幽默输入法"
 ICON_GROUP = 14
 
 
@@ -28,8 +30,18 @@ def kinds(data):
 
 def said(data, key):
     """What the program's version resource says under `key`, or nothing."""
-    after = data.partition((key + "\0").encode("utf-16-le"))[2][:200]
+    # a program that reads others' versions has the keys elsewhere too
+    resource = data.partition("VS_VERSION_INFO\0".encode("utf-16-le"))[2]
+    after = resource.partition((key + "\0").encode("utf-16-le"))[2][:200]
     return after.decode("utf-16-le", "replace").lstrip("\0").partition("\0")[0]
+
+
+def named(data, version):
+    return (
+        said(data, "FileDescription").startswith(PRODUCT)
+        and said(data, "ProductName") == PRODUCT
+        and said(data, "FileVersion") == said(data, "ProductVersion") == version
+    )
 
 
 def main():
@@ -38,11 +50,11 @@ def main():
     for path in paths:
         with open(path, "rb") as file:
             data = file.read()
-        named = said(data, "FileDescription").startswith("幽默输入法") and said(data, "FileVersion") == version
-        if not named or ICON_GROUP not in kinds(data):
+        if not named(data, version) or ICON_GROUP not in kinds(data):
             bare.append(path)
     if not paths or bare:
-        sys.exit(f"shown by their file names, with no icon or as another version than {version}: {bare}")
+        sys.exit(f"shown by their file names, with no icon, of another product or as another version than {version}: {bare}")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -300,10 +300,10 @@ jobs:
         run: |
           node --test web/theme-maker/test/*.test.mjs
 
-      - name: Run the tests of what keeps the test key out of a Windows release
+      - name: Run the tests of what a Windows release's programs are checked by
         if: success() || failure()
         working-directory: win/tools
-        run: python3 -m unittest test_release_keys
+        run: python3 -m unittest test_release_keys test_named
 
       - name: Run the Windows settings program's page tests
         if: success() || failure()
