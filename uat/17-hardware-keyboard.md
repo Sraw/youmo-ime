@@ -1299,7 +1299,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W156 [P0] Windows：说到一半引擎或听写的进程没了，字不丢也不重复，键盘照用
 - **前提**：同 HK-W151；任务管理器打开。
 - **操作**：点一下开始说，句子说到一半时结束 `youmo-voice.exe`，等 3 秒，再点一下重新说。再开始说，结束 `youmo-engine.exe`，等 10 秒，打 nihao 空格，再说一次。引擎还在时看进程列表里有没有多余的 `youmo-voice.exe`。
-- **预期**：结束 youmo-voice 的，说话停下，已经显示的字不多不少地留在框里，下一次照常能说。结束引擎的，youmo-voice 跟着没了；带下划线的字最多 5 秒后变成普通的字，没有丢、没有第二遍；打字和说话都恢复。任何时候最多一个 youmo-voice，引擎没了它也不留下。
+- **预期**：结束 youmo-voice 的，说话停下，已经上屏的字不多不少地留在框里，还带着下划线的那句没有了（docs/windows.md），下一次照常能说。结束引擎的，youmo-voice 跟着没了；带下划线的字最多 5 秒后变成普通的字，没有丢、没有第二遍；打字和说话都恢复。任何时候最多一个 youmo-voice，引擎没了它也不留下。
 - **Rust**：youmo-tip 的 `service::tests::voice::an_answer_that_does_not_come_leaves_the_words_underlined_for_a_while_and_then_as_they_are`、youmo-desk 的 `voice::tests::an_engine_gone_for_long_leaves_the_words_in_the_field_and_does_not_give_them_again`。
 
 ### HK-W157 [P1] Windows：编码打到一半说话；英文状态下说话
