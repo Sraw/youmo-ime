@@ -116,6 +116,8 @@ App 首页的「文字包」一栏写着自带的版本；最下面的 **关于*
 
 ### 安装
 
+签名的办法和负责的人见[代码签名（Code signing policy）](code-signing.md)；现在的测试版还没有签名。
+
 1. 只从 [GitHub 的 v0.8.1 发布页](https://github.com/Sraw/youmo-ime/releases/tag/v0.8.1)下载安装包（`youmo-win-0.8.1-beta.1-x64-…-setup.exe`）和文字包（和手机版同一个 `.youmopack` 文件，v3 起），别人转发来的文件不要用。安装包没有签名，要靠核对 SHA-256 确认它就是我们放上去的那个：在 PowerShell 里运行 `Get-FileHash <安装包>`，和发布页说明里写的值对一遍（大小写不管），也可以和 Telegram 群公告里的值对。不一样就删掉。
 2. 双击安装包。它**没有数字签名**，Windows 会拦一下：
    - 弹出蓝色的「Windows 已保护你的电脑」（SmartScreen）：点 **更多信息**，再点 **仍要运行**。

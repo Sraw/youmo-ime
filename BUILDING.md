@@ -61,6 +61,9 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 | 正式版 | `harmony/tools/release.sh` | `ios/tools/release.sh` |
 | 细节 | [harmony/README.md](harmony/README.md) | 脚本开头的说明，[specs/testing.md](specs/testing.md)，[specs/data-and-build.md](specs/data-and-build.md) |
 
+Windows 的安装包用 `win/tools/package.sh` 打，macOS 和 Linux 上都能交叉编译，要 `cargo-xwin` 和 NSIS；带语音的先跑 `ORT=new SILERO=new win/tools/build-voice.sh`，再加 `VOICE=real`。签名的版本在 GitHub 上编（[windows_signing.yml](.github/workflows/windows_signing.yml)，[代码签名](docs/code-signing.md)），细节见 [specs/data-and-build.md](specs/data-and-build.md)。
+签名前，仓库设置里要先建好 `test-signing` 和 `release-signing` 两个 environment，各放一个 `SIGNPATH_API_TOKEN`（不要再放仓库级的）；`release-signing` 只允许 `main` 和 `v*` 标签。发布签名的安装包时，发布页要写上「Code signing policy」，链接到[代码签名](docs/code-signing.md#code-signing-policy)，这是 SignPath 的要求。
+
 改了共用的部分，提交前用 `tools/check-platforms.sh` 看三个平台是不是都还能编译；这台机器编不了的会写明跳过。
 三个平台的正式版都把安装包和对应的符号（读崩溃记录用）放进 `releases/<平台>-<版本>-<构建号>/`，这个目录不入库，请自己存好。安卓留的就是发布的那个 APK，不带资源包；里面的 SHA256SUMS 和发布页的 SHA256SUMS.txt 不是同一个。
 
@@ -193,6 +196,9 @@ They also take some data Android's build makes: run `./gradlew :app:assembleDebu
 | Test | `harmony/tools/harness.sh` (an emulator) | `ios/tools/sim-test.sh <text pack> unit` |
 | Release | `harmony/tools/release.sh` | `ios/tools/release.sh` |
 | More | [harmony/README.md](harmony/README.md) | the scripts' own headers, [specs/testing.md](specs/testing.md), [specs/data-and-build.md](specs/data-and-build.md) |
+
+The Windows installer is made by `win/tools/package.sh`, cross-built on macOS or Linux with `cargo-xwin` and NSIS; for one with voice, run `ORT=new SILERO=new win/tools/build-voice.sh` first, then add `VOICE=real`. The signed one is built on GitHub ([windows_signing.yml](.github/workflows/windows_signing.yml), [code signing policy](docs/code-signing.md#code-signing-policy)); more in [specs/data-and-build.md](specs/data-and-build.md).
+It needs two environments in the repository's settings, `test-signing` and `release-signing`, each with a `SIGNPATH_API_TOKEN` (and none for the whole repository); `release-signing` allows only `main` and `v*` tags. The release page of a signed installer has to say "Code signing policy" and link to [it](docs/code-signing.md#code-signing-policy): SignPath asks for it.
 
 After a change to what they share, `tools/check-platforms.sh` says whether all three still compile, and names what this machine cannot build.
 A release of any of the three puts the package and its symbols (what reads a crash report) in `releases/<platform>-<version>-<build>/`, which git ignores: keep it somewhere safe. Android's is the APK the release uploads, without packs; the SHA256SUMS in it is not the release page's SHA256SUMS.txt.

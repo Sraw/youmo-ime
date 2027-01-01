@@ -281,6 +281,15 @@ they stay: a pack carries no code.
   being there does not stand in for the data group: told there is none, the keyboard asks again at each field, and a release opens no engine without it. `TEXT_PACK` names the pack for
   `harmony/tools/build-hap.sh`; a debug build may have none (its keyboard asks for an import), a release without one, or with one
   `pack-check.py` refuses (packs.properties' version, whole, the release key), fails, and `release-check.sh` wants the module in the .app.
+- **The Windows installer** is `win/tools/package.sh` (NSIS, `win/setup/installer/youmo.nsi`): `stage-release.sh` builds the programs by `cargo xwin` and looks
+  through them (no test key, no log in a release, no path of the machine, the one product and version: `named.py`), and the installer is packed from that folder, or from
+  `STAGED`, one whose programs were signed since. `VOICE=real`, which a release and a beta want, links what `build-voice.sh` made: on the Mac with an onnxruntime kept in
+  `dev/archive` and a converted silero, both taken by checksum; `ORT=new SILERO=new` makes them first, from pinned sources. For users it is built and signed on GitHub,
+  `windows_signing.yml`, started by hand (`test-signing` from any branch, `release-signing` from main or a `v*` tag), on Linux with the same scripts: the
+  recognizers, the programs, SignPath's signature on those (`win/signing/programs.xml`), the installer packed by NSIS built from its source (`nsis.sh`: Ubuntu's is older),
+  and the signature on that (`installer.xml`); `win/signing/check.sh` holds both to the certificate kept beside it for the policy (`release-signing.pem`, the root of SignPath Foundation's, to be changed if SignPath changes its CA; `test-signing.pem`, our test certificate). The two .xml are copies of what SignPath has: a program added to the package is added to
+  `programs.xml`, to the workflow's `PROGRAMS` and at SignPath. SignPath takes only what GitHub's runners made of the commit, so nothing built is cached or fetched there, and no package with the
+  text pack is signed. Needed on a Mac: `cargo-xwin`, the NDK (`llvm-rc`), CMake, and `brew install makensis`.
 - **The macOS installer** is `mac/tools/package.sh` (`--test <n>` for a test's, `--beta <n>` for a beta's, which is made as a release is; `mac/tools/version.sh` has the numbers, a beta's above the tests' and below the release's): a product
   archive with one package, which lays the two apps in `/Library/Application Support/Youmo/new`, never where they go, as
   Installer.app writes file by file and macOS drops an input method whose app is gone for a moment. `mac/Installer/postinstall` puts them in their

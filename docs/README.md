@@ -23,6 +23,7 @@
 | [Windows 版（公开测试）](windows.md) | beta 版：第一次打开、设置窗口有什么、备份恢复、和手机版不一样的地方 |
 | [Mac 版（公开测试）](macos.md) | beta 版：安装、启用、更新和卸载，和 Windows 版不一样的地方 |
 | [Linux 版（公开测试）](linux.md) | beta 版：能用在哪些系统和桌面，用 fcitx5 或 IBus 的怎么装、升级、卸载，和 Windows 版不一样的地方 |
+| [代码签名](code-signing.md) | Windows 版由谁签名（SignPath），签什么，谁批准 |
 | [Google Play 版](play.md) | 从 Google Play 装的：文字包由 Play 下载和更新，键盘上的下载提示，语音包 |
 | [语音包下载](voice-packs.md) | 语音包和增强语音包的下载链接、大小、SHA-256，怎么导入 |
 | [常见问题](faq.md) | 隐私、权限、备份、耗电与存储、遇到问题怎么办 |

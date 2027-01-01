@@ -57,7 +57,7 @@
 
 ### 更多
 
-[版本日志](CHANGELOG.md) · [隐私政策](PRIVACY.md) · [自己构建](BUILDING.md) · [反馈问题](https://github.com/Sraw/youmo-ime/issues)
+[版本日志](CHANGELOG.md) · [隐私政策](PRIVACY.md) · [自己构建](BUILDING.md) · [反馈问题](https://github.com/Sraw/youmo-ime/issues) · [代码签名 / Code signing policy](docs/code-signing.md)
 
 ### 许可与致谢
 
@@ -96,7 +96,7 @@ The Android version from GitHub types only once the text pack is imported. Voice
 
 ### More
 
-[Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [Building](BUILDING.md) · [Issues](https://github.com/Sraw/youmo-ime/issues)
+[Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [Building](BUILDING.md) · [Issues](https://github.com/Sraw/youmo-ime/issues) · [Code signing policy](docs/code-signing.md#code-signing-policy)
 
 ### Licences and credits
 
