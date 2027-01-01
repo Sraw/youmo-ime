@@ -1,4 +1,4 @@
-# Sourced by stage-dev.sh and stage-release.sh: how the Windows port is built on a Mac, and what lies beside the engine.
+# Sourced by stage-dev.sh and stage-release.sh: how the Windows port is built on a Mac or Linux, and what lies beside the engine.
 # ENGINE_DATA: where `./gradlew :app:assembleDebug` made what the engine has beside the text pack (default this
 # checkout's app/build/generated)
 # shellcheck shell=bash disable=SC2034
@@ -20,7 +20,7 @@ build() {
 
 # cargo-xwin fetches no 32-bit libraries by itself, and would fetch the others anew with them
 build_x86() {
-    XWIN_ARCH=x86 XWIN_CACHE_DIR=${XWIN_CACHE_DIR:-$HOME/Library/Caches/cargo-xwin}-x86 \
+    XWIN_ARCH=x86 XWIN_CACHE_DIR=${XWIN_CACHE_DIR:-$([ "$(uname)" = Darwin ] && echo "$HOME/Library/Caches" || echo "$HOME/.cache")/cargo-xwin}-x86 \
         build --target i686-pc-windows-msvc "$@"
 }
 

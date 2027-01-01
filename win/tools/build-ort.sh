@@ -30,7 +30,7 @@ tar xzf "$work/uasm.tar.gz" -C "$work/uasm.src" --strip-components 1
 # it wants to be told of the wider registers, and lacks one directive, which only marks where a function's end begins
 echo 'option evex:1' >"$UASM/evex.inc"
 sed 's/^\( *\)\.beginepilog/\1; .beginepilog/' "$XWIN/sdk/include/shared/macamd64.inc" >"$UASM/macamd64.inc"
-cp "$(find "$work/uasm.src" -type f -name uasm -perm +111 | head -1)" "$UASM/uasm"
+cp "$(find "$work/uasm.src" -type f -name uasm -perm -100 | head -1)" "$UASM/uasm"
 rm -rf "${work:?}/uasm.src" "${work:?}/uasm.tar.gz"
 
 source=$work/onnxruntime-$version

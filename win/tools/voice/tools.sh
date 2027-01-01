@@ -1,4 +1,4 @@
-# Sourced by build-ort.sh and build-voice.sh: the tools that compile for Windows x64 on a Mac, and where the work is.
+# Sourced by build-ort.sh and build-voice.sh: the tools that compile for Windows x64 on a Mac or Linux, and where the work is.
 # shellcheck shell=bash
 win=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 repo=$(cd "$win/.." && pwd)
@@ -8,9 +8,9 @@ work=$win/target/voice-native
 # shellcheck source=win/tools/voice/sources.sh
 . "$win/tools/voice/sources.sh"
 jobs=${JOBS:-6}
-cmake=${CMAKE:-$(command ls -d "$HOME"/Library/Android/sdk/cmake/*/bin/cmake 2>/dev/null | tail -1)}
+cmake=${CMAKE:-$(command ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/cmake/*/bin/cmake 2>/dev/null | tail -1)}
 [ -x "$cmake" ] || { echo "no cmake: set CMAKE" >&2; exit 1; }
-export XWIN=${XWIN:-$HOME/Library/Caches/cargo-xwin/xwin}
+export XWIN=${XWIN:-$([ "$(uname)" = Darwin ] && echo "$HOME/Library/Caches" || echo "$HOME/.cache")/cargo-xwin/xwin}
 [ -d "$XWIN/sdk/include" ] || { echo "no $XWIN: build win/ once, or set XWIN" >&2; exit 1; }
 # only these tools: what Homebrew has must not change the result
 PATH="$(dirname "$cmake"):/usr/bin:/bin:/usr/sbin:/sbin"
@@ -29,9 +29,12 @@ fresh() { rm -rf "${work:?}/$1"; mkdir -p "${work:?}/$1"; }
 if [ -z "${LLVM:-}" ]; then
   LLVM=$work/llvm/bin
   if [ ! -d "$LLVM" ]; then
-    name=LLVM-22.1.0-macOS-ARM64
-    fetch "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.0/$name.tar.xz" \
-      cd5e615f4dab23d0239359cd343202c5f6ceeaf072c245a3c685d73afac09646 "$work/llvm.tar.xz"
+    case $(uname -sm) in
+      'Darwin arm64') name=LLVM-22.1.0-macOS-ARM64 sum=cd5e615f4dab23d0239359cd343202c5f6ceeaf072c245a3c685d73afac09646 ;;
+      'Linux x86_64') name=LLVM-22.1.0-Linux-X64 sum=8d662e425e46c48b45f5f970770b5e37f323607c8c2cbc371593fc9c4ba1e7b3 ;;
+      *) echo "no LLVM pinned for $(uname -sm): set LLVM" >&2; exit 1 ;;
+    esac
+    fetch "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.0/$name.tar.xz" $sum "$work/llvm.tar.xz"
     fresh llvm.part
     tools=()
     for tool in clang clang-22 clang-cl lld lld-link llvm-ar llvm-lib llvm-ml llvm-mt llvm-rc llvm-readobj; do

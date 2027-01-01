@@ -25,3 +25,12 @@
    endif()
  endfunction()
  
+@@ -1394,7 +1412,7 @@
+   endif()
+ 
+   if(WIN32)
+-    target_link_libraries(onnxruntime_mlas_q4dq PRIVATE debug Dbghelp Advapi32)
++    target_link_libraries(onnxruntime_mlas_q4dq PRIVATE debug dbghelp advapi32)
+   endif()
+   if (onnxruntime_LINK_LIBATOMIC)
+     target_link_libraries(onnxruntime_mlas_q4dq PRIVATE atomic)

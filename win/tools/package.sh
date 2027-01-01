@@ -4,6 +4,7 @@
 # beta's (x.y.z-beta.N), which is made as a release is, with VOICE=real (stage-release.sh). Any other VOICE is in the
 # package's name.
 # With a text pack as it is published, a second one that has it in it.
+# STAGED: the folder stage-release.sh made earlier, its programs signed since.
 #   win/tools/package.sh [x64|arm64] [<text pack>]
 set -euo pipefail
 arch=${1:-x64}
@@ -27,7 +28,7 @@ if [ "$arch" = x64 ] && [ ${#diag[@]} -eq 0 ] && [ "${VOICE:-}" != real ]; then
 fi
 voice=
 [ "${VOICE:-}" = real ] || voice=-${VOICE:-no}-voice
-files=$("$win/tools/stage-release.sh" "$arch")
+files=${STAGED:-$("$win/tools/stage-release.sh" "$arch")}
 mkdir -p "$win/target/package"
 mb() { echo $(($1 / 1048576 + 1)); }
 own=$(cat "$files"/* | wc -c)
