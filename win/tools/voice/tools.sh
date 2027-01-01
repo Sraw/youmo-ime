@@ -47,6 +47,12 @@ if [ -z "${LLVM:-}" ]; then
 fi
 export LLVM
 
+# what stopped a build, out of its log: a name with "error" in it, as warnings quote them, is none
+why() {
+  grep -a -E -B2 -A6 '^FAILED:|(^|[ :])([Ff]atal )?[Ee]rror( [A-Z]+[0-9]+)?:|CMake Error|Killed|Segmentation' "$1" | cut -c1-400 | head -120 >&2 || true
+  echo "the end of $1:" >&2
+  tail -5 "$1" | cut -c1-400 >&2
+}
 flags="/clang:-ffile-prefix-map=$repo=/youmo /clang:-ffile-prefix-map=$HOME=/build"
 # <name> <source> [flag]...
 configure() {
@@ -54,10 +60,10 @@ configure() {
   shift 2
   CFLAGS="$flags" CXXFLAGS="$flags ${more:-}" "$cmake" -G Ninja -S "$source" -B "$work/$name" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$win/tools/voice/windows.cmake" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-    "$@" >"$work/$name.log" 2>&1 || { tail -30 "$work/$name.log" >&2; exit 1; }
+    "$@" >"$work/$name.log" 2>&1 || { why "$work/$name.log"; exit 1; }
 }
 # <name> <target>
 compile() {
   nice "$cmake" --build "$work/$1" --target "$2" -j "$jobs" >"$work/$1.log" 2>&1 ||
-    { grep -m5 -A8 error "$work/$1.log" >&2; exit 1; }
+    { why "$work/$1.log"; exit 1; }
 }

@@ -89,6 +89,17 @@ jobs:
           SILERO: new
         run: JOBS=$(nproc) win/tools/build-voice.sh
 
+      - name: Keep the logs of a failed build
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recognizers-logs
+          path: |
+            win/target/voice-native/*.log
+            win/target/voice-native/*/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Say what room is left
         if: always()
         run: df -h /
